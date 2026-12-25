@@ -1,0 +1,5 @@
+-- by hand: without
+
+without x y = stripPrefix eqChar_dict x y
+
+without-solves G (x, (y, _)) calls good = without-is G x y

@@ -1,0 +1,14 @@
+-- by hand: List`zip
+
+zip [] ys = []
+zip (x ∷ xs) [] = []
+zip (x ∷ xs) (y ∷ ys) = (x, y) ∷ zip xs ys
+
+zip_size (xs, _) = length xs
+
+unfolding fine fits fits_with
+zip-solves G ([], (ys, _)) calls good = zip-is G [] ys
+zip-solves G (x ∷ xs, ([], _)) calls good = zip-is G (x ∷ xs) []
+zip-solves G (x ∷ xs, (y ∷ ys, _)) calls good =
+    let call : G xs ys ≡ gives (zip xs ys) = calls (xs, (ys, tt)) omega grind in
+    zip-is G (x ∷ xs) (y ∷ ys) ∙ rw call grind

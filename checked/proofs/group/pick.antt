@@ -1,0 +1,12 @@
+-- by hand: pick
+
+pick n none_ = end
+pick n (arm m b rest) = cond (eqb n m) b (pick n rest)
+
+pick_size (x1, (x2, _)) = arms_nodes x2
+
+unfolding arms_nodes
+pick-solves G (n, (none_, _)) calls good = pick-is G n none_
+pick-solves G (n, (arm m b rest, _)) calls good =
+    let below : G n rest ≡ gives (pick n rest) = calls (n, (rest, tt)) grind refl in
+    pick-is G n (arm m b rest) ∙ rw below (either (eqb n m) grind grind)

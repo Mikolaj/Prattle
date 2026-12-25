@@ -1,0 +1,174 @@
+-- What it means for a thunk of the evaluator to have the value of an AnTT term,
+-- and how to prove it.
+mod Rules {Name : Type 0} (program : Name → Expr Name) where
+
+from Deep.Core use Expr
+from Deep.Machine use Env, Stack, State, Thunk, Value, argument, built, number, ready, step, steps, truth, ◌at◌, ◌▹◌, ∅
+from Deep.Types use no_vars, with_var
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from Deep.Outcome use Outcome, gives
+from native.Nat use zero-add
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- From this state the machine reaches a `Good` value, with this stack left.
+pub record Arrives (s : State Name) (rest : Stack Name) (Good : Value Name → Type 0) : Type 0 where
+  pub turns : ℕ
+  pub value : Value Name
+  pub there : steps program turns s ≡ (ready value at rest)
+  pub good : Good value
+
+-- A computation: a state that still lacks the rest of the stack, such as a
+-- thunk with some arguments.
+abbrev pub Comp : Type 0
+Comp = Stack Name → State Name
+
+abbrev pub of : Thunk Name → Comp
+of t rest = t at rest
+
+abbrev pub with : Comp → Thunk Name → Comp
+with c t rest = c (argument t rest)
+
+-- The computation has a value, and that is `Good`.
+abbrev pub Yields : Comp → (Value Name → Type 0) → Type 0
+Yields c Good = (rest : Stack Name) → Arrives (c rest) rest Good
+
+pub steps-add : (m n : ℕ) (s : State Name) → steps program (m + n) s ≡ steps program n (steps program m s)
+unfolding steps
+steps-add zero n s = rw (zero-add n) refl
+steps-add (suc m) n s = ap (λ k. steps program k s) {x = suc m + n} {y = suc (m + n)} omega ∙ steps-add m n (step program s)
+
+-- The three rules. A proof lets the machine run until it needs something
+-- unknown (`skip`), then continues with what is known about that (`use_`), and
+-- ends at a value (`arrive`).
+pub skip : (n : ℕ) {s : State Name} {rest : Stack Name} {Good : Value Name → Type 0}
+    → Arrives (steps program n s) rest Good
+    → Arrives s rest Good
+skip n {s} it = record { turns = n + it.turns; value = it.value; there = steps-add n it.turns s ∙ it.there; good = it.good }
+
+pub use_ : {c : Comp} {stack rest : Stack Name} {Known Good : Value Name → Type 0}
+    → Yields c Known
+    → ((v : Value Name) → Known v → Arrives (ready v at stack) rest Good)
+    → Arrives (c stack) rest Good
+use_ {c} {stack} known next =
+    let it = known stack in
+    let on = next it.value it.good in
+    record {
+      turns = it.turns + on.turns;
+      value = on.value;
+      there = steps-add it.turns on.turns (c stack) ∙ ap (steps program on.turns) it.there ∙ on.there;
+      good = on.good }
+
+pub arrive : {v : Value Name} {rest : Stack Name} {Good : Value Name → Type 0} → Good v → Arrives (ready v at rest) rest Good
+unfolding steps
+arrive {v} good = record { turns = 0; value = v; there = refl; good = good }
+
+-- ---- the relation between AnTT terms and computations, by their Haskell type
+
+-- For a type, the relation between its AnTT terms and computations. A
+-- computation has the terms of the one that it steps to.
+pub record Rel (A : Type 0) : Type 1 where
+  pub is : A → Comp → Type 0
+  pub back : (n : ℕ) (x : A) (c : Comp) → is x (λ rest. steps program n (c rest)) → is x c
+
+-- the term may be replaced by an equal one
+pub to : {A : Type 0} (R : Rel A) {c : Comp} {x y : A} → x ≡ y → R.is x c → R.is y c
+to R {c} p = subst (λ x. R.is x c) p
+
+-- `skip`, for any relation
+pub after : (n : ℕ) {A : Type 0} (R : Rel A) {x : A} {c : Comp} → R.is x (λ rest. steps program n (c rest)) → R.is x c
+after n R {x} {c} = R.back n x c
+
+pub yields-back : (Good : Value Name → Type 0) (n : ℕ) (c : Comp) → Yields (λ rest. steps program n (c rest)) Good → Yields c Good
+yields-back Good n c it rest = skip n (it rest)
+
+-- for a type whose values are data: a term is related to a computation if the
+-- computation yields a value that is `Good` for the term
+abbrev pub data_ : {A : Type 0} → (A → Value Name → Type 0) → Rel A
+data_ Good = record { is = λ x c. Yields c (Good x); back = λ n x. yields-back (Good x) n }
+
+abbrev pub NumR : Rel ℕ
+NumR = data_ λ n v. v ≡ number n
+
+abbrev pub BoolR : Rel Bool
+BoolR = data_ λ b v. v ≡ truth b
+
+-- The fields of a constructor are thunks, evaluated when they are needed.
+abbrev pub ListV : {A : Type 0} → Rel A → List A → Value Name → Type 0
+ListV R [] v = v ≡ built 0 ∅
+ListV R (x ∷ xs) v =
+    (t : Thunk Name) × (ts : Thunk Name) × (v ≡ built 1 (∅ ▹ t ▹ ts)) × R.is x (of t) × Yields (of ts) (ListV R xs)
+
+abbrev pub ListR : {A : Type 0} → Rel A → Rel (List A)
+ListR R = data_ (ListV R)
+
+abbrev pub MaybeV : {A : Type 0} → Rel A → Option A → Value Name → Type 0
+MaybeV R none v = v ≡ built 0 ∅
+MaybeV R (some x) v = (t : Thunk Name) × (v ≡ built 1 (∅ ▹ t)) × R.is x (of t)
+
+abbrev pub MaybeR : {A : Type 0} → Rel A → Rel (Option A)
+MaybeR R = data_ (MaybeV R)
+
+abbrev pub PairR : {A B : Type 0} → Rel A → Rel B → Rel (A × B)
+PairR R S = data_ λ p v. (s : Thunk Name) × (t : Thunk Name) × (v ≡ built 0 (∅ ▹ s ▹ t)) × R.is p.0 (of s) × S.is p.1 (of t)
+
+-- A function is described by what it does with an argument. Nothing is claimed
+-- about evaluating it without one.
+-- This arrow is for all arguments of an AnTT function except the last.
+pub record Pure {A B : Type 0} (R : Rel A) (S : Rel B) (f : A → B) (c : Comp) : Type 0 where
+  pub on : (x : A) (t : Thunk Name) → R.is x (of t) → S.is (f x) (with c t)
+
+abbrev pub PureR : {A B : Type 0} → Rel A → Rel B → Rel (A → B)
+PureR R S = record {
+  is = Pure R S;
+  back = λ n f c it. record { on = λ x t of_x. S.back n (f x) (with c t) (it.on x t of_x) } }
+
+-- For the last argument: where the AnTT function has a value, the computation
+-- has the same.
+pub record Fun {A B : Type 0} (R : Rel A) (S : Rel B) (f : A → Outcome B) (c : Comp) : Type 0 where
+  pub on : (x : A) (t : Thunk Name) → R.is x (of t) → (y : B) → f x ≡ gives y → S.is y (with c t)
+
+abbrev pub FunR : {A B : Type 0} → Rel A → Rel B → Rel (A → Outcome B)
+FunR R S = record {
+  is = Fun R S;
+  back = λ n f c it. record { on = λ x t of_x y gave. S.back n y (with c t) (it.on x t of_x y gave) } }
+
+-- ---- what `Related` uses; it is here so that it does not depend on the types of a program
+
+-- The computation reaches a `Good` value, in the same number of steps whatever
+-- the rest of the stack is.
+-- (In `Yields` of `Rules` the number and the value may depend on it.)
+pub record Settles (c : Comp) (Good : Value Name → Type 0) : Type 0 where
+  pub turns : ℕ
+  pub value : Value Name
+  pub there : (rest : Stack Name) → steps program turns (c rest) ≡ (ready value at rest)
+  pub good : Good value
+
+pub settles-back : (Good : Value Name → Type 0) (n : ℕ) (c : Comp) → Settles (λ rest. steps program n (c rest)) Good → Settles c Good
+settles-back Good n c it = record {
+  turns = n + it.turns; value = it.value; there = λ rest. steps-add n it.turns (c rest) ∙ it.there rest; good = it.good }
+
+abbrev pub data' : {A : Type 0} → (A → Value Name → Type 0) → Rel A
+data' Good = record { is = λ x c. Settles c (Good x); back = λ n x. settles-back (Good x) n }
+
+abbrev pub ListV' : {A : Type 0} → Rel A → List A → Value Name → Type 0
+ListV' R [] v = v ≡ built 0 ∅
+ListV' R (x ∷ xs) v =
+    (t : Thunk Name) × (ts : Thunk Name) × (v ≡ built 1 (∅ ▹ t ▹ ts)) × R.is x (of t) × Settles (of ts) (ListV' R xs)
+
+-- for a computation without arguments: if the outcome is a value, the
+-- computation has it
+abbrev pub OutR : {A : Type 0} → Rel A → Rel (Outcome A)
+OutR {A} R = record {
+  is = λ o c. (y : A) → o ≡ gives y → R.is y c;
+  back = λ n o c it y gave. R.back n y c (it y gave) }
+
+-- the relations for the types of `with_var`
+abbrev pub no_rels : (i : ℕ) → Rel (no_vars i)
+no_rels _ = record { is = λ _ _. Unit {0}; back = λ _ _ _ it. it }
+
+abbrev pub with_rel : {A : Type 0} {As : ℕ → Type 0} → Rel A → ((i : ℕ) → Rel (As i)) → (i : ℕ) → Rel (with_var A As i)
+with_rel R Rs zero = R
+with_rel R Rs (suc i) = Rs i

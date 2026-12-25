@@ -1,0 +1,5 @@
+-- by hand: counted
+
+counted xs = lenAcc xs (pos 0)
+
+counted-solves G (xs, _) calls good = counted-is G xs ∙ grind

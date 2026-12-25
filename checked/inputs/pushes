@@ -1,0 +1,40 @@
+(Then (Push 7) End)
+End
+End
+(Then (Push 5) (Then (Push 0) (Then Skip End)))
+(Then Skip (Then (Push 0) (Then (Push 7) End)))
+(Then (Choose 1 None) End)
+(Then (Choose 1 None) (Then (Choose 0 None) (Then (Choose 1 (Arm 2 (Then Skip (Then Skip End)) (Arm 2 (Then (Push 1) (Then (Twice (Then (Twice (Then (Push 1) (Then (Push 8) (Then Skip End)))) End)) (Then Skip End))) None))) End)))
+(Then Skip (Then (Twice (Then Skip (Then (Twice (Then (Choose 1 None) (Then (Twice (Then (Push 3) (Then (Push 2) (Then (Push 3) End)))) (Then (Choose 2 (Arm 0 (Then Skip End) (Arm 2 (Then (Push 8) (Then Skip (Then Skip End))) None))) End)))) (Then (Push 1) End)))) (Then (Push 0) End)))
+End
+(Then (Choose 2 (Arm 2 End None)) (Then (Twice (Then (Twice (Then (Twice End) (Then (Choose 2 (Arm 0 (Then (Push 6) (Then Skip (Then Skip End))) (Arm 0 (Then Skip End) (Arm 2 (Then Skip (Then Skip End)) None)))) (Then (Twice (Then (Push 0) (Then (Push 8) (Then (Push 7) End)))) End)))) (Then (Twice (Then Skip (Then (Choose 0 (Arm 1 (Then (Push 0) (Then Skip (Then Skip End))) (Arm 2 (Then Skip End) (Arm 1 (Then (Push 1) (Then (Push 4) (Then (Push 4) End))) None)))) (Then Skip End)))) (Then (Twice (Then (Push 2) (Then (Twice End) (Then (Choose 2 (Arm 2 (Then (Push 4) (Then Skip (Then (Push 5) End))) (Arm 1 (Then (Push 6) (Then Skip End)) (Arm 2 (Then Skip (Then Skip End)) None)))) End)))) End)))) (Then Skip End)))
+(Then (Twice (Then (Twice (Then (Choose 2 (Arm 0 End None)) End)) (Then (Push 5) (Then (Choose 2 (Arm 2 (Then (Choose 2 (Arm 2 End (Arm 1 (Then (Push 6) (Then Skip End)) (Arm 1 (Then Skip (Then (Push 1) (Then Skip End))) None)))) (Then Skip End)) None)) End)))) (Then (Twice (Then Skip (Then Skip (Then Skip End)))) (Then Skip End)))
+End
+(Then (Push 1) End)
+End
+(Then (Choose 0 (Arm 2 End None)) (Then (Twice (Then (Twice End) (Then (Push 2) (Then (Choose 1 (Arm 2 End (Arm 1 (Then (Twice End) (Then (Push 7) (Then Skip End))) (Arm 0 (Then Skip (Then Skip (Then (Choose 1 (Arm 2 End (Arm 2 (Then Skip (Then (Push 2) (Then Skip End))) (Arm 0 (Then (Push 1) End) None)))) End))) None)))) End)))) (Then (Choose 0 (Arm 0 (Then (Push 2) (Then (Push 3) End)) (Arm 1 End (Arm 1 (Then (Push 8) (Then Skip End)) None)))) End)))
+(Then Skip (Then (Choose 1 (Arm 2 End (Arm 2 (Then (Push 8) End) None))) End))
+End
+(Then Skip (Then (Twice (Then (Push 8) (Then (Choose 1 None) End))) (Then (Choose 2 (Arm 1 End (Arm 2 (Then (Twice (Then (Choose 0 (Arm 2 End (Arm 1 (Then Skip End) (Arm 2 (Then Skip End) None)))) (Then (Choose 0 (Arm 0 (Then (Push 1) (Then (Push 5) (Then (Push 4) End))) (Arm 1 (Then (Push 5) (Then Skip (Then Skip End))) (Arm 2 (Then (Push 5) (Then (Push 2) (Then Skip End))) None)))) End))) End) None))) End)))
+End
+(Then Skip (Then Skip (Then (Choose 1 (Arm 0 (Then (Twice (Then (Twice (Then (Push 4) (Then (Push 7) (Then (Push 1) End)))) (Then (Push 3) (Then Skip End)))) (Then (Push 0) End)) (Arm 1 (Then (Push 0) (Then (Push 6) (Then Skip End))) None))) End)))
+(Then Skip (Then Skip (Then (Twice (Then (Push 3) (Then Skip End))) End)))
+(Then (Choose 2 (Arm 1 (Then (Choose 0 None) (Then (Choose 2 (Arm 0 (Then Skip End) None)) (Then (Twice End) End))) (Arm 1 (Then Skip (Then (Push 8) (Then (Push 6) End))) None))) (Then (Push 1) (Then (Push 0) End)))
+(Then (Twice (Then (Push 6) End)) (Then (Push 0) (Then (Choose 0 (Arm 0 (Then (Twice (Then (Push 7) End)) End) None)) End)))
+End
+End
+End
+(Then Skip (Then (Push 5) End))
+(Then (Push 4) (Then Skip End))
+End
+(Then (Choose 1 (Arm 1 (Then Skip (Then (Twice End) (Then (Push 3) End))) (Arm 1 (Then Skip (Then (Choose 1 (Arm 2 (Then (Push 8) End) (Arm 0 (Then Skip End) (Arm 0 (Then (Twice End) End) None)))) End)) (Arm 2 End None)))) (Then (Push 7) (Then (Push 3) End)))
+(Then (Push 4) (Then (Choose 0 None) End))
+End
+(Then (Choose 2 None) (Then (Choose 0 (Arm 2 (Then (Twice End) (Then (Push 5) (Then (Push 7) End))) None)) End))
+(Then (Choose 0 (Arm 1 (Then (Push 6) (Then (Twice (Then (Choose 1 (Arm 2 (Then Skip (Then (Push 6) (Then (Push 1) End))) None)) (Then (Push 3) End))) (Then (Choose 0 None) End))) None)) End)
+(Then Skip End)
+(Then (Choose 1 (Arm 1 (Then (Twice End) (Then (Push 1) End)) (Arm 1 End (Arm 2 End None)))) End)
+(Then (Choose 1 None) (Then (Push 6) (Then (Twice End) End)))
+(Then (Choose 2 None) End)
+(Then (Push 5) (Then Skip End))
+(Then Skip (Then (Push 3) End))

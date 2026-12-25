@@ -1,0 +1,12 @@
+-- by hand: both'
+
+unfoldable pub by_whole : ℤ → ℤ → Ordering → Ordering
+by_whole m n same = cond (ltb_ℤ m n) lt (cond (eqb_ℤ m n) same gt)
+
+unfoldable pub by_number : ℕ → ℕ → Ordering
+by_number m n = cond (ltb m n) lt (cond (eqb m n) eq gt)
+
+both' x y = by_whole x.0 y.0 (by_number x.1 y.1)
+
+unfolding by_whole by_number
+both'-solves G (x, (y, _)) calls good = both'-is G x y ∙ grind_qf

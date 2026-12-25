@@ -1,0 +1,5 @@
+-- by hand: firsts
+
+firsts n xs = cond (ltb_ℤ (pos 0) n) (unsafeTake n xs) []
+
+firsts-solves G (n, (xs, _)) calls good = firsts-is G n xs ∙ grind

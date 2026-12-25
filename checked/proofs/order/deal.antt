@@ -1,0 +1,5 @@
+-- by hand: deal
+
+deal x y = insertBy' ordCard_dict x y
+
+deal-solves G (x, (y, _)) calls good = deal-is G x y

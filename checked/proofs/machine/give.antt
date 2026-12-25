@@ -1,0 +1,10 @@
+-- by hand: give
+
+give v stack = Deep.Machine.give v stack
+
+unfolding Deep.Machine.give apply choose compute
+give-solves G (v, (halt, _)) calls good = give-is G v halt
+give-solves G (v, (argument t rest, _)) calls good = give-is G v (argument t rest)
+give-solves G (v, (select env alts rest, _)) calls good = give-is G v (select env alts rest)
+give-solves G (v, (operand o env e rest, _)) calls good = give-is G v (operand o env e rest)
+give-solves G (v, (operate o u rest, _)) calls good = give-is G v (operate o u rest)

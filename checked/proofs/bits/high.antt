@@ -1,0 +1,6 @@
+-- by hand: high
+
+high x = x / 16
+
+unfolding high on fine fits fits_with
+high-solves G (x, _) calls good = high-is G x ∙ grind

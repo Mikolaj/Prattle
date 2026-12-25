@@ -1,0 +1,13 @@
+-- by hand: insert
+
+insert x leaf = node leaf x leaf
+insert x (node l y r) = cond (ltb x y) (node (insert x l) y r) (cond (ltb y x) (node l y (insert x r)) (node l y r))
+
+insert_size (x1, (x2, _)) = tree_nodes x2
+
+unfolding tree_nodes
+insert-solves G (x, (leaf, _)) calls good = insert-is G x leaf
+insert-solves G (x, (node l y r, _)) calls good =
+    let left_ : G x l ≡ gives (insert x l) = calls (x, (l, tt)) omega refl in
+    let right_ : G x r ≡ gives (insert x r) = calls (x, (r, tt)) omega refl in
+    insert-is G x (node l y r) ∙ rw (left_, right_) grind_qf

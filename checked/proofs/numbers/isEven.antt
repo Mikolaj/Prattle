@@ -1,0 +1,6 @@
+-- by hand: isEven
+
+isEven x = eqb_ℤ (x %ℤ pos 2) (pos 0)
+
+unfolding wrap_int
+isEven-solves G (x, _) calls good = isEven-is G x ∙ grind integers

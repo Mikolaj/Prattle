@@ -1,0 +1,8 @@
+-- by hand: negated
+
+mod negated_not where
+  negated_not x1 = cond x1 false true
+
+negated bs = map negated_not bs
+
+negated-solves G (bs, _) calls good = negated-is G bs

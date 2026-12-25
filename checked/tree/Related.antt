@@ -1,0 +1,137 @@
+-- What a term at a type code says about a computation of the trusted machine,
+-- and when a state of the copy stands for a state of the machine.
+-- `Rs` gives the relation for each type variable; it can be any `Rel`.
+mod Related {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) where
+
+from Deep.Core use Alts, Defs, Expr, Op, def, no_def, top
+from Deep.Machine use
+    Env, Stack, State, Thunk, Value, argument, built, closure, delayed, exact, integer, knot, look, number, operand, operate, ready, select,
+    step, steps, truth, ◌at◌, ◌▹◌, ∅
+from Deep.Rules use Rel
+from Deep.Rules program use Comp, FunR, MaybeV, PureR, of, with
+pub from Deep.Rules program use ListV', OutR, Settles, data', settles-back, steps-add
+from Deep.Run names As shape use
+    Env', Free, Stack', State', Table, Thunk', Value', argument', broken', built', closure', delayed', exact', halt', knot', known, number', operand',
+    operate', ready', select', unless, whether, ◌at'◌, ◌▹'◌, ∅', arrows, integer', named, typed
+from Deep.Int64 use fits_int
+from Deep.Texts use Names
+from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌
+from Deep.Outcome use Outcome, gives
+from native.Nat use zero-add
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev mutual
+  pub rel : (a : Ty) → Rel program (El As a)
+  rel nat = data' λ n v. v ≡ number n
+  rel byte = data' λ n v. (v ≡ number n) × (n < 256)
+  rel char = data' λ n v. (v ≡ number n) × (n < 1114112)
+  rel word16 = data' λ n v. (v ≡ number n) × (n < 65536)
+  rel word32 = data' λ n v. (v ≡ number n) × (n < 4294967296)
+  rel word64 = data' λ n v. (v ≡ number n) × (n < 18446744073709551616)
+  rel bool = data' λ b v. v ≡ truth b
+  rel int = data' λ z v. (v ≡ integer z) × (fits_int z ≡ true)
+  rel whole = data' λ z v. v ≡ exact z
+  rel unit = data' λ _ v. v ≡ built 0 ∅
+  rel (list a) = data' (ListV' (rel a))
+  rel (maybe a) = data' (MaybeV (rel a))
+  rel (box a) = data' λ x v. (t : Thunk Name) × (v ≡ built 0 (∅ ▹ t)) × (rel a).is x (of t)
+  rel (both a b) = data' λ p v. (s : Thunk Name) × (t : Thunk Name) × (v ≡ built 0 (∅ ▹ s ▹ t)) × (rel a).is p.0 (of s) × (rel b).is p.1 (of t)
+  rel (later c) = rel_fun c
+  rel (pure a b) = PureR (rel a) (rel b)
+  rel (any i) = Rs i
+  pub rel_fun : (c : Fun) → Rel program (Fn As c)
+  rel_fun (to a) = OutR (rel a)
+  rel_fun (a ⇒ to b) = FunR (rel a) (rel b)
+  rel_fun (a ⇒ b ⇒ c) = PureR (rel a) (rel_fun (b ⇒ c))
+
+-- the fields of a constructor of the program
+abbrev pub FieldsR : (ts : List Ty) → Fields As ts → Env Name → Type 0
+FieldsR [] xs env = env ≡ ∅
+FieldsR (a ∷ ts) xs env = (rest : Env Name) × (t : Thunk Name) × (env ≡ rest ▹ t) × FieldsR ts xs.1 rest × (rel a).is xs.0 (of t)
+
+abbrev pub ShapeV : {A : Type 0} → Shape As A → A → Value Name → Type 0
+ShapeV s x v = (k : ℕ) × (xs : Fields As (s.fields k)) × (s.make k xs ≡ some x) × (env : Env Name) × (v ≡ built k env) × FieldsR (s.fields k) xs env
+
+-- what has to hold for a type of the program: `cases` undoes `make`, and the
+-- relation is the one that the shape gives
+pub record Law (i : ℕ) (s : Shape As (As i)) : Type 1 where
+  pub undo : (k : ℕ) (xs : Fields As (s.fields k)) (x : As i) → s.make k xs ≡ some x
+      → {R : Type 0} (go : (k : ℕ) → Fields As (s.fields k) → R) → s.cases x go ≡ go k xs
+  pub out : (x : As i) (c : Comp) → (Rs i).is x c → Settles c (ShapeV s x)
+  pub into : (x : As i) (c : Comp) → Settles c (ShapeV s x) → (Rs i).is x c
+  pub tested : (t : As i → Bool) → s.test ≡ some t → (x : As i) (c : Comp) → (Rs i).is x c → t x ≡ true
+
+-- ---- the states of the copy and of the machine
+
+abbrev mutual
+  -- A thunk of the copy stands for a computation. Nothing is claimed where the
+  -- copy throws.
+  pub Fits : Thunk' → Comp → Type 0
+  Fits (delayed' env' e) c =
+      (n : ℕ) × (env : Env Name) × ((rest : Stack Name) → steps program n (c rest) ≡ (delayed env e at rest)) × Sees env' (look env)
+  Fits (ready' v') c = Settles c (Like v')
+  Fits broken' c = Unit {0}
+  Fits (known a x) c = (rel a).is x c
+  Fits (unless b u) c = b ≡ false → Fits u c
+  Fits (whether b u v) c = (b ≡ true → Fits u c) × (b ≡ false → Fits v c)
+
+  -- An environment counts only by what it has at each place.
+  pub Sees : Env' → (ℕ → Thunk Name) → Type 0
+  Sees ∅' ρ = Unit {0}
+  Sees (env' ▹' u) ρ = Fits u (of (ρ 0)) × Sees env' (λ i. ρ (suc i))
+  Sees (knot' env' defs) ρ = (env : Env Name) × (ρ ≡ look (knot env defs)) × Sees env' (look env)
+
+  pub Like : Value' → Value Name → Type 0
+  Like (closure' env' e) v = (env : Env Name) × (v ≡ closure env e) × Sees env' (look env)
+  Like (built' k fields') v = (fields : Env Name) × (v ≡ built k fields) × Same fields' fields
+  Like (number' n) v = v ≡ number n
+  Like (integer' z) v = (v ≡ integer z) × (fits_int z ≡ true)
+  Like (exact' z) v = v ≡ exact z
+
+  -- the fields of a constructor, one by one
+  pub Same : Env' → Env Name → Type 0
+  Same ∅' env = env ≡ ∅
+  Same (env' ▹' u) env = (rest : Env Name) × (t : Thunk Name) × (env ≡ rest ▹ t) × Same env' rest × Fits u (of t)
+  Same (knot' env' defs) env = (rest : Env Name) × (env ≡ knot rest defs) × Same env' rest
+
+-- A stack of the copy stands for what the machine puts on top of any stack.
+abbrev pub Frames : Stack' → (Stack Name → Stack Name) → Type 0
+Frames halt' K = (rest : Stack Name) → K rest ≡ rest
+Frames (argument' u r) K =
+    (t : Thunk Name) × (J : Stack Name → Stack Name) × ((rest : Stack Name) → K rest ≡ argument t (J rest)) × Fits u (of t) × Frames r J
+Frames (select' env' alts r) K =
+    (env : Env Name) × (J : Stack Name → Stack Name) × ((rest : Stack Name) → K rest ≡ select env alts (J rest))
+    × Sees env' (look env) × Frames r J
+Frames (operand' o env' e r) K =
+    (env : Env Name) × (J : Stack Name → Stack Name) × ((rest : Stack Name) → K rest ≡ operand o env e (J rest))
+    × Sees env' (look env) × Frames r J
+Frames (operate' o w' r) K =
+    (w : Value Name) × (J : Stack Name → Stack Name) × ((rest : Stack Name) → K rest ≡ operate o w (J rest)) × Like w' w × Frames r J
+
+-- the computation reaches this name
+abbrev pub IsName : Name → Comp → Type 0
+IsName d k = (n : ℕ) × (env : Env Name) × ((rest : Stack Name) → steps program n (k rest) ≡ (delayed env (top d) at rest))
+
+-- the claim, for all values of the free variables
+abbrev pub Given : (xs : List Free) (c : Fun) → Fn As (arrows xs c) → (ℕ → Thunk Name) → Comp → Type 0
+Given [] c f ρ k = (rel_fun c).is f k
+Given (typed p a ∷ xs) c f ρ k = (v : El As a) → (rel a).is v (of (ρ p)) → Given xs c (f v) ρ k
+Given (named p d ∷ xs) c f ρ k = IsName d (of (ρ p)) → Given xs c f ρ k
+
+-- the function of a loop, in this environment
+abbrev pub tied : Env Name → Expr Name → Comp
+tied env s = of (delayed (knot env (def s no_def)) s)
+
+-- Each entry of the table is right for the Core of its name, or, for the entry
+-- of an expression, for that expression in every environment.
+pub record Right (table : Table) : Type 0 where
+  pub at_top : (name : Name) (c : Fun) (f : Fn As c) → table.tops name ≡ some (c, f) → (rel_fun c).is f (of (delayed ∅ (program name)))
+  pub at_rec : (s : Expr Name) (xs : List Free) (c : Fun) (f : Fn As (arrows xs c)) → table.recs s ≡ some (xs, c, f)
+      → (env : Env Name) → Given xs c f (look env) (tied env s)
+  pub at_arg : (e : Expr Name) (xs : List Free) (c : Fun) (f : Fn As (arrows xs c)) → table.args e ≡ some (xs, c, f)
+      → (env : Env Name) → Given xs c f (look env) (of (delayed env e))

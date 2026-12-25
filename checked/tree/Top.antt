@@ -1,0 +1,45 @@
+-- The last lines of the proof for each function, once for all functions: from
+-- `Solves`, where the arguments may be assumed to be within the bounds of their
+-- types (`fine`), to the name or the loop on the trusted machine. `EqLink` has
+-- the same without the bounds.
+mod Top {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law program names As shape Rs i s) where
+
+from Deep.Bounded program names As shape Rs laws use fine, solved-fine
+from Deep.Core use Expr, def, no_def
+from Deep.EqLink program names As shape Rs laws use follows, made, turn
+from Deep.Equation As use Args, Solves, if_
+from Deep.Machine use Env, delayed, find, knot, look, steps, ∅
+from Deep.Related use Law
+from Deep.Related program names As shape Rs use Right, Sees, rel_fun, tied
+from Deep.Rules use Rel
+from Deep.Rules program use of
+from Deep.Run names As shape use Env', Table, delayed', known, ◌▹'◌, ∅'
+from Deep.Texts use Names
+from Deep.Types use Fn, Fun, Shape, later
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, ◌&&◌
+from std.Option use Option, some
+from std.Path use refl, ◌≡◌
+
+-- the Core of this name computes f
+abbrev pub Computes : (name : Name) (c : Fun) → Fn As c → Type 0
+Computes name c f = (rel_fun c).is f (of (delayed ∅ (program name)))
+
+-- for a function that does not call itself
+pub plain_one : (name : Name) (c : Fun) (table : Table) → Right table → Computes name c (made table (delayed' ∅' (program name)) c)
+unfolding steps
+plain_one name c table right = follows table right (delayed' ∅' (program name)) _ c (0, ∅, (λ rest. refl), tt)
+
+pub name-fine : (name : Name) (c : Fun) (size : Args c → ℕ) (ok : Args c → Bool) (table : Fn As c → Table) (F : Fn As c)
+    → ((G : Fn As c) → Computes name c G → Right (table G))
+    → Solves c size (λ xs. fine c xs && ok xs) (λ G. made (table G) (delayed' ∅' (program name)) c) F → Computes name c (if_ c ok F)
+name-fine name c size ok table F right solves = solved-fine c size ok (λ G. made (table G) (delayed' ∅' (program name)) c) F _
+    (λ G of_G. plain_one name c (table G) (right G of_G)) solves
+
+pub loop-fine : (table : Table) → Right table → (env' : Env') (s : Expr Name) (c : Fun) (size : Args c → ℕ) (ok : Args c → Bool) (F : Fn As c)
+    → Solves c size (λ xs. fine c xs && ok xs) (turn table env' s c) F
+    → (env : Env Name) → Sees env' (look env) → (rel_fun c).is (if_ c ok F) (tied env s)
+unfolding look find steps
+loop-fine table right env' s c size ok F solves env sees = solved-fine c size ok (turn table env' s c) F _
+    (λ G of_G. follows table right (delayed' (env' ▹' known (later c) G) s) _ c (0, knot env (def s no_def), (λ rest. refl), (of_G, sees))) solves

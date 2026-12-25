@@ -1,0 +1,8 @@
+-- by hand: raised
+
+mod raised_up where
+  raised_up x1 = x1 + 1
+
+raised ns = map raised_up ns
+
+raised-solves G (ns, _) calls good = raised-is G ns

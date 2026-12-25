@@ -1,0 +1,105 @@
+-- The table of a run, built one entry at a time, each with the proof that it is
+-- right. The first entry for a name or for an expression counts.
+mod Tables {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law program names As shape Rs i s) where
+
+from Deep.Core use Expr
+from Deep.EqLink program names As shape Rs laws use entry
+from Deep.Machine use Env, delayed, look
+from Deep.Related use Law
+from Deep.Related program names As shape Rs use Given, Right, tied
+from Deep.Rules use Rel
+from Deep.Rules program use of
+from Deep.Run names As shape use Free, Table, Tops, arrows
+from Deep.Texts use Names, name-right, same, same-right
+from Deep.Top program names As shape Rs laws use Computes
+from Deep.Types use Fn, Fun, Shape
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use refl, subst, sym, ◌≡◌
+
+unsome {ℓ} : {A : Type ℓ} {x y : A} → some x ≡ some y → x ≡ y
+unsome is = cc
+
+-- ---- names
+
+abbrev pub no_tops : Tops
+no_tops _ = none
+
+abbrev pub with_top : (name : Name) (c : Fun) → Fn As c → Tops → Tops
+with_top name c f rest d = cond (eqb (names.place d) (names.place name)) (some (c, f)) (rest d)
+
+abbrev pub TopsRight : Tops → Type 0
+TopsRight tops = (d : Name) (e : Fun) (g : Fn As e) → tops d ≡ some (e, g) → Computes d e g
+
+pub no_tops-right : TopsRight no_tops
+no_tops-right d e g is = absurd cc
+
+pub with_top-right : (name : Name) (c : Fun) (f : Fn As c) (rest : Tops) → Computes name c f → TopsRight rest → TopsRight (with_top name c f rest)
+with_top-right name c f rest right others d e g is = by (eqb (names.place d) (names.place name)) refl is
+  where
+    by : (b : Bool) → eqb (names.place d) (names.place name) ≡ b → cond b (some (c, f)) (rest d) ≡ some (e, g) → Computes d e g
+    by true it is2 = subst (λ m. Computes m e g) (sym (name-right names d name it)) (subst (λ p. Computes name p.0 p.1) (unsome is2) right)
+    by false it is2 = others d e g is2
+
+-- ---- loops, by their texts
+
+abbrev pub Recs : Type 0
+Recs = Expr Name → Option ((xs : List Free) × (c : Fun) × Fn As (arrows xs c))
+
+abbrev pub no_loops : Recs
+no_loops _ = none
+
+abbrev pub with_loop : (s : Expr Name) (xs : List Free) (c : Fun) → Fn As (arrows xs c) → Recs → Recs
+with_loop s xs c f rest t = cond (same names s t) (entry xs c f) (rest t)
+
+abbrev pub LoopsRight : Recs → Type 0
+LoopsRight recs = (t : Expr Name) (ys : List Free) (d : Fun) (g : Fn As (arrows ys d)) → recs t ≡ some (ys, d, g)
+    → (env : Env Name) → Given ys d g (look env) (tied env t)
+
+pub no_loops-right : LoopsRight no_loops
+no_loops-right t ys d g is env = absurd cc
+
+pub with_loop-right : (s : Expr Name) (xs : List Free) (c : Fun) (f : Fn As (arrows xs c)) (rest : Recs)
+    → ((env : Env Name) → Given xs c f (look env) (tied env s)) → LoopsRight rest → LoopsRight (with_loop s xs c f rest)
+with_loop-right s xs c f rest given others t ys d g is env = by (same names s t) refl is
+  where
+    by : (b : Bool) → same names s t ≡ b → cond b (entry xs c f) (rest t) ≡ some (ys, d, g) → Given ys d g (look env) (tied env t)
+    by true e is2 = subst (λ e. Given e.0 e.1 e.2 (look env) (tied env t)) (unsome is2)
+        (subst (λ u. Given xs c f (look env) (tied env u)) (same-right names s t e) (given env))
+    by false e is2 = others t ys d g is2 env
+
+-- the lambdas that are passed to a callee, looked up by their Core
+
+abbrev pub no_args : Recs
+no_args _ = none
+
+abbrev pub with_arg : (e : Expr Name) (xs : List Free) (c : Fun) → Fn As (arrows xs c) → Recs → Recs
+with_arg e xs c f rest t = cond (same names e t) (entry xs c f) (rest t)
+
+abbrev pub ArgsRight : Recs → Type 0
+ArgsRight args = (t : Expr Name) (ys : List Free) (d : Fun) (g : Fn As (arrows ys d)) → args t ≡ some (ys, d, g)
+    → (env : Env Name) → Given ys d g (look env) (of (delayed env t))
+
+pub no_args-right : ArgsRight no_args
+no_args-right t ys d g is env = absurd cc
+
+pub with_arg-right : (s : Expr Name) (xs : List Free) (c : Fun) (f : Fn As (arrows xs c)) (rest : Recs)
+    → ((env : Env Name) → Given xs c f (look env) (of (delayed env s))) → ArgsRight rest → ArgsRight (with_arg s xs c f rest)
+with_arg-right s xs c f rest given others t ys d g is env = by (same names s t) refl is
+  where
+    by : (b : Bool) → same names s t ≡ b → cond b (entry xs c f) (rest t) ≡ some (ys, d, g) → Given ys d g (look env) (of (delayed env t))
+    by true e is2 = subst (λ e. Given e.0 e.1 e.2 (look env) (of (delayed env t))) (unsome is2)
+        (subst (λ u. Given xs c f (look env) (of (delayed env u))) (same-right names s t e) (given env))
+    by false e is2 = others t ys d g is2 env
+
+-- ---- the complete table
+
+abbrev pub table_of : Tops → Recs → Recs → Table
+table_of tops recs args = record { tops = tops; recs = recs; args = args }
+
+pub table_of-right : (tops : Tops) (recs args : Recs) → TopsRight tops → LoopsRight recs → ArgsRight args → Right (table_of tops recs args)
+table_of-right tops recs args of_tops of_recs of_args = record { at_top = of_tops; at_rec = of_recs; at_arg = of_args }

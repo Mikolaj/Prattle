@@ -1,0 +1,8 @@
+-- The names of the program as numbers, in the form that the modules of the kit
+-- need.
+
+from Deep.Program use Name, back, named, place
+from Deep.Texts use Names
+
+abbrev pub names : Names Name
+names = record { place = place; named = named; back = back }

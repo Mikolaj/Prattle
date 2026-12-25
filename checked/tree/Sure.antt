@@ -1,0 +1,114 @@
+-- Functions that have a value at each argument. `sure c` is the type `c` of a
+-- function as a type of values, with `pure` for each arrow, so that a term of
+-- it is a plain AnTT function. The lemmas go from a theorem about a program
+-- to one with such a type: `sure-is` for a function that is good everywhere,
+-- `early-is` for one whose `ok` depends only on its first n arguments, `arg-is`
+-- for a lambda, and `partial-arg-is` for one that may have no value.
+mod Sure {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law program names As shape Rs i s) where
+
+from Deep.Bounded program names As shape Rs laws use fine, fits, fits-of
+from Deep.Core use Expr
+from Deep.EqLink program names As shape Rs laws use follows, made
+from Deep.Equation As use Args, call, if_
+from Deep.Family program names As shape Rs use Is, closed, opened
+from Deep.Machine use Env, delayed, look, steps
+from Deep.Outcome use gives, throws
+from Deep.Related use Law
+from Deep.Related program names As shape Rs use Right, Sees, rel, rel_fun
+from Deep.Rules use Rel
+from Deep.Rules program use Comp, of, with
+from Deep.Run names As shape use Env', Table, delayed'
+from Deep.Sound program names As shape Rs use value
+from Deep.Texts use Names
+from Deep.Types use El, Fn, Fun, Shape, Ty, later, pure, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Option use Option, some
+from std.Path use refl, subst, ◌∙◌, ◌≡◌
+
+abbrev pub sure : Fun → Ty
+sure (to a) = a
+sure (a ⇒ c) = pure a (sure c)
+
+-- a plain function, as a function to outcomes that always returns a value
+abbrev pub giving : (c : Fun) → El As (sure c) → Fn As c
+giving (to a) x = gives x
+giving (a ⇒ c) f = λ x. giving c (f x)
+
+-- the type of a function that takes n arguments and returns a plain function of
+-- the others
+abbrev pub early : ℕ → Fun → Fun
+early zero c = to (sure c)
+early (suc n) (to a) = to a
+early (suc n) (a ⇒ c) = a ⇒ early n c
+
+abbrev pub early_giving : (n : ℕ) (c : Fun) → El As (sure c) → Fn As (early n c)
+early_giving zero c f = gives f
+early_giving (suc n) (to a) x = gives x
+early_giving (suc n) (a ⇒ c) f = λ x. early_giving n c (f x)
+
+abbrev pub first_args : (n : ℕ) (c : Fun) → Args c → Args (early n c)
+first_args zero c xs = tt
+first_args (suc n) (to a) xs = tt
+first_args (suc n) (a ⇒ c) xs = (xs.0, first_args n c xs.1)
+
+left_of : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+left_of a b e = grind
+
+-- a function that is good everywhere is a plain function
+pub sure-is : (c : Fun) (f : El As (sure c)) (ok : Args c → Bool) (k : Comp) → ((xs : Args c) → ok xs ≡ true) → Is c (if_ c ok (giving c f)) k → (rel (sure c)).is f k
+sure-is (to a) f ok k all it = it f (rw (all tt) refl)
+sure-is (a ⇒ c) f ok k all it = record { on = λ x t of_x. sure-is c (f x) (λ xs. ok (x, xs)) (with k t) (λ xs. all (x, xs)) (it x t of_x) }
+
+early-in : (n : ℕ) (c : Fun) (f : El As (sure c)) (ok : Args (early n c) → Bool) (k : Comp)
+    → Is c (if_ c (λ xs. ok (first_args n c xs)) (giving c f)) k → Is (early n c) (if_ (early n c) ok (early_giving n c f)) k
+early-in zero c f ok k it = by (ok tt) refl
+  where
+    by : (b : Bool) → ok tt ≡ b → (g : El As (sure c)) → cond b (gives f) throws ≡ gives g → (rel (sure c)).is g k
+    by true e g is = subst (λ h. (rel (sure c)).is h k) (value is) (sure-is c f (λ xs. ok tt) k (λ xs. e) it)
+    by false e g is = absurd cc
+early-in (suc n) (to a) x ok k it = it
+early-in (suc n) (a ⇒ c) f ok k it = λ x t of_x. early-in n c (f x) (λ xs. ok (x, xs)) (with k t) (it x t of_x)
+
+-- a function whose `ok` depends only on its first n arguments, as a function of
+-- these that returns a plain function
+pub early-is : (n : ℕ) (c : Fun) (f : El As (sure c)) (ok : Args (early n c) → Bool) (k : Comp)
+    → (rel_fun c).is (if_ c (λ xs. ok (first_args n c xs)) (giving c f)) k → (rel_fun (early n c)).is (if_ (early n c) ok (early_giving n c f)) k
+early-is n c f ok k it = closed (early n c) _ k (early-in n c f ok k (opened c _ k it))
+
+plain-is : (c : Fun) (g : Fn As c) (f : El As (sure c)) (k : Comp) → ((xs : Args c) → fine c xs ≡ true → call c g xs ≡ call c (giving c f) xs)
+    → Is c g k → (rel (sure c)).is f k
+unfolding fine
+plain-is (to a) g f k same it = it f (same tt refl)
+plain-is (a ⇒ c) g f k same it = record { on = λ x t of_x.
+    plain-is c (g x) (f x) (with k t) (λ xs in_. same (x, xs) (rw (fits-of a x (of t) of_x, in_) refl)) (it x t of_x) }
+
+-- an expression, usually a lambda, that is passed where a plain function is
+-- needed: its run on unknown arguments returns what f returns. `ok` is a
+-- condition on its free variables.
+pub arg-is : (table : Table) → Right table → (env' : Env') (e : Expr Name) (c : Fun) (f : El As (sure c)) (ok : Bool)
+    → (ok ≡ true → (xs : Args c) → fine c xs ≡ true → call c (made table (delayed' env' e) c) xs ≡ call c (giving c f) xs)
+    → (env : Env Name) → Sees env' (look env) → (rel_fun (to (sure c))).is (cond ok (gives f) throws) (of (delayed env e))
+unfolding steps
+arg-is table right env' e c f true same env sees = λ g is. subst (λ h. (rel (sure c)).is h _) (value is)
+    (plain-is c _ f _ (same refl) (opened c _ _ (follows table right (delayed' env' e) _ c (0, env, (λ rest. refl), sees))))
+arg-is table right env' e c f false same env sees = λ g is. absurd cc
+
+-- two functions that agree on good arguments: what holds of the one holds of
+-- the other
+agree : (c : Fun) (g h : Fn As c) (k : Comp) → ((xs : Args c) → fine c xs ≡ true → call c g xs ≡ call c h xs) → Is c g k → Is c h k
+unfolding fine
+agree (to a) g h k same it = λ y gave. it y (same tt refl ∙ gave)
+agree (a ⇒ c) g h k same it = λ x t of_x.
+    agree c (g x) (h x) (with k t) (λ xs in_. same (x, xs) (rw (fits-of a x (of t) of_x, in_) refl)) (it x t of_x)
+
+-- the same as `arg-is` for an expression that may have no value at some
+-- argument, such as a method of `Num`: f returns an outcome, and where that is
+-- `throws`, nothing is claimed about the expression.
+pub partial-arg-is : (table : Table) → Right table → (env' : Env') (e : Expr Name) (c : Fun) (f : Fn As c)
+    → ((xs : Args c) → fine c xs ≡ true → call c (made table (delayed' env' e) c) xs ≡ call c f xs)
+    → (env : Env Name) → Sees env' (look env) → (rel_fun (to (later c))).is (gives f) (of (delayed env e))
+unfolding steps
+partial-arg-is table right env' e c f same env sees = λ g is. subst (λ h. (rel_fun c).is h _) (value is)
+    (closed c f _ (agree c _ f _ same (opened c _ _ (follows table right (delayed' env' e) _ c (0, env, (λ rest. refl), sees)))))

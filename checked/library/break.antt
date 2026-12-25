@@ -1,0 +1,12 @@
+-- by hand: List`break
+
+break p [] = ([], [])
+break p (x ∷ xs) = cond (p x) ([], x ∷ xs) (x ∷ (break p xs).0, (break p xs).1)
+
+break_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+break-solves G (p, ([], _)) calls good = break-is G p []
+break-solves G (p, (x ∷ xs, _)) calls good =
+    let call : G p xs ≡ gives (break p xs) = calls (p, (xs, tt)) omega grind in
+    break-is G p (x ∷ xs) ∙ rw call grind

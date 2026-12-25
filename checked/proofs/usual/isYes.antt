@@ -1,0 +1,5 @@
+-- by hand: isYes
+
+isYes s = eqString s (121 ∷ 101 ∷ 115 ∷ [])
+
+isYes-solves G (s, _) calls good = isYes-is G s ∙ grind

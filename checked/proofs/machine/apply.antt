@@ -1,0 +1,10 @@
+-- by hand: apply
+
+apply v t = Deep.Machine.apply v t
+
+unfolding Deep.Machine.apply
+apply-solves G (closure env e, (t, _)) calls good = apply-is G (closure env e) t
+apply-solves G (built k fields, (t, _)) calls good = apply-is G (built k fields) t
+apply-solves G (number n, (t, _)) calls good = apply-is G (number n) t
+apply-solves G (integer z, (t, _)) calls good = apply-is G (integer z) t
+apply-solves G (exact z, (t, _)) calls good = apply-is G (exact z) t

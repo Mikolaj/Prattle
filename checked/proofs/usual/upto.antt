@@ -1,0 +1,5 @@
+-- by hand: upto
+
+upto n = eftInt (pos 1) n
+
+upto-solves G (n, _) calls good = upto-is G n ∙ grind

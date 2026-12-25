@@ -1,0 +1,42 @@
+-- by hand: ride
+
+mod ride_go (top_ : ℤ) where
+  ride_go floor [] = floor
+  ride_go floor (up_ ∷ rest) =
+      cond (ltb_ℤ floor top_) (ride_go (floor +ℤ pos 1) rest) (ride_go floor rest)
+  ride_go floor (down_ ∷ rest) =
+      cond (ltb_ℤ (pos 0) floor) (ride_go (floor -ℤ pos 1) rest) (ride_go floor rest)
+  ride_go floor (stay ∷ rest) = ride_go floor rest
+
+  ride_go_size (floor, (buttons, _)) = length buttons
+
+  unfolding fine fits fits_with fits_int
+  ride_go-solves G (floor, ([], _)) calls good = ride_go-is G floor []
+  ride_go-solves G (floor, (up_ ∷ rest, _)) calls good =
+      let same_ : G floor rest ≡ gives (ride_go floor rest) =
+        calls (floor, (rest, tt)) omega grind in
+      ride_go-is G floor (up_ ∷ rest)
+      ∙ either (ltb_ℤ floor top_)
+          (λ below.
+            let higher : G (floor +ℤ pos 1) rest ≡ gives (ride_go (floor +ℤ pos 1) rest) =
+              calls (floor +ℤ pos 1, (rest, tt)) omega grind in
+            rw (wrap_int-same (floor +ℤ pos 1) grind, higher) refl)
+          λ _. rw same_ refl
+  ride_go-solves G (floor, (down_ ∷ rest, _)) calls good =
+      let same_ : G floor rest ≡ gives (ride_go floor rest) =
+        calls (floor, (rest, tt)) omega grind in
+      ride_go-is G floor (down_ ∷ rest)
+      ∙ either (ltb_ℤ (pos 0) floor)
+          (λ above.
+            let lower : G (floor -ℤ pos 1) rest ≡ gives (ride_go (floor -ℤ pos 1) rest) =
+              calls (floor -ℤ pos 1, (rest, tt)) omega grind in
+            rw (wrap_int-same (floor -ℤ pos 1) grind, lower) refl)
+          λ _. rw same_ refl
+  ride_go-solves G (floor, (stay ∷ rest, _)) calls good =
+      let same_ : G floor rest ≡ gives (ride_go floor rest) =
+        calls (floor, (rest, tt)) omega grind in
+      ride_go-is G floor (stay ∷ rest) ∙ rw same_ refl
+
+ride top buttons = ride_go top (pos 0) buttons
+
+ride-solves G (x1, (x2, _)) calls good = ride-is G x1 x2

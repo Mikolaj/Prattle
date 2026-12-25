@@ -1,0 +1,12 @@
+-- by hand: List`filter
+
+filter p [] = []
+filter p (x ∷ xs) = cond (p x) (x ∷ filter p xs) (filter p xs)
+
+filter_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+filter-solves G (p, ([], _)) calls good = filter-is G p []
+filter-solves G (p, (x ∷ xs, _)) calls good =
+    let call : G p xs ≡ gives (filter p xs) = calls (p, (xs, tt)) omega grind in
+    filter-is G p (x ∷ xs) ∙ rw call grind

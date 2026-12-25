@@ -1,0 +1,22 @@
+-- by hand: List`init
+
+mod init_init' where
+  init_init' x [] = []
+  init_init' x (y ∷ ys) = x ∷ init_init' y ys
+
+  init_init'_size (_, (ys, _)) = length ys
+
+  unfolding fine fits fits_with
+  init_init'-solves G (x, ([], _)) calls good = init_init'-is G x []
+  init_init'-solves G (x, (y ∷ ys, _)) calls good =
+      let call : G y ys ≡ gives (init_init' y ys) = calls (y, (ys, tt)) omega grind in
+      init_init'-is G x (y ∷ ys) ∙ rw call refl
+
+init _ [] = []
+init _ (x ∷ xs) = init_init' x xs
+
+init_ok (_, ([], _)) = false
+init_ok (_, (x ∷ xs, _)) = true
+
+init-solves G (stack, ([], _)) calls good = absurd grind
+init-solves G (stack, (x ∷ xs, _)) calls good = init-is G stack (x ∷ xs)

@@ -1,0 +1,13 @@
+-- by hand: Int64`to_the
+from Prim.Native.Nat use ◌^◌
+from native.Nat use pow-suc
+
+to_the m n = m ^ n
+
+to_the_size (_, (n, _)) = n
+
+unfolding to_the on
+to_the-solves G (m, (zero, _)) calls good = to_the-is G m zero ∙ grind
+to_the-solves G (m, (suc n, _)) calls good =
+    let call : G m n ≡ gives (m ^ n) = calls (m, (n, tt)) omega refl in
+    to_the-is G m (suc n) ∙ grind (call, pow-suc m n)

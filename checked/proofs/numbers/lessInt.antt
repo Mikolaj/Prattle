@@ -1,0 +1,6 @@
+-- by hand: lessInt
+
+lessInt x y = wrap_int (x -ℤ y)
+
+unfolding less
+lessInt-solves G (x, (y, _)) calls good = lessInt-is G x y

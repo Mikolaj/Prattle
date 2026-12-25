@@ -1,0 +1,32 @@
+-- What a clause with operations on bits needs in addition to `native.Bits`,
+-- which has the rest. There, for numerals as they occur in a clause: a mask
+-- is a remainder, `bit_and-two-pow-sub-one 5 x : bit_and x 31 ≡ x % 32`;
+-- parts that share no digit are a sum, `mul-two-pow-bit_or 8 a b : b < 256
+-- → bit_or (a * 256) b ≡ a * 256 + b`; and the bounds `bit_and-le_right`,
+-- `bit_or-lt-two-pow 8`, `bit_xor-lt-two-pow 8`.
+
+from Deep.Int64 use word_of, wrap_int
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌, ◌^◌, ◌≤◌
+from RattleIntegers.Integer use modulo, negsuc, pos, ℤ, ◌*ℤ◌
+from native.Bits use mul-two-pow-bit_or, two-pow-pos
+from native.Bool use eqb
+from std.Bool use false
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+-- a number that goes through `Int#` becomes its low 64 bits, so it stays the
+-- same below 2^64
+pub word_of-wrap : (n : ℕ) → word_of (wrap_int (pos n)) ≡ n % 18446744073709551616
+unfolding word_of wrap_int
+word_of-wrap n = grind
+
+pub word_of-same : (n : ℕ) → n < 18446744073709551616 → word_of (wrap_int (pos n)) ≡ n
+word_of-same n low = word_of-wrap n ∙ grind
+
+pub word_of-twice : (n : ℕ) → n < 9223372036854775808 → word_of (wrap_int (wrap_int (pos n))) ≡ n
+unfolding word_of wrap_int
+word_of-twice n low = grind
+
+-- the test that a quotient by a power of 2 leaves, where the shift distance is
+-- not known
+pub power-test : (i : ℕ) → eqb (2 ^ i) 0 ≡ false
+power-test i = grind (two-pow-pos i)

@@ -1,0 +1,10 @@
+-- by hand: prototype
+from Deep.EqSums use positive, widened
+
+prototype [] = ([], 2)
+prototype (check ∷ ds) = cond (eqb (total 0 (sums 0 ds)) check) (sums 0 ds, 0) ([], 2)
+
+unfolding fine fits fits_with wrap_int word_of
+prototype-solves G ([], _) calls good = prototype-is G [] ∙ refl
+prototype-solves G (check ∷ ds, _) calls good =
+    prototype-is G (check ∷ ds) ∙ rw (widened check grind, positive check) grind_qf

@@ -1,0 +1,8 @@
+-- by hand: initial
+
+mod initial_low where
+  initial_low x1 = cond (ltb x1 110) true false
+
+initial xs = takeWhile initial_low xs
+
+initial-solves G (xs, _) calls good = initial-is G xs

@@ -1,0 +1,17 @@
+-- by hand: sevens
+from Deep.Turns use short-by
+
+mod sevens_next where
+  sevens_next x1 = wrap_int (x1 +ℤ pos 7)
+
+-- the road ends from every starting place: from the second place on, what is
+-- left of it gets shorter
+road-ends : (from : ℤ) → short (ahead sevens_next) 101 from ≡ true
+unfolding ahead sevens_next wrap_int
+road-ends =
+    short-by (ahead sevens_next) (λ x. 99 - positive_part x) 100 (λ a b is. grind)
+      λ a b c is is2. grind
+
+sevens from = walk sevens_next from
+
+sevens-solves G (x1, _) calls good = sevens-is G x1 ∙ rw (road-ends x1) refl

@@ -1,0 +1,5 @@
+-- by hand: joined
+
+joined s t ns = (s ++ t, start ns)
+
+joined-solves G (s, (t, (ns, _))) calls good = joined-is G s t ns

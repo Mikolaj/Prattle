@@ -1,0 +1,28 @@
+-- by hand: sums
+
+sums before [] = []
+sums before (d ∷ ds) = (before + d) % 256 ∷ sums ((before + d) % 256) ds
+
+sums_size (x1, (x2, _)) = length x2
+
+-- a byte becomes a `Natural` by way of `Integer` and `Int`, and a number below
+-- 256 becomes a byte
+pub widened : (x : ℕ) → ltb x 256 ≡ true → wrap_int (pos x) ≡ pos x
+unfolding wrap_int
+widened x low = grind integers
+
+pub positive : (x : ℕ) → ltb_ℤ (pos x) (pos 0) ≡ false
+positive x = grind integers
+
+pub narrowed : (n : ℕ) → word_of (wrap_int (pos (n % 256))) % 256 ≡ n % 256
+unfolding wrap_int word_of
+narrowed n = grind integers
+
+below : (n : ℕ) → ltb (n % 256) 256 ≡ true
+below n = grind
+
+unfolding fine fits fits_with length
+sums-solves G (x1, ([], _)) calls good = sums-is G x1 [] ∙ refl
+sums-solves G (x1, (x ∷ xs, _)) calls good =
+    let call : G ((x1 + x) % 256) xs ≡ gives (sums ((x1 + x) % 256) xs) = calls ((x1 + x) % 256, (xs, tt)) omega grind in
+    sums-is G x1 (x ∷ xs) ∙ rw (widened x grind, positive x, narrowed (x1 + x), below (x1 + x), call) refl

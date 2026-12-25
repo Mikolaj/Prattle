@@ -1,0 +1,6 @@
+-- by hand: closedLess
+
+closedLess = 4
+
+unfolding less
+closedLess-solves G _ calls good = closedLess-is G

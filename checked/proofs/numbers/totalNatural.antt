@@ -1,0 +1,11 @@
+-- by hand: totalNatural
+
+totalNatural [] = 0
+totalNatural (x ∷ xs) = x + totalNatural xs
+
+total-natural : (xs : List ℕ) → total numNatural_dict xs ≡ gives (totalNatural xs)
+unfolding total totalNatural on
+total-natural [] = refl
+total-natural (x ∷ xs) = rw (total-natural xs) refl
+
+totalNatural-solves G (xs, _) calls good = totalNatural-is G xs ∙ total-natural xs

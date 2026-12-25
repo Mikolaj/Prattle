@@ -1,0 +1,667 @@
+-- Where a run of the copy gives a value, the trusted machine reaches that
+-- value.
+mod Sound {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) where
+
+from Deep.Core use
+    Alts, Defs, Expr, Op, add, alt, alt_lit, app, band, bind, bor, bxor, case, con, def, eq, fdiv, fmod, lam, letrec, lit, lit_int, lit_whole, lt,
+    monus, no_alt, no_def, op, other, power, quot, raise, rem, times, top, var
+from Deep.Machine use
+    Env, Found, Stack, State, Thunk, Value, append, apply, argument, beyond, broken, built, calculate, calculate_int, calculate_whole, choose, closure, compute, delayed,
+    enter, exact, find, give, here, integer, knot, look, number, operand, operate, ready, select, step, steps, truth, ◌at◌, ◌▹◌, ∅
+from Deep.Related program names As shape Rs use
+    FieldsR, Fits, Frames, Given, IsName, Law, Like, ListV', OutR, Right, Same, Sees, Settles, ShapeV, data', rel, rel_fun, settles-back, steps-add, tied
+from Deep.Rules use Rel
+from Deep.Rules program use Comp, FunR, MaybeV, PureR, of, with
+from Deep.Run names As shape use
+    Env', Free, Runner, Stack', State', Table, Thunk', Tops, Value', append', apply', argument', arrows, begin, broken', built', calculate', calculate_int', calculate_whole', choose', close', closure',
+    compute', delayed', enter', exact', fn, give', halt', integer', is_name, knot', known, known_all, look', meet, meet_any, named, number', operand', operate', read, ready', run, select', supply, take, take_all, take_any, typed,
+    unless, whether, ◌at'◌, ◌▹'◌, ∅'
+from Deep.Int64 use fits_int, wrap_int, wrap_int-fits
+from Deep.Texts use Names, name-right
+from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, move, move_any, move_fun, nat, pure, to, unit, whole, ◌⇒◌
+from Prim.Native.Nat use ◌<◌, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from Deep.Outcome use Outcome, gives, on, throws, unfinished
+from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, magnitude, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- outcomes
+
+pub value : {A : Type 0} {x y : A} → gives x ≡ gives y → x ≡ y
+value is = cc
+
+pub gave : {A B : Type 0} {o : Outcome A} {k : A → Outcome B} {y : B} → on o k ≡ gives y → (x : A) × (o ≡ gives x) × (k x ≡ gives y)
+unfolding on
+gave {o = gives x} is = (x, refl, is)
+gave {o = throws} is = absurd cc
+gave {o = unfinished} is = absurd cc
+
+unsome : {A : Type 0} {x y : A} → some x ≡ some y → x ≡ y
+unsome is = cc
+
+unnot : (b : Bool) → not b ≡ false → b ≡ true
+unnot true is = refl
+unnot false is = absurd cc
+
+-- ---- steps of the machine
+
+-- after n steps the computation has become another one, for which the claim is
+-- known
+go : {A : Type 0} (R : Rel program A) (n : ℕ) {c d : Comp} {x : A}
+    → ((rest : Stack Name) → steps program n (c rest) ≡ d rest) → R.is x d → R.is x c
+go R n {c} {d} {x} e it = R.back n x c (subst (λ k. R.is x k) (sym (fun_ext e)) it)
+
+fits-back : (u : Thunk') (n : ℕ) (c : Comp) → Fits u (λ rest. steps program n (c rest)) → Fits u c
+fits-back (delayed' env' e) n c (m, env, there, sees) = (n + m, env, (λ rest. steps-add n m (c rest) ∙ there rest), sees)
+fits-back (ready' v) n c it = settles-back (Like v) n c it
+fits-back broken' n c it = tt
+fits-back (known a x) n c it = (rel a).back n x c it
+fits-back (unless b u) n c it = λ fails. fits-back u n c (it fails)
+fits-back (whether b u v) n c it = (λ holds. fits-back u n c (it.0 holds), λ fails. fits-back v n c (it.1 fails))
+
+settled : {v : Value Name} {Good : Value Name → Type 0} → Good v → Settles (of (ready v)) Good
+unfolding steps
+settled {v} good = record { turns = 0; value = v; there = λ rest. refl; good = good }
+
+pub settles-map : {Good Better : Value Name → Type 0} {c : Comp} → ((v : Value Name) → Good v → Better v) → Settles c Good → Settles c Better
+settles-map better it = record { turns = it.turns; value = it.value; there = it.there; good = better it.value it.good }
+
+fits-cond : (b : Bool) {u w : Thunk'} {s t : Thunk Name} → Fits u (of s) → Fits w (of t) → Fits (cond b u w) (of (cond b s t))
+fits-cond true yes_ no_ = yes_
+fits-cond false yes_ no_ = no_
+
+fits-whether : (b : Bool) {u w : Thunk'} {s t : Thunk Name} → Fits u (of s) → Fits w (of t) → Fits (whether b u w) (of (cond b s t))
+fits-whether true yes_ no_ = (λ is. yes_, λ is. absurd cc)
+fits-whether false yes_ no_ = (λ is. absurd cc, λ is. no_)
+
+-- ---- environments, alternatives, operations
+
+fits-found : (f : Found) (env' : Env') (env : Env Name) (defs : Defs Name)
+    → Sees env' (look env)
+    → ((j : ℕ) → Fits (look' env' j) (of (look env j)))
+    → Fits (elim f [ here e ↦ delayed' (knot' env' defs) e | beyond j ↦ look' env' j ])
+        (of (elim f [ here e ↦ delayed (knot env defs) e | beyond j ↦ look env j ]))
+unfolding steps
+fits-found (here e) env' env defs sees outer = (0, knot env defs, (λ rest. refl), (env, refl, sees))
+fits-found (beyond j) env' env defs sees outer = outer j
+
+look-fits : (env' : Env') (ρ : ℕ → Thunk Name) (i : ℕ) → Sees env' ρ → Fits (look' env' i) (of (ρ i))
+unfolding look look'
+look-fits ∅' ρ i sees = tt
+look-fits (env' ▹' u) ρ zero sees = sees.0
+look-fits (env' ▹' u) ρ (suc i) sees = look-fits env' (λ j. ρ (suc j)) i sees.1
+look-fits (knot' env' defs) ρ i (env, is, sees) =
+    subst (λ σ. Fits (look' (knot' env' defs) i) (of (σ i))) (sym is)
+      (fits-found (find defs i) env' env defs sees (λ j. look-fits env' (look env) j sees))
+
+waits : (env' : Env') (env : Env Name) (e : Expr Name) → Sees env' (look env) → Fits (delayed' env' e) (of (delayed env e))
+unfolding steps
+waits env' env e sees = (0, env, (λ rest. refl), sees)
+
+close-fits : (env' : Env') (env : Env Name) (e : Expr Name) → Sees env' (look env) → Fits (close' env' e) (of (delayed env e))
+unfolding close' steps step enter
+close-fits env' env (var i) sees = fits-back (look' env' i) 1 (of (delayed env (var i))) (look-fits env' (look env) i sees)
+close-fits env' env e sees = (0, env, (λ rest. refl), sees)
+
+sees-more : (env' : Env') (u : Thunk') (env : Env Name) (t : Thunk Name) → Sees env' (look env) → Fits u (of t) → Sees (env' ▹' u) (look (env ▹ t))
+unfolding look
+sees-more env' u env t sees fits = (fits, sees)
+
+sees-fields : (env' fields' : Env') (env fields : Env Name)
+    → Sees env' (look env) → Same fields' fields → Sees (append' env' fields') (look (append env fields))
+unfolding append append' look
+sees-fields env' ∅' env fields sees is = rw is sees
+sees-fields env' (fields' ▹' u) env fields sees (rest, t, is, same, fits) = rw is (fits, sees-fields env' fields' env rest sees same)
+sees-fields env' (knot' fields' defs) env fields sees (rest, is, same) = rw is (sees-fields env' fields' env rest sees same)
+
+choose-fits : (v' : Value') (v : Value Name) (env' : Env') (env : Env Name) (alts : Alts Name)
+    → Like v' v → Sees env' (look env) → Fits (choose' env' v' alts) (of (choose env v alts))
+unfolding choose choose'
+choose-fits v' v env' env no_alt like sees = tt
+choose-fits v' v env' env (other e alts) like sees = waits env' env e sees
+choose-fits (built' k fields') v env' env (alt j e alts) (fields, is, same) sees = rw is (fits-cond (eqb k j)
+    (waits _ _ e (sees-fields env' fields' env fields sees same))
+    (choose-fits (built' k fields') (built k fields) env' env alts (fields, refl, same) sees))
+choose-fits (closure' _ _) v env' env (alt j e alts) like sees = tt
+choose-fits (number' _) v env' env (alt j e alts) like sees = tt
+choose-fits (integer' _) v env' env (alt j e alts) like sees = tt
+choose-fits (exact' _) v env' env (alt j e alts) like sees = tt
+choose-fits (number' n) v env' env (alt_lit m e alts) is sees = rw is (fits-whether (eqb n m) {u = delayed' env' e}
+    (waits env' env e sees) (choose-fits (number' n) (number n) env' env alts refl sees))
+choose-fits (integer' z) v env' env (alt_lit m e alts) (is, low) sees = rw is (fits-whether (eqb_ℤ z (pos m)) {u = delayed' env' e}
+    (waits env' env e sees) (choose-fits (integer' z) (integer z) env' env alts (refl, low) sees))
+choose-fits (closure' _ _) v env' env (alt_lit m e alts) like sees = tt
+choose-fits (built' _ _) v env' env (alt_lit m e alts) like sees = tt
+choose-fits (exact' _) v env' env (alt_lit m e alts) like sees = tt
+
+calculate-fits : (o : Op) (m n : ℕ) → Fits (calculate' o m n) (of (calculate o m n))
+unfolding calculate calculate'
+calculate-fits add m n = settled refl
+calculate-fits monus m n = λ fails. rw fails (settled refl)
+calculate-fits times m n = settled refl
+calculate-fits quot m n = λ fails. rw fails (settled refl)
+calculate-fits rem m n = λ fails. rw fails (settled refl)
+calculate-fits fdiv m n = tt
+calculate-fits fmod m n = tt
+calculate-fits band m n = settled refl
+calculate-fits bor m n = settled refl
+calculate-fits bxor m n = settled refl
+calculate-fits power m n = settled refl
+calculate-fits eq m n = settled refl
+calculate-fits lt m n = settled refl
+
+calculate_int-fits : (o : Op) (x y : ℤ) → Fits (calculate_int' o x y) (of (calculate_int o x y))
+unfolding calculate_int calculate_int'
+calculate_int-fits add x y = settled (refl, wrap_int-fits (x +ℤ y))
+calculate_int-fits monus x y = settled (refl, wrap_int-fits (x -ℤ y))
+calculate_int-fits times x y = settled (refl, wrap_int-fits (x *ℤ y))
+calculate_int-fits quot x y = tt
+calculate_int-fits rem x y = tt
+calculate_int-fits fdiv x y = tt
+calculate_int-fits fmod x y = tt
+calculate_int-fits eq x y = settled refl
+calculate_int-fits lt x y = settled refl
+calculate_int-fits band x y = tt
+calculate_int-fits bor x y = tt
+calculate_int-fits bxor x y = tt
+calculate_int-fits power x y = tt
+
+calculate_whole-fits : (o : Op) (x y : ℤ) → Fits (calculate_whole' o x y) (of (calculate_whole o x y))
+unfolding calculate_whole calculate_whole'
+calculate_whole-fits add x y = settled refl
+calculate_whole-fits monus x y = settled refl
+calculate_whole-fits times x y = settled refl
+calculate_whole-fits quot x y = λ fails. rw fails (settled refl)
+calculate_whole-fits rem x y = λ fails. rw fails (settled refl)
+calculate_whole-fits fdiv x y = λ fails. rw fails (settled refl)
+calculate_whole-fits fmod x y = λ fails. rw fails (settled refl)
+calculate_whole-fits eq x y = settled refl
+calculate_whole-fits lt x y = settled refl
+calculate_whole-fits band x y = tt
+calculate_whole-fits bor x y = tt
+calculate_whole-fits bxor x y = tt
+calculate_whole-fits power x y = tt
+
+compute-fits : (o : Op) (w' v' : Value') (w v : Value Name) → Like w' w → Like v' v → Fits (compute' o w' v') (of (compute o w v))
+unfolding compute compute'
+compute-fits o (number' m) (number' n) w v w_is v_is = rw (w_is, v_is) (calculate-fits o m n)
+compute-fits o (number' m) (built' _ _) w v w_is v_is = tt
+compute-fits o (number' m) (closure' _ _) w v w_is v_is = tt
+compute-fits add (number' m) (integer' z) w v w_is v_is = rw (w_is, v_is.0) (settled refl)
+compute-fits _ (number' m) (integer' _) w v w_is v_is = tt
+compute-fits o (integer' x) (integer' y) w v w_is v_is = rw (w_is.0, v_is.0) (calculate_int-fits o x y)
+compute-fits add (integer' x) (number' n) w v w_is v_is = rw (w_is.0, v_is) (settled (refl, wrap_int-fits (pos n)))
+compute-fits _ (integer' x) (number' _) w v w_is v_is = tt
+compute-fits o (integer' x) (built' _ _) w v w_is v_is = tt
+compute-fits o (integer' x) (closure' _ _) w v w_is v_is = tt
+compute-fits add (number' m) (exact' z) w v w_is v_is = λ fails. rw (w_is, v_is, fails) (settled refl)
+compute-fits add (integer' x) (exact' z) w v w_is v_is = rw (w_is.0, v_is) (settled (refl, wrap_int-fits z))
+compute-fits add (exact' x) (number' n) w v w_is v_is = rw (w_is, v_is) (settled refl)
+compute-fits add (exact' x) (integer' z) w v w_is v_is = rw (w_is, v_is.0) (settled refl)
+compute-fits o (exact' x) (exact' y) w v w_is v_is = rw (w_is, v_is) (calculate_whole-fits o x y)
+compute-fits _ (number' _) (exact' _) w v w_is v_is = tt
+compute-fits _ (integer' _) (exact' _) w v w_is v_is = tt
+compute-fits _ (exact' _) (number' _) w v w_is v_is = tt
+compute-fits _ (exact' _) (integer' _) w v w_is v_is = tt
+compute-fits _ (exact' _) (built' _ _) w v w_is v_is = tt
+compute-fits _ (exact' _) (closure' _ _) w v w_is v_is = tt
+compute-fits o (built' _ _) v' w v w_is v_is = tt
+compute-fits o (closure' _ _) v' w v w_is v_is = tt
+
+apply-fits : (v' : Value') (v : Value Name) (u : Thunk') (t : Thunk Name) → Like v' v → Fits u (of t) → Fits (apply' v' u) (of (apply v t))
+unfolding apply apply'
+apply-fits (closure' env' e) v u t (env, is, sees) fits = rw is (waits (env' ▹' u) (env ▹ t) e (sees-more env' u env t sees fits))
+apply-fits (built' k fields') v u t (fields, is, same) fits = rw is (settled (_, refl, (_, _, refl, same, fits)))
+apply-fits (number' n) v u t is fits = tt
+apply-fits (integer' z) v u t is fits = tt
+apply-fits (exact' z) v u t is fits = tt
+
+-- ---- a term moved between equal codes
+
+mod _ where
+  move_any-right : (i j : ℕ) (P : ℕ → Type 0) (Q : (k : ℕ) → P k → Type 0) (x : P i) (y : P j)
+      → move_any i j P x ≡ gives y → Q i x → Q j y
+  unfolding move_any
+  move_any-right zero zero P Q x y is it = subst (Q zero) (value is) it
+  move_any-right (suc i) (suc j) P Q x y is it = move_any-right i j (λ k. P (suc k)) (λ k. Q (suc k)) x y is it
+  move_any-right zero (suc j) P Q x y is it = absurd cc
+  move_any-right (suc i) zero P Q x y is it = absurd cc
+
+  -- whatever holds of the term at one code holds of the moved term at the other
+  mutual
+    unfolding move move_fun
+    move-right : (a b : Ty) (P : Ty → Type 0) (Q : (t : Ty) → P t → Type 0) (x : P a) (y : P b)
+        → move a b P x ≡ gives y → Q a x → Q b y
+    move-right nat nat P Q x y is it = subst (Q nat) (value is) it
+    move-right byte byte P Q x y is it = subst (Q byte) (value is) it
+    move-right char char P Q x y is it = subst (Q char) (value is) it
+    move-right word16 word16 P Q x y is it = subst (Q word16) (value is) it
+    move-right word32 word32 P Q x y is it = subst (Q word32) (value is) it
+    move-right word64 word64 P Q x y is it = subst (Q word64) (value is) it
+    move-right bool bool P Q x y is it = subst (Q bool) (value is) it
+    move-right int int P Q x y is it = subst (Q int) (value is) it
+    move-right whole whole P Q x y is it = subst (Q whole) (value is) it
+    move-right unit unit P Q x y is it = subst (Q unit) (value is) it
+    move-right (list a) (list b) P Q x y is it = move-right a b (λ c. P (list c)) (λ c. Q (list c)) x y is it
+    move-right (maybe a) (maybe b) P Q x y is it = move-right a b (λ c. P (maybe c)) (λ c. Q (maybe c)) x y is it
+    move-right (box a) (box b) P Q x y is it = move-right a b (λ c. P (box c)) (λ c. Q (box c)) x y is it
+    move-right (both a c) (both b d) P Q x y is it =
+        let first = gave is in
+        move-right c d (λ e. P (both b e)) (λ e. Q (both b e)) first.0 y first.2
+          (move-right a b (λ e. P (both e c)) (λ e. Q (both e c)) x first.0 first.1 it)
+    move-right (later c) (later d) P Q x y is it = move_fun-right c d (λ e. P (later e)) (λ e. Q (later e)) x y is it
+    move-right (pure a c) (pure b d) P Q x y is it =
+        let first = gave is in
+        move-right c d (λ e. P (pure b e)) (λ e. Q (pure b e)) first.0 y first.2
+          (move-right a b (λ e. P (pure e c)) (λ e. Q (pure e c)) x first.0 first.1 it)
+    move-right (any i) (any j) P Q x y is it = move_any-right i j (λ k. P (any k)) (λ k. Q (any k)) x y is it
+    move-right _ _ P Q x y is it = absurd cc
+
+    move_fun-right : (a b : Fun) (P : Fun → Type 0) (Q : (t : Fun) → P t → Type 0) (x : P a) (y : P b)
+        → move_fun a b P x ≡ gives y → Q a x → Q b y
+    move_fun-right (to a) (to b) P Q x y is it = move-right a b (λ c. P (to c)) (λ c. Q (to c)) x y is it
+    move_fun-right (a ⇒ c) (b ⇒ d) P Q x y is it =
+        let first = gave is in
+        move_fun-right c d (λ e. P (b ⇒ e)) (λ e. Q (b ⇒ e)) first.0 y first.2
+          (move-right a b (λ e. P (e ⇒ c)) (λ e. Q (e ⇒ c)) x first.0 first.1 it)
+    move_fun-right _ _ P Q x y is it = absurd cc
+
+-- ---- functions
+
+pub arrow-out : (a : Ty) (c : Fun) {f : El As a → Fn As c} {k : Comp} (x : El As a) (t : Thunk Name)
+    → (rel_fun (a ⇒ c)).is f k → (rel a).is x (of t) → (rel_fun c).is (f x) (with k t)
+arrow-out a (to b) x t it of_x = λ y is. it.on x t of_x y is
+arrow-out a (b ⇒ c) x t it of_x = it.on x t of_x
+
+pub arrow-in : (a : Ty) (c : Fun) {f : El As a → Fn As c} {k : Comp}
+    → ((x : El As a) (t : Thunk Name) → (rel a).is x (of t) → (rel_fun c).is (f x) (with k t)) → (rel_fun (a ⇒ c)).is f k
+arrow-in a (to b) it = record { on = λ x t of_x y is. it x t of_x y is }
+arrow-in a (b ⇒ c) it = record { on = it }
+
+-- ---- the parts of `run`, for a correct runner
+
+abbrev pub Holds : Runner → Type 0
+Holds r = (u : Thunk') (rest' : Stack') (a : Ty) (y : El As a) → r (u at' rest') a ≡ gives y
+    → (c : Comp) (K : Stack Name → Stack Name) → Fits u c → Frames rest' K → (rel a).is y (λ rest. c (K rest))
+
+-- a state of the copy stands for a computation
+abbrev pub Stands : State' → Comp → Type 0
+Stands (u at' rest') d = (c : Comp) × (K : Stack Name → Stack Name) × (d ≡ (λ rest. c (K rest))) × Fits u c × Frames rest' K
+
+stands-right : (r : Runner) → Holds r → (s : State') (a : Ty) (y : El As a) → r s a ≡ gives y → (d : Comp) → Stands s d → (rel a).is y d
+stands-right r holds (u at' rest') a y is d (c, K, d_is, fits, frames) =
+    subst (λ k. (rel a).is y k) (sym d_is) (holds u rest' a y is c K fits frames)
+
+pub fn-right : (r : Runner) → Holds r → (c : Fun) (k : Stack' → State') (d : Comp)
+    → ((rest' : Stack') (K : Stack Name → Stack Name) → Frames rest' K → Stands (k rest') (λ rest. d (K rest)))
+    → (rel_fun c).is (fn r k c) d
+unfolding fn
+fn-right r holds (to a) k d stands = λ y is. stands-right r holds (k halt') a y is d (stands halt' (λ rest. rest) (λ rest. refl))
+fn-right r holds (a ⇒ c) k d stands = arrow-in a c λ x t of_x.
+    fn-right r holds c (λ rest'. k (argument' (known a x) rest')) (with d t)
+      (λ rest' K frames. stands (argument' (known a x) rest') (λ rest. argument t (K rest)) (t, K, (λ rest. refl), of_x, frames))
+
+read-right : (r : Runner) → Holds r → (u : Thunk') (a : Ty) (x : El As a) → read r u a ≡ gives x → (c : Comp) → Fits u c → (rel a).is x c
+unfolding read
+read-right r holds (known byte x) nat y is c fits = subst (λ z. (rel nat).is z c) (value is) (settles-map (λ v h. h.0) fits)
+read-right r holds (known a x) b y is c fits = move-right a b (El As) (λ t z. (rel t).is z c) x y is fits
+read-right r holds u (later d) f is c fits =
+    subst (λ g. (rel_fun d).is g c) (value is) (fn-right r holds d (λ rest'. u at' rest') c (λ rest' K frames. (c, K, refl, fits, frames)))
+read-right r holds u a x is c fits = holds u halt' a x is c (λ rest. rest) fits (λ rest. refl)
+
+take_all-right : (r : Runner) → Holds r → (env' : Env') (ts : List Ty) (xs : Fields As ts) → take_all r env' ts ≡ gives xs
+    → (env : Env Name) → Same env' env → FieldsR ts xs env
+unfolding take_all
+take_all-right r holds ∅' [] xs is env same = same
+take_all-right r holds (env' ▹' u) (a ∷ ts) xs is env (rest, t, env_is, same, fits) =
+    let first = gave is in
+    let second = gave first.2 in
+    rw (← value second.2) (rest, t, env_is, take_all-right r holds env' ts first.0 first.1 rest same,
+      read-right r holds u a second.0 second.1 (of t) fits)
+take_all-right r holds _ _ xs is env same = absurd cc
+
+known_all-same : (ts : List Ty) (xs : Fields As ts) (env : Env Name) → FieldsR ts xs env → Same (known_all ts xs) env
+unfolding known_all
+known_all-same [] xs env is = is
+known_all-same (a ∷ ts) xs env (rest, t, env_is, those, this) = (rest, t, env_is, known_all-same ts xs.1 rest those, this)
+
+-- a value that a `case` only binds
+bound-right : (r : Runner) → Holds r → (env' : Env') (e : Expr Name) (alts : Alts Name) (rest' : Stack') (u : Thunk') (t : Ty) (y : El As t)
+    → r (delayed' (env' ▹' u) e at' rest') t ≡ gives y
+    → (c : Comp) (K : Stack Name → Stack Name) → Settles c (λ v. Fits u (of (ready v))) → Frames (select' env' (other e alts) rest') K
+    → (rel t).is y (λ rest. c (K rest))
+unfolding steps step give choose look
+bound-right r holds env' e alts rest' u t y is c K it (env, L, K_is, sees, frames) =
+    (rel t).back (it.turns + 1) y (λ rest. c (K rest)) (subst (λ k. (rel t).is y k) (fun_ext λ rest. sym (there rest))
+      (holds (delayed' (env' ▹' u) e) rest' t y is (of (delayed (env ▹ ready it.value) e)) L (waits (env' ▹' u) (env ▹ ready it.value) e (it.good, sees)) frames))
+  where
+    there : (rest : Stack Name) → steps program (it.turns + 1) (c (K rest)) ≡ (delayed (env ▹ ready it.value) e at L rest)
+    there rest = steps-add it.turns 1 (c (K rest)) ∙ ap (steps program 1) (it.there (K rest)) ∙ ap (λ s. steps program 1 (ready it.value at s)) (K_is rest)
+
+mod _ (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law i s) where
+ take_any-right : (r : Runner) → Holds r → (k : ℕ) (env' : Env') (i : ℕ) (o : Option (Shape As (As i))) → shape i ≡ o
+    → (y : As i) → take_any r k env' i o ≡ gives y → (v : Value Name) → Like (built' k env') v → (Rs i).is y (of (ready v))
+ unfolding take_any
+ take_any-right r holds k env' i none e y is v like = absurd cc
+ take_any-right r holds k env' i (some s) e y is v (env, v_is, same) =
+    let first = gave is in
+    (laws i s e).into y _ (settled (k, first.0, made (s.make k first.0) first.2, env, v_is,
+      take_all-right r holds env' (s.fields k) first.0 first.1 env same))
+  where
+    made : (o : Option (As i)) → elim o [ none ↦ unfinished | some x ↦ gives x ] ≡ gives y → o ≡ some y
+    made none is2 = absurd cc
+    made (some x) is2 = ap some (value is2)
+
+ meet_any-right : (r : Runner) → Holds r → (i : ℕ) (x : As i) (rest' : Stack') (t : Ty) (y : El As t) (o : Option (Shape As (As i))) → shape i ≡ o
+    → meet_any r i x rest' t o ≡ gives y
+    → (c : Comp) (K : Stack Name → Stack Name) → (Rs i).is x c → Frames rest' K → (rel t).is y (λ rest. c (K rest))
+ unfolding meet_any
+ meet_any-right r holds i x rest' t y none e is c K of_x frames = absurd cc
+ meet_any-right r holds i x (select' env' (other b alts) rest') t y (some s) e is c K of_x frames =
+    bound-right r holds env' b alts rest' (known (any i) x) t y is c K (settles-map (λ v good. (laws i s e).into x _ (settled good)) ((laws i s e).out x c of_x)) frames
+ meet_any-right r holds i x rest' t y (some s) e is c K of_x frames =
+    let law = laws i s e in
+    let it = law.out x c of_x in
+    let g = it.good in
+    holds (ready' (built' g.0 (known_all (s.fields g.0) g.1))) rest' t y (sym (law.undo g.0 g.1 x g.2 _) ∙ is) c K
+      (record { turns = it.turns; value = it.value; there = it.there; good = (g.3, g.4, known_all-same (s.fields g.0) g.1 g.3 g.5) }) frames
+
+ take-right : (r : Runner) → Holds r → (v' : Value') (a : Ty) (y : El As a) → take r v' a ≡ gives y
+     → (v : Value Name) → Like v' v → (rel a).is y (of (ready v))
+ unfolding take truth
+ take-right r holds (number' m) nat y is v like = settled (like ∙ ap number (value is))
+ take-right r holds (integer' z) int y is v like = settled (like.0 ∙ ap integer (value is), subst (λ w. fits_int w ≡ true) (value is) like.1)
+ take-right r holds (number' m) byte y is v like = by (ltb m 256) refl is
+   where
+     by : (b : Bool) → ltb m 256 ≡ b → cond b (gives m) unfinished ≡ gives y → (rel byte).is y (of (ready v))
+     by true low gave_it = settled (like ∙ ap number (value gave_it), subst (λ z. z < 256) (value gave_it) grind)
+     by false high gave_it = absurd cc
+ take-right r holds (number' m) char y is v like = by (ltb m 1114112) refl is
+   where
+     by : (b : Bool) → ltb m 1114112 ≡ b → cond b (gives m) unfinished ≡ gives y → (rel char).is y (of (ready v))
+     by true low gave_it = settled (like ∙ ap number (value gave_it), subst (λ z. z < 1114112) (value gave_it) grind)
+     by false high gave_it = absurd cc
+ take-right r holds (number' m) word16 y is v like = by (ltb m 65536) refl is
+   where
+     by : (b : Bool) → ltb m 65536 ≡ b → cond b (gives m) unfinished ≡ gives y → (rel word16).is y (of (ready v))
+     by true low gave_it = settled (like ∙ ap number (value gave_it), subst (λ z. z < 65536) (value gave_it) grind)
+     by false high gave_it = absurd cc
+ take-right r holds (number' m) word32 y is v like = by (ltb m 4294967296) refl is
+   where
+     by : (b : Bool) → ltb m 4294967296 ≡ b → cond b (gives m) unfinished ≡ gives y → (rel word32).is y (of (ready v))
+     by true low gave_it = settled (like ∙ ap number (value gave_it), subst (λ z. z < 4294967296) (value gave_it) grind)
+     by false high gave_it = absurd cc
+ take-right r holds (number' m) word64 y is v like = by (ltb m 18446744073709551616) refl is
+   where
+     by : (b : Bool) → ltb m 18446744073709551616 ≡ b → cond b (gives m) unfinished ≡ gives y → (rel word64).is y (of (ready v))
+     by true low gave_it = settled (like ∙ ap number (value gave_it), subst (λ z. z < 18446744073709551616) (value gave_it) grind)
+     by false high gave_it = absurd cc
+ take-right r holds (exact' z) whole y is v like = settled (like ∙ ap exact (value is))
+ take-right r holds (built' zero ∅') unit y is v (fields, v_is, none_) = settled (rw (v_is, none_) refl)
+ take-right r holds (built' zero ∅') bool y is v (fields, v_is, none_) = rw (← value is) (settled (rw (v_is, none_) refl))
+ take-right r holds (built' (suc zero) ∅') bool y is v (fields, v_is, none_) = rw (← value is) (settled (rw (v_is, none_) refl))
+ take-right r holds (built' zero ∅') (list a) y is v (fields, v_is, none_) = rw (← value is) (settled (rw (v_is, none_) refl))
+ take-right r holds (built' (suc zero) (∅' ▹' x ▹' xs)) (list a) y is v (fields, v_is, (_, ts, f1, (_, t, f2, none_, of_t), of_ts)) =
+     let first = gave is in
+     let second = gave first.2 in
+     rw (← value second.2) (settled (t, ts, rw (v_is, f1, f2, none_) refl,
+       read-right r holds x a first.0 first.1 (of t) of_t,
+       read-right r holds xs (list a) second.0 second.1 (of ts) of_ts))
+ take-right r holds (built' zero ∅') (maybe a) y is v (fields, v_is, none_) = rw (← value is) (settled (rw (v_is, none_) refl))
+ take-right r holds (built' (suc zero) (∅' ▹' x)) (maybe a) y is v (fields, v_is, (_, t, f1, none_, of_t)) =
+     let first = gave is in
+     rw (← value first.2) (settled (t, rw (v_is, f1, none_) refl, read-right r holds x a first.0 first.1 (of t) of_t))
+ take-right r holds (built' zero (∅' ▹' x)) (box a) y is v (fields, v_is, (_, t, f1, none_, of_t)) =
+     settled (t, rw (v_is, f1, none_) refl, read-right r holds x a y is (of t) of_t)
+ take-right r holds (built' zero (∅' ▹' x ▹' z)) (both a b) y is v (fields, v_is, (_, t, f1, (_, s, f2, none_, of_s), of_t)) =
+     let first = gave is in
+     let second = gave first.2 in
+     rw (← value second.2) (settled (s, t, rw (v_is, f1, f2, none_) refl,
+       read-right r holds x a first.0 first.1 (of s) of_s,
+       read-right r holds z b second.0 second.1 (of t) of_t))
+ take-right r holds (built' k env') (any i) y is v like = take_any-right r holds k env' i (shape i) refl y is v like
+ take-right r holds _ _ y is v like = absurd cc
+
+ meet-right : (r : Runner) → Holds r → (a : Ty) (x : El As a) (rest' : Stack') (t : Ty) (y : El As t) → meet r a x rest' t ≡ gives y
+     → (c : Comp) (K : Stack Name → Stack Name) → (rel a).is x c → Frames rest' K → (rel t).is y (λ rest. c (K rest))
+ unfolding meet steps truth
+ meet-right r holds (later (to byte)) o halt' t y is c K of_x frames =
+     let first = gave is in
+     holds (known byte first.0) halt' t y first.2 c K (of_x first.0 first.1) frames
+ meet-right r holds (later (to a)) o halt' t y is c K of_x frames =
+     let first = gave is in
+     go (rel t) 0 (λ rest. ap c (frames rest))
+       (move-right a t (λ b. Outcome (El As b)) (λ b z. (v : El As b) → z ≡ gives v → (rel b).is v c) o first.0 first.1 of_x y first.2)
+ meet-right r holds (later (to a)) o rest' t y is c K of_x frames =
+     let first = gave is in
+     holds (known a first.0) rest' t y first.2 c K (of_x first.0 first.1) frames
+ meet-right r holds (later (a ⇒ d)) f (argument' u rest') t y is c K of_x (s, J, K_is, fits, frames) =
+     let first = gave is in
+     go (rel t) 0 (λ rest. ap c (K_is rest)) (holds (known (later d) (f first.0)) rest' t y first.2 (with c s) J
+       (arrow-out a d first.0 s of_x (read-right r holds u a first.0 first.1 (of s) fits)) frames)
+ meet-right r holds (later (a ⇒ d)) f _ t y is c K of_x frames = absurd cc
+ meet-right r holds (pure a b) f (argument' u rest') t y is c K of_x (s, J, K_is, fits, frames) =
+     let first = gave is in
+     go (rel t) 0 (λ rest. ap c (K_is rest)) (holds (known b (f first.0)) rest' t y first.2 (with c s) J
+       (of_x.on first.0 s (read-right r holds u a first.0 first.1 (of s) fits)) frames)
+ meet-right r holds byte m halt' nat y is c K of_x frames =
+     go (rel nat) 0 (λ rest. ap c (frames rest)) (subst (λ z. (rel nat).is z c) (value is) (settles-map (λ v h. h.0) of_x))
+ meet-right r holds a x halt' t y is c K of_x frames =
+     go (rel t) 0 (λ rest. ap c (frames rest)) (move-right a t (El As) (λ b z. (rel b).is z c) x y is of_x)
+ meet-right r holds (pure a b) f _ t y is c K of_x frames = absurd cc
+ meet-right r holds bool x (select' env' (other e alts) rest') t y is c K of_x frames =
+     bound-right r holds env' e alts rest' (known bool x) t y is c K (settles-map (λ v good. settled good) of_x) frames
+ meet-right r holds (list a) x (select' env' (other e alts) rest') t y is c K of_x frames =
+     bound-right r holds env' e alts rest' (known (list a) x) t y is c K (settles-map (λ v good. settled good) of_x) frames
+ meet-right r holds (maybe a) x (select' env' (other e alts) rest') t y is c K of_x frames =
+     bound-right r holds env' e alts rest' (known (maybe a) x) t y is c K (settles-map (λ v good. settled good) of_x) frames
+ meet-right r holds (both a b) x (select' env' (other e alts) rest') t y is c K of_x frames =
+     bound-right r holds env' e alts rest' (known (both a b) x) t y is c K (settles-map (λ v good. settled good) of_x) frames
+ meet-right r holds nat m rest' t y is c K of_x frames = holds (ready' (number' m)) rest' t y is c K of_x frames
+ meet-right r holds int z rest' t y is c K of_x frames = holds (ready' (integer' z)) rest' t y is c K of_x frames
+ meet-right r holds byte m rest' t y is c K of_x frames = holds (ready' (number' m)) rest' t y is c K (settles-map (λ v h. h.0) of_x) frames
+ meet-right r holds char m rest' t y is c K of_x frames = holds (ready' (number' m)) rest' t y is c K (settles-map (λ v h. h.0) of_x) frames
+ meet-right r holds word16 m rest' t y is c K of_x frames = holds (ready' (number' m)) rest' t y is c K (settles-map (λ v h. h.0) of_x) frames
+ meet-right r holds word32 m rest' t y is c K of_x frames = holds (ready' (number' m)) rest' t y is c K (settles-map (λ v h. h.0) of_x) frames
+ meet-right r holds word64 m rest' t y is c K of_x frames = holds (ready' (number' m)) rest' t y is c K (settles-map (λ v h. h.0) of_x) frames
+ meet-right r holds whole z rest' t y is c K of_x frames = holds (ready' (exact' z)) rest' t y is c K of_x frames
+ meet-right r holds unit _ rest' t y is c K of_x frames =
+     holds (ready' (built' 0 ∅')) rest' t y is c K (settles-map (λ v v_is. (_, v_is, refl)) of_x) frames
+ meet-right r holds bool true rest' t y is c K of_x frames =
+     holds (ready' (built' 1 ∅')) rest' t y is c K (settles-map (λ v v_is. (_, v_is, refl)) of_x) frames
+ meet-right r holds bool false rest' t y is c K of_x frames =
+     holds (ready' (built' 0 ∅')) rest' t y is c K (settles-map (λ v v_is. (_, v_is, refl)) of_x) frames
+ meet-right r holds (list a) [] rest' t y is c K of_x frames =
+     holds (ready' (built' 0 ∅')) rest' t y is c K (settles-map (λ v v_is. (_, v_is, refl)) of_x) frames
+ meet-right r holds (list a) (x ∷ xs) rest' t y is c K of_x frames =
+     holds (ready' (built' 1 (∅' ▹' known a x ▹' known (list a) xs))) rest' t y is c K
+       (settles-map (λ v h. (_, h.2, (_, _, refl, (_, _, refl, refl, h.3), h.4))) of_x) frames
+ meet-right r holds (maybe a) none rest' t y is c K of_x frames =
+     holds (ready' (built' 0 ∅')) rest' t y is c K (settles-map (λ v v_is. (_, v_is, refl)) of_x) frames
+ meet-right r holds (maybe a) (some x) rest' t y is c K of_x frames =
+     holds (ready' (built' 1 (∅' ▹' known a x))) rest' t y is c K
+       (settles-map (λ v h. (_, h.1, (_, _, refl, refl, h.2))) of_x) frames
+ meet-right r holds (box a) x rest' t y is c K of_x frames =
+     holds (ready' (built' 0 (∅' ▹' known a x))) rest' t y is c K (settles-map (λ v h. (_, h.1, (_, _, refl, refl, h.2))) of_x) frames
+ meet-right r holds (both a b) p rest' t y is c K of_x frames =
+     holds (ready' (built' 0 (∅' ▹' known a p.0 ▹' known b p.1))) rest' t y is c K
+       (settles-map (λ v h. (_, h.2, (_, _, refl, (_, _, refl, refl, h.3), h.4))) of_x) frames
+ meet-right r holds (any i) x rest' t y is c K of_x frames = meet_any-right r holds i x rest' t y (shape i) refl is c K of_x frames
+
+-- ---- the theorem, by induction on the bound of the run
+
+-- ---- when the copy makes a step, what it stands for makes a step too
+
+mod _ (tops : Tops) (at_top : (name : Name) (c : Fun) (f : Fn As c) → tops name ≡ some (c, f) → (rel_fun c).is f (of (delayed ∅ (program name)))) where
+  top-stands : (name : Name) (o : Option ((c : Fun) × Fn As c)) → tops name ≡ o → (rest' : Stack') (K : Stack Name → Stack Name) → Frames rest' K
+      → Stands (elim o [ none ↦ delayed' ∅' (program name) at' rest' | some e ↦ known (later e.0) e.1 at' rest' ]) (λ rest. delayed ∅ (program name) at K rest)
+  top-stands name none entry rest' K frames = (of (delayed ∅ (program name)), K, refl, waits ∅' ∅ (program name) tt, frames)
+  top-stands name (some (d, f)) entry rest' K frames = (of (delayed ∅ (program name)), K, refl, at_top name d f entry, frames)
+
+  enter-stands : (env' : Env') (env : Env Name) (e : Expr Name) (rest' : Stack') (K : Stack Name → Stack Name) → Sees env' (look env) → Frames rest' K
+      → Stands (enter' program tops env' e rest') (λ rest. enter program env e (K rest))
+  unfolding enter enter'
+  enter-stands env' env (var i) rest' K sees frames = (of (look env i), K, refl, look-fits env' (look env) i sees, frames)
+  enter-stands env' env (top name) rest' K sees frames = top-stands name (tops name) refl rest' K frames
+  enter-stands env' env (lit n) rest' K sees frames = (of (ready (number n)), K, refl, settled refl, frames)
+  enter-stands env' env (lit_int z) rest' K sees frames =
+      (of (ready (integer z)), K, refl, (λ fails. settled (refl, unnot (fits_int z) fails)), frames)
+  enter-stands env' env (lit_whole z) rest' K sees frames = (of (ready (exact z)), K, refl, settled refl, frames)
+  enter-stands env' env (con k) rest' K sees frames = (of (ready (built k ∅)), K, refl, settled (_, refl, refl), frames)
+  enter-stands env' env (lam e) rest' K sees frames = (of (ready (closure env e)), K, refl, settled (_, refl, sees), frames)
+  enter-stands env' env (app f a) rest' K sees frames =
+      (of (delayed env f), (λ rest. argument (delayed env a) (K rest)), refl, waits env' env f sees,
+        (delayed env a, K, (λ rest. refl), close-fits env' env a sees, frames))
+  enter-stands env' env (bind a e) rest' K sees frames =
+      (of (delayed (env ▹ delayed env a) e), K, refl,
+        waits (env' ▹' close' env' a) (env ▹ delayed env a) e (sees-more env' (close' env' a) env (delayed env a) sees (close-fits env' env a sees)), frames)
+  enter-stands env' env (letrec defs e) rest' K sees frames =
+      (of (delayed (knot env defs) e), K, refl, waits (knot' env' defs) (knot env defs) e (env, refl, sees), frames)
+  enter-stands env' env (case e alts) rest' K sees frames =
+      (of (delayed env e), (λ rest. select env alts (K rest)), refl, waits env' env e sees, (env, K, (λ rest. refl), sees, frames))
+  enter-stands env' env (op o a b) rest' K sees frames =
+      (of (delayed env a), (λ rest. operand o env b (K rest)), refl, waits env' env a sees, (env, K, (λ rest. refl), sees, frames))
+  enter-stands env' env raise rest' K sees frames = (of broken, K, refl, tt, frames)
+
+-- this stack is not empty
+abbrev Open : Stack' → Type 0
+Open halt' = ⊥
+Open _ = Unit {0}
+
+give-stands : (v' : Value') (v : Value Name) (rest' : Stack') → Open rest' → (K : Stack Name → Stack Name) → Like v' v → Frames rest' K
+    → Stands (give' v' rest') (λ rest. give v (K rest))
+unfolding give give'
+give-stands v' v halt' open_ K like frames = absurd open_
+give-stands v' v (argument' u rest') open_ K like (s, J, K_is, fits, frames) =
+    (of (apply v s), J, fun_ext (λ rest. ap (give v) (K_is rest)), apply-fits v' v u s like fits, frames)
+give-stands v' v (select' env' alts rest') open_ K like (env, J, K_is, sees, frames) =
+    (of (choose (env ▹ ready v) v alts), J, fun_ext (λ rest. ap (give v) (K_is rest)),
+      choose-fits v' v (env' ▹' ready' v') (env ▹ ready v) alts like (sees-more env' (ready' v') env (ready v) sees (settled like)), frames)
+give-stands v' v (operand' o env' e rest') open_ K like (env, J, K_is, sees, frames) =
+    (of (delayed env e), (λ rest. operate o v (J rest)), fun_ext (λ rest. ap (give v) (K_is rest)), waits env' env e sees, (v, J, (λ rest. refl), like, frames))
+give-stands v' v (operate' o w' rest') open_ K like (w, J, K_is, w_like, frames) =
+    (of (compute o w v), J, fun_ext (λ rest. ap (give v) (K_is rest)), compute-fits o w' v' w v w_like like, frames)
+
+-- ---- what reaches a name in the copy also does so in the machine
+
+name-go : (d : Name) (n : ℕ) {k l : Comp} → ((rest : Stack Name) → steps program n (k rest) ≡ l rest) → IsName d l → IsName d k
+name-go d n {k} same_ (m, env, there) = (n + m, env, λ rest. steps-add n m (k rest) ∙ ap (steps program m) (same_ rest) ∙ there rest)
+
+no_top : (name : Name) (c : Fun) (f : Fn As c) → ◌≡◌ {A = Option ((c : Fun) × Fn As c)} none (some (c, f)) → (rel_fun c).is f (of (delayed ∅ (program name)))
+no_top name c f is = absurd cc
+
+is_name-right : (n : ℕ) (s : State') (d : Name) → is_name program n s d ≡ true → (k : Comp) → Stands s k → IsName d k
+unfolding is_name steps step enter
+is_name-right zero s d is k stands = absurd cc
+is_name-right (suc n) (delayed' env' (top e) at' halt') d is k (c, K, k_is, (m, env, there, sees), frames) =
+    name-go d m (λ rest. ap (λ l. steps program m (l rest)) k_is ∙ there (K rest) ∙ ap (λ s. delayed env (top e) at s) (frames rest))
+      (by (eqb (names.place e) (names.place d)) refl is (λ is2. is_name-right n (delayed' ∅' (program e) at' halt') d is2 (of (delayed ∅ (program e)))
+          (of (delayed ∅ (program e)), (λ rest. rest), refl, waits ∅' ∅ (program e) tt, (λ rest. refl))))
+  where
+    by : (b : Bool) → eqb (names.place e) (names.place d) ≡ b → cond b true (is_name program n (delayed' ∅' (program e) at' halt') d) ≡ true
+        → (is_name program n (delayed' ∅' (program e) at' halt') d ≡ true → IsName d (of (delayed ∅ (program e)))) → IsName d (of (delayed env (top e)))
+    by true same_ is2 next = subst (λ q. IsName q (of (delayed env (top e)))) (name-right names e d same_) (0, env, λ rest. refl)
+    by false _ is2 next = name-go d 1 {l = of (delayed ∅ (program e))} (λ rest. refl) (next is2)
+is_name-right (suc n) (delayed' env' e at' rest') d is k (c, K, k_is, (m, env, there, sees), frames) =
+    name-go d m {l = λ rest. delayed env e at K rest} (λ rest. ap (λ l. steps program m (l rest)) k_is ∙ there (K rest))
+      (name-go d 1 {l = λ rest. enter program env e (K rest)} (λ rest. refl)
+        (is_name-right n (enter' program (λ _. none) env' e rest') d is _ (enter-stands (λ _. none) no_top env' env e rest' K sees frames)))
+is_name-right (suc n) (ready' v' at' argument' u rest') d is k (c, K, k_is, it, frames) =
+    name-go d it.turns {l = λ rest. ready it.value at K rest} (λ rest. ap (λ l. steps program it.turns (l rest)) k_is ∙ it.there (K rest))
+      (name-go d 1 {l = λ rest. give it.value (K rest)} (λ rest. refl)
+        (is_name-right n (give' v' (argument' u rest')) d is _ (give-stands v' it.value (argument' u rest') tt K it.good frames)))
+is_name-right (suc n) (ready' v' at' select' env' alts rest') d is k (c, K, k_is, it, frames) =
+    name-go d it.turns {l = λ rest. ready it.value at K rest} (λ rest. ap (λ l. steps program it.turns (l rest)) k_is ∙ it.there (K rest))
+      (name-go d 1 {l = λ rest. give it.value (K rest)} (λ rest. refl)
+        (is_name-right n (give' v' (select' env' alts rest')) d is _ (give-stands v' it.value (select' env' alts rest') tt K it.good frames)))
+is_name-right (suc n) _ d is k stands = absurd cc
+
+mod _ (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law i s) (table : Table) (right : Right table) where
+  enter-right : (r : Runner) → Holds r → (env' : Env') (env : Env Name) (e : Expr Name) (rest' : Stack') (t : Ty) (y : El As t)
+      → r (enter' program table.tops env' e rest') t ≡ gives y
+      → (K : Stack Name → Stack Name) → Sees env' (look env) → Frames rest' K
+      → (rel t).is y (λ rest. enter program env e (K rest))
+  enter-right r holds env' env e rest' t y is K sees frames =
+      stands-right r holds _ t y is _ (enter-stands table.tops right.at_top env' env e rest' K sees frames)
+
+  give-right : (r : Runner) → Holds r → (v' : Value') (v : Value Name) (rest' : Stack') → Open rest' → (t : Ty) (y : El As t)
+      → r (give' v' rest') t ≡ gives y
+      → (K : Stack Name → Stack Name) → Like v' v → Frames rest' K
+      → (rel t).is y (λ rest. give v (K rest))
+  give-right r holds v' v rest' open_ t y is K like frames = stands-right r holds _ t y is _ (give-stands v' v rest' open_ K like frames)
+
+  supply-right : (r : Runner) → Holds r → (env' : Env') (env : Env Name) → Sees env' (look env)
+      → (xs : List Free) (c : Fun) (f : Fn As (arrows xs c)) (g : Fn As c) → supply program r env' xs c f ≡ gives g
+      → (k : Comp) → Given xs c f (look env) k → (rel_fun c).is g k
+  unfolding supply
+  supply-right r holds env' env sees [] c f g is k it = subst (λ h. (rel_fun c).is h k) (value is) it
+  supply-right r holds env' env sees (typed p a ∷ xs) c f g is k it =
+      let first = gave is in
+      supply-right r holds env' env sees xs c (f first.0) g first.2 k
+        (it first.0 (read-right r holds (look' env' p) a first.0 first.1 (of (look env p)) (look-fits env' (look env) p sees)))
+  supply-right r holds env' env sees (named p d ∷ xs) c f g is k it =
+      by (is_name program 99 (look' env' p at' halt') d) refl (λ is2 it2. supply-right r holds env' env sees xs c f g is2 k it2) is
+    where
+      by : (b : Bool) → is_name program 99 (look' env' p at' halt') d ≡ b
+          → (supply program r env' xs c f ≡ gives g → Given xs c f (look env) k → (rel_fun c).is g k)
+          → cond b (supply program r env' xs c f) unfinished ≡ gives g → (rel_fun c).is g k
+      by true e next is2 = next is2 (it (is_name-right 99 _ d e (of (look env p)) (of (look env p), (λ rest. rest), refl, look-fits env' (look env) p sees, (λ rest. refl))))
+      by false e next is2 = absurd cc
+
+  begin-right : (r : Runner) → Holds r → (env' : Env') (env : Env Name) (e : Expr Name) (rest' : Stack')
+      → (t : Ty) (y : El As t) → begin program table r env' e rest' t ≡ gives y
+      → (K : Stack Name → Stack Name) → Sees env' (look env) → Frames rest' K
+      → (rel t).is y (λ rest. delayed env e at K rest)
+  unfolding begin look find steps step enter
+  begin-right r holds env' env (letrec (def s no_def) e) rest' t y is K sees frames = go (rel t) 1 (λ rest. refl) (by (table.recs s) refl is)
+    where
+      inside : Comp
+      inside = of (delayed (knot env (def s no_def)) e)
+      by : (o : Option ((xs : List Free) × (c : Fun) × Fn As (arrows xs c))) → table.recs s ≡ o
+          → elim o [
+              none ↦ r (delayed' (knot' env' (def s no_def)) e at' rest') t
+            | some g ↦ on (supply program r env' g.0 g.1 g.2) λ f. r (delayed' (env' ▹' known (later g.1) f) e at' rest') t ] ≡ gives y
+          → (rel t).is y (λ rest. inside (K rest))
+      by none e2 is2 = holds (delayed' (knot' env' (def s no_def)) e) rest' t y is2 inside K
+          (0, knot env (def s no_def), (λ rest. refl), (env, refl, sees)) frames
+      by (some (xs, c, f)) e2 is2 =
+          let first = gave is2 in
+          holds (delayed' (env' ▹' known (later c) first.0) e) rest' t y first.2 inside K
+            (0, knot env (def s no_def), (λ rest. refl),
+              (supply-right r holds env' env sees xs c f first.0 first.1 (tied env s) (right.at_rec s xs c f e2 env), sees)) frames
+  begin-right r holds env' env e halt' (pure a b) y is K sees frames = by (table.args e) refl is
+    where
+      by : (o : Option ((xs : List Free) × (c : Fun) × Fn As (arrows xs c))) → table.args e ≡ o
+          → elim o [
+              none ↦ r (enter' program table.tops env' e halt') (pure a b)
+            | some g ↦ on (supply program r env' g.0 g.1 g.2) λ f. r (known (later g.1) f at' halt') (pure a b) ] ≡ gives y
+          → (rel (pure a b)).is y (λ rest. delayed env e at K rest)
+      by none e2 is2 = go (rel (pure a b)) 1 (λ rest. refl) (enter-right r holds env' env e halt' (pure a b) y is2 K sees frames)
+      by (some (xs, c, f)) e2 is2 =
+          let first = gave is2 in
+          holds (known (later c) first.0) halt' (pure a b) y first.2 (of (delayed env e)) K
+            (supply-right r holds env' env sees xs c f first.0 first.1 (of (delayed env e)) (right.at_arg e xs c f e2 env)) frames
+  begin-right r holds env' env e rest' t y is K sees frames =
+      go (rel t) 1 (λ rest. refl) (enter-right r holds env' env e rest' t y is K sees frames)
+
+  pub sound : (n : ℕ) → Holds (λ s t. run program table n s t)
+  unfolding run step steps
+  sound zero u rest' t y is c K fits frames = absurd cc
+  sound (suc n) (delayed' env' e) rest' t y is c K (m, env, there, sees) frames =
+      go (rel t) m (λ rest. there (K rest)) (begin-right (λ s u. run program table n s u) (sound n) env' env e rest' t y is K sees frames)
+  sound (suc n) (ready' v') halt' t y is c K it frames =
+      go (rel t) it.turns (λ rest. it.there (K rest) ∙ ap (λ s. ready it.value at s) (frames rest))
+        (take-right laws (λ s u. run program table n s u) (sound n) v' t y is it.value it.good)
+  sound (suc n) (ready' v') rest' t y is c K it frames =
+      go (rel t) it.turns (λ rest. it.there (K rest)) (go (rel t) 1 (λ rest. refl)
+        (give-right (λ s u. run program table n s u) (sound n) v' it.value rest' tt t y is K it.good frames))
+  sound (suc n) broken' rest' t y is c K fits frames = absurd cc
+  sound (suc n) (known a x) rest' t y is c K fits frames = meet-right laws (λ s u. run program table n s u) (sound n) a x rest' t y is c K fits frames
+  sound (suc n) (unless true u) rest' t y is c K fits frames = absurd cc
+  sound (suc n) (unless false u) rest' t y is c K fits frames = sound n u rest' t y is c K (fits refl) frames
+  sound (suc n) (whether true u v) rest' t y is c K fits frames = sound n u rest' t y is c K (fits.0 refl) frames
+  sound (suc n) (whether false u v) rest' t y is c K fits frames = sound n v rest' t y is c K (fits.1 refl) frames

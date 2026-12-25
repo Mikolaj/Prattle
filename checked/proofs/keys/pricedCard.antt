@@ -1,0 +1,29 @@
+-- by hand: z`$fPricedCard open
+from std.Path use fun_ext
+
+unfoldable pub worth : Suit → ℕ
+worth clubs = 1
+worth hearts = 3
+worth spades = 4
+
+unfoldable pub card_price : Card → ℕ
+card_price (card s n) = worth s * n
+
+unfoldable pub card_dearer : Card → Card → Bool
+card_dearer (card _ m) (card _ n) = ltb n m
+
+pricedCard_dict = (card_price, card_dearer)
+
+price-same : (x : Card) → pricedCard_dict_arg1 x ≡ card_price x
+unfolding card_price worth
+price-same (card clubs n) = refl
+price-same (card hearts n) = refl
+price-same (card spades n) = refl
+
+dearer-same : (x y : Card) → pricedCard_dict_arg2 x y ≡ card_dearer x y
+unfolding card_dearer
+dearer-same (card _ m) (card _ n) = refl
+
+pricedCard_dict-solves G _ calls good = pricedCard_dict-is G
+    ∙ ap (λ f. gives (f, pricedCard_dict_arg2)) (fun_ext price-same)
+    ∙ ap (λ f. gives (card_price, f)) (fun_ext λ x. fun_ext λ y. dearer-same x y)

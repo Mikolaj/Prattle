@@ -1,0 +1,6 @@
+-- by hand: Int64`word_of
+
+word_of_ x1 = word_of x1
+
+unfolding word_of modulo_
+word_of_-solves G (x1, _) calls good = word_of_-is G x1 ∙ grind

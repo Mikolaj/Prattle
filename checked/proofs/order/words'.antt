@@ -1,0 +1,5 @@
+-- by hand: words'
+
+words' x y = insertBy' ord_list_char_dict x y
+
+words'-solves G (x, (y, _)) calls good = words'-is G x y

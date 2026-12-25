@@ -1,0 +1,11 @@
+-- by hand: bytes
+
+bytes a b c = (a * 256 + b) * 256 + c
+
+unfolding bytes on fine fits fits_with
+bytes-solves G (a, (b, (c, _))) calls good =
+    let one : bit_or (a * 256) b ≡ a * 256 + b = mul-two-pow-bit_or 8 a b grind in
+    let two : bit_or ((a * 256 + b) * 256) c ≡ (a * 256 + b) * 256 + c = mul-two-pow-bit_or 8 (a * 256 + b) c grind in
+    let high_ : a * 256 % 18446744073709551616 ≡ a * 256 = grind in
+    let next_ : (a * 256 + b) * 256 % 18446744073709551616 ≡ (a * 256 + b) * 256 = grind in
+    bytes-is G a b c ∙ rw (word_of-twice a grind, word_of-twice b grind, word_of-twice c grind, high_, one, next_, two) grind

@@ -1,0 +1,33 @@
+-- by hand: run
+
+-- how a run ends at a state that no longer changes
+unfoldable pub ending : State (Vars 0) → Option (ℕ → Result (Vars 0))
+ending (ready v at halt) = some λ n. done_ n v
+ending (broken at rest) = some λ n. failed n
+ending s = none
+
+run_ p zero s = elim (ending s) [ some end ↦ end 0 | none ↦ unfinished_ s ]
+run_ p (suc n) s = elim (ending s) [ some end ↦ end (suc n) | none ↦ run_ p n (Deep.Machine.step p s) ]
+
+run__size (p, (n, (s, _))) = n
+
+unfolding ending step
+run_-solves G (p, (zero, (ready v at halt, _))) calls good = run_-is G p zero (ready v at halt)
+run_-solves G (p, (suc n, (ready v at halt, _))) calls good = run_-is G p (suc n) (ready v at halt)
+run_-solves G (p, (zero, (broken at rest, _))) calls good = run_-is G p zero (broken at rest)
+run_-solves G (p, (suc n, (broken at rest, _))) calls good = run_-is G p (suc n) (broken at rest)
+run_-solves G (p, (zero, (delayed env e at rest, _))) calls good = run_-is G p zero (delayed env e at rest)
+run_-solves G (p, (suc n, (delayed env e at rest, _))) calls good =
+    let s : State (Vars 0) = delayed env e at rest in run_-is G p (suc n) s ∙ count-down n _ (λ m. G p m (step p s)) ∙ calls (p, (n, (step p s, tt))) omega refl
+run_-solves G (p, (zero, (ready v at argument t rest, _))) calls good = run_-is G p zero (ready v at argument t rest)
+run_-solves G (p, (suc n, (ready v at argument t rest, _))) calls good =
+    let s : State (Vars 0) = ready v at argument t rest in run_-is G p (suc n) s ∙ count-down n _ (λ m. G p m (step p s)) ∙ calls (p, (n, (step p s, tt))) omega refl
+run_-solves G (p, (zero, (ready v at select env alts rest, _))) calls good = run_-is G p zero (ready v at select env alts rest)
+run_-solves G (p, (suc n, (ready v at select env alts rest, _))) calls good =
+    let s : State (Vars 0) = ready v at select env alts rest in run_-is G p (suc n) s ∙ count-down n _ (λ m. G p m (step p s)) ∙ calls (p, (n, (step p s, tt))) omega refl
+run_-solves G (p, (zero, (ready v at operand o env e rest, _))) calls good = run_-is G p zero (ready v at operand o env e rest)
+run_-solves G (p, (suc n, (ready v at operand o env e rest, _))) calls good =
+    let s : State (Vars 0) = ready v at operand o env e rest in run_-is G p (suc n) s ∙ count-down n _ (λ m. G p m (step p s)) ∙ calls (p, (n, (step p s, tt))) omega refl
+run_-solves G (p, (zero, (ready v at operate o u rest, _))) calls good = run_-is G p zero (ready v at operate o u rest)
+run_-solves G (p, (suc n, (ready v at operate o u rest, _))) calls good =
+    let s : State (Vars 0) = ready v at operate o u rest in run_-is G p (suc n) s ∙ count-down n _ (λ m. G p m (step p s)) ∙ calls (p, (n, (step p s, tt))) omega refl

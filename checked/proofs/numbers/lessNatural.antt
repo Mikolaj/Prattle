@@ -1,0 +1,8 @@
+-- by hand: lessNatural
+
+lessNatural x y = x - y
+
+lessNatural_ok (x, (y, _)) = leb y x
+
+unfolding less
+lessNatural-solves G (x, (y, _)) calls good = lessNatural-is G x y ∙ grind

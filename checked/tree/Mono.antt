@@ -1,0 +1,23 @@
+-- For functions without type variables and without types of the program: what
+-- the modules `EqLink`, `Top` and the others take as parameters.
+
+pub from Deep.Named use names
+from Deep.Program use program
+from Deep.Related use Law
+from Deep.Rules use Rel
+from Deep.Types use Shape
+from Prim.Native.Nat use ℕ
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+abbrev pub As : ℕ → Type 0
+As _ = Unit {0}
+
+abbrev pub shape : (i : ℕ) → Option (Shape As (As i))
+shape _ = none
+
+abbrev pub Rs : (i : ℕ) → Rel program (As i)
+Rs i = record { is = λ x c. ⊥; back = λ n x c it. it }
+
+pub laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law program names As shape Rs i s
+laws i s is = absurd cc

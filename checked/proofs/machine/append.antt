@@ -1,0 +1,11 @@
+-- by hand: append
+
+append env fields = Deep.Machine.append env fields
+
+append_size (env, (fields, _)) = env__nodes Vars fields
+
+unfolding Deep.Machine.append env__nodes
+append-solves G (env, (∅, _)) calls good = append-is G env ∅
+append-solves G (env, (fields ▹ t, _)) calls good =
+    let rest : G env fields ≡ gives (append env fields) = calls (env, (fields, tt)) omega refl in append-is G env (fields ▹ t) ∙ rw rest refl
+append-solves G (env, (knot fields defs, _)) calls good = append-is G env (knot fields defs) ∙ calls (env, (fields, tt)) omega refl

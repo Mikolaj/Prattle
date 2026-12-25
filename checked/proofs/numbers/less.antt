@@ -1,0 +1,5 @@
+-- by hand: less partial
+
+less d x y = d.1 x y
+
+less-solves G (d, (x, (y, _))) calls good = less-is G d x y

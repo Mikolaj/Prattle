@@ -1,0 +1,12 @@
+-- by hand: List`unsafeTake
+
+unsafeTake n [] = []
+unsafeTake n (x ∷ xs) = cond (eqb_ℤ n (pos 1)) [ x ] (x ∷ unsafeTake (wrap_int (n -ℤ pos 1)) xs)
+
+unsafeTake_size (_, (l, _)) = length l
+
+unfolding fine fits fits_with fits_int
+unsafeTake-solves G (n, ([], _)) calls good = unsafeTake-is G n []
+unsafeTake-solves G (n, (x ∷ xs, _)) calls good =
+    let call : G (wrap_int (n -ℤ pos 1)) xs ≡ gives (unsafeTake (wrap_int (n -ℤ pos 1)) xs) = calls (wrap_int (n -ℤ pos 1), (xs, tt)) omega (grind (wrap_int-fits (n -ℤ pos 1))) in
+    unsafeTake-is G n (x ∷ xs) ∙ rw call grind

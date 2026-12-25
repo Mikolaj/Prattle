@@ -1,0 +1,5 @@
+-- by hand: bestInt
+
+bestInt x y = largest ordInt_dict x y
+
+bestInt-solves G (x, (y, _)) calls good = bestInt-is G x y

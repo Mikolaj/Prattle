@@ -1,0 +1,5 @@
+-- by hand: around
+
+around xs x = x ∷ (xs ++ [ x ])
+
+around-solves G (xs, (x, _)) calls good = around-is G xs x

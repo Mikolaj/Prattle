@@ -1,0 +1,58 @@
+-- The equation of `loop` of Rattle's zlib example, without a bound on the
+-- turns, for loops where each turn takes some input.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌
+from Rattle.format.specs.Bits use number
+from Rattle.format.specs.Deflate use block, next_block
+from Rattle.format.specs.Parser use Parser, Turn, again, and_then, at_most, done, loop, pure, if◌then◌else◌
+from native.Bool use eqb
+from native.List use length
+from std.Bool use Bool, cond, false, true
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+
+-- Each turn that is followed by another one takes some input.
+abbrev pub Takes_some : {S : Type 0} → (S → Parser (Turn S)) → Type 0
+Takes_some {S} step = (s t : S) (input rest : List ℕ) → step s input ≡ some (again t, rest) → length rest < length input
+
+mod _ {S : Type 0} (step : S → Parser (Turn S)) (less : Takes_some step) where
+  -- more turns than the length of the input change nothing
+  at_most-same : (n m : ℕ) (t : Turn S) (input : List ℕ)
+      → length input < n → length input < m → at_most step n t input ≡ at_most step m t input
+  unfolding at_most and_then
+  at_most-same zero m t input one two = absurd omega
+  at_most-same (suc n) zero t input one two = absurd omega
+  at_most-same (suc n) (suc m) (done s) input one two = refl
+  at_most-same (suc n) (suc m) (again s) input one two = go (λ t rest. at_most-same n m (again t) rest) (step s input) refl
+    where
+      at_most-done : (n m : ℕ) (t : S) (rest : List ℕ) → at_most step n (done t) rest ≡ at_most step m (done t) rest
+      at_most-done zero zero t rest = refl
+      at_most-done zero (suc m) t rest = refl
+      at_most-done (suc n) zero t rest = refl
+      at_most-done (suc n) (suc m) t rest = refl
+
+      Below : Type 0
+      Below = (t : S) (rest : List ℕ) → length rest < n → length rest < m → at_most step n (again t) rest ≡ at_most step m (again t) rest
+
+      go : Below → (o : Option (Turn S × List ℕ)) → step s input ≡ o → and_then o (at_most step n) ≡ and_then o (at_most step m)
+      go below none e = refl
+      go below (some (done t, rest)) e = at_most-done n m t rest
+      go below (some (again t, rest)) e =
+          let fewer = less s t input rest e in below t rest (omega (fewer, one)) (omega (fewer, two))
+
+  unfoldable pub on_turn : Turn S → Parser S
+  on_turn (done t) = pure t
+  on_turn (again t) = loop step t
+
+  -- the equation of a loop, without a bound
+  pub loop-eq : (s : S) (input : List ℕ) → loop step s input ≡ and_then (step s input) on_turn
+  unfolding at_most and_then on_turn
+  loop-eq s input = go (step s input) refl
+    where
+      go : (o : Option (Turn S × List ℕ)) → step s input ≡ o → and_then o (at_most step (length input)) ≡ and_then o on_turn
+      go none e = refl
+      go (some (done t, rest)) e = at_most-same (suc (length rest)) (suc (length rest)) (done t) rest omega omega
+      go (some (again t, rest)) e =
+          at_most-same (length input) (suc (length rest)) (again t) rest (less s t input rest e) omega
+

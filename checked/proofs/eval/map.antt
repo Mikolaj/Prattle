@@ -1,0 +1,14 @@
+-- by hand: map partial
+
+unfoldable pub map : (Expr_ → Outcome ℤ) → List Expr_ → Outcome (List ℤ)
+map f [] = gives []
+map f (x ∷ xs) = on (f x) λ y. on (map f xs) λ ys. gives (y ∷ ys)
+
+map_size (x1, (x2, _)) = length x2
+
+map_F x1 x2 = map x1 x2
+
+map-solves G (f, ([], _)) calls good = map-is G f []
+map-solves G (f, (x ∷ xs, _)) calls good =
+    let rest : G f xs ≡ map f xs = calls (f, (xs, tt)) omega refl in
+    map-is G f (x ∷ xs) ∙ rw rest refl

@@ -1,0 +1,30 @@
+#!/bin/sh
+# usage: checked/on [-t SECONDS | -T SECONDS] COMMAND...
+#
+# Runs a command on the CPUs of the kit, CPUS, by default 0, with its temporary
+# files under MADE and with at most 4 GiB of memory for each of its processes,
+# MEMORY in KiB. This is the only place that names a CPU or that limit.
+#
+# A program with a planted fault may allocate memory without end, and GHC's
+# limit for a stack is 80% of the machine: without a limit here Linux kills some
+# process of the user, not always this one.
+#
+# AnTT reserves more than 3 GiB for its terms at the start, though it uses
+# little of it. Under a lower limit it is told to reserve less, which works from
+# 3 GiB on; below that AnTT does not run at all.
+#
+# With -t it stops the command after so many seconds times SLOW, by default 1,
+# with the exit status 124. With -T it also stops all that the command started,
+# except for what runs under a further -T; a Ctrl-C then does not reach the
+# command.
+kit=$(cd "$(dirname "$0")/.." && pwd); export TMPDIR="${MADE:-$kit/made}/tmp"; mkdir -p "$TMPDIR"; memory=${MEMORY:-4194304}; ulimit -d "$memory"; limit=
+case $1 in -t | -T) limit="timeout $([ "$1" = -T ] || echo --foreground) $(awk "BEGIN {print $2 * ${SLOW:-1}}")"; shift 2;; esac
+if [ "${1##*/}" = antt ] && [ "$memory" -lt 3145728 ]; then echo "STOP: checked/on: AnTT needs a MEMORY of at least 3145728 KiB to start, and it is $memory" >&2; exit 3; fi
+# the subcommands of AnTT that take these limits; `antt tokens` does not
+case ${1##*/}:$2 in
+  antt:check | antt:report | antt:nf | antt:type | antt:print | antt:interface)
+    antt=$1 what=$2; shift 2; [ "$memory" -ge 4194304 ] || set -- --arena-nodes 64000000 "$@"
+    set -- "$antt" "$what" --memory-limit "$((memory / 1024))MiB" "$@";;
+  antt:tokens) [ "$memory" -ge 4194304 ] || { echo "STOP: checked/on: antt tokens reserves more than $memory KiB and has no option for less: run this alone, with MEMORY=4194304" >&2; exit 3; };;
+esac
+exec taskset -c "${CPUS:-0}" $limit "$@"

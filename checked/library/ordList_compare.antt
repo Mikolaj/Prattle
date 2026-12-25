@@ -1,0 +1,28 @@
+-- by hand: Classes`$fOrdList.compare
+
+-- the first difference decides
+unfoldable pub then_compare : Ordering → Ordering → Ordering
+then_compare lt o = lt
+then_compare eq o = o
+then_compare gt o = gt
+
+first-decides : (o r : Ordering) → elim o as (λ _. Outcome Ordering) [ lt ↦ gives o | eq ↦ gives r | gt ↦ gives o ] ≡ gives (then_compare o r)
+unfolding then_compare
+first-decides lt r = refl
+first-decides eq r = refl
+first-decides gt r = refl
+
+ordList_compare d [] [] = eq
+ordList_compare d [] (y ∷ ys) = lt
+ordList_compare d (x ∷ xs) [] = gt
+ordList_compare d (x ∷ xs) (y ∷ ys) = then_compare (d.1 x y) (ordList_compare d xs ys)
+
+ordList_compare_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+ordList_compare-solves G (d, ([], ([], _))) calls good = ordList_compare-is G d [] []
+ordList_compare-solves G (d, ([], (y ∷ ys, _))) calls good = ordList_compare-is G d [] (y ∷ ys)
+ordList_compare-solves G (d, (x ∷ xs, ([], _))) calls good = ordList_compare-is G d (x ∷ xs) []
+ordList_compare-solves G (d, (x ∷ xs, (y ∷ ys, _))) calls good =
+    let call : G d xs ys ≡ gives (ordList_compare d xs ys) = calls (d, (xs, (ys, tt))) omega grind in
+    ordList_compare-is G d (x ∷ xs) (y ∷ ys) ∙ rw call (first-decides (d.1 x y) _)

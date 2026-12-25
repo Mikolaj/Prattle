@@ -1,0 +1,5 @@
+-- by hand: wide
+
+wide x = x
+
+wide-solves G (x, _) calls good = wide-is G x

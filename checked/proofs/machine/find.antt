@@ -1,0 +1,11 @@
+-- by hand: find
+
+find_ defs i = find defs i
+
+find__size (defs, (i, _)) = defs_nodes Vars defs
+
+unfolding find defs_nodes
+find_-solves G (no_def, (i, _)) calls good = find_-is G no_def i
+find_-solves G (def e defs, (zero, _)) calls good = find_-is G (def e defs) zero
+find_-solves G (def e defs, (suc i, _)) calls good =
+    find_-is G (def e defs) (suc i) ∙ count-down i _ (G defs) ∙ calls (defs, (i, tt)) omega refl

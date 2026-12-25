@@ -1,0 +1,4 @@
+Clubs []
+Clubs [Clubs,Hearts,Spades]
+Hearts [Clubs,Spades,Hearts,Spades]
+Spades [Clubs,Hearts]

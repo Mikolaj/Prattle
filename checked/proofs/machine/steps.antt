@@ -1,0 +1,9 @@
+-- by hand: steps
+
+steps p n s = Deep.Machine.steps p n s
+
+steps_size (p, (n, (s, _))) = n
+
+unfolding Deep.Machine.steps step
+steps-solves G (p, (zero, (s, _))) calls good = steps-is G p zero s
+steps-solves G (p, (suc n, (s, _))) calls good = steps-is G p (suc n) s ∙ count-down n _ (λ m. G p m (step p s)) ∙ calls (p, (n, (step p s, tt))) omega refl

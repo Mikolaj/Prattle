@@ -1,0 +1,335 @@
+-- The copy of the machine that can hold AnTT terms (`known`). Its value is an
+-- AnTT term.
+-- Names with a prime belong to the copy; `Machine` has the trusted ones.
+mod Run {Name : Type 0} (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i))) where
+
+from Deep.Core use
+    Alts, Defs, Expr, Op, add, alt, alt_lit, app, band, bind, bor, bxor, case, con, def, eq, fdiv, fmod, lam, letrec, lit, lit_int, lit_whole, lt,
+    monus, no_alt, no_def, op, other, power, quot, raise, rem, times, top, var
+from Deep.Machine use Found, beyond, find, here
+from Deep.Int64 use fits_int, floor_quot, floor_rem, word_of, wrap_int
+from Deep.Texts use Names
+from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, move, nat, pure, to, unit, whole, ◌⇒◌
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from Deep.Outcome use Outcome, gives, on, throws, unfinished
+from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, magnitude, pos, ℤ, ◌%ℤ◌, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌/ℤ◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+
+mutual
+  pub data Value' : Type 0 where
+    closure' : Env' → Expr Name → Value'
+    built' : ℕ → Env' → Value'
+    number' : ℕ → Value'
+    integer' : ℤ → Value'
+    exact' : ℤ → Value'
+  pub data Thunk' : Type 0 where
+    delayed' : Env' → Expr Name → Thunk'
+    ready' : Value' → Thunk'
+    broken' : Thunk'
+    known : (a : Ty) → El As a → Thunk'      -- an AnTT term
+    unless : Bool → Thunk' → Thunk'          -- an exception if the test holds
+    -- the first if the test holds, else the second: for an unknown number that
+    -- is compared with a literal
+    whether : Bool → Thunk' → Thunk' → Thunk'
+  pub data Env' : Type 0 where
+    ∅' : Env'
+    ◌▹'◌ : Env' → Thunk' → Env'
+    knot' : Env' → Defs Name → Env'
+
+infixl 20 ◌▹'◌
+
+pub data Stack' : Type 0 where
+  halt' : Stack'
+  argument' : Thunk' → Stack' → Stack'
+  select' : Env' → Alts Name → Stack' → Stack'
+  operand' : Op → Env' → Expr Name → Stack' → Stack'
+  operate' : Op → Value' → Stack' → Stack'
+
+pub data State' : Type 0 where
+  ◌at'◌ : Thunk' → Stack' → State'
+
+infix 10 ◌at'◌
+
+unfoldable pub look' : Env' → ℕ → Thunk'
+look' ∅' i = broken'
+look' (env ▹' u) zero = u
+look' (env ▹' u) (suc i) = look' env i
+look' (knot' env defs) i = elim (find defs i) [ here e ↦ delayed' (knot' env defs) e | beyond j ↦ look' env j ]
+
+-- a variable is looked up at once, so that a known argument remains a term
+unfoldable pub close' : Env' → Expr Name → Thunk'
+close' env (var i) = look' env i
+close' env e = delayed' env e
+
+unfoldable pub append' : Env' → Env' → Env'
+append' env ∅' = env
+append' env (fields ▹' u) = append' env fields ▹' u
+append' env (knot' fields defs) = append' env fields
+
+unfoldable pub choose' : Env' → Value' → Alts Name → Thunk'
+choose' env v no_alt = broken'
+choose' env v (other e alts) = delayed' env e
+choose' env (built' k fields) (alt j e alts) = cond (eqb k j) (delayed' (append' env fields) e) (choose' env (built' k fields) alts)
+choose' env (closure' _ _) (alt j e alts) = broken'
+choose' env (number' _) (alt j e alts) = broken'
+choose' env (integer' _) (alt j e alts) = broken'
+choose' env (exact' _) (alt j e alts) = broken'
+choose' env (number' n) (alt_lit m e alts) = whether (eqb n m) (delayed' env e) (choose' env (number' n) alts)
+choose' env (integer' z) (alt_lit m e alts) = whether (eqb_ℤ z (pos m)) (delayed' env e) (choose' env (integer' z) alts)
+choose' env (closure' _ _) (alt_lit m e alts) = broken'
+choose' env (built' _ _) (alt_lit m e alts) = broken'
+choose' env (exact' _) (alt_lit m e alts) = broken'
+
+unfoldable pub calculate' : Op → ℕ → ℕ → Thunk'
+calculate' add m n = ready' (number' (m + n))
+calculate' monus m n = unless (ltb m n) (ready' (number' (m - n)))
+calculate' times m n = ready' (number' (m * n))
+calculate' quot m n = unless (eqb n 0) (ready' (number' (m / n)))
+calculate' rem m n = unless (eqb n 0) (ready' (number' (m % n)))
+calculate' fdiv m n = broken'
+calculate' fmod m n = broken'
+calculate' band m n = ready' (number' (bit_and m n))
+calculate' bor m n = ready' (number' (bit_or m n))
+calculate' bxor m n = ready' (number' (bit_xor m n))
+calculate' power m n = ready' (number' (m ^ n))
+calculate' eq m n = known bool (eqb m n)
+calculate' lt m n = known bool (ltb m n)
+
+-- like the machine: the low 64 bits
+unfoldable pub calculate_int' : Op → ℤ → ℤ → Thunk'
+calculate_int' add x y = ready' (integer' (wrap_int (x +ℤ y)))
+calculate_int' monus x y = ready' (integer' (wrap_int (x -ℤ y)))
+calculate_int' times x y = ready' (integer' (wrap_int (x *ℤ y)))
+calculate_int' quot x y = broken'
+calculate_int' rem x y = broken'
+calculate_int' fdiv x y = broken'
+calculate_int' fmod x y = broken'
+calculate_int' eq x y = known bool (eqb_ℤ x y)
+calculate_int' lt x y = known bool (ltb_ℤ x y)
+calculate_int' o x y = broken'
+
+unfoldable pub calculate_whole' : Op → ℤ → ℤ → Thunk'
+calculate_whole' add x y = ready' (exact' (x +ℤ y))
+calculate_whole' monus x y = ready' (exact' (x -ℤ y))
+calculate_whole' times x y = ready' (exact' (x *ℤ y))
+calculate_whole' quot x y = unless (eqb_ℤ y (pos 0)) (ready' (exact' (x /ℤ y)))
+calculate_whole' rem x y = unless (eqb_ℤ y (pos 0)) (ready' (exact' (x %ℤ y)))
+calculate_whole' fdiv x y = unless (eqb_ℤ y (pos 0)) (ready' (exact' (floor_quot x y)))
+calculate_whole' fmod x y = unless (eqb_ℤ y (pos 0)) (ready' (exact' (floor_rem x y)))
+calculate_whole' eq x y = known bool (eqb_ℤ x y)
+calculate_whole' lt x y = known bool (ltb_ℤ x y)
+calculate_whole' o x y = broken'
+
+unfoldable pub compute' : Op → Value' → Value' → Thunk'
+compute' o (number' m) (number' n) = calculate' o m n
+compute' o (number' m) (built' _ _) = broken'
+compute' o (number' m) (closure' _ _) = broken'
+compute' add (number' m) (integer' z) = ready' (number' (word_of z))
+compute' o (number' m) (integer' _) = broken'
+compute' o (integer' x) (integer' y) = calculate_int' o x y
+compute' add (integer' x) (number' n) = ready' (integer' (wrap_int (pos n)))
+compute' o (integer' x) (number' _) = broken'
+compute' o (integer' x) (built' _ _) = broken'
+compute' o (integer' x) (closure' _ _) = broken'
+compute' add (number' m) (exact' z) = unless (ltb_ℤ z (pos 0)) (ready' (number' (magnitude z)))
+compute' add (integer' x) (exact' z) = ready' (integer' (wrap_int z))
+compute' add (exact' x) (number' n) = ready' (exact' (pos n))
+compute' add (exact' x) (integer' z) = ready' (exact' z)
+compute' o (exact' x) (exact' y) = calculate_whole' o x y
+compute' o (number' _) (exact' _) = broken'
+compute' o (integer' _) (exact' _) = broken'
+compute' o (exact' _) (number' _) = broken'
+compute' o (exact' _) (integer' _) = broken'
+compute' o (exact' _) (built' _ _) = broken'
+compute' o (exact' _) (closure' _ _) = broken'
+compute' o (built' _ _) w = broken'
+compute' o (closure' _ _) w = broken'
+
+unfoldable pub apply' : Value' → Thunk' → Thunk'
+apply' (closure' env body) u = delayed' (env ▹' u) body
+apply' (built' k fields) u = ready' (built' k (fields ▹' u))
+apply' (number' n) u = broken'
+apply' (integer' z) u = broken'
+apply' (exact' z) u = broken'
+
+unfoldable pub give' : Value' → Stack' → State'
+give' v halt' = ready' v at' halt'
+give' v (argument' u rest) = apply' v u at' rest
+give' v (select' env alts rest) = choose' (env ▹' ready' v) v alts at' rest
+give' v (operand' o env e rest) = delayed' env e at' operate' o v rest
+give' v (operate' o w rest) = compute' o w v at' rest
+
+abbrev pub Runner : Type 0
+Runner = State' → (t : Ty) → Outcome (El As t)
+
+-- a computation as an AnTT function
+unfoldable pub fn : Runner → (Stack' → State') → (c : Fun) → Fn As c
+fn r k (to t) = r (k halt') t
+fn r k (a ⇒ c) = λ x. fn r (λ rest. k (argument' (known a x) rest)) c
+
+unfoldable pub read : Runner → Thunk' → (a : Ty) → Outcome (El As a)
+read r (known byte x) nat = gives x
+read r (known a x) b = move a b (El As) x
+read r u (later c) = gives (fn r (λ rest. u at' rest) c)
+read r u a = r (u at' halt') a
+
+unfoldable pub take_all : Runner → Env' → (ts : List Ty) → Outcome (Fields As ts)
+take_all r ∅' [] = gives tt
+take_all r (env ▹' u) (a ∷ ts) = on (take_all r env ts) λ ys. on (read r u a) λ y. gives (y, ys)
+take_all r _ _ = unfinished
+
+unfoldable pub take_any : Runner → ℕ → Env' → (i : ℕ) → Option (Shape As (As i)) → Outcome (As i)
+take_any r k env i none = unfinished
+take_any r k env i (some s) = on (take_all r env (s.fields k)) λ xs. elim (s.make k xs) [ none ↦ unfinished | some x ↦ gives x ]
+
+unfoldable pub known_all : (ts : List Ty) → Fields As ts → Env'
+known_all [] xs = ∅'
+known_all (a ∷ ts) xs = known_all ts xs.1 ▹' known a xs.0
+
+unfoldable pub meet_any : Runner → (i : ℕ) → As i → Stack' → (t : Ty) → Option (Shape As (As i)) → Outcome (El As t)
+meet_any r i x rest t none = unfinished
+-- a value that is only bound, such as a strict field before it is passed to the
+-- constructor, is not taken apart
+meet_any r i x (select' env (other e alts) rest) t (some s) = r (delayed' (env ▹' known (any i) x) e at' rest) t
+meet_any r i x rest t (some s) = s.cases x λ k xs. r (ready' (built' k (known_all (s.fields k) xs)) at' rest) t
+
+-- A constructor is accepted only with exactly the fields that it has: with
+-- more, the machine's value would be a different one.
+unfoldable pub take : Runner → Value' → (t : Ty) → Outcome (El As t)
+take r (number' m) nat = gives m
+take r (number' m) byte = cond (ltb m 256) (gives m) unfinished
+take r (number' m) char = cond (ltb m 1114112) (gives m) unfinished
+take r (number' m) word16 = cond (ltb m 65536) (gives m) unfinished
+take r (number' m) word32 = cond (ltb m 4294967296) (gives m) unfinished
+take r (number' m) word64 = cond (ltb m 18446744073709551616) (gives m) unfinished
+take r (integer' z) int = gives z
+take r (exact' z) whole = gives z
+take r (built' zero ∅') unit = gives tt
+take r (built' zero ∅') bool = gives false
+take r (built' (suc zero) ∅') bool = gives true
+take r (built' zero ∅') (list a) = gives []
+take r (built' (suc zero) (∅' ▹' x ▹' xs)) (list a) = on (read r x a) λ y. on (read r xs (list a)) λ ys. gives (y ∷ ys)
+take r (built' zero ∅') (maybe a) = gives none
+take r (built' (suc zero) (∅' ▹' x)) (maybe a) = on (read r x a) λ y. gives (some y)
+take r (built' zero (∅' ▹' x)) (box a) = read r x a
+take r (built' zero (∅' ▹' x ▹' y)) (both a b) = on (read r x a) λ v. on (read r y b) λ w. gives (v, w)
+take r (built' k env) (any i) = take_any r k env i (shape i)
+take r _ _ = unfinished
+
+-- a known term is evaluated
+unfoldable pub meet : Runner → (a : Ty) → El As a → Stack' → (t : Ty) → Outcome (El As t)
+meet r (later (to byte)) o halt' t = on o λ y. r (known byte y at' halt') t
+-- the outcome of a last call is returned as it is
+meet r (later (to a)) o halt' t = on (move a t (λ c. Outcome (El As c)) o) λ o'. o'
+meet r (later (to a)) o rest t = on o λ y. r (known a y at' rest) t
+meet r (later (a ⇒ c)) f (argument' u rest) t = on (read r u a) λ x. r (known (later c) (f x) at' rest) t
+meet r (later (a ⇒ c)) f _ t = unfinished
+meet r (pure a b) f (argument' u rest) t = on (read r u a) λ x. r (known b (f x) at' rest) t
+meet r byte m halt' nat = gives m
+meet r a x halt' t = move a t (El As) x
+meet r (pure a b) f _ t = unfinished
+meet r bool x (select' env (other e alts) rest) t = r (delayed' (env ▹' known bool x) e at' rest) t
+meet r (list a) x (select' env (other e alts) rest) t = r (delayed' (env ▹' known (list a) x) e at' rest) t
+meet r (maybe a) x (select' env (other e alts) rest) t = r (delayed' (env ▹' known (maybe a) x) e at' rest) t
+meet r (both a b) x (select' env (other e alts) rest) t = r (delayed' (env ▹' known (both a b) x) e at' rest) t
+meet r nat m rest t = r (ready' (number' m) at' rest) t
+meet r byte m rest t = r (ready' (number' m) at' rest) t
+meet r char m rest t = r (ready' (number' m) at' rest) t
+meet r word16 m rest t = r (ready' (number' m) at' rest) t
+meet r word32 m rest t = r (ready' (number' m) at' rest) t
+meet r word64 m rest t = r (ready' (number' m) at' rest) t
+meet r int z rest t = r (ready' (integer' z) at' rest) t
+meet r whole z rest t = r (ready' (exact' z) at' rest) t
+meet r unit _ rest t = r (ready' (built' 0 ∅') at' rest) t
+meet r bool b rest t = cond b (r (ready' (built' 1 ∅') at' rest) t) (r (ready' (built' 0 ∅') at' rest) t)
+meet r (list a) l rest t = elim l [
+    [] ↦ r (ready' (built' 0 ∅') at' rest) t
+  | x ∷ xs ↦ r (ready' (built' 1 (∅' ▹' known a x ▹' known (list a) xs)) at' rest) t ]
+meet r (maybe a) o rest t = elim o [
+    none ↦ r (ready' (built' 0 ∅') at' rest) t
+  | some x ↦ r (ready' (built' 1 (∅' ▹' known a x)) at' rest) t ]
+meet r (box a) x rest t = r (ready' (built' 0 (∅' ▹' known a x)) at' rest) t
+meet r (both a b) p rest t = r (ready' (built' 0 (∅' ▹' known a p.0 ▹' known b p.1)) at' rest) t
+meet r (any i) x rest t = meet_any r i x rest t (shape i)
+
+-- the names that are not entered, each with its type and its value
+abbrev pub Tops : Type 0
+Tops = Name → Option ((c : Fun) × Fn As c)
+
+mod _ (program : Name → Expr Name) (tops : Tops) where
+  unfoldable pub enter' : Env' → Expr Name → Stack' → State'
+  enter' env (var i) rest = look' env i at' rest
+  enter' env (top name) rest = elim (tops name) [
+      none ↦ delayed' ∅' (program name) at' rest
+    | some e ↦ known (later e.0) e.1 at' rest ]
+  enter' env (lit n) rest = ready' (number' n) at' rest
+  enter' env (lit_int z) rest = unless (not (fits_int z)) (ready' (integer' z)) at' rest
+  enter' env (lit_whole z) rest = ready' (exact' z) at' rest
+  enter' env (con k) rest = ready' (built' k ∅') at' rest
+  enter' env (lam e) rest = ready' (closure' env e) at' rest
+  enter' env (app f a) rest = delayed' env f at' argument' (close' env a) rest
+  enter' env (bind a e) rest = delayed' (env ▹' close' env a) e at' rest
+  enter' env (letrec defs e) rest = delayed' (knot' env defs) e at' rest
+  enter' env (case e alts) rest = delayed' env e at' select' env alts rest
+  enter' env (op o a b) rest = delayed' env a at' operand' o env b rest
+  enter' env raise rest = broken' at' rest
+
+-- ---- the loops that are not entered: each is a `letrec` of one function, found by the text of its body, and is a function of its free variables too
+
+pub data Free : Type 0 where
+  -- the variable at this place, not counting the loop itself, has this type
+  typed : ℕ → Ty → Free
+  -- the variable at this place evaluates to this name: a dictionary
+  named : ℕ → Name → Free
+
+abbrev pub arrows : List Free → Fun → Fun
+arrows [] c = c
+arrows (typed p a ∷ xs) c = a ⇒ arrows xs c
+arrows (named p d ∷ xs) c = arrows xs c
+
+pub record Table : Type 0 where
+  pub tops : Tops
+  pub recs : Expr Name → Option ((xs : List Free) × (c : Fun) × Fn As (arrows xs c))
+  -- expressions that stand for a function wherever one with a value at each
+  -- argument is needed (`pure`): a lambda that is passed to a callee
+  pub args : Expr Name → Option ((xs : List Free) × (c : Fun) × Fn As (arrows xs c))
+
+-- whether a computation without arguments reaches the name d within n steps: a
+-- dictionary may be a field that is taken out of another one
+unfoldable pub is_name : (Name → Expr Name) → ℕ → State' → Name → Bool
+is_name program zero s d = false
+is_name program (suc n) (delayed' env (top e) at' halt') d =
+    cond (eqb (names.place e) (names.place d)) true (is_name program n (delayed' ∅' (program e) at' halt') d)
+is_name program (suc n) (delayed' env e at' rest) d = is_name program n (enter' program (λ _. none) env e rest) d
+is_name program (suc n) (ready' v at' argument' u rest) d = is_name program n (give' v (argument' u rest)) d
+is_name program (suc n) (ready' v at' select' env alts rest) d = is_name program n (give' v (select' env alts rest)) d
+is_name program (suc n) _ d = false
+
+-- the function applied to the values of its free variables
+unfoldable pub supply : (Name → Expr Name) → Runner → Env' → (xs : List Free) (c : Fun) → Fn As (arrows xs c) → Outcome (Fn As c)
+supply program r env [] c f = gives f
+supply program r env (typed p a ∷ xs) c f = on (read r (look' env p) a) λ v. supply program r env xs c (f v)
+supply program r env (named p d ∷ xs) c f = cond (is_name program 99 (look' env p at' halt') d) (supply program r env xs c f) unfinished
+
+mod _ (program : Name → Expr Name) (table : Table) where
+  unfoldable pub begin : Runner → Env' → Expr Name → Stack' → (t : Ty) → Outcome (El As t)
+  begin r env (letrec (def s no_def) e) rest t = elim (table.recs s) [
+      none ↦ r (delayed' (knot' env (def s no_def)) e at' rest) t
+    | some g ↦ on (supply program r env g.0 g.1 g.2) λ f. r (delayed' (env ▹' known (later g.1) f) e at' rest) t ]
+  begin r env e halt' (pure a b) = elim (table.args e) [
+      none ↦ r (enter' program table.tops env e halt') (pure a b)
+    | some g ↦ on (supply program r env g.0 g.1 g.2) λ f. r (known (later g.1) f at' halt') (pure a b) ]
+  begin r env e rest t = r (enter' program table.tops env e rest) t
+
+  unfoldable pub run : ℕ → State' → (t : Ty) → Outcome (El As t)
+  run zero s t = unfinished
+  run (suc n) (delayed' env e at' rest) t = begin (λ s u. run n s u) env e rest t
+  run (suc n) (ready' v at' halt') t = take (λ s u. run n s u) v t
+  run (suc n) (ready' v at' rest) t = run n (give' v rest) t
+  run (suc n) (broken' at' rest) t = throws
+  run (suc n) (known a x at' rest) t = meet (λ s u. run n s u) a x rest t
+  run (suc n) (unless b u at' rest) t = cond b throws (run n (u at' rest) t)
+  run (suc n) (whether b u v at' rest) t = cond b (run n (u at' rest) t) (run n (v at' rest) t)

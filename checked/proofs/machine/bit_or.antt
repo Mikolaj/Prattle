@@ -1,0 +1,13 @@
+-- by hand: Int64`bit_or
+from Prim.Native.Nat use bit_or
+from native.Bits use bit_or_step, zero-bit_or
+
+bit_or_ m n = bit_or m n
+
+bit_or__size (m, _) = m
+
+unfolding bit_or_ on
+bit_or_-solves G (zero, (n, _)) calls good = bit_or_-is G zero n ∙ grind (zero-bit_or n)
+bit_or_-solves G (suc m, (n, _)) calls good =
+    let call : G (suc m / 2) (n / 2) ≡ gives (bit_or (suc m / 2) (n / 2)) = calls (suc m / 2, (n / 2, tt)) omega refl in
+    bit_or_-is G (suc m) n ∙ grind (call, bit_or_step (suc m) n)

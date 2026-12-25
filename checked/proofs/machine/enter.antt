@@ -1,0 +1,18 @@
+-- by hand: enter
+
+enter p env e rest = Deep.Machine.enter p env e rest
+
+unfolding Deep.Machine.enter look_
+enter-solves G (p, (env, (var i, (rest, _)))) calls good = enter-is G p env (var i) rest
+enter-solves G (p, (env, (top name, (rest, _)))) calls good = enter-is G p env (top name) rest
+enter-solves G (p, (env, (lit n, (rest, _)))) calls good = enter-is G p env (lit n) rest
+enter-solves G (p, (env, (lit_int z, (rest, _)))) calls good = enter-is G p env (lit_int z) rest
+enter-solves G (p, (env, (lit_whole z, (rest, _)))) calls good = enter-is G p env (lit_whole z) rest
+enter-solves G (p, (env, (con k, (rest, _)))) calls good = enter-is G p env (con k) rest
+enter-solves G (p, (env, (lam e, (rest, _)))) calls good = enter-is G p env (lam e) rest
+enter-solves G (p, (env, (app f a, (rest, _)))) calls good = enter-is G p env (app f a) rest
+enter-solves G (p, (env, (bind a e, (rest, _)))) calls good = enter-is G p env (bind a e) rest
+enter-solves G (p, (env, (letrec defs e, (rest, _)))) calls good = enter-is G p env (letrec defs e) rest
+enter-solves G (p, (env, (case e alts, (rest, _)))) calls good = enter-is G p env (case e alts) rest
+enter-solves G (p, (env, (op o a b, (rest, _)))) calls good = enter-is G p env (op o a b) rest
+enter-solves G (p, (env, (raise, (rest, _)))) calls good = enter-is G p env raise rest

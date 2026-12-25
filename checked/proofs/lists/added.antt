@@ -1,0 +1,8 @@
+-- by hand: added
+
+mod added_plus where
+  added_plus x1 x2 = x1 +ℤ x2
+
+added xs ys = zipWith added_plus xs ys
+
+added-solves G (xs, (ys, _)) calls good = added-is G xs ys

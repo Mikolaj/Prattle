@@ -1,0 +1,14 @@
+-- by hand: Data_OldList`isPrefixOf
+
+isPrefixOf d [] ys = true
+isPrefixOf d (x ∷ xs) [] = false
+isPrefixOf d (x ∷ xs) (y ∷ ys) = cond (d.0 x y) (isPrefixOf d xs ys) false
+
+isPrefixOf_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+isPrefixOf-solves G (d, ([], (ys, _))) calls good = isPrefixOf-is G d [] ys
+isPrefixOf-solves G (d, (x ∷ xs, ([], _))) calls good = isPrefixOf-is G d (x ∷ xs) []
+isPrefixOf-solves G (d, (x ∷ xs, (y ∷ ys, _))) calls good =
+    let call : G d xs ys ≡ gives (isPrefixOf d xs ys) = calls (d, (xs, (ys, tt))) omega grind in
+    isPrefixOf-is G d (x ∷ xs) (y ∷ ys) ∙ rw call grind

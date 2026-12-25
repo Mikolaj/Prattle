@@ -1,0 +1,5 @@
+-- by hand: order
+
+order x y = ord_list_int_dict.1 x y
+
+order-solves G (x, (y, _)) calls good = order-is G x y

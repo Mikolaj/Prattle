@@ -1,0 +1,6 @@
+-- by hand: split
+
+split x = (x % 32, x / 32)
+
+unfolding split on fine fits fits_with
+split-solves G (x, _) calls good = split-is G x ∙ rw (bit_and-two-pow-sub-one 5 x) grind

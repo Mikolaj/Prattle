@@ -1,0 +1,35 @@
+-- by hand: z`$fOrdCard open
+from std.Path use fun_ext
+
+unfoldable pub rank : Suit → ℕ
+rank clubs = 0
+rank hearts = 1
+rank spades = 2
+
+unfoldable pub by_number : ℕ → ℕ → Ordering → Ordering
+by_number m n next = cond (ltb m n) lt (cond (eqb m n) next gt)
+
+unfoldable pub card_compare : Card → Card → Ordering
+card_compare (card s m) (card t n) = by_number m n (by_number (rank s) (rank t) eq)
+
+unfoldable pub below : Card → Card → Bool
+below x y = elim (card_compare x y) [ lt ↦ true | _ ↦ false ]
+
+ordCard_dict = (eqCard_dict, card_compare, below, (λ x y. not (below y x)), (λ x y. below y x), (λ x y. not (below x y)),
+    (λ x y. cond (below y x) x y), (λ x y. cond (below y x) y x))
+
+methods-same : (x y : Card) → (ordCard_dict_arg1 x y ≡ card_compare x y) × (ordCard_dict_arg2 x y ≡ ordCard_dict.2 x y) × (ordCard_dict_arg3 x y ≡ ordCard_dict.3 x y)
+    × (ordCard_dict_arg4 x y ≡ ordCard_dict.4 x y) × (ordCard_dict_arg5 x y ≡ ordCard_dict.5 x y) × (ordCard_dict_arg6 x y ≡ ordCard_dict.6 x y) × (ordCard_dict_arg7 x y ≡ ordCard_dict.7 x y)
+unfolding rank by_number card_compare below
+methods-same (card s m) (card t n) = (grind_qf, grind_qf, grind_qf, grind_qf, grind_qf, grind_qf, grind_qf)
+
+each : {A : Type 0} {f g : Card → Card → A} → ((x y : Card) → f x y ≡ g x y) → f ≡ g
+each h = fun_ext λ x. fun_ext λ y. h x y
+
+all-same : {A B C : Type 0} (d : A) {f1 g1 : B} {f2 g2 f3 g3 f4 g4 f5 g5 : C} {f6 g6 f7 g7 : Card → Card → Card}
+    → f1 ≡ g1 → f2 ≡ g2 → f3 ≡ g3 → f4 ≡ g4 → f5 ≡ g5 → f6 ≡ g6 → f7 ≡ g7
+    → ◌≡◌ {A = Outcome (A × B × C × C × C × C × (Card → Card → Card) × (Card → Card → Card))} (gives (d, f1, f2, f3, f4, f5, f6, f7)) (gives (d, g1, g2, g3, g4, g5, g6, g7))
+all-same d a b c e f g h = rw (a, b, c, e, f, g, h) refl
+
+ordCard_dict-solves G _ calls good = ordCard_dict-is G ∙ all-same eqCard_dict (each λ x y. (methods-same x y).0) (each λ x y. (methods-same x y).1) (each λ x y. (methods-same x y).2)
+    (each λ x y. (methods-same x y).3) (each λ x y. (methods-same x y).4) (each λ x y. (methods-same x y).5) (each λ x y. (methods-same x y).6)

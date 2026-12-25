@@ -1,0 +1,6 @@
+-- by hand: summed
+
+summed xs = foldr (λ x n. x + n) 0 xs
+
+unfolding summed_arg1
+summed-solves G (xs, _) calls good = summed-is G xs

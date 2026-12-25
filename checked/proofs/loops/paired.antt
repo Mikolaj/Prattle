@@ -1,0 +1,5 @@
+-- by hand: paired
+
+paired xs ys = zip xs ys
+
+paired-solves G (xs, (ys, _)) calls good = paired-is G xs ys

@@ -1,0 +1,6 @@
+-- by hand: widened
+
+widened x = 256 * x
+
+unfolding widened on fine fits fits_with
+widened-solves G (x, _) calls good = widened-is G x ∙ rw (word_of-twice x grind) grind

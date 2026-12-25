@@ -1,0 +1,12 @@
+-- by hand: List`takeWhile
+
+takeWhile p [] = []
+takeWhile p (x ∷ xs) = cond (p x) (x ∷ takeWhile p xs) []
+
+takeWhile_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+takeWhile-solves G (p, ([], _)) calls good = takeWhile-is G p []
+takeWhile-solves G (p, (x ∷ xs, _)) calls good =
+    let call : G p xs ≡ gives (takeWhile p xs) = calls (p, (xs, tt)) omega grind in
+    takeWhile-is G p (x ∷ xs) ∙ rw call grind

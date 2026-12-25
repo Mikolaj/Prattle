@@ -1,0 +1,16 @@
+-- by hand: Classes`$fEqList.==
+
+eqList_eq d [] [] = true
+eqList_eq d [] (y ∷ ys) = false
+eqList_eq d (x ∷ xs) [] = false
+eqList_eq d (x ∷ xs) (y ∷ ys) = cond (d.0 x y) (eqList_eq d xs ys) false
+
+eqList_eq_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+eqList_eq-solves G (d, ([], ([], _))) calls good = eqList_eq-is G d [] []
+eqList_eq-solves G (d, ([], (y ∷ ys, _))) calls good = eqList_eq-is G d [] (y ∷ ys)
+eqList_eq-solves G (d, (x ∷ xs, ([], _))) calls good = eqList_eq-is G d (x ∷ xs) []
+eqList_eq-solves G (d, (x ∷ xs, (y ∷ ys, _))) calls good =
+    let call : G d xs ys ≡ gives (eqList_eq d xs ys) = calls (d, (xs, (ys, tt))) omega grind in
+    eqList_eq-is G d (x ∷ xs) (y ∷ ys) ∙ rw call grind

@@ -1,0 +1,5 @@
+-- by hand: low
+
+low x = x % 16
+
+low-solves G (x, _) calls good = low-is G x ∙ rw (bit_and-two-pow-sub-one 4 x) grind

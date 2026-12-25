@@ -1,0 +1,18 @@
+-- by hand: calculate
+
+calculate o x y = Deep.Machine.calculate o x y
+
+unfolding Deep.Machine.calculate truth bit_and_ bit_or_ bit_xor_ to_the
+calculate-solves G (add, (x, (y, _))) calls good = calculate-is G add x y
+calculate-solves G (monus, (x, (y, _))) calls good = calculate-is G monus x y ∙ grind
+calculate-solves G (times, (x, (y, _))) calls good = calculate-is G times x y ∙ grind
+calculate-solves G (quot, (x, (y, _))) calls good = calculate-is G quot x y ∙ grind
+calculate-solves G (rem, (x, (y, _))) calls good = calculate-is G rem x y ∙ grind
+calculate-solves G (fdiv, (x, (y, _))) calls good = calculate-is G fdiv x y
+calculate-solves G (fmod, (x, (y, _))) calls good = calculate-is G fmod x y
+calculate-solves G (band, (x, (y, _))) calls good = calculate-is G band x y ∙ grind
+calculate-solves G (bor, (x, (y, _))) calls good = calculate-is G bor x y ∙ grind
+calculate-solves G (bxor, (x, (y, _))) calls good = calculate-is G bxor x y ∙ grind
+calculate-solves G (power, (x, (y, _))) calls good = calculate-is G power x y ∙ grind
+calculate-solves G (eq, (x, (y, _))) calls good = calculate-is G eq x y
+calculate-solves G (lt, (x, (y, _))) calls good = calculate-is G lt x y

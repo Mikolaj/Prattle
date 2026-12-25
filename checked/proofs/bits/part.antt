@@ -1,0 +1,17 @@
+-- by hand: part
+from Prim.Native.Nat use ◌^◌
+from native.Nat use div-le_self
+
+part x i = cond (ltb_ℤ i (pos 8)) (x / 2 ^ (8 * magnitude i)) 0
+
+part_ok (_, (i, _)) = leb_ℤ (pos 0) i && ltb_ℤ i (pos 1000000000000)
+
+unfolding part on fine fits fits_with wrap_int word_of
+part-solves G (x, (pos i, _)) calls good =
+    let some_digit : eqb (2 ^ (8 * i)) 0 ≡ false = power-test (8 * i) in
+    let fewer : x / 2 ^ (8 * i) ≤ x = div-le_self x (2 ^ (8 * i)) in
+    let near : i < 1000000000000 = grind in
+    let whole_ : wrap_int (pos 8 *ℤ pos i) ≡ pos (8 * i) = grind in
+    let same_ : word_of (pos (8 * i)) ≡ 8 * i = grind in
+    part-is G x (pos i) ∙ rw (whole_, same_, some_digit) grind
+part-solves G (x, (negsuc i, _)) calls good = absurd grind

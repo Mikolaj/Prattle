@@ -1,0 +1,12 @@
+-- by hand: times unbounded
+
+times zero f xs = some xs
+times (suc n) f xs = elim (f xs) [ none ↦ none | some r ↦ times n f r.1 ]
+
+times_size (n, _) = n
+
+unfolding times on
+times-solves G (zero, (f, (xs, _))) calls good = times-is G zero f xs
+times-solves G (suc n, (f, (xs, _))) calls good =
+    let call : (ys : List ℕ) → G n f ys ≡ gives (times n f ys) = λ ys. calls (n, (f, (ys, tt))) omega refl in
+    times-is G (suc n) f xs ∙ grind (call)

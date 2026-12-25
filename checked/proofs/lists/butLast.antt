@@ -1,0 +1,7 @@
+-- by hand: butLast
+
+butLast xs = init unfinished xs
+
+butLast_ok (xs, _) = init_ok (unfinished, (xs, tt))
+
+butLast-solves G (xs, _) calls good = butLast-is G xs ∙ rw good refl

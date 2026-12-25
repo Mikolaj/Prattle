@@ -1,0 +1,6 @@
+-- by hand: gap
+
+gap x y = cond (ltb y x) (x - y) (y - x)
+
+unfolding gap on fine fits fits_with
+gap-solves G (x, (y, _)) calls good = gap-is G x y ∙ grind

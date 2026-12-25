@@ -1,0 +1,6 @@
+-- by hand: late
+
+late n xs = dropWhile (λ x. ltb x n) xs
+
+unfolding late_arg1
+late-solves G (n, (xs, _)) calls good = late-is G n xs

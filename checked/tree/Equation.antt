@@ -1,0 +1,93 @@
+-- What it means for functions F i to solve the equations of recursive bodies:
+-- for any number of arguments, for functions that call each other, and for
+-- functions that are total only where `ok` holds.
+-- Nothing here mentions Core or the machine.
+mod Equation (As : ℕ → Type 0) where
+
+from Deep.Types use El, Fn, Fun, Ty, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Deep.Outcome use Outcome, throws
+from native.Bool use ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Path use refl, ◌≡◌
+
+-- ---- all arguments of a function as one value, nested like the type: (x, (y, (z, tt)))
+
+abbrev pub Args : Fun → Type 0
+Args (to a) = Unit {0}
+Args (a ⇒ c) = El As a × Args c
+
+abbrev pub Result : Fun → Ty
+Result (to a) = a
+Result (a ⇒ c) = Result c
+
+abbrev pub call : (c : Fun) → Fn As c → Args c → Outcome (El As (Result c))
+call (to a) o xs = o
+call (a ⇒ c) f xs = call c (f xs.0) xs.1
+
+-- f where the test holds, and an exception elsewhere. This is the table entry
+-- of a function that is total only where `ok` holds.
+abbrev pub if_ : (c : Fun) → (Args c → Bool) → Fn As c → Fn As c
+if_ (to a) test o = cond (test tt) o throws
+if_ (a ⇒ c) test f = λ x. if_ c (λ xs. test (x, xs)) (f x)
+
+abbrev pub nothing : (c : Fun) → Fn As c
+nothing (to a) = throws
+nothing (a ⇒ c) = λ x. nothing c
+
+pub if-same : (c : Fun) (test : Args c → Bool) (f : Fn As c) (xs : Args c) → test xs ≡ true → call c (if_ c test f) xs ≡ call c f xs
+if-same (to a) test f xs holds = rw holds refl
+if-same (a ⇒ c) test f xs holds = if-same c (λ ys. test (xs.0, ys)) (f xs.0) xs.1 holds
+
+-- ---- the tests
+
+pub no-less : (m : ℕ) (b : Bool) → (ltb m 0 && b) ≡ true → ⊥
+no-less m b holds = grind
+
+pub parts : (m n : ℕ) (b : Bool) → (ltb m (suc n) && b) ≡ true → (m < suc n) × (b ≡ true)
+parts m n true holds = (grind, refl)
+parts m n false holds = absurd grind
+
+pub joined : (m n : ℕ) (b : Bool) → m < n → b ≡ true → (ltb m n && b) ≡ true
+joined m n b less holds = grind
+
+pub large : (m : ℕ) (b : Bool) → (ltb m (suc m) && b) ≡ b
+large m b = grind
+
+-- ---- functions F i that may call each other
+
+abbrev pub All : {I : Type 0} → (I → Fun) → Type 0
+All {I} c = (i : I) → Fn As (c i)
+
+mod _ {I : Type 0} (c : I → Fun) (size : (i : I) → Args (c i) → ℕ) (ok : (i : I) → Args (c i) → Bool) where
+  -- For any G that agrees with F on good arguments that are smaller, the body
+  -- with G returns what F returns.
+  abbrev pub Solve : (All c → All c) → All c → Type 0
+  Solve body F = (G : All c) (i : I) (xs : Args (c i))
+      → ((j : I) (ys : Args (c j)) → size j ys < size i xs → ok j ys ≡ true → call (c j) (G j) ys ≡ call (c j) (F j) ys)
+      → ok i xs ≡ true
+      → call (c i) (body G i) xs ≡ call (c i) (F i) xs
+
+-- The body applied to itself n times, with an exception at the bottom.
+-- `turns-same`: on good arguments whose size is less than n it returns what F
+-- returns.
+unfoldable pub turns : {I : Type 0} (c : I → Fun) → (All c → All c) → ℕ → All c
+turns c body zero i = nothing (c i)
+turns c body (suc n) i = body (turns c body n) i
+
+pub turns-same : {I : Type 0} (c : I → Fun) (size : (i : I) → Args (c i) → ℕ) (ok : (i : I) → Args (c i) → Bool)
+    (body : All c → All c) (F : All c) → Solve c size ok body F
+    → (n : ℕ) (i : I) (xs : Args (c i)) → size i xs < n → ok i xs ≡ true → call (c i) (turns c body n i) xs ≡ call (c i) (F i) xs
+unfolding turns
+turns-same c size ok body F solve zero i xs less good = absurd omega
+turns-same c size ok body F solve (suc n) i xs less good = solve (turns c body n) i xs
+    (λ j ys smaller fine. turns-same c size ok body F solve n j ys (omega (smaller, less)) fine) good
+
+-- ---- one function
+
+mod _ (c : Fun) (size : Args c → ℕ) (ok : Args c → Bool) where
+  abbrev pub Solves : (Fn As c → Fn As c) → Fn As c → Type 0
+  Solves body F = (G : Fn As c) (xs : Args c)
+      → ((ys : Args c) → size ys < size xs → ok ys ≡ true → call c G ys ≡ call c F ys)
+      → ok xs ≡ true
+      → call c (body G) xs ≡ call c F xs

@@ -1,0 +1,99 @@
+-- A worked example: `foldr`, whose loop `go` has two free variables, both
+-- functions or unevaluated.
+mod EqFoldr (As : ℕ → Type 0) (Rs : (i : ℕ) → Rel program (As i)) where
+
+from Deep.Core use Expr, def, letrec, no_def
+from Deep.EqLink program names As (λ _. none) Rs (λ _ _ is. absurd cc) use follows, loop-solved, made, one_loop, one_loop-right, turn
+from Deep.Equation As use Solves
+from Deep.Machine use Env, delayed, find, look, steps, ∅
+from Deep.Outcome use Outcome, gives, on, throws, unfinished
+from Deep.Named use names
+from Deep.Program use Name, Base`foldr, place, program
+from Deep.Related program names As (λ _. none) Rs use Right, rel_fun
+from Deep.Rules use Rel
+from Deep.Rules program use of
+from Deep.Run names As (λ _. none) use
+    Env', Free, Table, append', apply', begin, calculate', choose', close', compute', delayed', enter', fn, give', is_name, known, look',
+    meet, read, run, supply, take, typed, ∅', ◌▹'◌
+from Deep.Texts use loop_text, same, same_alts, same_defs, same_int, same_op
+from Deep.Types use Fn, Fun, any, later, list, move, move_any, move_fun, to, ◌⇒◌
+from Prim.Native.Nat use ℕ
+from native.List use length
+from std.Bool use true
+from std.List use List, [], foldr, ◌∷◌
+from std.Option use none
+from std.Path use fun_ext, refl, subst, ◌∙◌, ◌≡◌
+
+-- ---- 1. types; the text of the loop; its free variables, by their places at the loop, where the innermost is 0
+
+-- the second argument of the function is not evaluated: its type is `later (to
+-- b)`, so the function gets an outcome
+abbrev pub step_type : Fun
+step_type = any 0 ⇒ later (to (any 1)) ⇒ to (any 1)
+
+abbrev pub loop_type : Fun
+loop_type = list (any 0) ⇒ to (any 1)
+
+abbrev pub type : Fun
+type = later step_type ⇒ later (to (any 1)) ⇒ loop_type
+
+abbrev go : Expr Name
+go = loop_text (program Base`foldr)
+
+abbrev free : List Free
+free = typed 1 (later step_type) ∷ typed 0 (later (to (any 1))) ∷ []
+
+-- the callees: none
+abbrev callees : Table
+callees = record { tops = λ _. none; recs = λ _. none; args = λ _. none }
+
+callees-right : Right callees
+callees-right = record { at_top = λ d c f is. absurd cc; at_rec = λ s xs c f is. absurd cc; at_arg = λ e xs c f is. absurd cc }
+
+-- ---- 2. the loop: its clauses, as AnTT computes them, and the proof that F solves them
+
+mod _ (k : As 0 → Outcome (As 1) → Outcome (As 1)) (z : Outcome (As 1)) where
+  abbrev here' : Env'
+  here' = ∅' ▹' known (later step_type) k ▹' known (later (to (any 1))) z
+
+  abbrev body : Fn As loop_type → Fn As loop_type
+  body = turn callees here' go loop_type
+
+  body-nil : (G : Fn As loop_type) → body G [] ≡ z
+  unfolding program place same same_defs same_alts same_op same_int is_name supply begin on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+  body-nil G = refl
+
+  body-cons : (G : Fn As loop_type) (x : As 0) (xs : List (As 0)) → body G (x ∷ xs) ≡ k x (G xs)
+  unfolding program place same same_defs same_alts same_op same_int is_name supply begin on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+  body-cons G x xs = refl
+
+  -- F is the `foldr` of AnTT's library, on outcomes; the size is the length;
+  -- all arguments are good
+  go-solves : Solves loop_type (λ xs. length xs.0) (λ _. true) body (foldr k z)
+  go-solves G ([], _) calls good = body-nil G
+  go-solves G (x ∷ xs, _) calls good =
+      body-cons G x xs ∙ rw (calls (xs, tt) omega refl) refl
+
+-- ---- 3. the function around it: its table has the loop
+
+abbrev table : Table
+table = record { tops = λ _. none; recs = one_loop go free loop_type (λ k z. foldr k z); args = λ _. none }
+
+table-right : Right table
+table-right = record {
+  at_top = λ d c f is. absurd cc;
+  at_arg = λ e xs c f is. absurd cc;
+  at_rec = λ s xs c f is env. one_loop-right go free loop_type (λ k z. foldr k z)
+      (λ env k of_k z of_z. loop-solved callees callees-right (here' k z) go loop_type (λ xs. length xs.0) (λ _. true) (foldr k z)
+        (go-solves k z) env (of_z, (of_k, tt))) s xs c f is env }
+
+outer-computes : (k : As 0 → Outcome (As 1) → Outcome (As 1)) (z : Outcome (As 1)) (xs : List (As 0))
+    → made table (delayed' ∅' (program Base`foldr)) type k z xs ≡ foldr k z xs
+unfolding program place same same_defs same_alts same_op same_int is_name supply begin on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+outer-computes k z xs = refl
+
+pub foldr-right : (rel_fun type).is (λ k z. foldr k z) (of (delayed ∅ (program Base`foldr)))
+unfolding steps
+foldr-right = subst (λ f. (rel_fun type).is f (of (delayed ∅ (program Base`foldr))))
+    (fun_ext λ k. fun_ext λ z. fun_ext λ xs. outer-computes k z xs)
+    (follows table table-right (delayed' ∅' (program Base`foldr)) _ type (0, ∅, (λ rest. refl), tt))

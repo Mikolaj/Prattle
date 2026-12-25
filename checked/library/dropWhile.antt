@@ -1,0 +1,12 @@
+-- by hand: List`dropWhile
+
+dropWhile p [] = []
+dropWhile p (x ∷ xs) = cond (p x) (dropWhile p xs) (x ∷ xs)
+
+dropWhile_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+dropWhile-solves G (p, ([], _)) calls good = dropWhile-is G p []
+dropWhile-solves G (p, (x ∷ xs, _)) calls good =
+    let call : G p xs ≡ gives (dropWhile p xs) = calls (p, (xs, tt)) omega grind in
+    dropWhile-is G p (x ∷ xs) ∙ rw call grind

@@ -1,0 +1,5 @@
+-- by hand: start
+
+start ns = ns ++ [ 0 ]
+
+start-solves G (ns, _) calls good = start-is G ns

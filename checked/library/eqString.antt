@@ -1,0 +1,15 @@
+-- by hand: Base`eqString
+
+eqString [] [] = true
+eqString [] (y ∷ ys) = false
+eqString (x ∷ xs) [] = false
+eqString (x ∷ xs) (y ∷ ys) = cond (eqb x y) (eqString xs ys) false
+
+eqString_size (xs, _) = length xs
+
+eqString-solves G ([], ([], _)) calls good = eqString-is G [] []
+eqString-solves G ([], (y ∷ ys, _)) calls good = eqString-is G [] (y ∷ ys)
+eqString-solves G (x ∷ xs, ([], _)) calls good = eqString-is G (x ∷ xs) []
+eqString-solves G (x ∷ xs, (y ∷ ys, _)) calls good =
+    let call : G xs ys ≡ gives (eqString xs ys) = calls (xs, (ys, tt)) omega grind in
+    eqString-is G (x ∷ xs) (y ∷ ys) ∙ rw call grind

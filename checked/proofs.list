@@ -1,0 +1,27 @@
+# the trees of prove.sh: folder of proofs/, module, names. After a `#` a theorem by hand, MODULE.THEOREM, and the word `conditional`: then it holds only under claims
+# about other functions that nothing in the tree proves, and neither it nor a name of the line is proved
+fill Fill fill
+sums Sums prototype
+symbols Zlib symbols # EqSymbols.symbols-whole conditional
+again Again best
+tree Tree size insert
+eval Eval eval
+walk Walk sevens walk
+ride Lift ride
+total Total total
+group Group unroll pushes
+groupof GroupOf flatten numbers
+strict Strict flatten numbers share only
+machine ../machine/Machine Int64:wrap_int Int64:modulo Int64:word_of Int64:floor_quot Int64:floor_rem Int64:bit_and Int64:bit_or Int64:bit_xor Int64:to_the find look append apply choose truth calculate calculate_int calculate_whole compute give enter step steps run
+letters Letters shift quote digits
+twice Twice joined around raised negated
+usual Usual summed counted upto isYes
+keys Keys vowel value held under without above aboveCard aboveSuit
+linker ../../trusted/Link splitOn meaningIn
+lists Lists firsts rest cut initial added butLast
+order Order insertBy' largest deal best bestInt bestPair order before words' both' closedBest
+numbers Numbers total less totalInt totalNatural lessInt lessNatural closedLess wide narrow isEven
+loops Loops late paired
+bits Bits low high glued bytes split part flipped mixed gap widened down
+rests Rests times
+steps Steps sevenFirst

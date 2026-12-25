@@ -1,0 +1,6 @@
+-- by hand: Int64`wrap_int
+
+wrap_int_ x1 = wrap_int x1
+
+unfolding wrap_int modulo_
+wrap_int_-solves G (x1, _) calls good = wrap_int_-is G x1 ∙ grind

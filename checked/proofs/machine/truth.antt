@@ -1,0 +1,7 @@
+-- by hand: truth
+
+truth b = Deep.Machine.truth b
+
+unfolding Deep.Machine.truth
+truth-solves G (true, _) calls good = truth-is G true
+truth-solves G (false, _) calls good = truth-is G false

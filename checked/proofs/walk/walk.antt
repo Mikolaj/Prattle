@@ -1,0 +1,36 @@
+-- by hand: walk turns
+
+-- the place after x, if it is on the road
+unfoldable pub ahead : (ℤ → ℤ) → ℤ → Option ℤ
+ahead next x = cond (leb_ℤ (pos 0) (next x) && ltb_ℤ (next x) (pos 100)) (some (next x)) none
+
+mod walk_go (next : ℤ → ℤ) where
+  walk_go_turn (x, _) = elim (ahead next x) [ none ↦ done [] | some y ↦ then_ (y, tt) λ r. y ∷ r ]
+
+  walk_go_stop _ = []
+
+  walk_go_limit _ = 101
+
+  walk_go_ok (x, _) = short (ahead next) 101 x
+
+  walk_go-follows :
+      (xs ys : Args walk_go_type) → goes (walk_go_turn xs) ≡ some ys → ahead next xs.0 ≡ some ys.0
+  unfolding walk_go_turn goes ahead
+  walk_go-follows xs ys is = grind
+
+  walk_go-enough (x, u) good =
+      along-path walk_go_turn (λ xs. xs.0) (ahead next) walk_go-follows 101 (x, u) grind
+
+  unfolding ahead fine fits fits_with fits_int
+  walk_go-keeps (x, u) (y, v) good is =
+      let next_is = walk_go-follows (x, u) (y, v) is in
+      let ok = short-next (ahead next) 101 x y grind next_is in grind
+
+  unfolding ahead
+  walk_go-turned G (x1, u) good = walk_go-is G x1 ∙ grind
+
+walk next from = walk_go next from
+
+walk_ok (next, (from, _)) = short (ahead next) 101 from
+
+walk-solves G (x1, (x2, _)) calls good = walk-is G x1 x2 ∙ grind

@@ -1,0 +1,5 @@
+-- by hand: before
+
+before x y = ord_list_char_dict.2 x y
+
+before-solves G (x, (y, _)) calls good = before-is G x y
