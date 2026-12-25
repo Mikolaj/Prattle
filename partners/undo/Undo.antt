@@ -1,0 +1,9 @@
+-- by hand: undo
+
+undo_ x1 x2 = reverse (x1 ∷ x2)
+
+undo_-solves G (x1, (x2, _)) calls good = undo_-is G x1 x2 ∙ refl
+
+pub undo-reverses : (x1 : ℤ) (x2 : List ℤ) → undo_ x1 x2 ≡ reverse (x1 ∷ x2)
+unfolding undo_
+undo-reverses x1 x2 = refl

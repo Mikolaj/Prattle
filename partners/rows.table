@@ -1,0 +1,281 @@
+-- The table of partners, written by hand. One block for each row. `partners.sh` checks the quotation of the contract against Rattle's source, prints the definitions,
+-- compiles the two sides and compares them. Fields:
+--   haskell   the function                            rattle    its partner: the file under rattle/library, the function
+--   quote     words of its contract, verbatim         print     the definitions that these words name, as FILE:NAME (`logic/` and `lib/` as in partners.sh)
+--   opts      options of antt2hs.py                    inline    the contract says it by a term: a signature and a left side for `result ≡ TERM`
+--   tried     what the values cover                   instead   the failing row that this one repairs
+--   import    modules of GHC                          code      `row`: values to try, which of them Rattle has, GHC's side, the partner's, a near miss
+
+row lookup
+haskell Data.Map.lookup
+rattle std/src/collections/btree_map.rt get
+quote specs.btree.seen result ≡ specs.btree.lookup (specs.against Q-Ord.cmp K-Borrow.borrowed key) (specs.btree.entries self.now)
+print std/specs/Collections/BTree.antt:lookup
+tried keys that tie, absent keys, the empty map
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs ties entries)) (const True) (\(k, es) -> value (M.lookup k (M.fromList es))) (\(k, es) -> value (lookupR (compare k) (M.toAscList (M.fromList es)))) (\(k, es) -> value (snd <$> M.lookupLE k (M.fromList es)))
+
+row insert
+haskell Data.Map.insert
+rattle std/src/collections/btree_map.rt insert
+quote specs.btree.Alters K-Ord.cmp self.old self.new (K-Ord.cmp key) (Some (key, value)) (Some value)
+print std/specs/Collections/BTree.antt:altered
+tried keys that tie, absent keys, the empty map
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs (T.pairs ties T.ints) entries)) (const True) (\((k, v), es) -> value (M.toAscList (M.insert k v (M.fromList es)))) (\((k, v), es) -> value (alteredR (compare k) (Just (k, v)) (Just v) (M.toAscList (M.fromList es)))) (\((k, v), es) -> value (M.toAscList (M.insertWith const k v (M.fromList es))))
+
+row insert-after-remove
+instead insert: `remove`, then `insert`
+haskell Data.Map.insert
+rattle std/src/collections/btree_map.rt insert
+quote specs.btree.Alters K-Ord.cmp self.old self.new (K-Ord.cmp key) (Some (key, value)) (Some value)
+print std/specs/Collections/BTree.antt:altered
+tried as for insert
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs (T.pairs ties T.ints) entries)) (const True) (\((k, v), es) -> value (M.toAscList (M.insert k v (M.fromList es)))) (\((k, v), es) -> value (alteredR (compare k) (Just (k, v)) (Just v) (alteredR (compare k) Nothing Nothing (M.toAscList (M.fromList es))))) (\((k, v), es) -> value (M.toAscList (M.alter (const (Just v)) k (M.fromList es))))
+
+row delete
+haskell Data.Map.delete
+rattle std/src/collections/btree_map.rt remove
+quote specs.btree.Alters K-Ord.cmp self.old self.new query None None
+print std/specs/Collections/BTree.antt:altered
+tried keys that tie, absent keys, the empty map
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs ties entries)) (const True) (\(k, es) -> value (M.toAscList (M.delete k (M.fromList es)))) (\(k, es) -> value (alteredR (compare k) Nothing Nothing (M.toAscList (M.fromList es)))) (\(k, es) -> value (M.toAscList (M.filterWithKey (\l _ -> l /= k) (M.fromList es))))
+
+row union
+haskell Data.Map.union
+rattle std/src/collections/btree_map.rt append
+quote specs.btree.entries self.new ≡ specs.merging.all_inserted K-Ord.cmp (specs.btree.entries self.old) (specs.btree.entries other.old)
+print std/specs/Collections/Merging.antt:all_inserted
+tried maps with common keys, keys that tie, empty maps
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs entries entries)) (const True) (\(a, b) -> value (M.toAscList (M.union (M.fromList a) (M.fromList b)))) (\(a, b) -> value (all_insertedR compare (M.toAscList (M.fromList a)) (M.toAscList (M.fromList b)))) (\(a, _) -> value (M.toAscList (M.fromList a)))
+
+row union-exchanged
+instead union: the two maps exchanged, for keys that tie only if they are the same
+haskell Data.Map.union
+rattle std/src/collections/btree_map.rt append
+quote specs.btree.entries self.new ≡ specs.merging.all_inserted K-Ord.cmp (specs.btree.entries self.old) (specs.btree.entries other.old)
+print std/specs/Collections/Merging.antt:all_inserted
+tried as for union; a pair of keys that tie and differ counts as outside
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs entries entries)) (\(a, b) -> and [k == l | (k, _) <- a ++ b, (l, _) <- a ++ b, compare k l == EQ]) (\(a, b) -> value (M.toAscList (M.union (M.fromList a) (M.fromList b)))) (\(a, b) -> value (all_insertedR compare (M.toAscList (M.fromList b)) (M.toAscList (M.fromList a)))) (\(a, b) -> value (M.toAscList (M.union (M.fromList b) (M.fromList a))))
+
+row split
+haskell Data.Map.split
+rattle std/src/collections/btree_map.rt split_off
+quote specs.btree.entries result ≡ specs.key_ranges.not_below (specs.against Q-Ord.cmp K-Borrow.borrowed key) (specs.btree.entries self.old)
+print std/specs/Collections/KeyRanges.antt:below std/specs/Collections/KeyRanges.antt:not_below
+tried keys that tie, absent keys, the empty map
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs ties entries)) (const True) (\(k, es) -> value (both M.toAscList (M.split k (M.fromList es)))) (\(k, es) -> let m = M.toAscList (M.fromList es) in value (belowR (compare k) m, not_belowR (compare k) m)) (\(k, es) -> value (both M.toAscList (M.split k (M.fromList (drop 1 es)))))
+  both f (a, b) = (f a, f b)
+
+row split-and-remove
+instead split: `split_off`, then `remove` from what it gives
+haskell Data.Map.split
+rattle std/src/collections/btree_map.rt split_off
+quote specs.btree.entries result ≡ specs.key_ranges.not_below (specs.against Q-Ord.cmp K-Borrow.borrowed key) (specs.btree.entries self.old)
+print std/specs/Collections/KeyRanges.antt:below std/specs/Collections/KeyRanges.antt:not_below std/specs/Collections/BTree.antt:altered
+tried as for split
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 3000 (T.pairs ties entries)) (const True) (\(k, es) -> value (both M.toAscList (M.split k (M.fromList es)))) (\(k, es) -> let m = M.toAscList (M.fromList es) in value (belowR (compare k) m, alteredR (compare k) Nothing Nothing (not_belowR (compare k) m))) (\(k, es) -> value (both M.toAscList (M.partitionWithKey (\l _ -> l < k) (M.fromList es))))
+  both f (a, b) = (f a, f b)
+
+row lookupMin
+haskell Data.Map.lookupMin
+rattle std/src/collections/btree_map.rt first_key_value
+quote ≡ specs.btree.get_elem? (specs.btree.entries self.now) 0
+print lib/native/src/List.antt:get_elem?
+tried the empty map, maps with one entry and with more
+import Data.Map.Strict qualified as M
+code
+  row = Row (values 1000 entries) (const True) (\es -> value (M.lookupMin (M.fromList es))) (\es -> value (get_elem_R (M.toAscList (M.fromList es)) 0)) (\es -> value (M.lookupMax (M.fromList es)))
+
+row take
+haskell Data.List.take
+rattle core/src/slice.rt split_at
+quote result.0.now ≡ take middle self.now
+print lib/native/src/List.antt:take
+tried numbers below 0, at and beyond the length, and near the edge of `Int`; infinite lists, and lists whose rest throws
+import Data.List qualified as L
+code
+  row = Row (values 3000 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.take n (list l))) (\(n, l) -> value (takeR (nat n) (list l))) (\(n, l) -> value (L.take (n + 1) (list l)))
+
+row reverse
+haskell Data.List.reverse
+rattle core/src/slice/edit.rt reverse
+quote self.new ≡ specs.slice.reverse self.old
+print lib/src/List/Defs.antt:reverse
+tried empty lists, infinite lists, lists whose rest throws
+import Data.List qualified as L
+code
+  row = Row (values 1000 listed) finite (value . L.reverse . list) (value . reverseR . list) (value . list)
+
+row length
+haskell Data.List.length
+rattle alloc/src/vec.rt len
+quote result ≡ length self.now
+print lib/native/src/List.antt:length
+tried empty lists, infinite lists, elements that throw
+import Data.List qualified as L
+code
+  row = Row (values 1000 listed) finite (value . L.length . map strange . list) (value . number . lengthR . map strange . list) (value . L.length . L.nub . list)
+  strange x = if x == 1 then error "element" else x
+
+row index
+haskell Data.List.!?
+rattle core/src/slice.rt get
+quote specs.slice.Gets (I-SliceIndex.fits index self) (I-SliceIndex.picks index self) result
+print core/specs/Sequences/Slice.antt:HasAt core/specs/Sequences/Slice.antt:Gets lib/native/src/List.antt:length
+tried an index below 0, at and beyond the end; a relation, so a claim about GHC's result
+import Data.List qualified as L
+code
+  row = Row (values 3000 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> judge n (list l) (list l L.!? n)) kept (\(n, l) -> judge n (list l) (Just (last (0 : L.take (n + 1) (list l)))))
+  judge n xs r = shown (getsR (is (nat n < lengthR xs)) (hasAtR xs (nat n)) r)
+
+row isPrefixOf
+haskell Data.List.isPrefixOf
+rattle core/src/slice/search.rt starts_with
+quote result ≡ specs.search.starts_with T-PartialEq.eq self.now needle.now
+print core/specs/Sequences/Search.antt:starts_with
+tried prefixes, lists of the same length, either list infinite, lists whose rest throws
+import Data.List qualified as L
+code
+  row = Row ([(Fin (L.take n xs), Fin xs) | xs <- values 300 (T.lists T.ints), n <- [0 .. length xs]] ++ values 3000 (T.pairs listed listed)) (\(a, b) -> finite a && finite b) (\(a, b) -> value (L.isPrefixOf (list a) (list b))) (\(a, b) -> value (starts_withR (==) (list b) (list a))) (\(a, b) -> value (L.isSubsequenceOf (list a) (list b)))
+
+row nub
+haskell Data.List.nub
+rattle alloc/src/vec/removing.rt dedup
+quote self.new ≡ specs.lists.dedup_onto T-PartialEq.eq [] self.old
+print alloc/specs/Lists.antt:dedup_onto
+tried repeated elements, beside each other and apart
+import Data.List qualified as L
+code
+  row = Row (values 1000 listed) finite (value . L.nub . list) (value . dedup_ontoR (==) [] . list) (value . list)
+
+row heads-of-group
+instead nub: no partner; what `dedup` is in Haskell is `map head . group`
+haskell map head . Data.List.group
+rattle alloc/src/vec/removing.rt dedup
+quote self.new ≡ specs.lists.dedup_onto T-PartialEq.eq [] self.old
+print alloc/specs/Lists.antt:dedup_onto
+tried as for nub
+import Data.List qualified as L
+code
+  row = Row (values 1000 listed) finite (value . map head . L.group . list) (value . dedup_ontoR (==) [] . list) (value . L.nub . list)
+
+row div
+haskell div at Int
+rattle core/src/num/signed/dividing.rt div_euclid
+quote result ≡ specs.int.div_euclid self other
+print core/specs/Numbers/Int.antt:div_euclid core/specs/Numbers/Int.antt:CanDivide
+opts --integer
+tried all signs, 0, both edges of `Int`, the smallest number divided by -1
+code
+  row = Row (values 5000 (T.pairs T.ints T.ints)) (const True) (\(a, b) -> value (div a b)) (\(a, b) -> let (x, y) = (toInteger a, toInteger b) in value (under (canDivideR 64 x y) (div_euclidR x y))) (\(a, b) -> value (quot a b))
+
+row div-by-positive
+instead div: `div_euclid`, for a divisor above 0
+haskell div at Int
+rattle core/src/num/signed/dividing.rt div_euclid
+quote result ≡ specs.int.div_euclid self other
+print core/specs/Numbers/Int.antt:div_euclid core/specs/Numbers/Int.antt:CanDivide
+opts --integer
+tried as for div; a divisor below 1 counts as outside
+code
+  row = Row (values 5000 (T.pairs T.ints T.ints)) (\(_, b) -> b > 0) (\(a, b) -> value (div a b)) (\(a, b) -> let (x, y) = (toInteger a, toInteger b) in value (under (canDivideR 64 x y) (div_euclidR x y))) (\(a, b) -> value (quot a b))
+
+row quot
+haskell quot at Int
+rattle core/src/num/signed/dividing.rt checked_div
+quote specs.int.SomeIf result (specs.int.CanDivide bits self other) (specs.int.quotient self other)
+print core/specs/Numbers/Int.antt:quotient core/specs/Numbers/Int.antt:CanDivide core/specs/Numbers/Int.antt:SomeIf
+opts --integer
+tried as for div; an exception of GHC is `None`; a relation, so a claim about GHC's result
+code
+  row = Row (values 5000 (T.pairs T.ints T.ints)) (const True) (\(a, b) -> judge a b (attempt (quot a b))) kept (\(a, b) -> judge a b (attempt (div a b)))
+  judge a b r = let (x, y) = (toInteger a, toInteger b) in shown (someIfR (toInteger <$> r) (canDivideR 64 x y) (quotientR x y))
+
+row min
+haskell min
+rattle core/src/cmp.rt min
+quote result ≡ specs.cmp.least T-Ord.cmp first second
+print core/specs/Traits/Cmp.antt:least
+tried values that tie and are not the same
+code
+  row = Row (values 1000 (T.pairs ties ties)) (const True) (\(a, b) -> value (min a b)) (\(a, b) -> value (leastR compare a b)) (\(a, b) -> value (if b <= a then b else a))
+
+row popCount
+haskell Data.Bits.popCount at Int
+rattle core/src/num/direct.rt count_ones
+quote result ≡ specs.bits.count_ones bits (specs.int.unsigned bits self)
+print core/specs/Numbers/Bits.antt:count_ones core/specs/Numbers/Int.antt:unsigned
+opts --integer
+tried numbers below 0, both edges of `Int`
+import Data.Bits qualified as B
+code
+  row = Row (values 1000 T.ints) (const True) (\n -> value (B.popCount n)) (\n -> value (number (count_onesR 64 (unsignedR 64 (toInteger n))))) (\n -> value (B.popCount (abs n)))
+
+row isSpace
+haskell Data.Char.isSpace
+rattle core/src/char.rt is_whitespace
+quote result ≡ specs.char.is_whitespace self
+print core/specs/Text/Char.antt:is_whitespace
+tried every character below 0x3400, and the edges beyond
+import Data.Char qualified as C
+code
+  row = Row characters (const True) (value . C.isSpace) (value . is_whitespaceR . fromIntegral . C.ord) (value . (`elem` " \t\n\r\f\v"))
+
+row isSpace-ascii
+instead isSpace: no partner for every character; `is_whitespace` for one below 0x80
+haskell Data.Char.isSpace
+rattle core/src/char.rt is_whitespace
+quote result ≡ specs.char.is_whitespace self
+print core/specs/Text/Char.antt:is_whitespace
+tried as for isSpace
+import Data.Char qualified as C
+code
+  row = Row characters (< '\x80') (value . C.isSpace) (value . is_whitespaceR . fromIntegral . C.ord) (value . (`elem` " \t\n\r\f"))
+
+row digitToInt
+haskell Data.Char.digitToInt
+rattle core/src/char.rt to_digit
+quote let digit = specs.char.digit_value self in result ≡ cond (ltb digit radix) (Some digit) None
+print core/specs/Text/Char.antt:digit_value
+tried every character below 0x3400, and the edges beyond; an exception is `None`
+import Data.Char qualified as C
+code
+  row = Row characters (const True) (value . attempt . C.digitToInt) (\c -> value (let d = digit_valueR (fromIntegral (C.ord c)) in if d < 16 then Just (number d) else Nothing)) (\c -> value (if C.isDigit c then attempt (C.digitToInt c) else Nothing))
+
+row fromMaybe
+haskell Data.Maybe.fromMaybe
+rattle core/src/option.rt unwrap_or
+quote result ≡ elim self [ Some value ↦ value | None ↦ default ]
+inline unwrap_or : {T : Type 0} → Option T → T → T ; unwrap_or self default
+tried both constructors, a spare value that throws
+import Data.Maybe qualified as Y
+code
+  row = Row [(d, m) | m <- values 40 (T.options T.ints), d <- values 10 T.ints] (const True) (\(d, m) -> value (Y.fromMaybe (spare d) m)) (\(d, m) -> value (unwrap_orR m (spare d))) (\(d, m) -> value (maybe d (const d) m))
+  spare d = if d == 1 then error "spare" else d
+
+row sort
+haskell Data.List.sort
+rattle std/src/slice/sort.rt sort
+quote specs.sort.Sorts Self-Item-Ord.cmp (Self-Sort.items self)
+print core/specs/Sequences/Sort.antt:IsStable core/specs/Traits/Cmp.antt:IsSorted
+opts --witness source
+tried elements that tie and are not the same, empty lists; a relation, so claims about GHC's result; the one part that is a permutation is not printed
+import Data.List qualified as L
+code
+  row = Row (values 300 (T.lists ties)) (const True) (\xs -> judge xs (L.sort xs) (map snd (L.sortBy (compare `on` fst) (zip xs [0 ..])))) kept (\xs -> let r = L.reverse (L.sortBy (flip compare) xs) in judge xs r (map snd (L.reverse (L.sortBy (flip compare `on` fst) (zip xs [0 ..])))))
+  judge xs ys from = says (isSortedR compare ys /\ isStableR (\i -> from !! number i) compare (MutValueR xs ys))

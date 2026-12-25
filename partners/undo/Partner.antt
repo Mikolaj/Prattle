@@ -1,0 +1,11 @@
+-- What the program computes, in the words of Rattle's specs.
+mod Partner where
+
+from Deep.EqReverse use reverse-partner
+from Deep.EqUndo use undo-reverses, undo_
+from RattleIntegers.Integer use ℤ
+from std.List use List, reverse, ◌∷◌
+from std.Path use ◌∙◌, ◌≡◌
+
+undo-partner : (x : ℤ) (done : List ℤ) → undo_ x done ≡ reverse (x ∷ done)
+undo-partner x done = undo-reverses x done ∙ reverse-partner (x ∷ done)
