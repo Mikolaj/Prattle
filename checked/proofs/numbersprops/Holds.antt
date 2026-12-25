@@ -1,0 +1,95 @@
+-- by hand: that the properties of NumbersProps hold
+from Deep.Bounded program names As shape Rs laws use fits, fits_with
+from Deep.EqClosedLess use closedLess
+from Deep.EqIsEven use isEven
+from Deep.EqLessInt use lessInt
+from Deep.EqLessNatural use lessNatural
+from Deep.EqNarrow use narrow
+from Deep.EqTotalInt use totalInt
+from Deep.EqTotalNatural use totalNatural
+from Deep.EqWide use wide
+from Deep.Int64 use fits_int, wrap_int, wrap_int-fits, wrap_int-same
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program
+from Deep.Says use p_closedLess_says, p_evenSteps_says, p_lessIntBack_says, p_lessNaturalBack_says, p_narrowRest_says, p_totalIntParts_says, p_totalNaturalParts_says, p_wideBack_says
+from Deep.Types use box, int, list
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌
+from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, negsuc, pos, ℤ, ◌%ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+from native.Bool use eqb
+from std.Bool use cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+is-int : (x : ℤ) → fits (box int) x ≡ true → wrap_int x ≡ x
+unfolding fits fits_with
+is-int x in_ = wrap_int-same x in_
+
+wrap-first : (a b : ℤ) → wrap_int (wrap_int a +ℤ b) ≡ wrap_int (a +ℤ b)
+unfolding wrap_int
+wrap-first a b = grind integers
+
+wrap-second : (a b : ℤ) → wrap_int (a +ℤ wrap_int b) ≡ wrap_int (a +ℤ b)
+unfolding wrap_int
+wrap-second a b = grind integers
+
+add_assoc_ℤ : (a b c : ℤ) → a +ℤ (b +ℤ c) ≡ a +ℤ b +ℤ c
+add_assoc_ℤ a b c = grind integers
+
+itself : (x : ℤ) → eqb_ℤ x x ≡ true
+itself x = grind integers
+
+in-int : (xs : List ℤ) → fits (list (box int)) xs ≡ true → wrap_int (totalInt xs) ≡ totalInt xs
+unfolding totalInt wrap_int
+in-int [] in_ = refl
+in-int (x ∷ xs) in_ = rw (wrap_int-same (wrap_int (x +ℤ totalInt xs)) (wrap_int-fits (x +ℤ totalInt xs))) refl
+
+total-int-append : (xs ys : List ℤ) → fits (list (box int)) ys ≡ true → totalInt (xs ++ ys) ≡ wrap_int (totalInt xs +ℤ totalInt ys)
+unfolding totalInt
+total-int-append [] ys in_ = sym (in-int ys in_) ∙ ap wrap_int (grind integers)
+total-int-append (x ∷ xs) ys in_ =
+    ap (λ s. wrap_int (x +ℤ s)) (total-int-append xs ys in_)
+      ∙ rw (wrap-second x (totalInt xs +ℤ totalInt ys), add_assoc_ℤ x (totalInt xs) (totalInt ys), wrap-first (x +ℤ totalInt xs) (totalInt ys)) refl
+
+pub p_totalIntParts-holds : (x : ℤ) → fits (box int) x ≡ true → (xs : List ℤ) → fits (list (box int)) xs ≡ true → (ys : List ℤ) → fits (list (box int)) ys ≡ true → p_totalIntParts_says x xs ys
+unfolding totalInt
+p_totalIntParts-holds x in_x xs in_xs ys in_ys =
+    let one : wrap_int (x +ℤ pos 0) ≡ x = ap wrap_int {x = x +ℤ pos 0} {y = x} (grind integers) ∙ is-int x in_x in
+    (rw one (itself x), rw (total-int-append xs ys in_ys) (itself (wrap_int (totalInt xs +ℤ totalInt ys))))
+
+total-append : (xs ys : List ℕ) → totalNatural (xs ++ ys) ≡ totalNatural xs + totalNatural ys
+unfolding totalNatural
+total-append [] ys = grind
+total-append (x ∷ xs) ys = grind (total-append xs ys)
+
+pub p_totalNaturalParts-holds : (x : ℕ) (xs ys : List ℕ) → p_totalNaturalParts_says x xs ys
+unfolding totalNatural
+p_totalNaturalParts-holds x xs ys = (grind, grind (total-append xs ys))
+
+pub p_lessIntBack-holds : (x : ℤ) → fits (box int) x ≡ true → (y : ℤ) → fits (box int) y ≡ true → p_lessIntBack_says x y
+unfolding lessInt
+p_lessIntBack-holds x in_x y in_y =
+    let back : wrap_int (wrap_int (x -ℤ y) +ℤ y) ≡ x = wrap-first (x -ℤ y) y ∙ ap wrap_int {x = x -ℤ y +ℤ y} {y = x} (grind integers) ∙ is-int x in_x in
+    let forth : wrap_int (wrap_int (x +ℤ y) -ℤ y) ≡ x = ap wrap_int {x = wrap_int (x +ℤ y) -ℤ y} {y = wrap_int (x +ℤ y) +ℤ (pos 0 -ℤ y)} (grind integers)
+      ∙ wrap-first (x +ℤ y) (pos 0 -ℤ y) ∙ ap wrap_int {x = x +ℤ y +ℤ (pos 0 -ℤ y)} {y = x} (grind integers) ∙ is-int x in_x in
+    (rw back (itself x), rw forth (itself x))
+
+pub p_lessNaturalBack-holds : (x y : ℕ) → p_lessNaturalBack_says x y
+unfolding lessNatural
+p_lessNaturalBack-holds x y = grind
+
+pub p_wideBack-holds : (x : ℤ) → fits (box int) x ≡ true → (y : ℤ) → fits (box int) y ≡ true → p_wideBack_says x y
+unfolding narrow wide
+p_wideBack-holds x in_x y in_y = (rw (is-int x in_x) (itself x), grind)
+
+pub p_narrowRest-holds : (n : ℤ) → p_narrowRest_says n
+unfolding narrow wide wrap_int
+p_narrowRest-holds n = grind integers
+
+pub p_evenSteps-holds : (x : ℤ) → fits (box int) x ≡ true → p_evenSteps_says x
+unfolding isEven wrap_int
+p_evenSteps-holds x in_x = (grind integers, grind integers)
+
+pub p_closedLess-holds : p_closedLess_says
+unfolding closedLess
+p_closedLess-holds = refl

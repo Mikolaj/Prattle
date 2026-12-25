@@ -1,0 +1,17 @@
+-- by hand: joinedBy
+
+unfoldable pub joined : ℤ → List ℤ → ℤ
+joined x [] = x
+joined x (y ∷ ys) = wrap_int (x -ℤ joined y ys)
+
+joinedBy z [] = z
+joinedBy z (x ∷ xs) = joined x xs
+
+joined-is : (stack : Outcome (Unit {0})) (x : ℤ) (xs : List ℤ) → foldr1 stack (λ a b. gives (wrap_int (a -ℤ b))) (x ∷ xs) ≡ gives (joined x xs)
+unfolding foldr1 foldr1_go joined on wrap_int
+joined-is stack x [] = refl
+joined-is stack x (y ∷ ys) = rw (joined-is stack y ys) refl
+
+unfolding wrap_int
+joinedBy-solves G (z, ([], _)) calls good = joinedBy-is G z []
+joinedBy-solves G (z, (x ∷ xs, _)) calls good = joinedBy-is G z (x ∷ xs) ∙ joined-is _ x xs

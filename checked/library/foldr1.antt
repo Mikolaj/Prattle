@@ -1,0 +1,21 @@
+-- by hand: List`foldr1 partial
+
+mod foldr1_go (f_ : _) where
+  foldr1_go [] = throws
+  foldr1_go (x ∷ []) = gives x
+  foldr1_go (x ∷ (y ∷ ys)) = on (foldr1_go (y ∷ ys)) λ r. f_ x r
+
+  foldr1_go_size (xs, _) = length xs
+
+  unfolding fine fits fits_with
+  foldr1_go-solves G ([], _) calls good = foldr1_go-is G []
+  foldr1_go-solves G (x ∷ [], _) calls good = foldr1_go-is G (x ∷ [])
+  foldr1_go-solves G (x ∷ (y ∷ ys), _) calls good =
+      let call : G (y ∷ ys) ≡ foldr1_go (y ∷ ys) = calls (y ∷ ys, tt) omega grind in
+      foldr1_go-is G (x ∷ (y ∷ ys)) ∙ rw call refl
+
+-- the theorem says nothing about an empty list
+foldr1 stack f_ xs = foldr1_go f_ stack xs
+
+unfolding foldr1_go
+foldr1-solves G (stack, (f_, (xs, _))) calls good = foldr1-is G stack f_ xs

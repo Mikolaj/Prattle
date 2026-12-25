@@ -1,0 +1,34 @@
+-- by hand: sharedWith6
+
+from native.Gcd use euclid
+from native.Nat use mod-lt
+
+-- as in `shared.antt`: with this many rounds, `gcd` over the dictionary of
+-- `Integer` is Euclid's
+by-euclid : (k a b : ℕ) → b ≤ k → gcd_gcd'_upto eqInteger_dict numInteger_dict integralInteger_dict (suc k) (pos a) (pos b) ≡ gives (pos (euclid k a b))
+unfolding gcd_gcd'_upto on
+by-euclid zero a zero less = refl
+by-euclid (suc k) a zero less = refl
+by-euclid zero a (suc b) less = absurd omega
+by-euclid (suc k) a (suc b) less =
+    let some_ : eqb_ℤ (pos (suc b)) (pos 0) ≡ false = grind in
+    let same : pos a %ℤ pos (suc b) ≡ pos (a % suc b) = grind integers in
+    rw (some_, same) (by-euclid k (suc b) (a % suc b) (omega (less, mod-lt a {m = suc b} omega)))
+
+size-of : (x : ℤ) → integralInteger_dict.0.0.4 x ≡ gives (pos (magnitude x))
+unfolding magnitude
+size-of (pos n) = grind
+size-of (negsuc n) = grind
+
+-- `gcd` over any dictionary returns an outcome, so the function that is passed
+-- as an argument has its plain function and its proof by hand
+mod sharedWith6_arg1 where
+  sharedWith6_arg1 x = pos (native.Gcd.gcd 6 (magnitude x))
+
+  unfolding gcd gcd_gcd' from_size on native.Gcd.gcd
+  sharedWith6_arg1-same good (x, u) in_ = sharedWith6_arg1-is x ∙ rw (size-of x) (by-euclid (magnitude x) 6 (magnitude x) omega)
+
+sharedWith6 ns = map (λ x. pos (native.Gcd.gcd 6 (magnitude x))) ns
+
+unfolding sharedWith6_arg1
+sharedWith6-solves G (ns, _) calls good = sharedWith6-is G ns

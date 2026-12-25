@@ -1,0 +1,393 @@
+# * is the last run of all these tests: 2026-12-25 05:59:25 2c5eaca
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Again.greatest	*	-
+Again.lastForgotten	*	-
+Again.lastOfEqual	*	-
+Again.neighbours	*	-
+Again.nextTo	*	-
+Again.onlyHead	*	-
+Again.shorter	*	-
+Again.stopsAtFirst	*	-
+Again.wholeLists	*	-
+Bezout.absolute	*	-
+Bezout.multiple	*	-
+Bezout.one	*	-
+Bezout.opposite	-	*		expected: the sign of the divisor is free, as the customer says; PASSES ALL
+Bezout.partsSwapped	*	-
+Bezout.plus	*	-
+Bezout.rounded	-	*		expected: a free choice: only where a number is below 0 does `divMod` give another quotient, and the
+Bezout.stopsAtOnce	*	-
+Bits.downToZero	*	-
+Bits.downTwo	*	-
+Bits.gapOneWay	*	-
+Bits.mask	*	-
+Bits.partHighest	*	-
+Bits.partOfThree	*	-
+Bits.seven	*	-
+Bits.shift	*	-
+Bits.sixBits	*	-
+Bits.swapped	*	-
+Digits.none	-	*		expected: none has been written; no wrong versions
+Eval.addsTwice	*	-
+Eval.backwards	*	-
+Eval.callIsTwo	*	-
+Eval.cutsBelow0	*	-
+Eval.firstOfMore	*	-
+Eval.leftTwice	*	-
+Eval.negates	*	-
+Eval.nextVariable	*	-
+Eval.nothingAtAll	*	-
+Eval.oneForUnknown	*	-
+Eval.otherWay	*	-
+Eval.sumsTheRest	*	-
+Fill.backwards	*	-
+Fill.dropsWord	*	-
+Fill.noBlank	*	-
+Fill.tooEarly	*	-
+Fill.usedForgotten	*	-
+Fill.wordALine	*	-
+Folds.anyTrue	*	-
+Folds.backwards	*	-
+Folds.dropsFirst	*	-
+Folds.leavesOut	*	-
+Folds.leftOnly	*	-
+Folds.longer	*	-
+Folds.losesFirst	*	-
+Folds.otherOrder	*	-
+Group.anyArm	*	-
+Group.closed	*	-
+Group.joinDrops	*	-
+Group.joinTurned	*	-
+Group.lastArm	*	-
+Group.once	*	-
+Group.onlyIfChosen	*	-
+Group.pushOnce	*	-
+Group.pushRestLost	*	-
+Group.restForgotten	*	-
+Group.secondOpened	*	-
+Group.skipDropped	*	-
+Group.skipKept	*	-
+GroupOf.allJoined	*	-
+GroupOf.innerFirst	*	-
+GroupOf.innerLost	*	-
+GroupOf.intoBoth	*	-
+GroupOf.notJoined	*	-
+GroupOf.oneSide	*	-
+GroupOf.outerLost	*	-
+GroupOf.secondLost	*	-
+GroupOf.secondTwo	*	-
+GroupOf.sidesTurned	*	-
+GroupOf.turned	*	-
+GroupOf.valuesCount	*	-
+GroupOf.valuesLost	*	-
+Handed.byTwo	*	-
+Handed.halfAsOften	*	-
+Handed.keepsLast	*	-
+Handed.keepsOnFailure	*	-
+Handed.leastLost	*	-
+Handed.onceAtMost	*	-
+Handed.onceMore	*	-
+Handed.thirds	*	-
+Handed.threeKept	*	-
+Keys.anywhere	*	-
+Keys.byNumber	*	-
+Keys.cardByPrice	*	-
+Keys.cardEqual	*	-
+Keys.cardLikeSuit	*	-
+Keys.dearerTurned	*	-
+Keys.firstOnly	*	-
+Keys.heldEmpty	*	-
+Keys.lastValue	*	-
+Keys.noFirst	*	-
+Keys.notCheaper	*	-
+Keys.otherPrice	*	-
+Keys.sameNumber	*	-
+Keys.samePrice	*	-
+Keys.strictly	*	-
+Keys.underTurned	*	-
+Keys.vowelMissing	*	-
+Keys.vowelY	*	-
+Lefts.countsFromFive	*	-
+Lefts.countsTwice	*	-
+Lefts.digitsFromOne	*	-
+Lefts.firstKept	*	-
+Lefts.largest	*	-
+Lefts.looseOneMore	*	-
+Lefts.lowestFirst	*	-
+Lefts.productFromZero	*	-
+Lefts.sumFromOne	*	-
+Lefts.twelve	*	-
+Letters.aboveNine	*	-
+Letters.backslashToo	*	-
+Letters.capitalLow	*	-
+Letters.capitalOfAny	*	-
+Letters.capitalToHash	*	-
+Letters.doubled	*	-
+Letters.edge	*	-
+Letters.emptyNo	*	-
+Letters.hidden	*	-
+Letters.lettersOnly	*	-
+Letters.lowered	*	-
+Letters.noBackslash	*	-
+Letters.noEnd	*	-
+Letters.numberOfAny	*	-
+Letters.zToB	*	-
+Letters.zToStar	*	-
+Lift.backwards	*	-
+Lift.ignoresTop	*	-
+Lift.noGround	*	-
+Lift.noTopBelow	*	-
+Lift.oneTooHigh	*	-
+Lift.oneTooLow	*	-
+Lift.startsAtOne	*	-
+Lift.startsAtTop	*	-
+Lift.stayEnds	*	-
+Lift.stops	*	-
+Lift.twoUp	*	-
+Lift.wrapsRound	*	-
+Lists.addedLong	*	-
+Lists.all	*	-
+Lists.cutOver	*	-
+Lists.emptyToo	-	*		expected: the two differ only at "", where `init` has no value, and of that no property can speak; P
+Lists.firstLost	*	-
+Lists.lastOnes	*	-
+Lists.leftAlone	*	-
+Lists.less	*	-
+Lists.noneBelow	*	-
+Lists.oneMore	*	-
+Lists.onlyLong	*	-
+Lists.partsTurned	*	-
+Lists.restNone	*	-
+Lists.restShort	*	-
+Lists.withN	*	-
+Loops.alwaysEmpty	*	-
+Loops.blankIfLonger	*	-
+Loops.equalToo	*	-
+Loops.filled	*	-
+Loops.filters	*	-
+Loops.firstLefts	*	-
+Loops.noneIfAll	*	-
+Loops.oneShort	*	-
+Loops.onlyOne	*	-
+Loops.otherWay	*	-
+Loops.turned	*	-
+Numbers.alternating	*	-
+Numbers.belowZero	*	-
+Numbers.closed	*	-
+Numbers.distance	*	-
+Numbers.fromOne	*	-
+Numbers.half	*	-
+Numbers.narrowCuts	*	-
+Numbers.naturalSkips	*	-
+Numbers.odd	*	-
+Numbers.product	*	-
+Numbers.saturates	*	-
+Numbers.throughWord	*	-
+Numbers.turned	*	-
+Numbers.wideMore	*	-
+Order.back	*	-
+Order.beforeOrSame	*	-
+Order.bestFirst	*	-
+Order.bestIntZero	*	-
+Order.bestPairFirst	*	-
+Order.bySecond	*	-
+Order.cardByNumber	*	-
+Order.cardNeverSame	*	-
+Order.closedHigher	*	-
+Order.dealFirst	*	-
+Order.drops	*	-
+Order.first	*	-
+Order.front	*	-
+Order.pairByNumber	*	-
+Order.smallest	*	-
+Order.strictOrder	*	-
+Order.strictly	-	*		expected: of two values that the instance does not tell apart either may stand first, and no law of 
+Order.suitFirst	*	-
+Order.suitsAlike	*	-
+Order.suitsTurned	*	-
+Order.turned	*	-
+Order.wordsFirst	*	-
+Powers.none	-	*		expected: none has been written; no wrong versions
+Ranges.none	-	*		expected: none has been written; no wrong versions
+Rests.emptyResult	*	-
+Rests.keepsInput	*	-
+Rests.keepsOnFailure	*	-
+Rests.onceMore	*	-
+Rests.stopsAtEmpty	*	-
+Rests.stopsAtFalse	*	-
+Rests.stopsAtSame	-	*		expected: it is the same function; PASSES ALL
+Rests.twoAtATime	*	-
+Rook.checkByOwn	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.checkIgnored	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.gainsNothing	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.goesOnAfterTaking	*	-
+Rook.jumpsAhead	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.jumpsOverFirst	*	-
+Rook.kingStep	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.knightOnce	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.leapsOnlyToTake	-	*		expected: the customer asks for `rookmoves` alone, and this is in `sift`, for the moves of a king an
+Rook.losesAtOwn	*	-
+Rook.mayStay	*	-
+Rook.neverLeft	*	-
+Rook.noKnight	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.otherOrder	-	*		expected: no property speaks of the order of the moves; PASSES ALL
+Rook.otherPieceHidden	-	*		expected: the customer asks for `rookmoves` alone, and this is in `showMoves`; PASSES ALL
+Rook.pawnBothWays	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.slides	*	-
+Rook.staysToo	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.takenNotTold	*	-
+Rook.takenStays	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.takenWrong	*	-
+Rook.takesItsOwn	*	-
+Rook.takesNothing	*	-
+Rook.throughNext	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.twoFromAnywhere	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.upTwice	*	-
+Rook.whiteStaysPawn	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Shown.none	-	*		expected: none has been written; no wrong versions
+Steps.allTurned	*	-
+Steps.lastLost	*	-
+Steps.looks	*	-
+Steps.noRest	*	-
+Steps.notSeven	*	-
+Steps.oneAtLeast	*	-
+Steps.sixToo	*	-
+Steps.twoFirst	*	-
+Steps.zeroAtEnd	*	-
+Strict.allNumbers	*	-
+Strict.evenBoth	*	-
+Strict.innerFirst	*	-
+Strict.intoBoth	*	-
+Strict.lazyFields	-	*		expected: it differs only where a field has no value, and of that no property can speak; PASSES ALL
+Strict.notJoined	*	-
+Strict.onlyJoins	*	-
+Strict.quotientSecond	*	-
+Strict.rest	*	-
+Strict.roundedUp	*	-
+Strict.second	*	-
+Strict.secondTwo	*	-
+Strict.shareJoins	*	-
+Strict.turned	*	-
+Sums.checkOfInput	*	-
+Sums.emptyRight	*	-
+Sums.keepsBefore	*	-
+Sums.noCheck	*	-
+Sums.startsAtOne	*	-
+Sums.statusOne	*	-
+Total.counts	*	-
+Total.firstEight	*	-
+Total.fromLeft	-	*		expected: it is the same function; PASSES ALL
+Total.largest	*	-
+Total.product	*	-
+Total.startsAtOne	*	-
+Total.stopsAtZero	*	-
+Total.withoutLast	*	-
+Tree.halfSize	*	-
+Tree.losesLeft	*	-
+Tree.losesRight	*	-
+Tree.nothing	*	-
+Tree.otherWay	*	-
+Tree.replaces	*	-
+Tree.twice	*	-
+Trips.addsOne	*	-
+Trips.anyBank	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.bonoNeverAlone	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.edgeIsFour	-	*		expected: the customer asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
+Trips.firstOnly	*	-
+Trips.keepsSlower	*	-
+Trips.lastFirst	-	*		expected: the order of the trips in the answer is free, as the customer says; PASSES ALL
+Trips.lastOnly	*	-
+Trips.longest	*	-
+Trips.losesFirst	*	-
+Trips.oldTime	*	-
+Trips.oneAtATime	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.oneOfBothLost	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.secondCounts	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.seenNot	-	*		expected: the customer asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` cal
+Trips.stopsAtSlower	*	-
+Trips.timesTurned	-	*		expected: the customer asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
+Trips.torchStays	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.twoSlowest	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Twice.allTrue	*	-
+Twice.negatedBack	*	-
+Twice.negatedKeeps	*	-
+Twice.noStart	*	-
+Twice.onceIfEmpty	*	-
+Twice.one	*	-
+Twice.onlyFront	*	-
+Twice.raisedTwo	*	-
+Twice.raisedZero	*	-
+Twice.textsTurned	*	-
+Twice.zeroFirst	*	-
+Usual.anyLonger	*	-
+Usual.belowOne	*	-
+Usual.capitalYes	*	-
+Usual.down	*	-
+Usual.firstLetter	*	-
+Usual.fromZero	*	-
+Usual.oneMore	*	-
+Usual.oneShort	*	-
+Usual.onlyTrue	*	-
+Usual.product	*	-
+Usual.shortYes	*	-
+Usual.startsAtOne	*	-
+Walk.givesOld	*	-
+Walk.hundredAtMost	*	-
+Walk.lastKept	*	-
+Walk.looksAtOld	*	-
+Walk.noLower	*	-
+Walk.notZero	*	-
+Walk.sixes	*	-
+Walk.skipsOne	*	-
+Walk.startToo	*	-
+Walk.stopsAtSame	*	-
+Walk.upTo100	*	-
+Walked.emptyLost	*	-
+Walked.firstOnly	*	-
+Walked.fromOne	*	-
+Walked.largest	*	-
+Walked.oneTooMany	*	-
+Walked.product	*	-
+Walked.zeroCounts	*	-
+Zlib.all19Given	*	-
+Zlib.anyStored	*	-
+Zlib.baseWrong	*	-
+Zlib.byteTooFar	*	-
+Zlib.codeLowFirst	*	-
+Zlib.complementIgnored	*	-
+Zlib.copyFromStart	*	-
+Zlib.dictionaryIgnored	*	-
+Zlib.distance30	*	-
+Zlib.distancesAny	*	-
+Zlib.distancesLoose	*	-
+Zlib.emptyRefused	*	-
+Zlib.farAsWindow	*	-
+Zlib.farBaseOff	*	-
+Zlib.farBaseWrong	*	-
+Zlib.firstLost	*	-
+Zlib.incompleteTaken	*	-
+Zlib.kindThree	*	-
+Zlib.kindsMixed	*	-
+Zlib.lastOfZeros	*	-
+Zlib.length258	*	-
+Zlib.literalsLoose	*	-
+Zlib.littleSum	*	-
+Zlib.loneOfMany	*	-
+Zlib.loneRefused	*	-
+Zlib.noAlign	*	-
+Zlib.noCheckSum	*	-
+Zlib.nothingBefore	*	-
+Zlib.oneBlock	*	-
+Zlib.overFull	*	-
+Zlib.runPast	*	-
+Zlib.saysTheInput	*	-
+Zlib.statusOfWrong	*	-
+Zlib.statusThree	*	-
+Zlib.sumOf16Bits	*	-
+Zlib.symbol286	*	-
+Zlib.symbolsAny	*	-
+Zlib.trailerMayGoOn	*	-
+Zlib.twoRuns	*	-
+Zlib.windowIgnored	*	-
+Zlib.zeroRunsShort	*	-
+run	*	-

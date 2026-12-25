@@ -1,0 +1,15 @@
+-- by hand: full
+
+full width [] = true
+full width (l ∷ []) = true
+full width (l ∷ [] ∷ ls) = true
+full width (l ∷ (w ∷ ws) ∷ ls) = cond (ltb width (columns l + 1 + w)) (full width ((w ∷ ws) ∷ ls)) false
+
+full_size (_, (ls, _)) = length ls
+
+full-solves G (width, ([], _)) calls good = full-is G width []
+full-solves G (width, (l ∷ [], _)) calls good = full-is G width (l ∷ [])
+full-solves G (width, (l ∷ [] ∷ ls, _)) calls good = full-is G width (l ∷ [] ∷ ls)
+full-solves G (width, (l ∷ (w ∷ ws) ∷ ls, _)) calls good =
+    let call : G width ((w ∷ ws) ∷ ls) ≡ gives (full width ((w ∷ ws) ∷ ls)) = calls (width, ((w ∷ ws) ∷ ls, tt)) omega refl in
+    full-is G width (l ∷ (w ∷ ws) ∷ ls) ∙ rw call grind_qf

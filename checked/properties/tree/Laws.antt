@@ -1,0 +1,81 @@
+-- needs: Ordering
+-- What a proof may assume about an instance of `Ord`, a tuple of `Eq`,
+-- `compare`, `<`, `<=`, `>`, `>=`, `max` and `min`: laws that the documentation
+-- of the classes states, by the names that they have there, and no others.
+-- `respected` is *Extensionality* of `Eq` for the function `z <=`
+-- only. Required for every function, it would exclude an instance whose `==`
+-- holds of two values that some function tells apart. Without `respected`, `max
+-- x y`, which only has to be `==` to one of its arguments, may be below both.
+from Deep.Own use Ordering
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+abbrev pub OrdOf : Type 0 → Type 0
+OrdOf A = ((A → A → Bool) × (A → A → Bool)) × (A → A → Ordering) × (A → A → Bool) × (A → A → Bool) × (A → A → Bool) × (A → A → Bool) × (A → A → A) × (A → A → A)
+
+pub record OrdLaws {A : Type 0} (d : OrdOf A) : Type 0 where
+  -- Ord, Comparability: x <= y || y <= x
+  pub comparable : (x y : A) → (d.3 x y || d.3 y x) ≡ true
+  -- Ord, Transitivity: if x <= y && y <= z then x <= z
+  pub transitive : (x y z : A) → (d.3 x y && d.3 y z) ≡ true → d.3 x z ≡ true
+  -- Ord, Reflexivity: x <= x
+  pub reflexive : (x : A) → d.3 x x ≡ true
+  -- Ord, Antisymmetry: if x <= y && y <= x then x == y
+  pub antisymmetric : (x y : A) → (d.3 x y && d.3 y x) ≡ true → d.0.0 x y ≡ true
+  -- Ord: x >= y = y <= x
+  pub turned : (x y : A) → d.5 x y ≡ d.3 y x
+  -- Ord: max x y == if x >= y then x else y
+  pub max_is : (x y : A) → d.0.0 (d.6 x y) (cond (d.5 x y) x y) ≡ true
+  -- Eq, Transitivity: if x == y && y == z then x == z
+  pub same_transitive : (x y z : A) → (d.0.0 x y && d.0.0 y z) ≡ true → d.0.0 x z ≡ true
+  -- Eq, Extensionality: if x == y then f x == f y, here for f w = z <= w
+  pub respected : (x y z : A) → d.0.0 x y ≡ true → d.3 z x ≡ d.3 z y
+
+-- the laws can be met: by natural numbers with their usual order, whatever
+-- `compare` returns
+pub naturals-lawful : (c : ℕ → ℕ → Ordering) → OrdLaws {A = ℕ} ((eqb, λ x y. not (eqb x y)), c, ltb, leb, (λ x y. ltb y x), (λ x y. leb y x), (λ x y. cond (leb x y) y x), (λ x y. cond (leb x y) x y))
+naturals-lawful c = record { comparable = λ x y. grind; transitive = λ x y z e. grind; reflexive = λ x. grind; antisymmetric = λ x y e. grind; turned = λ x y. refl; max_is = λ x y. grind; same_transitive = λ x y z e. grind; respected = λ x y z e. grind }
+
+-- What follows from them, in the form that the proofs use.
+pub record OrdFacts {A : Type 0} (d : OrdOf A) : Type 0 where
+  pub total : (x y : A) → d.3 x y ≡ false → d.3 y x ≡ true
+  pub onward : (x y z : A) → d.3 x y ≡ true → d.3 y z ≡ true → d.3 x z ≡ true
+  pub max_first : (x y : A) → d.3 x (d.6 x y) ≡ true
+  pub max_second : (x y : A) → d.3 y (d.6 x y) ≡ true
+  pub both_ways : (x y : A) → d.3 x y ≡ true → d.3 y x ≡ true → d.0.0 x y ≡ true
+  pub max_is : (x y : A) → d.0.0 (d.6 x y) (cond (d.5 x y) x y) ≡ true
+  pub same_onward : (x y z : A) → d.0.0 x y ≡ true → d.0.0 y z ≡ true → d.0.0 x z ≡ true
+
+both-of : (a b : Bool) → a ≡ true → b ≡ true → (a && b) ≡ true
+both-of a b p q = grind_qf
+
+other-of : (a b : Bool) → (a || b) ≡ true → a ≡ false → b ≡ true
+other-of a b p e = grind_qf
+
+-- the value that `max` has to be `==` to is neither below the first argument
+-- nor below the second
+first-larger : {A : Type 0} (d : OrdOf A) → OrdLaws d → (x y : A) → d.3 x (cond (d.5 x y) x y) ≡ true
+first-larger {A} d laws x y = by (d.5 x y) refl
+  where
+    by : (b : Bool) → d.5 x y ≡ b → d.3 x (cond b x y) ≡ true
+    by true e = laws.reflexive x
+    by false e = other-of (d.3 y x) (d.3 x y) (laws.comparable y x) (sym (laws.turned x y) ∙ e)
+
+second-larger : {A : Type 0} (d : OrdOf A) → OrdLaws d → (x y : A) → d.3 y (cond (d.5 x y) x y) ≡ true
+second-larger {A} d laws x y = by (d.5 x y) refl
+  where
+    by : (b : Bool) → d.5 x y ≡ b → d.3 y (cond b x y) ≡ true
+    by true e = sym (laws.turned x y) ∙ e
+    by false e = laws.reflexive y
+
+pub facts : {A : Type 0} (d : OrdOf A) → OrdLaws d → OrdFacts d
+facts d laws = record {
+  total = λ x y e. other-of (d.3 x y) (d.3 y x) (laws.comparable x y) e;
+  onward = λ x y z a b. laws.transitive x y z (both-of (d.3 x y) (d.3 y z) a b);
+  max_first = λ x y. laws.respected (d.6 x y) (cond (d.5 x y) x y) x (laws.max_is x y) ∙ first-larger d laws x y;
+  max_second = λ x y. laws.respected (d.6 x y) (cond (d.5 x y) x y) y (laws.max_is x y) ∙ second-larger d laws x y;
+  both_ways = λ x y a b. laws.antisymmetric x y (both-of (d.3 x y) (d.3 y x) a b);
+  max_is = laws.max_is;
+  same_onward = λ x y z a b. laws.same_transitive x y z (both-of (d.0.0 x y) (d.0.0 y z) a b) }

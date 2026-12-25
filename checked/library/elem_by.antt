@@ -1,0 +1,12 @@
+-- by hand: Data_OldList`elem_by
+
+elem_by eq y [] = false
+elem_by eq y (x ∷ xs) = cond (eq x y) true (elem_by eq y xs)
+
+elem_by_size (_, (_, (xs, _))) = length xs
+
+unfolding fine fits fits_with
+elem_by-solves G (eq, (y, ([], _))) calls good = elem_by-is G eq y []
+elem_by-solves G (eq, (y, (x ∷ xs, _))) calls good =
+    let call : G eq y xs ≡ gives (elem_by eq y xs) = calls (eq, (y, (xs, tt))) omega grind in
+    elem_by-is G eq y (x ∷ xs) ∙ rw call grind

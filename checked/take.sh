@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: checked/take.sh DIR EqNAME FILE
-#         'NAME [turns] [partial] [chars] [open] [unbounded]' [A=W...]
+#         'NAME [turns] [rounds] [partial] [chars] [open] [unbounded]' [A=W...]
 #
 # The reverse of put.sh: writes to FILE the handwritten parts of
 # DIR/antt/src/EqNAME.antt. It finds them by a comparison with the first print

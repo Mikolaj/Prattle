@@ -1,0 +1,319 @@
+-- by hand: Show`integerToString partial open
+
+from native.Nat use div-add-mod, div-add-mod', div-lt_iff_lt-mul, mod-lt, mul-add-div_right, mul-add-mod_self_right, mul-le-mul, mul-le-mul_right, one-le-pow, pow-add, pow-le-pow_right, pow-suc, zero-add
+from Prim.Native.Nat use ◌^◌
+
+-- The functions that are passed as arguments may fail, so the run evaluates
+-- them from their Core: these entries, for functions that never fail, are not
+-- used.
+mod integerToString_arg1 where
+  integerToString_arg1 x1 x2 = x2
+
+  integerToString_arg1_ok = false
+
+  integerToString_arg1-same good xs in_ = absurd cc
+
+mod integerToString_arg2 where
+  integerToString_arg2 x1 = x1
+
+  integerToString_arg2_ok = false
+
+  integerToString_arg2-same good xs in_ = absurd cc
+
+mod integerToString_arg3 where
+  integerToString_arg3 x1 = x1
+
+  integerToString_arg3_ok = false
+
+  integerToString_arg3-same good xs in_ = absurd cc
+
+mod integerToString_arg4 where
+  integerToString_arg4 x1 = x1
+
+  integerToString_arg4_ok = false
+
+  integerToString_arg4-same good xs in_ = absurd cc
+
+mod integerToString_arg5 where
+  integerToString_arg5 x1 = x1
+
+  integerToString_arg5_ok = false
+
+  integerToString_arg5-same good xs in_ = absurd cc
+
+mod integerToString_arg6 where
+  integerToString_arg6 x1 = x1
+
+  integerToString_arg6_ok = false
+
+  integerToString_arg6-same good xs in_ = absurd cc
+
+mod integerToString_arg7 where
+  integerToString_arg7 x1 x2 = x2
+
+  integerToString_arg7_ok = false
+
+  integerToString_arg7-same good xs in_ = absurd cc
+
+unfoldable pub split_in : (ℤ → List ℤ → Outcome (List ℤ)) → ℕ → ℤ → ℤ → Outcome (List ℤ)
+split_in jsplith zero p n = throws
+split_in jsplith (suc f) p n = cond (ltb_ℤ n p) (gives [ n ]) (on (split_in jsplith f (p *ℤ p) n) λ xs. jsplith p xs)
+
+-- one squaring more than enough changes nothing
+split_in-more : (h : ℤ → List ℤ → Outcome (List ℤ)) (f p m : ℕ) → 2 ≤ p → 0 < f → m + 1 < p + f → split_in h (suc f) (pos p) (pos m) ≡ split_in h f (pos p) (pos m)
+unfolding split_in
+split_in-more h zero p m two some_ enough = absurd omega
+split_in-more h (suc f) p m two some_ enough = decide (ltb_ℤ (pos m) (pos p)) (λ small. rw small refl)
+    (λ large. let square : 2 * p ≤ p * p = mul-le-mul_right p two in rw (large, split_in-more h f (p * p) m omega grind grind) refl)
+
+mod integerToString_jsplitf (jsplith : _) where
+  integerToString_jsplitf p n = split_in jsplith (suc (suc (magnitude n))) p n
+
+  integerToString_jsplitf_size (p, (n, _)) = positive_part (n +ℤ pos 1 -ℤ p)
+
+  integerToString_jsplitf_ok (p, (n, _)) = leb_ℤ (pos 2) p && leb_ℤ (pos 0) n
+
+  unfolding fine fits fits_with split_in
+  integerToString_jsplitf-solves G (pos p, (pos m, _)) calls good = integerToString_jsplitf-is G (pos p) (pos m) ∙ decide (ltb_ℤ (pos m) (pos p)) (λ small. rw small refl)
+      (λ large. let square : 2 * p ≤ p * p = mul-le-mul_right p grind in
+        let call : G (pos (p * p)) (pos m) ≡ integerToString_jsplitf (pos (p * p)) (pos m) = calls (pos (p * p), (pos m, tt)) (grind integers) grind in
+        rw (large, call, split_in-more jsplith (suc m) (p * p) m grind omega grind) refl)
+  integerToString_jsplitf-solves G (negsuc p, (n, _)) calls good = absurd grind
+  integerToString_jsplitf-solves G (pos p, (negsuc m, _)) calls good = absurd grind
+
+-- each number split into its quotient and its remainder by p
+unfoldable pub halves : ℤ → List ℤ → List ℤ
+halves p [] = []
+halves p (x ∷ xs) = (x /ℤ p) ∷ (x %ℤ p) ∷ halves p xs
+
+integerToString_jsplitb p xs = gives (halves p xs)
+
+integerToString_jsplitb_size (_, (xs, _)) = length xs
+
+integerToString_jsplitb_ok (p, _) = not (eqb_ℤ p (pos 0))
+
+unfolding fine fits fits_with halves
+integerToString_jsplitb-solves G (p, ([], _)) calls good = integerToString_jsplitb-is G p []
+integerToString_jsplitb-solves G (p, (x ∷ xs, _)) calls good = integerToString_jsplitb-is G p (x ∷ xs) ∙
+    let call : G p xs ≡ gives (halves p xs) = calls (p, (xs, tt)) omega grind in let some_ : eqb_ℤ p (pos 0) ≡ false = grind in rw (some_, call) refl
+
+unfoldable pub printed : (ℤ → List ℕ → Outcome (List ℕ)) → List ℤ → List ℕ → Outcome (List ℕ)
+printed jblock [] cs = gives cs
+printed jblock (x ∷ xs) cs = on (on (printed jblock xs cs) λ r. jblock (wrap_int (x %ℤ pos 1000000000000000000)) r) λ r. jblock (wrap_int (x /ℤ pos 1000000000000000000)) r
+
+mod integerToString_jprintb (jblock : _) where
+  integerToString_jprintb xs cs = printed jblock xs cs
+
+  integerToString_jprintb_size (xs, _) = length xs
+
+  unfolding fine fits fits_with printed
+  integerToString_jprintb-solves G ([], (cs, _)) calls good = integerToString_jprintb-is G [] cs
+  integerToString_jprintb-solves G (x ∷ xs, (cs, _)) calls good = integerToString_jprintb-is G (x ∷ xs) cs ∙
+      let call : G xs cs ≡ printed jblock xs cs = calls (xs, (cs, tt)) omega grind in rw call refl
+
+-- the decimal digits of m, at most n of them, in front of cs
+unfoldable pub decimal_in : ℕ → ℕ → List ℕ → List ℕ
+decimal_in zero m cs = cs
+decimal_in (suc n) m cs = cond (ltb m 10) ((48 + m) ∷ cs) (decimal_in n (m / 10) ((48 + m % 10) ∷ cs))
+
+unfoldable pub decimal : ℕ → List ℕ → List ℕ
+decimal m cs = decimal_in (suc m) m cs
+
+pub decimal_in-same : (n k m : ℕ) (cs : List ℕ) → m < n → m < k → decimal_in n m cs ≡ decimal_in k m cs
+unfolding decimal_in
+decimal_in-same zero k m cs p q = absurd omega
+decimal_in-same (suc n) zero m cs p q = absurd omega
+decimal_in-same (suc n) (suc k) m cs p q = decide (ltb m 10) (λ small. rw small refl) (λ large. rw large (decimal_in-same n k (m / 10) _ grind grind))
+
+pub decimal-last : (m : ℕ) (cs : List ℕ) → ltb m 10 ≡ true → decimal m cs ≡ (48 + m) ∷ cs
+unfolding decimal decimal_in
+decimal-last m cs small = rw small refl
+
+pub decimal-next : (m : ℕ) (cs : List ℕ) → ltb m 10 ≡ false → decimal m cs ≡ decimal (m / 10) ((48 + m % 10) ∷ cs)
+unfolding decimal decimal_in
+decimal-next m cs large = rw large (decimal_in-same m (suc (m / 10)) (m / 10) _ grind grind)
+
+digit : (m : ℕ) → m < 10 → word_of (wrap_int (wrap_int (pos 48) +ℤ pos m)) ≡ 48 + m
+unfolding word_of fits_int
+digit m small = rw (wrap_int-same (pos 48) refl, wrap_int-same (pos 48 +ℤ pos m) grind) grind
+
+integerToString_jhead x cs = gives (decimal (magnitude x) cs)
+
+integerToString_jhead_size (x, _) = magnitude x
+
+integerToString_jhead_ok (x, _) = leb_ℤ (pos 0) x
+
+unfolding fine fits fits_with fits_int
+integerToString_jhead-solves G (pos m, (cs, _)) calls good = integerToString_jhead-is G (pos m) cs ∙ decide (ltb_ℤ (pos m) (pos 10))
+    (λ small. let low : ltb (48 + m) 1114112 ≡ true = grind in rw (small, digit m grind, low) (ap gives (sym (decimal-last m cs grind))))
+    (λ large. let low : ltb (48 + m % 10) 1114112 ≡ true = grind in
+      let call : G (pos (m / 10)) ((48 + m % 10) ∷ cs) ≡ gives (decimal (m / 10) ((48 + m % 10) ∷ cs)) = calls (pos (m / 10), ((48 + m % 10) ∷ cs, tt)) grind grind in
+      rw (large, wrap_int-same (pos (m / 10)) grind, wrap_int-same (pos (m % 10)) grind, digit (m % 10) grind, low, call) (ap gives (sym (decimal-next m cs grind))))
+integerToString_jhead-solves G (negsuc m, (cs, _)) calls good = absurd grind
+
+-- the last k digits of m, leading zeros included
+unfoldable pub block : ℕ → ℕ → List ℕ → List ℕ
+block zero m cs = cs
+block (suc k) m cs = block k (m / 10) ((48 + m % 10) ∷ cs)
+
+integerToString_jblock' d x cs = gives (block (magnitude d) (magnitude x) cs)
+
+integerToString_jblock'_size (d, _) = magnitude d
+
+integerToString_jblock'_ok (d, (x, _)) = leb_ℤ (pos 1) d && leb_ℤ (pos 0) x && ltb_ℤ x (pos (10 ^ magnitude d))
+
+unfolding fine fits fits_with fits_int block
+integerToString_jblock'-solves G (negsuc d, (x, (cs, _))) calls good = absurd grind
+integerToString_jblock'-solves G (pos d, (negsuc m, (cs, _))) calls good = absurd grind
+integerToString_jblock'-solves G (pos zero, (pos m, (cs, _))) calls good = absurd grind
+integerToString_jblock'-solves G (pos (suc zero), (pos m, (cs, _))) calls good = integerToString_jblock'-is G (pos 1) (pos m) cs ∙
+    let low : ltb (48 + m) 1114112 ≡ true = grind in let all : m % 10 ≡ m = grind in rw (digit m grind, low, all) refl
+integerToString_jblock'-solves G (pos (suc (suc d)), (pos m, (cs, _))) calls good = integerToString_jblock'-is G (pos (suc (suc d))) (pos m) cs ∙
+    let down : wrap_int (pos (suc (suc d)) -ℤ pos 1) ≡ pos (suc d) = wrap_int-same _ grind ∙ grind in
+    let low : ltb (48 + m % 10) 1114112 ≡ true = grind in
+    let power : 10 ^ suc (suc d) ≡ 10 ^ suc d * 10 = pow-suc 10 (suc d) in
+    let call : G (pos (suc d)) (pos (m / 10)) ((48 + m % 10) ∷ cs) ≡ gives (block (suc d) (m / 10) ((48 + m % 10) ∷ cs)) = calls (pos (suc d), (pos (m / 10), ((48 + m % 10) ∷ cs, tt))) omega grind in
+    let more : eqb_ℤ (pos (suc (suc d))) (pos 1) ≡ false = grind in
+    rw (more, wrap_int-same (pos (m / 10)) grind, wrap_int-same (pos (m % 10)) grind, digit (m % 10) grind, low, down, call) refl
+
+tenth : (p q r : ℕ) → ((q * (p * 10) + r) / 10 ≡ q * p + r / 10) × ((q * (p * 10) + r) % 10 ≡ r % 10)
+tenth p q r = let same : q * (p * 10) ≡ q * p * 10 = omega in rw same (mul-add-div_right {m = 10} omega (q * p) r, mul-add-mod_self_right (q * p) 10 r)
+
+pub decimal-split : (k q r : ℕ) (cs : List ℕ) → 0 < q → r < 10 ^ k → decimal (q * 10 ^ k + r) cs ≡ decimal q (block k r cs)
+unfolding block
+decimal-split zero q r cs some_ low = ap (λ m. decimal m cs) omega
+decimal-split (suc k) q r cs some_ low = let ten = tenth (10 ^ k) q r in let some : 1 * 1 ≤ q * 10 ^ k = mul-le-mul some_ (one-le-pow k 10 omega) in
+    rw (pow-suc 10 k) (decimal-next _ cs grind ∙ rw (ten.0, ten.1) (decimal-split k q (r / 10) _ some_ (grind (pow-suc 10 k))))
+
+pub block-split : (j k q r : ℕ) (cs : List ℕ) → r < 10 ^ k → block (k + j) (q * 10 ^ k + r) cs ≡ block j q (block k r cs)
+unfolding block
+block-split j zero q r cs low = rw (zero-add j) (ap (λ m. block j m cs) omega)
+block-split j (suc k) q r cs low = let ten = tenth (10 ^ k) q r in
+    ap (λ i. block i (q * 10 ^ suc k + r) cs) {x = suc k + j} {y = suc (k + j)} omega
+      ∙ rw (pow-suc 10 k, ten.0, ten.1) (block-split j k q (r / 10) _ (grind (pow-suc 10 k)))
+
+-- the digits of all parts, k digits for each part
+unfoldable pub blocks : ℕ → List ℕ → List ℕ → List ℕ
+blocks k [] cs = cs
+blocks k (m ∷ ms) cs = block k m (blocks k ms cs)
+
+abbrev pub wholes : List ℕ → List ℤ
+wholes [] = []
+wholes (m ∷ ms) = pos m ∷ wholes ms
+
+abbrev pub below : ℕ → List ℕ → Bool
+below p [] = true
+below p (m ∷ ms) = ltb m p && below p ms
+
+-- each part of k + k digits is split into two of k digits
+halved : (k : ℕ) (ms : List ℕ) → below (10 ^ (k + k)) ms ≡ true → (ns : List ℕ) × (halves (pos (10 ^ k)) (wholes ms) ≡ wholes ns) × (below (10 ^ k) ns ≡ true) × ((cs : List ℕ) → blocks k ns cs ≡ blocks (k + k) ms cs)
+unfolding halves blocks
+halved k [] low = ([], refl, refl, λ cs. refl)
+halved k (m ∷ ms) low =
+    let rest = halved k ms grind in let above : 0 < 10 ^ k = one-le-pow k 10 omega in
+    let high : m / 10 ^ k < 10 ^ k = (div-lt_iff_lt-mul above).1 (rw (sym (pow-add 10 k k)) grind) in
+    ((m / 10 ^ k) ∷ (m % 10 ^ k) ∷ rest.0, ap (λ r. pos (m / 10 ^ k) ∷ pos (m % 10 ^ k) ∷ r) rest.1, grind (high, mod-lt m above, rest.2),
+     λ cs. rw (rest.3 cs) (sym (block-split k k (m / 10 ^ k) (m % 10 ^ k) _ (mod-lt m above)) ∙ ap (λ i. block (k + k) i (blocks (k + k) ms cs)) (div-add-mod' m (10 ^ k))))
+
+-- the Core of `integerToString` with its loops replaced by their names, since a
+-- clause as long as this one is not printed
+abbrev jsplith_core : ℤ → List ℤ → Outcome (List ℤ)
+jsplith_core p ys = elim ys [ [] ↦ throws | x ∷ xs ↦ cond (eqb_ℤ p (pos 0)) throws (cond (eqb_ℤ p (pos 0)) throws (cond (ltb_ℤ (pos 0) (x /ℤ p))
+    (on (on (integerToString_jsplitb_entry p xs) λ zs. gives ((x %ℤ p) ∷ zs)) λ zs. gives ((x /ℤ p) ∷ zs))
+    (on (integerToString_jsplitb_entry p xs) λ zs. gives ((x %ℤ p) ∷ zs)))) ]
+
+-- `jsplith` on numbers that are not below 0
+heads-are : (k m : ℕ) (ms : List ℕ) → jsplith_core (pos (10 ^ k)) (pos m ∷ wholes ms) ≡ gives (cond (ltb 0 (m / 10 ^ k))
+    (pos (m / 10 ^ k) ∷ pos (m % 10 ^ k) ∷ halves (pos (10 ^ k)) (wholes ms)) (pos (m % 10 ^ k) ∷ halves (pos (10 ^ k)) (wholes ms)))
+unfolding on
+heads-are k m ms = let some_ : eqb_ℤ (pos (10 ^ k)) (pos 0) ≡ false = grind (one-le-pow k 10 omega) in decide (ltb 0 (m / 10 ^ k))
+    (λ two. let test : ltb_ℤ (pos 0) (pos (m / 10 ^ k)) ≡ true = grind in rw (some_, test, two) refl)
+    (λ one. let test : ltb_ℤ (pos 0) (pos (m / 10 ^ k)) ≡ false = grind in rw (some_, test, one) refl)
+
+-- the value of `o` is a list of parts of k digits, which print like m
+abbrev Parts : Outcome (List ℤ) → ℕ → ℕ → Type 0
+Parts o k m = (x : ℕ) × (xs : List ℕ) × (o ≡ gives (pos x ∷ wholes xs)) × (below (10 ^ k) (x ∷ xs) ≡ true) × ((cs : List ℕ) → decimal x (blocks k xs cs) ≡ decimal m cs)
+
+cut : (k m : ℕ) (o : Outcome (List ℤ)) → Parts o (k + k) m → Parts (on o λ xs. jsplith_core (pos (10 ^ k)) xs) k m
+unfolding on blocks
+cut k m o (x, xs, is, low, same) =
+    let part = halved k xs grind in
+    let last_ : x % 10 ^ k < 10 ^ k = mod-lt x (one-le-pow k 10 omega) in
+    decide (ltb 0 (x / 10 ^ k))
+      (λ two. let high : x / 10 ^ k < 10 ^ k = (div-lt_iff_lt-mul (one-le-pow k 10 omega)).1 (rw (sym (pow-add 10 k k)) grind) in
+        (x / 10 ^ k, (x % 10 ^ k) ∷ part.0, rw (is, heads-are k x xs, two, part.1) refl, grind (part.2, last_, high),
+          λ cs. sym (decimal-split k (x / 10 ^ k) (x % 10 ^ k) _ grind last_) ∙ rw (div-add-mod' x (10 ^ k), part.3 cs) (same cs)))
+      (λ one. let all : x % 10 ^ k ≡ x = grind (div-add-mod x (10 ^ k)) in
+        (x % 10 ^ k, part.0, rw (is, heads-are k x xs, one, part.1) refl, grind (part.2, last_), λ cs. rw (all, part.3 cs) (same cs)))
+
+-- m, split with at most f squarings of 10 ^ k
+splits : (f k m : ℕ) → 1 ≤ k → 0 < f → m + 1 < 10 ^ k + f → Parts (split_in jsplith_core f (pos (10 ^ k)) (pos m)) k m
+unfolding split_in on blocks
+splits zero k m one some_ enough = absurd omega
+splits (suc f) k m one some_ enough = decide (ltb m (10 ^ k))
+    (λ small. let test : ltb_ℤ (pos m) (pos (10 ^ k)) ≡ true = grind in (m, [], rw test refl, grind, λ cs. refl))
+    (λ large.
+      let test : ltb_ℤ (pos m) (pos (10 ^ k)) ≡ false = grind in
+      let ten : 10 ≤ 10 ^ k = pow-le-pow_right {n = 10} omega {i = 1} {j = k} one in
+      let square : 10 * 10 ^ k ≤ 10 ^ k * 10 ^ k = mul-le-mul_right (10 ^ k) ten in
+      let more = cut k m _ (splits f (k + k) m omega grind (rw (pow-add 10 k k) grind)) in
+      rw (test, sym (pow-add 10 k k)) more)
+
+head-is : (m : ℕ) (cs : List ℕ) → integerToString_jhead_entry (pos m) cs ≡ gives (decimal m cs)
+head-is m cs = let above : leb_ℤ (pos 0) (pos m) ≡ true = grind in rw above refl
+
+block-is : (m : ℕ) (cs : List ℕ) → m < 1000000000000000000 → integerToString_jblock'_entry (pos 18) (pos m) cs ≡ gives (block 18 m cs)
+block-is m cs low = let above : leb_ℤ (pos 0) (pos m) ≡ true = grind in let test : ltb_ℤ (pos m) (pos (10 ^ 18)) ≡ true = grind in rw (above, test) refl
+
+-- both parts of a number below 10 ^ 36 fit into an `Int`
+words_ : (x : ℕ) → x < 10 ^ 36 → (wrap_int (pos (x / 1000000000000000000)) ≡ pos (x / 1000000000000000000)) × (wrap_int (pos (x % 1000000000000000000)) ≡ pos (x % 1000000000000000000))
+unfolding fits_int
+words_ x low = (wrap_int-same _ grind, wrap_int-same _ grind)
+
+prints : (ms : List ℕ) (cs : List ℕ) → below (10 ^ 36) ms ≡ true → printed (integerToString_jblock'_entry (pos 18)) (wholes ms) cs ≡ gives (blocks 36 ms cs)
+unfolding printed blocks on
+prints [] cs low = refl
+prints (m ∷ ms) cs low = let rest = blocks 36 ms cs in let both_ = words_ m grind in
+    rw (prints ms cs grind, both_.1, block-is (m % 1000000000000000000) rest grind, both_.0, block-is (m / 1000000000000000000) (block 18 (m % 1000000000000000000) rest) grind)
+      (ap gives (sym (block-split 18 18 (m / 10 ^ 18) (m % 10 ^ 18) rest grind) ∙ ap (λ i. block 36 i rest) grind))
+
+abbrev jprinth_core : List ℕ → List ℤ → Outcome (List ℕ)
+jprinth_core cs ys = elim ys [ [] ↦ throws | x ∷ xs ↦ cond (ltb_ℤ (pos 0) (wrap_int (x /ℤ pos 1000000000000000000)))
+    (on (on (integerToString_jprintb_entry (integerToString_jblock'_entry (pos 18)) xs cs) λ r. integerToString_jblock'_entry (pos 18) (wrap_int (x %ℤ pos 1000000000000000000)) r)
+      λ r. integerToString_jhead_entry (wrap_int (x /ℤ pos 1000000000000000000)) r)
+    (on (integerToString_jprintb_entry (integerToString_jblock'_entry (pos 18)) xs cs) λ r. integerToString_jhead_entry (wrap_int (x %ℤ pos 1000000000000000000)) r) ]
+
+abbrev positive_core : ℤ → List ℕ → Outcome (List ℕ)
+positive_core n cs = cond (ltb_ℤ n (pos 1000000000000000000)) (integerToString_jhead_entry (wrap_int n) cs)
+    (on (integerToString_jsplitf_entry jsplith_core (pos (10 ^ 36)) n) (jprinth_core cs))
+
+parts-are : (cs : List ℕ) (x : ℕ) (xs : List ℕ) → below (10 ^ 36) (x ∷ xs) ≡ true → jprinth_core cs (pos x ∷ wholes xs) ≡ gives (decimal x (blocks 36 xs cs))
+unfolding on
+parts-are cs x xs low = let rest = blocks 36 xs cs in let both_ = words_ x grind in
+    rw (both_.0, both_.1, prints xs cs grind) (decide (ltb_ℤ (pos 0) (pos (x / 1000000000000000000)))
+      (λ two. rw (two, block-is (x % 1000000000000000000) rest grind, head-is (x / 1000000000000000000) (block 18 (x % 1000000000000000000) rest))
+        (ap gives (sym (decimal-split 18 (x / 10 ^ 18) (x % 10 ^ 18) rest grind grind) ∙ ap (λ i. decimal i rest) grind)))
+      (λ one. let all : x % 1000000000000000000 ≡ x = grind in rw (one, all, head-is x rest) refl))
+
+positive : (m : ℕ) (cs : List ℕ) → positive_core (pos m) cs ≡ gives (decimal m cs)
+unfolding on fits_int
+positive m cs = let above : leb_ℤ (pos 0) (pos m) ≡ true = grind in decide (ltb_ℤ (pos m) (pos 1000000000000000000))
+    (λ small. rw (small, wrap_int-same (pos m) grind, head-is m cs) refl)
+    (λ large. let cut_ = splits (suc (suc m)) 36 m omega omega omega in rw (large, above, cut_.2) (parts-are cs cut_.0 cut_.1 cut_.3 ∙ ap gives (cut_.4 cs)))
+
+-- a number below 0 has a `-` in front
+unfoldable pub signed : ℤ → List ℕ → List ℕ
+signed n cs = cond (ltb_ℤ n (pos 0)) (45 ∷ decimal (magnitude n) cs) (decimal (magnitude n) cs)
+
+integerToString n cs = gives (signed n cs)
+
+integerToString-is : (G : Fn As integerToString_type) (x1 : ℤ) (x2 : List ℕ) → integerToString_body G x1 x2
+    ≡ cond (ltb_ℤ x1 (pos 0)) (on (positive_core (pos 0 -ℤ x1) x2) λ r. gives (45 ∷ r)) (positive_core x1 x2)
+integerToString-is G x1 x2 = sym refl
+
+unfolding signed
+integerToString-solves G (pos m, (cs, _)) calls good =
+    let up : ltb_ℤ (pos m) (pos 0) ≡ false = grind in integerToString-is G (pos m) cs ∙ rw (up, positive m cs) refl
+integerToString-solves G (negsuc m, (cs, _)) calls good =
+    let down : ltb_ℤ (negsuc m) (pos 0) ≡ true = grind in let turned : pos 0 -ℤ negsuc m ≡ pos (suc m) = ap pos omega in
+    integerToString-is G (negsuc m) cs ∙ rw down (ap (λ o. on o λ r. gives (45 ∷ r)) (ap (λ z. positive_core z cs) turned ∙ positive (suc m) cs))

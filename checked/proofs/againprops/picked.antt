@@ -1,0 +1,12 @@
+-- by hand: picked
+from Deep.EqBest use heads, some_head
+
+headed : (hs : List (ℕ × List ℕ)) → heads (lists' hs) ≡ true
+unfolding lists' heads some_head
+headed [] = refl
+headed ((x, xs) ∷ hs) = headed hs
+
+picked b hs = best (b.0 ∷ b.1) (lists' hs)
+
+unfolding some_head
+picked-solves G ((x, xs), (hs, _)) calls good = picked-is G (x, xs) hs ∙ rw (headed hs) refl

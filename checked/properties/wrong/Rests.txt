@@ -1,0 +1,8 @@
+onceMore	times 0 _ xs = Just xs	times 0 f xs = case f xs of { Just (_, ys) -> Just ys; Nothing -> Just xs }
+keepsInput	times (n - 1) f ys	times (n - 1) f xs
+keepsOnFailure	Nothing -> Nothing	Nothing -> Just xs
+stopsAtFalse	Just (_, ys) -> times	Just (False, _) -> Just xs; Just (_, ys) -> times
+twoAtATime	times (n - 1) f ys	times (n `quot` 2) f ys
+emptyResult	times 0 _ xs = Just xs	times 0 _ _ = Just []
+stopsAtEmpty	case f xs of { Nothing -> Nothing;	case f xs of { Nothing -> if null xs then Just xs else Nothing;
+stopsAtSame	Just (_, ys) -> times (n - 1) f ys	Just (_, ys) -> if ys == xs then Just ys else times (n - 1) f ys	passes: it is the same function

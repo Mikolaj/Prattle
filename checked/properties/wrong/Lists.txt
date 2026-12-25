@@ -1,0 +1,15 @@
+oneMore	firsts = take	firsts n = take (n + 1)
+lastOnes	firsts = take	firsts n xs = if n >= length xs then xs else drop (length xs - n) xs
+noneBelow	firsts = take	firsts n xs = if n < 0 then xs else take n xs
+restShort	rest = drop	rest n = drop (n - 1)
+restNone	rest = drop	rest n s = if n < 0 then "" else drop n s
+partsTurned	cut = splitAt	cut n xs = case splitAt n xs of (a, b) -> (b, a)
+cutOver	cut = splitAt	cut n xs = if n > length xs then ([], xs) else splitAt n xs
+withN	(< 'n')	(<= 'n')
+all	takeWhile (< 'n')	filter (< 'n')
+less	zipWith (+)	zipWith (-)
+addedLong	added = zipWith (+)	added xs ys = zipWith (+) xs (ys ++ repeat 0)
+firstLost	init xs	drop 1 xs
+onlyLong	init xs	if length xs == 1 then xs else init xs
+emptyToo	init xs	take (length xs - 1) xs	passes: the two differ only at "", where `init` has no value, and no property can say anything about that
+leftAlone	added = zipWith (+)	added = zipWith const

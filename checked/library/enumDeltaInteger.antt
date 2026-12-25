@@ -1,0 +1,12 @@
+-- by hand: Enum`enumDeltaInteger
+
+-- the list is infinite, so nothing is claimed about it: a caller gets `throws`
+-- for it. The function is here so that the dictionary of `Enum Integer` has a
+-- value
+enumDeltaInteger x d = []
+
+enumDeltaInteger_ok _ = false
+
+enumDeltaInteger-solves G xs calls good = absurd cc
+
+enumDeltaInteger_size _ = 0

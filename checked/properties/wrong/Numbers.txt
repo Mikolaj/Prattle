@@ -1,0 +1,14 @@
+fromOne	total [] = 0	total [] = 1
+product	x + total xs	x * total xs
+alternating	x + total xs	x - total xs
+naturalSkips	totalNatural = total	totalNatural xs = total (drop 1 xs)
+turned	less x y = x - y	less x y = y - x
+distance	less x y = x - y	less x y = abs (x - y)
+saturates	lessInt = less	lessInt x y = if y > 0 && x < minBound + y then minBound else less x y
+throughWord	wide = fromIntegral	wide x = fromIntegral (fromIntegral x :: Word)
+narrowCuts	narrow = fromIntegral	narrow n = fromInteger (max (toInteger (minBound :: Int)) (min (toInteger (maxBound :: Int)) n))
+half	narrow = fromIntegral	narrow n = fromInteger (n `mod` 9223372036854775808)
+odd	isEven = even	isEven = odd
+belowZero	isEven = even	isEven x = x `mod` 2 == 0 && x >= 0
+closed	less 7 3	less 7 4
+wideMore	wide = fromIntegral	wide x = fromIntegral x + 18446744073709551616

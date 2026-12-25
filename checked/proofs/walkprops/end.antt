@@ -1,0 +1,12 @@
+-- by hand: end
+
+end x [] = x
+end x (y ∷ ys) = end y ys
+
+end_size (_, (l, _)) = length l
+
+unfolding fine fits fits_with fits_int
+end-solves G (x, ([], _)) calls good = end-is G x []
+end-solves G (x, (y ∷ ys, _)) calls good =
+    let call : G y ys ≡ gives (end y ys) = calls (y, (ys, tt)) omega grind in
+    end-is G x (y ∷ ys) ∙ rw call refl

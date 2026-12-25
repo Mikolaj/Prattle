@@ -1,0 +1,14 @@
+-- by hand: Data_OldList`nubBy
+
+mod nubBy_nubBy' (eq_ : _) where
+  nubBy_nubBy' [] seen = []
+  nubBy_nubBy' (y ∷ ys) seen = cond (elem_by eq_ y seen) (nubBy_nubBy' ys seen) (y ∷ nubBy_nubBy' ys (y ∷ seen))
+
+  nubBy_nubBy'_size (ys, _) = length ys
+
+  unfolding fine fits fits_with
+  nubBy_nubBy'-solves G ([], (seen, _)) calls good = nubBy_nubBy'-is G [] seen
+  nubBy_nubBy'-solves G (y ∷ ys, (seen, _)) calls good =
+      let old : G ys seen ≡ gives (nubBy_nubBy' ys seen) = calls (ys, (seen, tt)) omega grind in
+      let new_ : G ys (y ∷ seen) ≡ gives (nubBy_nubBy' ys (y ∷ seen)) = calls (ys, (y ∷ seen, tt)) omega grind in
+      nubBy_nubBy'-is G (y ∷ ys) seen ∙ rw (old, new_) grind

@@ -1,0 +1,11 @@
+-- by hand: raised
+
+raised n [] = []
+raised n ((x, xs) ∷ hs) = (n + x, xs) ∷ raised n hs
+
+raised_size (_, (l, _)) = length l
+
+raised-solves G (n, ([], _)) calls good = raised-is G n []
+raised-solves G (n, ((x, xs) ∷ hs, _)) calls good =
+    let call : G n hs ≡ gives (raised n hs) = calls (n, (hs, tt)) omega grind in
+    raised-is G n ((x, xs) ∷ hs) ∙ rw call refl

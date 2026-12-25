@@ -1,0 +1,17 @@
+-- by hand: leaves
+
+leaves (name_ x) = [ false ]
+leaves (number n) = [ true ]
+leaves (let_ ds t) = leaves t
+leaves (both_ s t) = leaves s ++ leaves t
+
+leaves_size (x1, _) = term_nodes Vars x1
+
+unfolding term_nodes
+leaves-solves G (name_ x, _) calls good = leaves-is G (name_ x)
+leaves-solves G (number n, _) calls good = leaves-is G (number n)
+leaves-solves G (let_ ds t, _) calls good = leaves-is G (let_ ds t) ∙ calls (t, tt) omega refl
+leaves-solves G (both_ s t, _) calls good =
+    let first : G s ≡ gives (leaves s) = calls (s, tt) omega refl in
+    let second : G t ≡ gives (leaves t) = calls (t, tt) omega refl in
+    leaves-is G (both_ s t) ∙ rw (first, second) refl

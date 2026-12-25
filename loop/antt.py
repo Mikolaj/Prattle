@@ -201,7 +201,11 @@ class File:
             if not os.path.exists(kept):
                 root = os.path.dirname(self.path)
                 while not os.path.exists(f'{root}/antt-project.json') and root != '/': root = os.path.dirname(root)
-                r = subprocess.run([ON, ANTT, 'tokens', self.path], cwd=root, env=dict(os.environ, ANTT_CACHE_DIR=f'{CACHE}/cache'), capture_output=True, text=True)
+                # `tokens` has no option for the memory of its terms: it takes a
+                # quarter of the address space, which is limited to 8 GiB here
+                # if MEMORY leaves no room for more
+                less = ['sh', '-c', 'ulimit -v 8388608; exec "$0" "$@"'] if int(os.environ.get('MEMORY') or 4194304) < 4194304 else []
+                r = subprocess.run([ON, *less, ANTT, 'tokens', self.path], cwd=root, env=dict(os.environ, ANTT_CACHE_DIR=f'{CACHE}/cache'), capture_output=True, text=True)
                 if not r.stdout.startswith('{'): raise Refused(f'antt tokens {self.path}: {r.stderr[:300]}')
                 if any(d['kind'] in ('ResourceLimit', 'Internal') for d in json.loads(r.stdout)['diagnostics']): raise Refused(f'antt tokens {self.path}: it met a limit or stopped early, so its output is incomplete: run it with more MEMORY (checked/on)')
                 open(kept, 'w').write(r.stdout)

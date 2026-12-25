@@ -1,0 +1,60 @@
+-- by hand: Enum`efdtIntDn turns
+
+mod efdtIntDn_go_dn (d_ : ℤ) (l_ : ℤ) where
+  efdtIntDn_go_dn_turn (x, _) = cond (ltb_ℤ x l_) (done [ x ]) (then_ (x +ℤ d_, tt) λ r. x ∷ r)
+
+  efdtIntDn_go_dn_stop _ = []
+
+  efdtIntDn_go_dn_limit (x, _) = suc (positive_part (x +ℤ pos 1 -ℤ l_))
+
+  -- it stops at once, or goes down without an overflow
+  efdtIntDn_go_dn_ok (x, _) = cond (ltb_ℤ x l_) true (ltb_ℤ d_ (pos 0) && fits_int (l_ +ℤ d_))
+
+  efdtIntDn_go_dn-falls : (s t : Args efdtIntDn_go_dn_type) → efdtIntDn_go_dn_ok s ≡ true → goes (efdtIntDn_go_dn_turn s) ≡ some t
+      → (efdtIntDn_go_dn_ok t ≡ true) × (positive_part (t.0 +ℤ pos 1 -ℤ l_) < positive_part (s.0 +ℤ pos 1 -ℤ l_))
+  unfolding efdtIntDn_go_dn_turn goes
+  efdtIntDn_go_dn-falls (x, u) (y, v) good is = by (ltb_ℤ x l_) refl good is
+    where
+      by : (b : Bool) → ltb_ℤ x l_ ≡ b → cond b true (ltb_ℤ d_ (pos 0) && fits_int (l_ +ℤ d_)) ≡ true
+          → goes {S = Args efdtIntDn_go_dn_type} {R = List ℤ} (cond b (done [ x ]) (then_ (x +ℤ d_, tt) λ r. x ∷ r)) ≡ some (y, tt)
+          → (efdtIntDn_go_dn_ok (y, tt) ≡ true) × (positive_part (y +ℤ pos 1 -ℤ l_) < positive_part (x +ℤ pos 1 -ℤ l_))
+      by true past good it = absurd cc
+      by false in_ good it = let same : x +ℤ d_ ≡ y = cc in let up : ltb_ℤ d_ (pos 0) ≡ true = grind in rw (sym same) (rw good (grind_qf), grind integers)
+
+  efdtIntDn_go_dn-enough (x, u) good =
+      ends-by efdtIntDn_go_dn_turn (λ xs. positive_part (xs.0 +ℤ pos 1 -ℤ l_)) efdtIntDn_go_dn_ok (λ s t p is. efdtIntDn_go_dn-falls s t p is)
+        (suc (positive_part (x +ℤ pos 1 -ℤ l_))) _ grind omega
+
+  unfolding fine fits fits_with fits_int efdtIntDn_go_dn_turn goes
+  efdtIntDn_go_dn-keeps (x, u) (y, v) good is =
+      let falls = efdtIntDn_go_dn-falls (x, u) (y, v) grind is in
+      let same : (ltb_ℤ x l_ ≡ false) × (x +ℤ d_ ≡ y) = decide (ltb_ℤ x l_) (λ past. absurd (grind (past, is))) (λ in_. (in_, grind (in_, is))) in
+      grind integers
+
+  unfolding efdtIntDn_go_dn_turn turned on fine fits fits_with fits_int
+  efdtIntDn_go_dn-turned G (x, u) good = efdtIntDn_go_dn-is G x ∙ decide (ltb_ℤ x l_)
+      (λ past. rw past refl)
+      (λ in_. let up : ltb_ℤ d_ (pos 0) ≡ true = grind in let last : leb_ℤ (negsuc 9223372036854775807) (l_ +ℤ d_) ≡ true = grind integers in
+        rw (in_, wrap_int-same (x +ℤ d_) (grind integers)) refl)
+
+efdtIntDn x y z = cond (ltb_ℤ y z) (cond (ltb_ℤ x z) [] [ x ]) (x ∷ efdtIntDn_go_dn (wrap_int (y -ℤ x)) (wrap_int (z -ℤ wrap_int (y -ℤ x))) y)
+
+efdtIntDn_ok (x, (y, _)) = ltb_ℤ y x
+
+pub wrap-under : (v : ℤ) → ltb_ℤ v (negsuc 9223372036854775807) ≡ true → leb_ℤ (negsuc 18446744073709551615) v ≡ true → wrap_int v ≡ v +ℤ pos 18446744073709551616
+unfolding wrap_int
+wrap-under (pos n) from_ to_ = absurd grind
+wrap-under (negsuc n) from_ to_ = grind integers
+
+-- where the difference overflows, the loop stops at once
+efdtIntDn-ready : (x y z : ℤ) → fits_int x ≡ true → fits_int y ≡ true → fits_int z ≡ true → leb_ℤ z y ≡ true → ltb_ℤ y x ≡ true
+    → efdtIntDn_go_dn_ok (wrap_int (y -ℤ x)) (wrap_int (z -ℤ wrap_int (y -ℤ x))) (y, tt) ≡ true
+unfolding fits_int
+efdtIntDn-ready x y z fx fy fz in_ up = decide (leb_ℤ (negsuc 9223372036854775807) (y -ℤ x))
+    (λ near. rw (wrap_int-same (y -ℤ x) (grind integers), wrap_int-same (z -ℤ (y -ℤ x)) (grind integers)) (grind integers))
+    (λ far. rw (wrap-under (y -ℤ x) (grind integers) (grind integers), wrap-under (z -ℤ (y -ℤ x +ℤ pos 18446744073709551616)) (grind integers) (grind integers)) (grind integers))
+
+unfolding on fine fits fits_with fits_int
+efdtIntDn-solves G (x, (y, (z, _))) calls good = efdtIntDn-is G x y z ∙ decide (ltb_ℤ y z)
+    (λ past. rw past grind)
+    (λ in_. let ok : efdtIntDn_go_dn_ok (wrap_int (y -ℤ x)) (wrap_int (z -ℤ wrap_int (y -ℤ x))) (y, tt) ≡ true = efdtIntDn-ready x y z grind grind grind grind (grind (in_, good)) in rw (in_, ok) refl)

@@ -1,0 +1,18 @@
+-- by hand: Data_OldList`intercalate
+
+-- the lists after the first one, each with the separator before it
+unfoldable pub each_after : {A : Type 0} → List A → List (List A) → List A
+each_after sep [] = []
+each_after sep (xs ∷ xss) = sep ++ (xs ++ each_after sep xss)
+
+intercalate sep [] = []
+intercalate sep (xs ∷ xss) = xs ++ each_after sep xss
+
+intercalate-joins : (sep xs : List _) (xss : List (List _)) → foldr plus_plus [] (intersperse sep (xs ∷ xss)) ≡ xs ++ each_after sep xss
+unfolding foldr foldr_go intersperse Deep.EqPrependToAll.prependToAll each_after
+intercalate-joins sep xs [] = refl
+intercalate-joins sep xs (ys ∷ yss) = ap (λ r. xs ++ (sep ++ r)) (intercalate-joins sep ys yss)
+
+unfolding foldr foldr_go intersperse
+intercalate-solves G (sep, ([], _)) calls good = intercalate-is G sep []
+intercalate-solves G (sep, (xs ∷ xss, _)) calls good = intercalate-is G sep (xs ∷ xss) ∙ ap gives (intercalate-joins sep xs xss)

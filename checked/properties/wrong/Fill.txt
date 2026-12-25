@@ -1,0 +1,6 @@
+noBlank	used + 1 + w <= width	used + w <= width
+tooEarly	used + 1 + w <= width	used + 1 + w < width
+wordALine	used + 1 + w <= width	False
+dropsWord	otherwise = ([], w : ws)	otherwise = ([], ws)
+backwards	(w : line, rest)	(line ++ [w], rest)
+usedForgotten	takeLine width (used + 1 + w) ws	takeLine width used ws

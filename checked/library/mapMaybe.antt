@@ -1,0 +1,17 @@
+-- by hand: Data_Maybe`mapMaybe
+
+-- puts an element in front, if there is one
+unfoldable pub in_front_of {ℓ} : {B : Type ℓ} → List B → Option B → List B
+in_front_of ys none = ys
+in_front_of ys (some y) = y ∷ ys
+
+mapMaybe f_ [] = []
+mapMaybe f_ (x ∷ xs) = in_front_of (mapMaybe f_ xs) (f_ x)
+
+mapMaybe_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with in_front_of
+mapMaybe-solves G (f_, ([], _)) calls good = mapMaybe-is G f_ []
+mapMaybe-solves G (f_, (x ∷ xs, _)) calls good =
+    let call : G f_ xs ≡ gives (mapMaybe f_ xs) = calls (f_, (xs, tt)) omega grind in
+    mapMaybe-is G f_ (x ∷ xs) ∙ rw call grind

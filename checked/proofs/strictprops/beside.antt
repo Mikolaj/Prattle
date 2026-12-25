@@ -1,0 +1,11 @@
+-- by hand: beside
+
+beside f (name_ x) = []
+beside f (number n) = []
+beside f (let_ ds t) = []
+beside f (both_ s t) = content f (ofTerm t)
+
+beside-solves G (f, (name_ x, _)) calls good = beside-is G f (name_ x)
+beside-solves G (f, (number n, _)) calls good = beside-is G f (number n)
+beside-solves G (f, (let_ ds t, _)) calls good = beside-is G f (let_ ds t)
+beside-solves G (f, (both_ s t, _)) calls good = beside-is G f (both_ s t)

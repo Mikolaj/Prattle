@@ -1,0 +1,16 @@
+-- by hand: lets
+
+lets (name_ x) = 0
+lets (number n) = 0
+lets (let_ ds t) = 1 + lets t
+lets (both_ s t) = 0
+
+lets_size (x1, _) = term_nodes Vars x1
+
+unfolding term_nodes
+lets-solves G (name_ x, _) calls good = lets-is G (name_ x)
+lets-solves G (number n, _) calls good = lets-is G (number n)
+lets-solves G (let_ ds t, _) calls good =
+    let call : G t ≡ gives (lets t) = calls (t, tt) omega refl in
+    lets-is G (let_ ds t) ∙ rw call refl
+lets-solves G (both_ s t, _) calls good = lets-is G (both_ s t)

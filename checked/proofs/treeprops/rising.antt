@@ -1,0 +1,11 @@
+-- by hand: rising
+
+rising [] = true
+rising (x ∷ xs) = cond (follows x xs) (rising xs) false
+
+rising_size (l, _) = length l
+
+rising-solves G ([], _) calls good = rising-is G []
+rising-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (rising xs) = calls (xs, tt) omega refl in
+    rising-is G (x ∷ xs) ∙ rw call grind_qf

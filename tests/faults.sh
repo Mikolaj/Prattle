@@ -10,7 +10,7 @@ export MADE="$k/made" GHC_TREE="$k/ghc"; unset MAKE SLOW; t=tests/1.2.3; tab=$(p
 script() { printf '#!/bin/sh\n%s\n' "$2" > "$1"; chmod +x "$1"; }
 script "$GHC_TREE/_build/stage1/bin/ghc" 'echo 1.2.3'; script make.sh 'for s; do echo "== $s"; done; [ ! -f stop ]'; script good 'echo fine'
 verdicts="printf 'many\tx\tpassed\nmany\ty\tfailed\tso\n'"; script many "$verdicts; echo the end"
-printf 'good | fine | ./good\nbad | fine | echo rather bad\n' > checked/checks.list; echo 'many | ^the end$ | ./many "$@"' > tests/runs.list; : > checked/proofs.list; : > tests/faults.list; cp "$kit/tests/left-out.tsv" tests/; echo '# none' > tests/expected.tsv; echo "smoke check.good" > tests/tiers.list
+printf 'good | fine | ./good\nbad | fine | echo rather bad\n' > checked/checks.list; echo 'many | ^the end$ | ./many "$@"' > tests/runs.list; : > checked/proofs.list; : > tests/faults.list; cp "$kit/tests/left-out.tsv" tests/; echo '# none' > tests/expected.tsv; printf 'smoke check.good\nfirst many\n' > tests/tiers.list
 # A table has times in seconds, and if a pass and a failure have the same time,
 # the failure counts. So there is a second between a failure and the pass after
 # it.
@@ -27,7 +27,12 @@ known many.x many.y; run "a known failure passes" 0 'x: passes, so its line in t
 known check.nobody; run "a known failure that no list has" 1 'expected.tsv has check.nobody, which no list has' many; echo '# none' > tests/expected.tsv; run "a mark is gone with its line" 1 'bad: fails, and is not' check; rm -r $t
 script many "$verdicts; echo the end"; run "the first run with a version of GHC" 0 'its 1 failures are taken as expected' many; run "the second run with this version" 0 '^many: 2 passed, 1 failed as expected' many; table "the table has the reason" many "^y$tab-$tab\\*${tab}so\$"
 script many "$verdicts; printf 'many\tw\tfailed\tno\n'; echo the end"; run "a failure that the first run did not have" 1 'w: fails, and is not expected to: no' many; rm -r $t
+parts="printf 'many\tp.x\tpassed\nmany\tp.y\tfailed\tso\n'"; script many "$parts; echo the end"; run "the first run of a part of a kind" 0 'its 1 failures are taken as expected' many.p
+script many "$parts; printf 'many\tp.w\tfailed\tno\n'; echo the end"; run "a new failure where the table has something of this program" 1 '^  p.w: fails, and is not expected to: no' many.p; table "this failure has no mark" many "^p.w$tab-$tab[^$tab]*$tab${tab}no\$"
+script many "$parts; printf 'many\tp.w\tpassed\nmany\tq.x\tfailed\tno\nmany\tq.z\tpassed\n'; echo the end"; run "a new failure of a program that is not in the table" 0 'its 1 failures are taken as expected' many; rm -r $t
 script many "printf 'many\tx\tpassed\nmany\ty\tfailed\tdifferent: at 3\n'; echo the end"; run "another value than in GHC in the first run" 1 'y: fails, and is not expected to: different' many; rm -r $t
+echo 'other | ^the end$ | ./other "$@"' >> tests/runs.list; script other "printf 'other\tx\tfailed\tso\nother-part\tx\tfailed\tso\n'; echo the end"
+run "a failure in the first run of a kind that has no line with first" 1 '^  x: fails, and is not expected to: so' other; run "the second time" 1 'other-part: 0 passed, 0 failed as expected, 1 failed' other; sed -i '/^other/d' tests/runs.list; rm -r $t
 script many "$verdicts; printf 'many\tz\tfailed\tlate\texpected: a gap\n'; echo the end"; known many.y; run "a failure whose script expects it" 0 '^many: 2 passed, 2 failed as expected' many; run "the second time" 0 '^many: 2 passed, 2 failed as expected' many
 script many "$verdicts; printf 'many\tz\tnone\tlate\n'; echo the end"; run "a failure that its script no longer expects" 1 'z: fails, and is not expected to: no answer: late' many; rm -r $t; echo '# none' > tests/expected.tsv; script many "$verdicts; echo the end"
 run "an unexpected failure" 1 'bad: fails, and is not expected to: without the words' make check many

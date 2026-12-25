@@ -1,0 +1,5 @@
+-- by hand: p_shareCounts
+
+p_shareCounts m n t e = is_ (eqb (numbers (share m (n + 1) t)) (1 + numbers t)) e
+
+p_shareCounts-solves G (m, (n, (t, (e, _)))) calls good = p_shareCounts-is G m n t e ∙ (let some_ : eqb (n + 1) 0 ≡ false = grind in rw some_ refl)

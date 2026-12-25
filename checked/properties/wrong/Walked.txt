@@ -1,0 +1,7 @@
+zeroCounts	n == 0 then Nothing	n == 0 then Just 0
+fromOne	foldr (+) 0 ns	foldr (+) 1 ns
+product	foldr (+) 0 ns	product ns
+firstOnly	traverse total ts	traverse total (take 1 ts)
+largest	foldr (+) 0 ns	foldr max 0 ns
+oneTooMany	n == 0 then Nothing	n <= 1 then Nothing
+emptyLost	pure (foldr (+) 0 ns)	if null ns then Nothing else pure (foldr (+) 0 ns)

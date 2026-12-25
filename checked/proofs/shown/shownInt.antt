@@ -1,0 +1,5 @@
+-- by hand: shownInt
+
+shownInt n = itos n []
+
+shownInt-solves G (n, _) calls good = shownInt-is G n ∙ grind

@@ -22,13 +22,32 @@ linker ../../trusted/Link splitOn meaningIn
 lists Lists firsts rest cut initial added butLast
 order Order insertBy' largest deal best bestInt bestPair order before words' both' closedBest
 numbers Numbers total less totalInt totalNatural lessInt lessNatural closedLess wide narrow isEven
-loops Loops late paired
+loops Loops late paired above backwards before
 bits Bits low high glued bytes split part flipped mixed gap widened down
 rests Rests times
 steps Steps all_ everything sevenFirst sevens
 folds Folds allTrue joined thereAll lengths
 lefts Lefts digitsTyped digitsLoose addedUp multiplied sumAndCount
 walked Walked total
-handed Handed times thinned
+handed Handed times thinned climb stairs
 compared Compared alike first_
 found Found outside inBag called starts after alikeLists
+shown Shown shownInt shownBool shownInts shownColour
+ranges Ranges stepped joinedBy distinct below rows text columns
+digits Digits shownInteger shownNatural
+powers Powers shared power sharedWith6
+plan Plan withCuts starts leftOvers title joinedWith line
+# properties: the names are those of the module that no line `-- not proved: REASON` stands above
+treeprops ../properties/TreeProps
+orderprops ../properties/OrderProps
+fillprops ../properties/FillProps
+totalprops ../properties/TotalProps
+againprops ../properties/AgainProps
+bitsprops ../properties/BitsProps
+sumsprops ../properties/SumsProps
+liftprops ../properties/LiftProps
+groupofprops ../properties/GroupOfProps
+strictprops ../properties/StrictProps
+walkprops ../properties/WalkProps
+numbersprops ../properties/NumbersProps
+groupprops ../properties/GroupProps

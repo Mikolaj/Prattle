@@ -8,8 +8,8 @@ function.
 
 For each NAME it prints where the theorem holds: `for all arguments`, which
 AnTT checks too, or what `ok` requires, for a person to read. For a function
-printed with `partial`, whose plain function gives an outcome, it prints that
-the theorem says nothing where this is `throws`.
+printed with `partial` or `rounds`, whose plain function gives an outcome, it
+prints that the theorem says nothing where this is `throws`.
 
 Beside each SaidX.antt it writes CaseX.antt, by cases.py: values at which all
 premises of the theorem hold at once, for AnTT to check. A theorem without a
@@ -27,7 +27,7 @@ from codes import Types, imports, lower, word
 
 base, hands, names = sys.argv[1], sys.argv[2], sys.argv[3:]; kit = os.path.dirname(os.path.abspath(__file__)); src = f'{base}/antt/src'
 for f in glob.glob(f'{src}/Said*.antt') + glob.glob(f'{src}/Case[A-Z]*.antt'): os.remove(f)
-lines = [l.split(None, 2) for l in open(f'{kit}/cases.list') if l.strip() and l[0] != '#']; given_ = {l[1]: l[2].strip() for l in lines if l[0] == os.path.basename(os.path.normpath(hands))}
+lines = [l.split(None, 2) for l in open(f'{kit}/cases.list') if l.strip() and l[0] != '#']; given_ = {l[1]: l[2].strip() for l in lines if l[0] == os.path.basename(os.path.normpath(base))}
 T = Types(base); core, calls = T.linked['core'], T.near
 first = {f: open(f).readline() for f in glob.glob(f'{hands}/*.antt')}
 def one(name): return (codes.named(core, calls, name.replace(':', '`')) + [None])[0]
@@ -41,7 +41,7 @@ for given in names:
     if changed: f = T.read_fun(changed[1], f)
     A, Sh = ('(OwnAs Vars)', '(own_shape Vars)') if poly and own else ('As', '(λ _. none)') if poly else ('As', 'shape')
     P = f'program names {A} {Sh} ' + ('(OwnRs Vars program names VarRs) (own_laws Vars program names VarRs)' if poly and own else 'Rs (λ _ _ is. absurd cc)' if poly else 'Rs laws')
-    xs = ' '.join(f'x{i + 1}' for i in range(len(f[0]))); value = f'{w} {xs}'.strip() if 'partial' in hand[n][1] else f'gives ({w} {xs})'.replace(' )', ')')
+    outcome = next((x for x in ('partial', 'rounds') if x in hand[n][1]), None); xs = ' '.join(f'x{i + 1}' for i in range(len(f[0]))); value = f'{w} {xs}'.strip() if outcome else f'gives ({w} {xs})'.replace(' )', ')')
     oks = re.findall(rf'(?m)^{re.escape(w)}(?:_early)?_ok [^\n]*(?:\n +[^\n]*)*', text); oks = [o for o in oks if ' : ' not in o.split('=')[0] and 'first_args' not in o]
     always = bool(oks) and all(re.fullmatch(r'\S+ .*= true', o) for o in oks) and not re.search(rf'(?m)^{re.escape(w)}(_early)?_ok (?!.*first_args|:).*\n.*_ok ', text)
     F = f'(if_ {T.show_fun(f, False)} {"(λ _. true)" if always else w + "_ok"} ' + (f'(λ {xs}. {value}))' if xs else f'({value}))')
@@ -56,8 +56,8 @@ for given in names:
     # the names in the parameters of a module have to be imported before it
     open(f'{src}/{said}.antt', 'w').write(imports(head.split('\n'), sorted(uses, key=lambda u: ' ' in u[0]), body))
     none = given_.get(given, '').startswith('NO CASE: ')
-    if not none: cases.write(T, given_.get(given), src, n, w, m, said, f, F, P, at, ([] if always else [f'{w}_ok']) + ([w] if 'partial' in hand[n][1] else []))
-    print(f'  {given}: ' + ('for all arguments' if always else 'where ' + ' '.join(' '.join(oks).split())) + (', at which its plain function has a value: it gives an Outcome (partial)' if 'partial' in hand[n][1] else '') + ('; its type by hand: ' + changed[1] if changed else '')
-          + ('' if re.search(rf'(?m)^ *{re.escape(w)}(_turn)?( [^:\n]*)? =', open(hand[n][0]).read()) else '; its plain function is made from the Core, so it says what the Core does and nobody wrote what it should do'))
+    if not none: cases.write(T, given_.get(given), src, n, w, m, said, f, F, P, at, ([] if always else [f'{w}_ok']) + ([w] if outcome else []))
+    print(f'  {given}: ' + ('for all arguments' if always else 'where ' + ' '.join(' '.join(oks).split())) + (f', at which its plain function has a value: it gives an Outcome ({outcome})' if outcome else '') + ('; its type by hand: ' + changed[1] if changed else '')
+          + ('' if re.search(rf'(?m)^ *{re.escape(w)}(_turn|_upto)?( [^:\n]*)? =', open(hand[n][0]).read()) else '; its plain function is made from the Core, so it says what the Core does and nobody wrote what it should do'))
     if none: print(f'  {given}: {given_[given]}')
 codes.library_file(base); sys.exit(bad)

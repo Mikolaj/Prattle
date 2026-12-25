@@ -41,7 +41,7 @@ def short(text, *lead):
 def compare(out, effort, hsdir, base):
     """runs the claims of a printed module: name -> its result; or a message"""
     d = os.path.dirname(out)
-    for m in 'Say', 'Said', 'Tries', 'Agree': shutil.copy(f'{here}/haskell/{m}.hs', d)
+    for m in 'haskell/Tries', 'haskell/Agree', '../checked/properties/Say', '../checked/properties/harness/Said': shutil.copy(f'{here}/{m}.hs', d)
     r = run(f'{here}/ghc.sh', f'{base}/run', os.path.basename(out)[:-3], str(effort), d, hsdir)
     said = dict(re.findall(r'(?m)^(\w+[\w\']*): (.*)$', r.stdout)) if 'rror:' not in r.stdout else {}
     return said, '' if r.returncode == 0 else 'time limit' if r.returncode == 124 else (r.stdout + r.stderr).strip()

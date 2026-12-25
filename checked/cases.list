@@ -4,8 +4,13 @@
 again best [1] []
 lists butLast "a"
 bits part 5 1
+ranges stepped 1 3 5
 walk walk (-1) 0
 strict share _ 1 _
 machine Int64:modulo _ 1
 machine Int64:floor_quot _ 1
 machine Int64:floor_rem _ 1
+# an instance of `Ord`: `==` and `/=`, then compare, <, <=, >, >=, max and min; in this one all values are equal, and it satisfies the laws, which the simplest one does not
+orderprops p_insertInOrder ((True, False), EQ, False, True, False, True, 0, 0) _ _ _
+orderprops p_largestAbove ((True, False), EQ, False, True, False, True, 0, 0) _ _ _
+orderprops p_largestThere ((True, False), EQ, False, True, False, True, 0, 0) _ _ _

@@ -51,9 +51,9 @@ tier list w = case w of
   "smoke" -> Just (of' ["smoke"])
   "ci" -> Just (of' ["smoke", "ci"])
   "full" -> Just []
-  -- not a tier, but all tests that need the full memory that checked/on allows
-  -- by default
-  "memory" -> Just (of' ["memory"])
+  -- not a tier: the kinds whose failures in the first run over a GHC are not
+  -- regressions
+  "first" -> Just (of' ["first"])
   _ -> Nothing
  where of' ts = [drop 1 name | l <- lines list, (t, name) <- [break (== ' ') l], t `elem` ts]
 

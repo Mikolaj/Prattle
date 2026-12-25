@@ -1,0 +1,9 @@
+-- by hand: leftOvers
+
+unfoldable pub left_ : ℤ → ℤ → Option ℤ
+left_ used board = cond (ltb_ℤ used board) (some (wrap_int (board -ℤ used))) none
+
+leftOvers used boards = mapMaybe (left_ used) boards
+
+unfolding leftOvers_arg1 left_
+leftOvers-solves G (used, (boards, _)) calls good = leftOvers-is G used boards

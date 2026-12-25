@@ -1,0 +1,5 @@
+-- by hand: withCuts
+
+withCuts cut ns = intersperse cut ns
+
+withCuts-solves G (cut, (ns, _)) calls good = withCuts-is G cut ns

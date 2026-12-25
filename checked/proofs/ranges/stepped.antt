@@ -1,0 +1,11 @@
+-- by hand: stepped
+
+stepped a b c = cond (ltb_ℤ b a) (efdtIntDn a b c) (efdtIntUp a b c)
+
+-- `[a, a .. c]` is infinite if c is not below a
+stepped_ok (a, (b, (c, _))) = ltb_ℤ b a || (ltb_ℤ c b || ltb_ℤ a b)
+
+unfolding efdtIntUp_ok
+stepped-solves G (a, (b, (c, _))) calls good = stepped-is G a b c ∙ decide (ltb_ℤ b a)
+    (λ down. rw down refl)
+    (λ up. let ok : leb_ℤ a b && (ltb_ℤ c b || ltb_ℤ a b) ≡ true = grind in rw (up, ok) refl)

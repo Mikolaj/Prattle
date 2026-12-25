@@ -1,0 +1,11 @@
+-- by hand: allFit
+
+allFit width [] = true
+allFit width (l ∷ ls) = cond (fits_ width l) (allFit width ls) false
+
+allFit_size (_, (ls, _)) = length ls
+
+allFit-solves G (width, ([], _)) calls good = allFit-is G width []
+allFit-solves G (width, (l ∷ ls, _)) calls good =
+    let call : G width ls ≡ gives (allFit width ls) = calls (width, (ls, tt)) omega refl in
+    allFit-is G width (l ∷ ls) ∙ rw call grind_qf

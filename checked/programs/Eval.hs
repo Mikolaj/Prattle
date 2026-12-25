@@ -1,4 +1,4 @@
-module Eval (eval) where
+module Eval (Expr (..), eval) where
 
 import Numeric.Natural
 

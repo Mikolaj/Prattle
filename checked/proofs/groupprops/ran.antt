@@ -1,0 +1,43 @@
+-- by hand: ran
+
+unfoldable mutual
+  pub ran_block : Block → List ℕ
+  ran_block end = []
+  ran_block (then (push n) b) = (n + 1) ∷ ran_block b
+  ran_block (then (twice a) b) = ran_block a ++ (ran_block a ++ ran_block b)
+  ran_block (then (choose n arms) b) = ran_arms n arms ++ ran_block b
+  ran_block (then skip b) = 0 ∷ ran_block b
+  pub ran_arms : ℕ → Arms → List ℕ
+  ran_arms n none_ = []
+  ran_arms n (arm m b rest) = cond (eqb n m) (ran_block b) (ran_arms n rest)
+
+ran b = ran_block b
+
+ran_size (x1, _) = block_nodes x1
+
+pub ran-pick : (n : ℕ) (arms : Arms) → ran_block (pick n arms) ≡ ran_arms n arms
+unfolding ran_block ran_arms pick
+ran-pick n none_ = refl
+ran-pick n (arm m b rest) = grind (ran-pick n rest)
+
+pub pick-nodes : (n : ℕ) (arms : Arms) → block_nodes (pick n arms) ≤ arms_nodes arms
+unfolding pick block_nodes arms_nodes
+pick-nodes n none_ = omega
+pick-nodes n (arm m b rest) = grind (pick-nodes n rest)
+
+unfolding block_nodes cmd_nodes ran_block ran_arms
+ran-solves G (end, _) calls good = ran-is G end
+ran-solves G (then (push n) b, _) calls good =
+    let after : G b ≡ gives (ran b) = calls (b, tt) omega refl in
+    ran-is G (then (push n) b) ∙ rw after refl
+ran-solves G (then (twice a) b, _) calls good =
+    let first : G a ≡ gives (ran a) = calls (a, tt) omega refl in
+    let after : G b ≡ gives (ran b) = calls (b, tt) omega refl in
+    ran-is G (then (twice a) b) ∙ rw (first, after) refl
+ran-solves G (then (choose n arms) b, _) calls good =
+    let first : G (pick n arms) ≡ gives (ran (pick n arms)) = calls (pick n arms, tt) (omega (pick-nodes n arms)) refl in
+    let after : G b ≡ gives (ran b) = calls (b, tt) omega refl in
+    ran-is G (then (choose n arms) b) ∙ rw (first, after, ran-pick n arms) refl
+ran-solves G (then skip b, _) calls good =
+    let after : G b ≡ gives (ran b) = calls (b, tt) omega refl in
+    ran-is G (then skip b) ∙ rw after refl

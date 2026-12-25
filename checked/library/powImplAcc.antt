@@ -1,0 +1,20 @@
+-- by hand: Real`powImplAcc rounds
+
+-- one round more than the size of a number: enough if each round makes the
+-- number smaller
+unfoldable pub rounds_for : Outcome ℤ → ℕ
+rounds_for (gives z) = suc (magnitude z)
+rounds_for throws = 0
+rounds_for unfinished = 0
+
+powImplAcc_upto zero d e x y z = throws
+powImplAcc_upto (suc n) d e x y z =
+    on (on (e.0.0.6 (pos 2)) λ two. e.3 y two) λ rest. on (e.0.0.6 (pos 0)) λ none_.
+      cond (e.0.1.0.0 rest none_)
+        (on (d.2 x x) λ xx. on (on (e.0.0.6 (pos 2)) λ two. e.2 y two) λ half. powImplAcc_upto n d e xx half z)
+        (on (e.0.0.6 (pos 1)) λ one. cond (e.0.1.0.0 y one) (d.2 x z)
+          (on (d.2 x x) λ xx. on (on (e.0.0.6 (pos 2)) λ two. e.2 y two) λ half. on (d.2 x z) λ xz. powImplAcc_upto n d e xx half xz))
+
+powImplAcc_rounds (_, (e, (_, (y, _)))) = rounds_for (e.8 y)
+
+powImplAcc-more n (d, (e, (x, (y, (z, u))))) good = powImplAcc-is (powImplAcc_upto n) d e x y z

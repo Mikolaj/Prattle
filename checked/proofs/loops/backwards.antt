@@ -1,0 +1,5 @@
+-- by hand: backwards
+
+backwards xs = reverse xs
+
+backwards-solves G (xs, _) calls good = backwards-is G xs

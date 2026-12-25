@@ -1,0 +1,29 @@
+-- by hand: Show`$fShowInteger.showsPrec
+
+-- `itos` is used for a number that fits into an `Int`, `integerToString` for
+-- the others: both print the same digits
+loop-digits : (n m : ℕ) (cs : List ℕ) → loop itos_itos'_turn itos_itos'_stop n (pos m, (cs, tt)) ≡ decimal_in n m cs
+unfolding loop itos_itos'_turn itos_itos'_stop decimal_in
+loop-digits zero m cs = refl
+loop-digits (suc n) m cs = decide (ltb m 10)
+    (λ small. let test : ltb_ℤ (pos m) (pos 10) ≡ true = grind in rw (test, small) refl)
+    (λ large. let test : ltb_ℤ (pos m) (pos 10) ≡ false = grind in rw (test, large) (loop-digits n (m / 10) ((48 + m % 10) ∷ cs)))
+
+digits : (m : ℕ) (cs : List ℕ) → itos_itos' (pos m) cs ≡ decimal m cs
+unfolding decimal
+digits m cs = itos_itos'-loop (pos m) cs ∙ loop-digits (suc m) m cs
+
+pub itos-signed : (n : ℤ) (cs : List ℕ) → itos n cs ≡ signed n cs
+unfolding itos signed decimal decimal_in
+itos-signed (pos m) cs = let up : ltb_ℤ (pos m) (pos 0) ≡ false = grind in rw up (digits m cs)
+itos-signed (negsuc m) cs = let down : ltb_ℤ (negsuc m) (pos 0) ≡ true = grind in decide (eqb m 9223372036854775807)
+    (λ least. let same : m ≡ 9223372036854775807 = grind in rw (same, digits 922337203685477580, digits 8) refl)
+    (λ other. let test : eqb_ℤ (negsuc m) (negsuc 9223372036854775807) ≡ false = grind in let turned_ : pos 0 -ℤ negsuc m ≡ pos (suc m) = ap pos omega in
+      rw (down, test, turned_) (ap (λ r. 45 ∷ r) (digits (suc m) cs)))
+
+showInteger_showsPrec p n cs = cond (ltb_ℤ (pos 6) p && ltb_ℤ n (pos 0)) (40 ∷ signed n (41 ∷ cs)) (signed n cs)
+
+unfolding fits_int
+showInteger_showsPrec-solves G (p, (n, (cs, _))) calls good = showInteger_showsPrec-is G p n cs ∙ decide (fits_int n)
+    (λ fit. rw (wrap_int-same n fit, itos-signed n cs, itos-signed n (41 ∷ cs)) grind)
+    (λ large. grind)

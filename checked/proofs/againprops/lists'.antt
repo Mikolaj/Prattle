@@ -1,0 +1,11 @@
+-- by hand: lists'
+
+lists' [] = []
+lists' ((x, xs) ∷ hs) = (x ∷ xs) ∷ lists' hs
+
+lists'_size (l, _) = length l
+
+lists'-solves G ([], _) calls good = lists'-is G []
+lists'-solves G ((x, xs) ∷ hs, _) calls good =
+    let call : G hs ≡ gives (lists' hs) = calls (hs, tt) omega grind in
+    lists'-is G ((x, xs) ∷ hs) ∙ rw call refl

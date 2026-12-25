@@ -1,0 +1,7 @@
+-- by hand: Data_OldList`intersperse
+
+intersperse sep [] = []
+intersperse sep (x ∷ xs) = x ∷ prependToAll sep xs
+
+intersperse-solves G (sep, ([], _)) calls good = intersperse-is G sep []
+intersperse-solves G (sep, (x ∷ xs, _)) calls good = intersperse-is G sep (x ∷ xs)

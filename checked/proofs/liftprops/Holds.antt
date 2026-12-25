@@ -1,0 +1,73 @@
+-- by hand: that the properties of LiftProps hold
+from Deep.EqDowns use downs
+from Deep.EqRide use ride, ride_go
+from Deep.Int64 use fits_int, wrap_int
+from Deep.Own use Button, down_, stay, up_
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program
+from Deep.Bounded program names As shape Rs laws use fits, fits_with
+from Deep.Types use box, int
+from Deep.Says use p_inShaft_says, p_lastButton_says, p_stayNothing_says, p_toGround_says
+from Prim.Native.Nat use ℕ, ◌+◌
+from RattleIntegers.Integer use leb_ℤ, ltb_ℤ, negsuc, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from native.List use length
+from std.Bool use cond, false, true, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- when buttons are pressed in two groups, the second group starts on the floor
+-- where the first one ended
+go-append : (top floor : ℤ) (bs cs : List Button) → ride_go top floor (bs ++ cs) ≡ ride_go top (ride_go top floor bs) cs
+unfolding ride_go
+go-append top floor [] cs = refl
+go-append top floor (up_ ∷ bs) cs = grind (go-append top (floor +ℤ pos 1) bs cs, go-append top floor bs cs)
+go-append top floor (down_ ∷ bs) cs = grind (go-append top (floor -ℤ pos 1) bs cs, go-append top floor bs cs)
+go-append top floor (stay ∷ bs) cs = go-append top floor bs cs
+
+-- a ride that starts between the ground and `high` ends there too, if `high` is
+-- not below the top
+in-shaft : (top high floor : ℤ) → leb_ℤ top high ≡ true → (bs : List Button) → (leb_ℤ (pos 0) floor && leb_ℤ floor high) ≡ true
+    → (leb_ℤ (pos 0) (ride_go top floor bs) && leb_ℤ (ride_go top floor bs) high) ≡ true
+unfolding ride_go
+in-shaft top high floor above [] is = is
+in-shaft top high floor above (up_ ∷ bs) is = grind (in-shaft top high (floor +ℤ pos 1) above bs, in-shaft top high floor above bs)
+in-shaft top high floor above (down_ ∷ bs) is = grind (in-shaft top high (floor -ℤ pos 1) above bs, in-shaft top high floor above bs)
+in-shaft top high floor above (stay ∷ bs) is = in-shaft top high floor above bs is
+
+-- the lift is not above the number of buttons
+low : (top floor : ℤ) (bs : List Button) (n : ℕ) → leb_ℤ floor (pos n) ≡ true → leb_ℤ (ride_go top floor bs) (pos (n + length bs)) ≡ true
+unfolding ride_go
+low top floor [] n is = grind
+low top floor (up_ ∷ bs) n is = grind (low top (floor +ℤ pos 1) bs (n + 1), low top floor bs n)
+low top floor (down_ ∷ bs) n is = grind (low top (floor -ℤ pos 1) bs n, low top floor bs n)
+low top floor (stay ∷ bs) n is = grind (low top floor bs n)
+
+to-ground : (top floor : ℤ) (bs : List Button) → (leb_ℤ (pos 0) floor && leb_ℤ floor (pos (length bs))) ≡ true → ride_go top floor (downs bs) ≡ pos 0
+unfolding ride_go downs
+to-ground top floor [] is = grind
+to-ground top floor (b ∷ bs) is = grind (to-ground top (floor -ℤ pos 1) bs, to-ground top floor bs)
+
+-- for a ride from the ground
+ride-shaft : (top : ℤ) (bs : List Button) → (leb_ℤ (pos 0) (ride top bs) && leb_ℤ (ride top bs) (cond (ltb_ℤ top (pos 0)) (pos 0) top)) ≡ true
+unfolding ride
+ride-shaft top bs = in-shaft top _ (pos 0) grind bs grind
+
+pub p_inShaft-holds : (top : ℤ) → fits (box int) top ≡ true → (bs : List Button) → p_inShaft_says top bs
+p_inShaft-holds top _ bs = grind (ride-shaft top bs)
+
+one-more : (top : ℤ) (bs : List Button) (b : Button) → ride top (bs ++ b ∷ []) ≡ ride_go top (ride top bs) (b ∷ [])
+unfolding ride
+one-more top bs b = go-append top (pos 0) bs (b ∷ [])
+
+pub p_lastButton-holds : (top : ℤ) → fits (box int) top ≡ true → (bs : List Button) → p_lastButton_says top bs
+unfolding ride_go fits fits_with fits_int wrap_int
+p_lastButton-holds top is bs = rw (one-more top bs up_, one-more top bs down_) (grind (ride-shaft top bs))
+
+pub p_stayNothing-holds : (top : ℤ) → fits (box int) top ≡ true → (before after : List Button) → p_stayNothing_says top before after
+unfolding ride ride_go
+p_stayNothing-holds top _ before after = rw (go-append top (pos 0) before (stay ∷ after), go-append top (pos 0) before after) grind
+
+pub p_toGround-holds : (top : ℤ) → fits (box int) top ≡ true → (bs : List Button) → p_toGround_says top bs
+unfolding ride
+p_toGround-holds top _ bs =
+    rw (go-append top (pos 0) bs (downs bs), to-ground top (ride top bs) bs (grind (ride-shaft top bs, low top (pos 0) bs 0))) refl

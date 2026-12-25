@@ -1,0 +1,7 @@
+-- by hand: p_flattenJoins
+from Deep.Cases use decide
+
+p_flattenJoins t n = is_ (cond (ltb 1 (lets t)) (eqb (lets (flatten t)) (lets t - 1)) (eqb (lets (flatten t)) (lets t))) n
+
+p_flattenJoins-solves G (t, (n, _)) calls good = p_flattenJoins-is G t n
+    ∙ decide (ltb 1 (lets t)) (λ more. let some_ : ltb (lets t) 1 ≡ false = grind in rw (more, some_) refl) (λ few. rw few refl)

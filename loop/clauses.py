@@ -92,6 +92,7 @@ def one(r):
         return res
     except Exception as e: return {'program': p, 'name': name, 'end': 'script', 'why': repr(e)[:300]}
     finally: free.put(cpu); shutil.rmtree(f'{d}/cache', ignore_errors=True)
+os.makedirs(here, exist_ok=True)
 with ThreadPoolExecutor(len(cpus)) as ex, open(f'{here}/clauses.{seed}.jsonl', 'w') as out:
     for r in ex.map(one, picks): out.write(json.dumps(r) + '\n'); out.flush()
 read(seed)

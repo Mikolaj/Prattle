@@ -1,0 +1,11 @@
+-- by hand: List`unzip
+
+unzip [] = ([], [])
+unzip (p ∷ ps) = (p.0 ∷ (unzip ps).0, p.1 ∷ (unzip ps).1)
+
+unzip-folds : (ps : List _) → foldr unzip_arg1 ([], []) ps ≡ unzip ps
+unfolding unzip unzip_arg1 foldr foldr_go
+unzip-folds [] = refl
+unzip-folds (p ∷ ps) = rw (unzip-folds ps) refl
+
+unzip-solves G (ps, _) calls good = unzip-is G ps ∙ ap gives (unzip-folds ps)

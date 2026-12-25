@@ -1,0 +1,6 @@
+-- by hand: starts
+
+starts begin_ ns = scanl (λ x y. wrap_int (x +ℤ y)) begin_ ns
+
+unfolding starts_arg1
+starts-solves G (begin_, (ns, _)) calls good = starts-is G begin_ ns

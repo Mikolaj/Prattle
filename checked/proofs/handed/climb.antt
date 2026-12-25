@@ -1,0 +1,15 @@
+-- by hand: climb
+
+climb next zero x ns = ns
+climb next (suc n) x ns = x ∷ climb next n (next x) ns
+
+climb_size (_, (n, _)) = n
+
+unfolding on fine fits fits_with
+climb-solves G (next, (zero, (x, (ns, _)))) calls good = climb-is G next zero x ns
+climb-solves G (next, (suc n, (x, (ns, _)))) calls good =
+    let some_ : eqb (suc n) 0 ≡ false = grind in
+    let one_ : ltb (suc n) 1 ≡ false = grind in
+    let less : suc n - 1 ≡ n = omega in
+    let call : G next n (next x) ns ≡ gives (climb next n (next x) ns) = calls (next, (n, (next x, (ns, tt)))) omega grind in
+    climb-is G next (suc n) x ns ∙ rw (some_, one_, less, call) refl

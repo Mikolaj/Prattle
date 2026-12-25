@@ -1,0 +1,18 @@
+vowelMissing	"aeiou"	"aeio"
+vowelY	"aeiou"	"aeiouy"
+lastValue	value = lookup	value k = lookup k . reverse
+noFirst	value = lookup	value k ls = lookup k (drop 1 ls)
+byNumber	held = elem	held (Card _ m) = any (\(Card _ n) -> m == n)
+heldEmpty	held = elem	held c cs = null cs || elem c cs
+anywhere	without = stripPrefix	without x y = if x == y then Nothing else stripPrefix x y
+strictly	under = isPrefixOf	under x y = isPrefixOf x y && x /= y
+underTurned	under = isPrefixOf	under = flip isPrefixOf
+dearerTurned	if dearer y x then	if dearer x y then
+notCheaper	if dearer y x then	if not (dearer x y) then
+firstOnly	then 1 + above x ys	then 1
+samePrice	price Hearts = 3	price Hearts = 4
+otherPrice	price Hearts = 3	price Hearts = 2
+cardByPrice	dearer (Card _ m) (Card _ n) = n < m	dearer x y = price y < price x
+cardEqual	n < m	n <= m
+cardLikeSuit	price (Card s n) = price s * n	price (Card s _) = price s
+sameNumber	data Card = Card Suit Natural deriving (Eq, Ord)	data Card = Card Suit Natural deriving Ord; instance Eq Card where Card _ m == Card _ n = m == n

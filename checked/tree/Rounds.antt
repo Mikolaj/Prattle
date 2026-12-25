@@ -1,0 +1,75 @@
+-- Functions whose number of rounds cannot be bounded in advance, or that do not
+-- terminate. The hand file defines what at most n rounds give, `upto n`: with
+-- no round there is nothing, so `throws`, and one round more is the body of the
+-- Core with `upto n` in place of the function itself. So `upto n` is right for
+-- each n, by induction, and nothing has to get smaller. Where that many rounds
+-- give `throws`, the theorem says nothing.
+mod Rounds {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law program names As shape Rs i s) where
+
+from Deep.Bounded program names As shape Rs laws use fine
+from Deep.Core use Expr, def, no_def
+from Deep.EqLink program names As shape Rs laws use follows, made, turn
+from Deep.Equation As use Args, call
+from Deep.Family program names As shape Rs use Is, closed, opened
+from Deep.Machine use Env, delayed, find, knot, look, steps, ∅
+from Deep.Outcome use gives, throws
+from Deep.Related use Law
+from Deep.Related program names As shape Rs use Right, Sees, rel, rel_fun, tied
+from Deep.Rules use Rel
+from Deep.Rules program use Comp, of, with
+from Deep.Run names As shape use Env', Table, delayed', known, ◌▹'◌, ∅'
+from Deep.Sure program names As shape Rs laws use agree
+from Deep.Texts use Names
+from Deep.Top program names As shape Rs laws use Computes, plain_one
+from Deep.Types use Fn, Fun, Shape, later, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ
+from std.Bool use true
+from std.Option use Option, some
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+-- where a function throws, nothing is claimed
+silent : (c : Fun) (f : Fn As c) (k : Comp) → ((xs : Args c) → call c f xs ≡ throws) → Is c f k
+silent (to a) f k none_ = λ y gave. absurd (cc (none_ tt, gave))
+silent (a ⇒ c) f k none_ = λ x t of_x. silent c (f x) (with k t) (λ xs. none_ (x, xs))
+
+-- as many rounds as the arguments need
+pub picked : (c : Fun) (upto : ℕ → Fn As c) (rounds : Args c → ℕ) (f : Fn As c) (k : Comp)
+    → ((xs : Args c) → call c f xs ≡ call c (upto (rounds xs)) xs) → ((n : ℕ) → Is c (upto n) k) → Is c f k
+picked (to a) upto rounds f k same all = λ y gave. all (rounds tt) y (sym (same tt) ∙ gave)
+picked (a ⇒ c) upto rounds f k same all = λ x t of_x.
+    picked c (λ n. upto n x) (λ xs. rounds (x, xs)) (f x) (with k t) (λ xs. same (x, xs)) (λ n. all n x t of_x)
+
+mod _ (c : Fun) (body : Fn As c → Fn As c) (upto : ℕ → Fn As c) (k : Comp) (follow : (G : Fn As c) → (rel_fun c).is G k → (rel_fun c).is (body G) k)
+    (none_ : (xs : Args c) → call c (upto zero) xs ≡ throws)
+    (more : (n : ℕ) (xs : Args c) → fine c xs ≡ true → call c (body (upto n)) xs ≡ call c (upto (suc n)) xs) where
+  pub each : (n : ℕ) → Is c (upto n) k
+  each zero = silent c (upto zero) k none_
+  each (suc n) = agree c (body (upto n)) (upto (suc n)) k (more n) (opened c _ k (follow (upto n) (closed c _ k (each n))))
+
+-- the same for a function of the program
+pub name-each : (name : Name) (c : Fun) (table : Fn As c → Table) (upto : ℕ → Fn As c)
+    → ((G : Fn As c) → Computes name c G → Right (table G))
+    → ((xs : Args c) → call c (upto zero) xs ≡ throws)
+    → ((n : ℕ) (xs : Args c) → fine c xs ≡ true → call c (made (table (upto n)) (delayed' ∅' (program name)) c) xs ≡ call c (upto (suc n)) xs)
+    → (n : ℕ) → Is c (upto n) (of (delayed ∅ (program name)))
+name-each name c table upto right none_ more =
+    each c (λ G. made (table G) (delayed' ∅' (program name)) c) upto _ (λ G of_G. plain_one name c (table G) (right G of_G)) none_ more
+
+pub name-rounds : (name : Name) (c : Fun) (table : Fn As c → Table) (upto : ℕ → Fn As c) (rounds : Args c → ℕ) (f : Fn As c)
+    → ((xs : Args c) → call c f xs ≡ call c (upto (rounds xs)) xs)
+    → ((G : Fn As c) → Computes name c G → Right (table G))
+    → ((xs : Args c) → call c (upto zero) xs ≡ throws)
+    → ((n : ℕ) (xs : Args c) → fine c xs ≡ true → call c (made (table (upto n)) (delayed' ∅' (program name)) c) xs ≡ call c (upto (suc n)) xs)
+    → Computes name c f
+name-rounds name c table upto rounds f same right none_ more = closed c f _ (picked c upto rounds f _ same (name-each name c table upto right none_ more))
+
+-- and for a loop
+pub loop-rounds : (table : Table) → Right table → (env' : Env') (s : Expr Name) (c : Fun) (upto : ℕ → Fn As c) (rounds : Args c → ℕ) (f : Fn As c)
+    → ((xs : Args c) → call c f xs ≡ call c (upto (rounds xs)) xs)
+    → ((xs : Args c) → call c (upto zero) xs ≡ throws)
+    → ((n : ℕ) (xs : Args c) → fine c xs ≡ true → call c (turn table env' s c (upto n)) xs ≡ call c (upto (suc n)) xs)
+    → (env : Env Name) → Sees env' (look env) → (rel_fun c).is f (tied env s)
+unfolding look find steps
+loop-rounds table right env' s c upto rounds f same none_ more env sees = closed c f _ (picked c upto rounds f _ same (each c (turn table env' s c) upto _
+    (λ G of_G. follows table right (delayed' (env' ▹' known (later c) G) s) _ c (0, knot env (def s no_def), (λ rest. refl), (of_G, sees))) none_ more))

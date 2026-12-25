@@ -1,0 +1,10 @@
+-- by hand: Say`is
+from Deep.Claim use Means
+
+is_ b n = cond b yes_ no_
+
+is_-solves G (b, (n, _)) calls good = is_-is G b n ∙ grind_qf
+
+pub is_-means : (b : Bool) → Means (is_ b) (b ≡ true)
+unfolding is_
+is_-means b = record { proves = λ n e. grind_qf; refutes = λ n e p. grind_qf }

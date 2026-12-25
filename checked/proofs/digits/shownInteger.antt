@@ -1,0 +1,6 @@
+-- by hand: shownInteger
+
+shownInteger n = signed n []
+
+unfolding showInteger_showsPrec
+shownInteger-solves G (n, _) calls good = shownInteger-is G n

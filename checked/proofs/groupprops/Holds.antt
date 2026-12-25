@@ -1,0 +1,102 @@
+-- by hand: that the properties of GroupProps hold
+from Deep.EqArmsAfter use armsAfter
+from Deep.EqCount use count
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqNaturalDict use eqNatural_dict
+from Deep.EqHasArm use hasArm
+from Deep.EqJoin use join
+from Deep.EqOpened use opened-pick, opened_, opened_arms, opened_block
+from Deep.EqPick use pick
+from Deep.EqPushes use pushes
+from Deep.EqRan use ran, ran-pick, ran_arms, ran_block
+from Deep.EqTakesFirst use takesFirst
+from Deep.EqUnroll use unroll
+from Deep.Mono use As, Rs, names, shape
+from Deep.Own use Arms, Block, Cmd, arm, choose, end, none_, push, skip, then, twice
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Says use p_joinRuns_says, p_pickFirst_says, p_pickNone_says, p_pushesCount_says, p_unrollOpens_says, p_unrollRuns_says
+from Deep.Types use nat, no_vars, with_var
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌
+from native.Bool use eqb
+from std.Bool use cond, false, not, true
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+same-list : (xs : List ℕ) → eqList_eq (with_var ℕ no_vars) (with_rel (rel nat) no_rels) eqNatural_dict xs xs ≡ true
+unfolding eqList_eq
+same-list [] = refl
+same-list (x ∷ xs) = grind (same-list xs)
+
+ran-join : (a b : Block) → ran (join a b) ≡ ran a ++ ran b
+unfolding ran ran_block join
+ran-join end b = refl
+ran-join (then (push n) a) b = ap (λ l. (n + 1) ∷ l) (ran-join a b)
+ran-join (then (twice c) a) b = rw (ran-join a b, append_assoc (ran c) (ran c ++ ran a) (ran b), append_assoc (ran c) (ran a) (ran b)) refl
+ran-join (then (choose n arms) a) b = rw (ran-join a b, append_assoc (ran_arms n arms) (ran a) (ran b)) refl
+ran-join (then skip a) b = ap (λ l. 0 ∷ l) (ran-join a b)
+
+ran-unroll : (b : Block) → ran (unroll b) ≡ ran b
+unfolding ran ran_block unroll
+ran-unroll end = refl
+ran-unroll (then (push n) b) = refl
+ran-unroll (then (twice a) b) = rw (ran-join a (join a b), ran-join a b) refl
+ran-unroll (then (choose n arms) b) = rw (ran-join (pick n arms) b, ran-pick n arms) refl
+ran-unroll (then skip b) = refl
+
+pub p_unrollRuns-holds : (b : Block) → p_unrollRuns_says b
+p_unrollRuns-holds b = rw (ran-unroll b) (same-list (ran b))
+
+opened-join : (a b : Block) → opened_ (join a b) ≡ opened_ a + opened_ b
+unfolding opened_ opened_block join
+opened-join end b = grind
+opened-join (then (push n) a) b = opened-join a b
+opened-join (then (twice c) a) b = omega (opened-join a b)
+opened-join (then (choose n arms) a) b = omega (opened-join a b)
+opened-join (then skip a) b = opened-join a b
+
+pub p_joinRuns-holds : (a b : Block) → p_joinRuns_says a b
+p_joinRuns-holds a b = (rw (ran-join a b) (same-list (ran a ++ ran b)), grind (opened-join a b))
+
+pub p_unrollOpens-holds : (b : Block) → p_unrollOpens_says b
+unfolding opened_ opened_block unroll
+p_unrollOpens-holds end = grind
+p_unrollOpens-holds (then (push n) b) = grind
+p_unrollOpens-holds (then (twice a) b) = grind (opened-join a (join a b), opened-join a b)
+p_unrollOpens-holds (then (choose n arms) b) = grind (opened-join (pick n arms) b, opened-pick n arms)
+p_unrollOpens-holds (then skip b) = grind
+
+pick-first : (n : ℕ) (before : Arms) (b : Block) (after : Arms) → not (hasArm n before) ≡ true → pick n (armsAfter before (arm n b after)) ≡ b
+unfolding hasArm pick armsAfter
+pick-first n none_ b after new = grind_qf
+pick-first n (arm m c rest) b after new = grind (pick-first n rest b after)
+
+pub p_pickFirst-holds : (n : ℕ) (before : Arms) (b : Block) (after : Arms) → p_pickFirst_says n before b after
+p_pickFirst-holds n before b after new = rw (pick-first n before b after grind) (same-list (ran b), grind)
+
+pick-none : (n : ℕ) (arms : Arms) → hasArm n arms ≡ false → pick n arms ≡ end
+unfolding hasArm pick
+pick-none n none_ new = refl
+pick-none n (arm m c rest) new = grind (pick-none n rest)
+
+pub p_pickNone-holds : (n : ℕ) (arms : Arms) → p_pickNone_says n arms
+unfolding ran ran_block opened_ opened_block
+p_pickNone-holds n arms new = rw (pick-none n arms grind) (grind, grind)
+
+count-append : (xs ys : List ℕ) → count (xs ++ ys) ≡ count xs + count ys
+unfolding count
+count-append [] ys = grind
+count-append (x ∷ xs) ys = grind (count-append xs ys)
+
+pushes-count : (b : Block) → takesFirst b ≡ true → pushes b ≡ count (ran b)
+unfolding pushes takesFirst ran ran_block ran_arms count
+pushes-count end is = refl
+pushes-count (then (push n) b) is = grind (pushes-count b)
+pushes-count (then (twice a) b) is = grind (pushes-count a, pushes-count b, count-append (ran a) (ran a ++ ran b), count-append (ran a) (ran b))
+pushes-count (then (choose n none_) b) is = pushes-count b is
+pushes-count (then (choose n (arm m a rest)) b) is = grind (pushes-count a, pushes-count b, count-append (ran a) (ran b))
+pushes-count (then skip b) is = grind (pushes-count b)
+
+pub p_pushesCount-holds : (b : Block) → p_pushesCount_says b
+p_pushesCount-holds b is = grind (pushes-count b is)

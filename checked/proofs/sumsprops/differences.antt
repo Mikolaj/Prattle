@@ -1,0 +1,12 @@
+-- by hand: differences
+
+differences before [] = []
+differences before (x ∷ xs) = (x + 256 - before) % 256 ∷ differences x xs
+
+differences_size (_, (l, _)) = length l
+
+unfolding fine fits fits_with
+differences-solves G (before, ([], _)) calls good = differences-is G before []
+differences-solves G (before, (x ∷ xs, _)) calls good =
+    let call : G x xs ≡ gives (differences x xs) = calls (x, (xs, tt)) omega grind in
+    differences-is G before (x ∷ xs) ∙ rw call grind

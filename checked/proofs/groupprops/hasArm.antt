@@ -1,0 +1,12 @@
+-- by hand: hasArm
+
+hasArm n none_ = false
+hasArm n (arm m b rest) = cond (eqb n m) true (hasArm n rest)
+
+hasArm_size (_, (x2, _)) = arms_nodes x2
+
+unfolding arms_nodes
+hasArm-solves G (n, (none_, _)) calls good = hasArm-is G n none_
+hasArm-solves G (n, (arm m b rest, _)) calls good =
+    let call : G n rest ≡ gives (hasArm n rest) = calls (n, (rest, tt)) omega refl in
+    hasArm-is G n (arm m b rest) ∙ rw call grind_qf

@@ -1,0 +1,11 @@
+-- by hand: count
+
+count [] = 0
+count (l ∷ ls) = 1 + count ls
+
+count_size (ls, _) = length ls
+
+count-solves G ([], _) calls good = count-is G []
+count-solves G (l ∷ ls, _) calls good =
+    let call : G ls ≡ gives (count ls) = calls (ls, tt) omega refl in
+    count-is G (l ∷ ls) ∙ rw call refl

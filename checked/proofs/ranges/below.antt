@@ -1,0 +1,7 @@
+-- by hand: below
+
+below n ns = span (λ x. ltb_ℤ x n) ns
+
+unfolding below_arg1
+below-solves G (n, (ns, _)) calls good =
+    below-is G n ns ∙ ap (λ p. gives (span p ns)) (fun_ext (λ x. decide (ltb_ℤ x n) (λ yes_. rw yes_ refl) (λ no_. rw no_ refl)))

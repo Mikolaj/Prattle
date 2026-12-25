@@ -1,0 +1,7 @@
+-- by hand: follows
+
+follows x [] = true
+follows x (y ∷ ys) = ltb x y
+
+follows-solves G (x, ([], _)) calls good = follows-is G x []
+follows-solves G (x, (y ∷ ys, _)) calls good = follows-is G x (y ∷ ys) ∙ grind_qf

@@ -1,0 +1,11 @@
+-- by hand: times
+
+times d y [] = 0
+times d y (x ∷ xs) = cond (d.0 y x) (1 + times d y xs) (times d y xs)
+
+times_size (_, (_, (l, _))) = length l
+
+times-solves G (d, (y, ([], _))) calls good = times-is G d y []
+times-solves G (d, (y, (x ∷ xs, _))) calls good =
+    let call : G d y xs ≡ gives (times d y xs) = calls (d, (y, (xs, tt))) omega grind in
+    times-is G d y (x ∷ xs) ∙ rw call grind_qf

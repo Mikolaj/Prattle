@@ -1,0 +1,12 @@
+otherWay	a - b	b - a
+addsTwice	a * b	a + b
+oneForUnknown	apply _ _ = 0	apply _ _ = 1
+sumsTheRest	apply _ _ = 0	apply _ vs = sum vs
+firstOfMore	apply 0 [a, b] = a - b	apply 0 (a : b : _) = a - b
+nextVariable	= env x	= env (x + 1)
+cutsBelow0	apply 0 [a, b] = a - b	apply 0 [a, b] = max 0 (a - b)
+backwards	(map (eval env) ts)	(reverse (map (eval env) ts))
+leftTwice	eval env a + eval env b	eval env a + eval env a
+callIsTwo	apply 1 [a, b]	apply 2 [a, b]
+negates	apply 0 [a, b] = a - b	apply 0 [a] = negate a; apply 0 [a, b] = a - b
+nothingAtAll	eval _ (Lit n) = n	eval _ _ = 0; eval _ (Lit n) = n

@@ -1,0 +1,38 @@
+-- by hand: Enum`up_list turns
+
+mod up_list_go (d_ : ℤ) (l_ : ℤ) where
+  up_list_go_turn (x, _) = cond (ltb_ℤ l_ x) (done []) (then_ (x +ℤ d_, tt) λ r. x ∷ r)
+
+  up_list_go_stop _ = []
+
+  up_list_go_limit (x, _) = suc (positive_part (l_ +ℤ pos 1 -ℤ x))
+
+  up_list_go_ok (x, _) = ltb_ℤ l_ x || ltb_ℤ (pos 0) d_
+
+  up_list_go-falls : (s t : Args up_list_go_type) → up_list_go_ok s ≡ true → goes (up_list_go_turn s) ≡ some t
+      → (up_list_go_ok t ≡ true) × (positive_part (l_ +ℤ pos 1 -ℤ t.0) < positive_part (l_ +ℤ pos 1 -ℤ s.0))
+  unfolding up_list_go_turn goes
+  up_list_go-falls (x, u) (y, v) good is = by (ltb_ℤ l_ x) refl good is
+    where
+      by : (b : Bool) → ltb_ℤ l_ x ≡ b → (b || ltb_ℤ (pos 0) d_) ≡ true
+          → goes {S = Args up_list_go_type} {R = List ℤ} (cond b (done []) (then_ (x +ℤ d_, tt) λ r. x ∷ r)) ≡ some (y, tt)
+          → (up_list_go_ok (y, tt) ≡ true) × (positive_part (l_ +ℤ pos 1 -ℤ y) < positive_part (l_ +ℤ pos 1 -ℤ x))
+      by true past good it = absurd cc
+      by false in_ good it = let same : x +ℤ d_ ≡ y = cc in rw (sym same) (grind, grind integers)
+
+  up_list_go-enough (x, u) good =
+      ends-by up_list_go_turn (λ xs. positive_part (l_ +ℤ pos 1 -ℤ xs.0)) up_list_go_ok (λ s t p is. up_list_go-falls s t p is) (suc (positive_part (l_ +ℤ pos 1 -ℤ x))) _ grind omega
+
+  unfolding up_list_go_turn goes fine fits fits_with
+  up_list_go-keeps (x, u) (y, v) good is = (up_list_go-falls (x, u) (y, v) good is).0
+
+  unfolding up_list_go_turn turned on
+  up_list_go-turned G (x, u) good = up_list_go-is G x ∙ decide (ltb_ℤ l_ x) (λ past. rw past refl) (λ in_. rw in_ refl)
+
+up_list x d l = up_list_go d l x
+
+-- with a step of 0, or one away from the limit, the list is infinite, unless it
+-- begins beyond the limit
+up_list_ok (x, (d, (l, _))) = ltb_ℤ l x || ltb_ℤ (pos 0) d
+
+up_list-solves G (x, (d, (l, _))) calls good = up_list-is G x d l ∙ rw good refl

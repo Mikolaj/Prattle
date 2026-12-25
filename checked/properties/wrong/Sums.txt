@@ -1,0 +1,6 @@
+noCheck	guard (total 0 out == fromIntegral check)	pure ()
+startsAtOne	sums 0 differences	sums 1 differences
+keepsBefore	: sums now rest	: sums before rest
+statusOne	([], 2)	([], 0)
+checkOfInput	total 0 out	total 0 differences
+emptyRight	decode [] = Nothing	decode [] = Just []

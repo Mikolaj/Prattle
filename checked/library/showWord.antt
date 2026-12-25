@@ -1,0 +1,29 @@
+-- by hand: Show`showWord
+
+-- the decimal digits of m, at most n of them, in front of cs
+unfoldable pub word_digits : ℕ → ℕ → List ℕ → List ℕ
+word_digits zero m cs = cs
+word_digits (suc n) m cs = cond (ltb m 10) ((48 + m) ∷ cs) (word_digits n (m / 10) ((48 + m % 10) ∷ cs))
+
+showWord m cs = word_digits (suc m) m cs
+
+showWord_size (m, _) = m
+
+-- a bound that is larger than needed changes nothing
+pub word_digits-same : (n k m : ℕ) (cs : List ℕ) → m < n → m < k → word_digits n m cs ≡ word_digits k m cs
+unfolding word_digits
+word_digits-same zero k m cs p q = absurd omega
+word_digits-same (suc n) zero m cs p q = absurd omega
+word_digits-same (suc n) (suc k) m cs p q = decide (ltb m 10) (λ small. rw small refl)
+    (λ large. rw large (word_digits-same n k (m / 10) _ grind grind))
+
+word_digit : (m : ℕ) → m < 10 → word_of (wrap_int (pos 48 +ℤ wrap_int (pos m))) ≡ 48 + m
+unfolding word_of fits_int
+word_digit m small = rw (wrap_int-same (pos m) grind, wrap_int-same (pos 48 +ℤ pos m) grind) grind
+
+unfolding fine fits fits_with word_digits
+showWord-solves G (m, (cs, _)) calls good = showWord-is G m cs ∙ decide (ltb m 10)
+    (λ small. let low : ltb (48 + m) 1114112 ≡ true = grind in rw (small, word_digit m grind, low) refl)
+    (λ large. let low : ltb (48 + m % 10) 1114112 ≡ true = grind in let below : ltb (m / 10) 18446744073709551616 ≡ true = grind in
+      let call : G (m / 10) ((48 + m % 10) ∷ cs) ≡ gives (showWord (m / 10) ((48 + m % 10) ∷ cs)) = calls (m / 10, ((48 + m % 10) ∷ cs, tt)) grind grind in
+      rw (large, word_digit (m % 10) grind, low, below, call) (ap gives (word_digits-same (suc (m / 10)) m (m / 10) _ grind grind)))

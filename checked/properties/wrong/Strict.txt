@@ -1,0 +1,14 @@
+innerFirst	Let (after ds es) t	Let (after es ds) t
+notJoined	Let (after ds es) t	Let ds (Let es t)
+roundedUp	m `quot` n	(m + n - 1) `quot` n
+turned	m `quot` n	n `quot` (m + 1)
+rest	m `quot` n	m `rem` n
+quotientSecond	Both (Number (m `quot` n)) t	Both t (Number (m `quot` n))
+second	Both a _ -> a	Both _ b -> b
+evenBoth	Both a _ -> a	Both a b -> case b of { Number _ -> b; _ -> a }
+allNumbers	numbers (Name _) = 0	numbers (Name _) = 1
+lazyFields	Both (Term name) (Term name)	Both ~(Term name) ~(Term name)	passes: it differs only where a field has no value, and no property can say anything about that
+intoBoth	flatten t = t	flatten (Both s t) = Both (flatten s) (flatten t); flatten t = t
+secondTwo	flatten (Let ds (Let es t)) =	flatten (Let ds (Let es (Let gs t))) = Let ds (Let (after es gs) t); flatten (Let ds (Let es t)) =
+shareJoins	(Number (m `quot` n)) t	(Number (m `quot` n)) (flatten t)
+onlyJoins	Both a _ -> a	Both a _ -> flatten a

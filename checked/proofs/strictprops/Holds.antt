@@ -1,0 +1,95 @@
+-- by hand: that the properties of StrictProps hold
+mod Holds (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqAfter Vars VarRs use after
+from Deep.EqBeside Vars VarRs use beside
+from Deep.EqContent Vars VarRs use content, content_decls, content_term
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqNaturalDict use eqNatural_dict
+from Deep.EqFlatten Vars VarRs use flatten
+from Deep.EqIsQuotient Vars VarRs use isQuotient
+from Deep.EqLeaves Vars VarRs use leaves
+from Deep.EqLets Vars VarRs use lets
+from Deep.EqNumbers Vars VarRs use numbers
+from Deep.EqOnly Vars VarRs use only
+from Deep.EqShare Vars VarRs use share
+from Deep.EqTrues use trues
+from Deep.Mono use As, Rs, names, shape
+from Deep.Own use Decls, Term, both_, decl, let_, name_, none_, number, ofDecls, ofTerm
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules use Rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Says Vars VarRs use p_flattenJoins_says, p_flattenKeeps_says, p_numbersCount_says, p_onlyFirst_says, p_shareCounts_says, p_shareKeeps_says, p_shareQuotient_says
+from Deep.Types use nat, no_vars, with_var
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+same-list : (xs : List ℕ) → eqList_eq (with_var ℕ no_vars) (with_rel (rel nat) no_rels) eqNatural_dict xs xs ≡ true
+unfolding eqList_eq
+same-list [] = refl
+same-list (x ∷ xs) = grind (same-list xs)
+
+content-after : (f : Vars 0 → ℕ) (ds es : Decls (Vars 0)) → content_decls f (after ds es) ≡ content_decls f ds ++ content_decls f es
+unfolding content_decls after
+content-after f none_ es = refl
+content-after f (decl x t ds) es =
+    rw (content-after f ds es, append_assoc (content_term f t) (content_decls f ds) (content_decls f es)) refl
+
+content-flatten : (f : Vars 0 → ℕ) (t : Term (Vars 0)) → content_term f (flatten t) ≡ content_term f t
+unfolding content_term flatten
+content-flatten f (name_ x) = refl
+content-flatten f (number n) = refl
+content-flatten f (both_ s t) = refl
+content-flatten f (let_ ds (name_ x)) = refl
+content-flatten f (let_ ds (number n)) = refl
+content-flatten f (let_ ds (both_ s t)) = refl
+content-flatten f (let_ ds (let_ es t)) =
+    rw (content-after f ds es, append_assoc (content_decls f ds) (content_decls f es) (content_term f t)) refl
+
+pub p_flattenKeeps-holds : (f : Vars 0 → ℕ) (t : Term (Vars 0)) → p_flattenKeeps_says f t
+unfolding content
+p_flattenKeeps-holds f t = rw (content-flatten f t) (same-list (content_term f t))
+
+pub p_flattenJoins-holds : (t : Term (Vars 0)) → p_flattenJoins_says t
+unfolding lets flatten
+p_flattenJoins-holds (name_ x) = grind
+p_flattenJoins-holds (number n) = grind
+p_flattenJoins-holds (both_ s t) = grind
+p_flattenJoins-holds (let_ ds (name_ x)) = grind
+p_flattenJoins-holds (let_ ds (number n)) = grind
+p_flattenJoins-holds (let_ ds (both_ s t)) = grind
+p_flattenJoins-holds (let_ ds (let_ es t)) = grind
+
+pub p_shareQuotient-holds : (m n : ℕ) (t : Term (Vars 0)) → p_shareQuotient_says m n t
+unfolding share isQuotient
+p_shareQuotient-holds m n t = grind
+
+pub p_shareKeeps-holds : (f : Vars 0 → ℕ) (m n : ℕ) (t : Term (Vars 0)) → p_shareKeeps_says f m n t
+unfolding share beside content
+p_shareKeeps-holds f m n t = same-list (content_term f t)
+
+pub p_shareCounts-holds : (m n : ℕ) (t : Term (Vars 0)) → p_shareCounts_says m n t
+unfolding share numbers
+p_shareCounts-holds m n t = grind
+
+pub p_onlyFirst-holds : (f : Vars 0 → ℕ) (s t : Term (Vars 0)) → p_onlyFirst_says f s t
+unfolding only content
+p_onlyFirst-holds f s t = same-list (content_term f s)
+
+trues-append : (xs ys : List Bool) → trues (xs ++ ys) ≡ trues xs + trues ys
+unfolding trues
+trues-append [] ys = grind
+trues-append (x ∷ xs) ys = grind (trues-append xs ys)
+
+numbers-count : (t : Term (Vars 0)) → numbers t ≡ trues (leaves t)
+unfolding numbers leaves trues
+numbers-count (name_ x) = refl
+numbers-count (number n) = refl
+numbers-count (let_ ds t) = numbers-count t
+numbers-count (both_ s t) = grind (numbers-count s, numbers-count t, trues-append (leaves s) (leaves t))
+
+pub p_numbersCount-holds : (t : Term (Vars 0)) → p_numbersCount_says t
+p_numbersCount-holds t = grind (numbers-count t)

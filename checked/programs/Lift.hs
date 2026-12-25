@@ -1,5 +1,5 @@
 -- | A lift with a top floor: the floor that it reaches after these buttons.
-module Lift (ride) where
+module Lift (Button (..), ride) where
 
 data Button = Up | Down | Stay
 

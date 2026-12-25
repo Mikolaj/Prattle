@@ -1,0 +1,6 @@
+-- by hand: stairs
+
+stairs high n ns = climb (λ x. x + high) n high ns
+
+unfolding stairs_arg1
+stairs-solves G (high, (n, (ns, _))) calls good = stairs-is G high n ns

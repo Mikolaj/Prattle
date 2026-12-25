@@ -1,0 +1,5 @@
+-- by hand: text
+
+text ls = unlines ls
+
+text-solves G (x, _) calls good = text-is G x

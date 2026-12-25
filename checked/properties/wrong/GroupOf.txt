@@ -1,0 +1,13 @@
+secondLost	after None ds = ds	after None ds = None
+turned	Decl x t (after es ds)	after es (Decl x t ds)
+innerFirst	Let (after ds es) t	Let (after es ds) t
+outerLost	Let (after ds es) t	Let es t
+innerLost	Let (after ds es) t	Let ds t
+notJoined	Let (after ds es) t	Let ds (Let es t)
+allJoined	Let (after ds es) t	flatten (Let (after ds es) t)
+sidesTurned	flatten t = t	flatten t = case t of { Both a b -> Both b a; _ -> t }
+oneSide	numbers s + numbers t	numbers t
+valuesCount	numbers (Let _ t) = numbers t	numbers (Let ds t) = numbers t + (case ds of { Decl _ u _ -> numbers u; None -> 0 })
+valuesLost	Decl x t (after es ds)	Decl x (Name x) (after es ds)
+intoBoth	flatten t = t	flatten (Both s t) = Both (flatten s) (flatten t); flatten t = t
+secondTwo	flatten (Let ds (Let es t)) =	flatten (Let ds (Let es (Let gs t))) = Let ds (Let (after es gs) t); flatten (Let ds (Let es t)) =

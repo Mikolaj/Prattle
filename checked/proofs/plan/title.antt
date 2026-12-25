@@ -1,0 +1,5 @@
+-- by hand: title
+
+title ws = unwords ws
+
+title-solves G (ws, _) calls good = title-is G ws

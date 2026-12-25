@@ -1,0 +1,33 @@
+-- by hand: Data_OldList`lines
+
+-- puts a character in front of the first line
+unfoldable pub in_front : ℕ → List (List ℕ) → List (List ℕ)
+in_front c [] = [ [ c ] ]
+in_front c (l ∷ ls) = (c ∷ l) ∷ ls
+
+lines [] = []
+lines (c ∷ cs) = cond (eqb c 10) ([] ∷ lines cs) (in_front c (lines cs))
+
+lines_size (cs, _) = length cs
+
+abbrev behind : List ℕ → List (List ℕ)
+behind r = elim r [ [] ↦ [] | c ∷ cs ↦ lines cs ]
+
+lines-breaks : (c : ℕ) (cs : List ℕ) → lines (c ∷ cs) ≡ (break lines_arg1 (c ∷ cs)).0 ∷ behind (break lines_arg1 (c ∷ cs)).1
+unfolding lines in_front break lines_arg1
+lines-breaks c [] = decide (eqb c 10) (λ end_. rw end_ refl) (λ in_. rw in_ refl)
+lines-breaks c (d ∷ ds) = decide (eqb c 10) (λ end_. rw end_ refl) (λ in_. rw (in_, lines-breaks d ds) refl)
+
+rest-shorter : (p : ℕ → Bool) (cs : List ℕ) → length (break p cs).1 ≤ length cs
+unfolding break
+rest-shorter p [] = omega
+rest-shorter p (c ∷ cs) = decide (p c) (λ yes_. rw yes_ omega) (λ no_. rw no_ (omega (rest-shorter p cs)))
+
+unfolding fine fits fits_with lines
+lines-solves G ([], _) calls good = lines-is G []
+lines-solves G (c ∷ cs, _) calls good =
+    lines-is G (c ∷ cs) ∙ rw (after _ (rest-shorter lines_arg1 (c ∷ cs))) (ap gives (sym (lines-breaks c cs)))
+  where
+    after : (r : List ℕ) → length r ≤ length (c ∷ cs) → elim r [ [] ↦ gives [] | x ∷ xs ↦ G xs ] ≡ gives (behind r)
+    after [] short = refl
+    after (x ∷ xs) short = calls (xs, tt) omega grind

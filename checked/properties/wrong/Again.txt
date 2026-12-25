@@ -1,0 +1,9 @@
+lastOfEqual	first h < first b	first h <= first b
+greatest	first h < first b	first h > first b
+wholeLists	first h < first b	h < b
+stopsAtFirst	then best h t else	then h else
+neighbours	else best b t	else best h t
+onlyHead	then best h t	then best (take 1 h) t
+lastForgotten	best b (h : t) = if	best b (h : t) = if null t then b else if
+shorter	first h < first b	(first h, length h) < (first b, length b)
+nextTo	first h < first b	first h + 1 < first b

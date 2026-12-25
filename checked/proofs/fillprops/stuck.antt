@@ -1,0 +1,7 @@
+-- by hand: stuck
+
+stuck width n [] = true
+stuck width n (w ∷ ws) = ltb width (n + 1 + w)
+
+stuck-solves G (width, (n, ([], _))) calls good = stuck-is G width n []
+stuck-solves G (width, (n, (w ∷ ws, _))) calls good = stuck-is G width n (w ∷ ws) ∙ grind_qf

@@ -1,0 +1,13 @@
+-- by hand: keys
+
+keys leaf = []
+keys (node l x r) = keys l ++ x ∷ keys r
+
+keys_size (x1, _) = tree_nodes x1
+
+unfolding tree_nodes
+keys-solves G (leaf, _) calls good = keys-is G leaf
+keys-solves G (node l x r, _) calls good =
+    let left_ : G l ≡ gives (keys l) = calls (l, tt) omega refl in
+    let right_ : G r ≡ gives (keys r) = calls (r, tt) omega refl in
+    keys-is G (node l x r) ∙ rw (left_, right_) refl

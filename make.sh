@@ -71,7 +71,10 @@ $(lists checked/proofs.list | grep "^$1 ")
 EOF
   # what an earlier run made is removed first, so that a tree that cannot be
   # made again has no old theorems
-  t=$MADE/trees/$d; [ ! -f "$t/modules" ] || (cd "$t/antt/src" && xargs rm -f < "$t/modules"; rm -f Said*.antt Case*.antt)
+  t=$MADE/trees/$d; [ ! -f "$t/modules" ] || (cd "$t/antt/src" && xargs rm -f < "$t/modules"; rm -f Said*.antt Case*.antt Says.antt Holds.antt Proved.antt)
+  case $m in ../properties/*)
+    checked/properties/tree.sh "$t" "${m#../properties/}" > "$MADE/trees.$d.out" 2>&1 || { echo "$d:"; grep -A9 '^STOP\|: exit 1' "$MADE/trees.$d.out" | cut -c1-600 | head -20 | grep . || head -c 1500 "$MADE/trees.$d.out"; return 1; }
+    touch "$t/finished"; echo "tree $d: $(grep '^Says: .* read' "$MADE/trees.$d.out")"; return;; esac
   checked/start.sh "$t" "checked/programs/$m.hs" $names > "$MADE/trees.$d.out" 2>&1 || { echo "$d: $(head -c 1500 "$MADE/trees.$d.out")"; return 1; }
   checked/put.sh "$t" "checked/proofs/$d" >> "$MADE/trees.$d.out" 2>&1 || { echo "$d:"; grep -A9 '^STOP' "$MADE/trees.$d.out" | cut -c1-600; return 1; }; grep '^note: .*in the hand file\|^note: the instance' "$MADE/trees.$d.out"
   touch "$t/finished"; echo "tree $d: $(grep -c '^program ' "$t/antt/src/Program.antt") definitions"
@@ -80,7 +83,11 @@ trees() { # makes as many at a time as CPUS names, each on one of them
   # for all at once, so that no tree made from earlier texts counts if this step
   # is stopped
   export CPUS="${CPUS:-0}"; rm -rf "$MADE/zlib"; rm -f "$MADE"/trees/*/finished
-  lists checked/proofs.list | cut -d' ' -f1 | xargs -P "$(echo "$CPUS" | tr , '\n' | wc -l)" --process-slot-var=SLOT -I@ "$kit/make.sh" -1 @; [ $? = 0 ]
+  lists checked/proofs.list | cut -d' ' -f1 | xargs -P "$(echo "$CPUS" | tr , '\n' | wc -l)" --process-slot-var=SLOT -I@ "$kit/make.sh" -1 @; [ $? = 0 ] || return 1
+  # a file of the library that no tree uses is not proved anywhere
+  orders=$(lists checked/proofs.list | cut -d' ' -f1 | sed "s@.*@$MADE/trees/&/order@")
+  unused=$(for f in checked/library/*.antt; do grep -qsF "/library/$(basename "$f") " $orders || basename "$f"; done)
+  [ -z "$unused" ] || { echo "STOP: no tree of checked/proofs.list uses these files of checked/library/, so nothing proves them; each needs a program in checked/programs/ that uses it:" $unused; return 1; }
 }
 
 # a step runs again if what it is made from has changed: files, GHC's tree, or
@@ -88,13 +95,13 @@ trees() { # makes as many at a time as CPUS names, each on one of them
 P="trusted/PrintCore.hs checked/PrintTypes.hs checked/PrintFields.hs checked/plugin.sh"
 inputs() {
   case $1 in
-    tools) echo trusted/Primitives.hs checked/Originals.hs checked/PrimTest.hs checked/Tool.hs checked/tool.sh trusted/Link.hs trusted/LinkFiles.hs checked/Linked.hs checked/machine/*.hs checked/HandTool.hs checked/Hand.hs checked/Compare.hs;;
+    tools) echo trusted/Primitives.hs checked/Originals.hs checked/PrimTest.hs checked/Tool.hs checked/tool.sh trusted/Link.hs trusted/LinkFiles.hs checked/Linked.hs checked/machine/*.hs checked/HandTool.hs checked/Hand.hs checked/properties/Says.hs checked/Compare.hs;;
     plugin) echo $P;;
     library) echo $P trusted/print.sh;;
     primitives) echo trusted/primitives.rows "$MADE/stamps/tools" "$GHC_TREE/compiler/GHC/Builtin/primops.txt.pp";;
     check) echo trusted/primitives.rows trusted/cuts.core trusted/moved.modules checked/originals.record "$MADE/stamps/tools" "$MADE/stamps/library";;
     programs) echo "$MADE/stamps/tools" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/core.sh checked/programs.list checked/programs/*.hs "$MADE/stamps/library" "$MADE/stamps/primitives";;
-    trees) echo "$MADE/rattle" trusted/*.antt "$MADE/stamps/tools" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/*.py checked/*.sh checked/tree/*.antt checked/library/*.antt checked/proofs.list checked/programs/*.hs $(ls checked/programs/*.kinds 2> /dev/null) checked/machine/Machine.hs checked/machine/Machine.kinds checked/proofs/*/*.antt checked/zlib/types.antt "$MADE/stamps/library" "$MADE/stamps/primitives";;
+    trees) echo "$MADE/rattle" trusted/*.antt "$MADE/stamps/tools" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/*.py checked/*.sh checked/tree/*.antt checked/library/*.antt checked/proofs.list checked/programs/*.hs $(ls checked/programs/*.kinds 2> /dev/null) checked/machine/Machine.hs checked/machine/Machine.kinds checked/proofs/*/*.antt checked/properties/*.hs checked/properties/tree.sh checked/properties/texts.sh checked/properties/of.sh checked/properties/wanted.sh checked/properties/tree/*.antt checked/zlib/types.antt "$MADE/stamps/library" "$MADE/stamps/primitives";;
   esac
 }
 stamp() { { grep GHC "$MADE/revisions"; cat $(inputs "$1"); } | sha256sum; }

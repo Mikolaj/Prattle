@@ -1,0 +1,38 @@
+-- by hand: Enum`enumDeltaToNatural turns
+
+mod enumDeltaToNatural_go (d_ : ℕ) (l_ : ℕ) where
+  enumDeltaToNatural_go_turn (x, _) = cond (ltb l_ x) (done []) (then_ (x + d_, tt) λ r. x ∷ r)
+
+  enumDeltaToNatural_go_stop _ = []
+
+  enumDeltaToNatural_go_limit (x, _) = suc ((l_ + 1 - x))
+
+  enumDeltaToNatural_go_ok (x, _) = ltb l_ x || ltb 0 d_
+
+  enumDeltaToNatural_go-falls : (s t : Args enumDeltaToNatural_go_type) → enumDeltaToNatural_go_ok s ≡ true → goes (enumDeltaToNatural_go_turn s) ≡ some t
+      → (enumDeltaToNatural_go_ok t ≡ true) × ((l_ + 1 - t.0) < (l_ + 1 - s.0))
+  unfolding enumDeltaToNatural_go_turn goes
+  enumDeltaToNatural_go-falls (x, u) (y, v) good is = by (ltb l_ x) refl good is
+    where
+      by : (b : Bool) → ltb l_ x ≡ b → (b || ltb 0 d_) ≡ true
+          → goes {S = Args enumDeltaToNatural_go_type} {R = List ℕ} (cond b (done []) (then_ (x + d_, tt) λ r. x ∷ r)) ≡ some (y, tt)
+          → (enumDeltaToNatural_go_ok (y, tt) ≡ true) × ((l_ + 1 - y) < (l_ + 1 - x))
+      by true past good it = absurd cc
+      by false in_ good it = let same : x + d_ ≡ y = cc in rw (sym same) (grind, grind)
+
+  enumDeltaToNatural_go-enough (x, u) good =
+      ends-by enumDeltaToNatural_go_turn (λ xs. (l_ + 1 - xs.0)) enumDeltaToNatural_go_ok (λ s t p is. enumDeltaToNatural_go-falls s t p is) (suc ((l_ + 1 - x))) _ grind omega
+
+  unfolding enumDeltaToNatural_go_turn goes fine fits fits_with
+  enumDeltaToNatural_go-keeps (x, u) (y, v) good is = (enumDeltaToNatural_go-falls (x, u) (y, v) good is).0
+
+  unfolding enumDeltaToNatural_go_turn turned on
+  enumDeltaToNatural_go-turned G (x, u) good = enumDeltaToNatural_go-is G x ∙ decide (ltb l_ x) (λ past. rw past refl) (λ in_. rw in_ refl)
+
+enumDeltaToNatural x d l = enumDeltaToNatural_go d l x
+
+-- with a step of 0, or one away from the limit, the list is infinite, unless it
+-- begins beyond the limit
+enumDeltaToNatural_ok (x, (d, (l, _))) = ltb l x || ltb 0 d
+
+enumDeltaToNatural-solves G (x, (d, (l, _))) calls good = enumDeltaToNatural-is G x d l ∙ rw good refl

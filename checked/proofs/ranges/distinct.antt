@@ -1,0 +1,5 @@
+-- by hand: distinct
+
+distinct ns = nub eqInt_dict ns
+
+distinct-solves G (ns, _) calls good = distinct-is G ns

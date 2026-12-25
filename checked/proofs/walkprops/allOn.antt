@@ -1,0 +1,12 @@
+-- by hand: allOn
+
+allOn [] = true
+allOn (x ∷ xs) = cond (onRoad x) (allOn xs) false
+
+allOn_size (l, _) = length l
+
+unfolding fine fits fits_with fits_int
+allOn-solves G ([], _) calls good = allOn-is G []
+allOn-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (allOn xs) = calls (xs, tt) omega grind in
+    allOn-is G (x ∷ xs) ∙ rw call grind_qf

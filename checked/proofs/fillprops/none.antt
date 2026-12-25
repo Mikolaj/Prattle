@@ -1,0 +1,7 @@
+-- by hand: none
+
+none_ [] = true
+none_ (w ∷ ws) = false
+
+none_-solves G ([], _) calls good = none_-is G []
+none_-solves G (w ∷ ws, _) calls good = none_-is G (w ∷ ws)

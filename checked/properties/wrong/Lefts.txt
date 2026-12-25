@@ -1,0 +1,10 @@
+countsFromFive	(0, 0) xs	(0, 5) xs
+sumFromOne	(0, 0) xs	(1, 0) xs
+digitsFromOne	number :: [Word8] -> Natural	number :: [Word8] -> Natural; foldl' g _ = foldl g 1
+twelve	(\n d -> n * 10 +	(\n d -> n * 12 +
+lowestFirst	foldl' (\n d -> n * 10 + fromIntegral d) 0 ys	foldr (\d n -> n * 10 + fromIntegral d) 0 ys
+looseOneMore	append n d = n * 10 + fromIntegral d	append n d = n * 10 + fromIntegral d + 1
+firstKept	(drop 1 xs)	xs
+largest	addedUp xs = sum xs	addedUp xs = foldr max 0 xs
+productFromZero	product xs	if null xs then 0 else product xs
+countsTwice	n + 1)	n + 2)

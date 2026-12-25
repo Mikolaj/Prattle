@@ -36,7 +36,7 @@ def shown(text):
     text = re.sub(r'(?m)^from RattleIntegers.Integer use\s+(.*(?:\n    .*)*)', lambda m: 'from RattleIntegers.Integer use '
                   + ', '.join(['ℤ'] + [x for x in re.split(r',\s*', m.group(1).strip()) if x not in SHUT + ['ℤ']]), text)
     text = text.replace('\nfrom Deep.Machine', f'\nfrom Deep.Shut use {", ".join(SHUT)}\nfrom Deep.Machine', 1)
-    shown_text = text; to = f'{base}/shown/src'; os.makedirs(to, exist_ok=True)
+    text, at_types = without_rels(text); shown_text = text; to = f'{base}/shown/src'; os.makedirs(to, exist_ok=True)
     def put(p, s):
         if not os.path.exists(p) or open(p).read() != s: open(p, 'w').write(s)
     for f in os.listdir(f'{base}/antt/src'): put(f'{to}/{f}', open(f'{base}/antt/src/{f}').read())
@@ -44,7 +44,8 @@ def shown(text):
     run = re.sub(r"(?m)^(choose' .*)eqb_ℤ", r'\1literal_eq', run)
     put(f'{to}/Run.antt', run.replace(old[0], f'from Deep.Shut use literal_eq, {", ".join(SHUT)}\nfrom RattleIntegers.Integer use pos, ℤ'))
     put(f'{to}/Shut.antt', open(f'{kit}/Shut.antt').read())
-    put(f'{to}/Lib.antt', open(f'{to}/Lib.antt').read() + 'pub mod Shut\n'); put(f'{to}/{name}.antt', text)
+    if at_types: put(f'{to}/ShownAt.antt', at_types)
+    put(f'{to}/Lib.antt', open(f'{to}/Lib.antt').read() + 'pub mod Shut\n' + ('pub mod ShownAt\n' if at_types else '')); put(f'{to}/{name}.antt', text)
     put(f'{base}/shown/antt-project.json', open(f'{base}/antt/antt-project.json').read())
     out = check('shown', 'cache-shown')[1]
     # AnTT cuts a message at 4096 bytes and says so; its JSON report has the
@@ -62,7 +63,53 @@ def whole():
     if r.returncode == 124: print(f'{name}: a time limit was reached'); sys.exit(124)
     try: d = json.JSONDecoder().raw_decode(r.stdout[r.stdout.index('{'):])[0]
     except ValueError: return {}
-    return {g['name'].lstrip('?'): g['computed'].replace('literal_eq', 'eqb_ℤ') for x in d['declarations'] for g in x.get('goals', []) if g.get('computed') and g.get('name')}
+    # the report calls `normal` what a printed goal calls `unfolded`
+    of = lambda g: by_import(re.sub(r'\s+', ' ', g.get('computed') or (g.get('goal') or {}).get('normal') or ''))
+    return {g['name'].lstrip('?'): of(g).replace('literal_eq', 'eqb_ℤ') for x in d['declarations'] for g in x.get('goals', []) if of(g) and g.get('name')}
+
+def canon(v):
+    """The type variables in a callee's import in the form in which AnTT prints
+    them, without the variable that AnTT adds after them.
+    """
+    v = re.sub(r'\(λ \w+\. Unit \{0\}\)', 'no_vars', re.sub(r'\s+', ' ', v)).strip()
+    while v[:1] == '(' and closing(v, 0) == len(v): v = v[1:-1].strip()
+    m = re.fullmatch(r"λ ([\w']+)\. (.*) \1", v); return m[2] if m else v
+
+# the import of a callee that has type variables, at the types at which it is
+# used here
+AT = re.compile(r'(?m)^from (Deep\.Eq\w+)\s+(\(with_var (?:(?! use\b)[\s\S])*) use\s+(.*(?:\n    .*)*)')
+# their names are rels-0, rels-1: no Haskell function has a hyphen in its name
+rels = []
+def without_rels(text):
+    """For the copy: gives the relations of these types names that do not
+    unfold. Unfolded, each contains the program, and the clause is longer
+    than AnTT can print at all.
+    """
+    rels.clear()
+    head = re.search(r'(?m)^mod \S+((?:(?!\bwhere\b)[\s\S])*)where', text); its, at = [], head[1].find('(')
+    while at >= 0: its.append(head[1][at + 1:].split()[0]); at = head[1].find('(', closing(head[1], at))
+    def shut(m):
+        at = closing(m[2], 0); rels.append((m[2][:at], ' '.join(m[2][at:].split())))
+        return f'from {m[1]} {m[2][:at]} {" ".join(["(rels-%d" % (len(rels) - 1), *its])}) use\n    {m[3]}'
+    out = AT.sub(shut, text)
+    if not rels: return text, None
+    uses = re.findall(r'(?m)^from .*(?:\n    .*)*', AT.sub('', text))
+    made = f'mod ShownAt{head[1]}where\n' + '\n'.join(uses) + ''.join(f'\n\npub rels-{i} : (i : ℕ) → Deep.Rules.Rel program ({v} i)\nrels-{i} = {r}' for i, (v, r) in enumerate(rels)) + '\n'
+    return re.sub(r'(?m)^from (?=Deep\.Eq\w+\s+\(with_var )', f'from Deep.ShownAt use {", ".join(f"rels-{i}" for i in range(len(rels)))}\nfrom ', out, count=1), made
+
+def by_import(s):
+    """replaces a callee that has type variables by its name, where these
+    variables stand for what its `use` line says: AnTT prints it with its
+    module and the parameters of the module
+    """
+    end = lambda i: closing(s, i) if s[i:i + 1] == '(' else re.compile(r'[ )\]]|$').search(s, i).start()
+    for m in AT.finditer(text):
+        # also `foldr as foldr2`
+        want = canon(m[2][:closing(m[2], 0)]); at = 0; called = dict((x + ' as ' + x).split(' as ')[:2] for x in re.split(r',\s*', m[3].strip()))
+        while f := re.compile(rf"(?<![\w.]){re.escape(m[1])}\.([^\s()]+) ").search(s, at):
+            at = a = f.end(); b = end(a)
+            if f[1] in called and canon(s[a:b]) == want and s[b:b + 1] == ' ': s = s[:f.start()] + called[f[1]] + s[end(b + 1):]; at = f.start()
+    return re.sub(r'(?<![\w-])rels-(\d+)\b(?: Vars VarRs| As Rs)?', lambda m: rels[int(m[1])][1] if int(m[1]) < len(rels) else m[0], s)
 
 def long_form(w):
     """The goal of the lemma w, from `antt nf`, which has no limit of its own,
@@ -107,6 +154,9 @@ def nice(s):
             while (i := s.find(f'{of} (compare{sign} ', at)) >= 0:
                 j = closing(s, i + len(of) + 1); inside = s[i + len(f'{of} (compare{sign} '):j - 1]
                 k = closing(inside, 0) if inside[0] == '(' else inside.index(' ')
+                # a projection from the expression in the brackets, such as `(f
+                # x).1`
+                k = re.compile(r'(?:\.\d+)*').match(inside, k).end()
                 a, b = inside[:k], inside[k + 1:]
                 if suc and not a.startswith('(suc '): at = j; continue
                 s = s[:i] + f'{test}{sign} {a[5:-1] if suc else a} {b}' + s[j:]
@@ -116,7 +166,7 @@ def nice(s):
     s = re.sub(r'magnitude \(pos (\d+)\)', r'\1', s)
     # a plain function from a file with type variables, printed with what these
     # stand for: the import already has `program`
-    s = s.replace('(with_rel program ', '(with_rel ').replace('(no_rels program)', 'no_rels')
+    s = re.sub(r'\(no_rels program\)|(?<![\w-])no_rels program(?![\w-])', 'no_rels', re.sub(r'(?<![\w-])with_rel program ', 'with_rel ', s))
     # in the form that `ok` uses, see Turns.antt
     s = re.sub(r'ends \(λ (\w+)\. to_next \(([^()]+|\([^()]*\)) \1\)\) ', r'short (\2) ', s)
     # a literal that is known not to be below 0
@@ -163,6 +213,19 @@ def left_side(s):
     s = s.strip().removesuffix('unfinished').strip().removesuffix('≡').strip()
     return s[1:-1] if s[0] == '(' and closing(s, 0) == len(s) else s
 
+def test_itself(e):
+    "`cond T true false` is T"
+    m = re.fullmatch(r'cond (\S+|\(.*\)) true false', e)
+    return (m[1][1:-1] if m[1][0] == '(' else m[1]) if m and (' ' not in m[1] or closing(m[1], 0) == len(m[1])) else e
+
+def has_value(x):
+    """Whether the plain function `x` of a callee returns a value and not an
+    outcome, according to its file.
+    """
+    files = [open(f'{base}/antt/src/{f}').read() for f in os.listdir(f'{base}/antt/src') if f.startswith('Eq')]
+    lines = [' '.join(m[0].split()) for t in files for m in re.finditer(rf'(?m)^ *{re.escape(x)}_F [^=\n]*=.*(?:\n .*)?', t)]
+    return bool(lines) and all('= gives ' in l for l in lines)
+
 def pulled(s):
     """For a clause whose tests all end in values: the plain function, and the
     proof that the clause is `gives` of it; otherwise None.
@@ -173,12 +236,16 @@ def pulled(s):
             j = closing(x, i) if x[i] in '([' else (re.compile(r' |$').search(x, i)).start()
             out.append(x[i:j]); i = j + 1
         return out
-    # the type argument of a test or a value, which AnTT infers again
-    s = re.sub(r'(\bcond|\bgives) \{(?:[^{}]|\{[^{}]*\})*\}', r'\1', s.strip())
+    types = r'(?: \{(?:[^{}]|\{[^{}]*\})*\})+'
+    # the types of a test and of a value, which AnTT infers
+    s = re.sub(rf'(\bcond|\bgives){types}', r'\1', s.strip())
     while s[:1] == '(' and closing(s, 0) == len(s): s = s[1:-1].strip()
+    # the types of what is taken apart here; inside, `on {A = ℕ}` precedes a
+    # bare numeral, whose type AnTT does not infer
+    s = re.sub(rf'^on{types}', 'on', s)
     if s.startswith('gives '): return s[6:].strip(), 'refl'
     # the value of a callee; AnTT checks it
-    if re.match(r"[\w']+_F\d* ", s): return re.sub(r'_F(\d*) ', r'\1 ', s, count=1), 'refl'
+    if m := re.match(r"([\w']+)_F(\d*) ", s): return (re.sub(r'_F(\d*) ', r'\1 ', s, count=1), 'refl') if has_value(m[1]) else None
     xs = atoms(s)
     motive = ''
     # an arm returns the scrutinee, as in `max`
@@ -193,9 +260,17 @@ def pulled(s):
         arms = [a.split('↦', 1) for a in arms + [inner[last:]] if a.strip()]
         got = [(p.strip(), pulled(e)) for p, e in arms]
         return None if not got or any(not v for _, v in got) else (f'elim {xs[1]} {motive}[ ' + ' | '.join(f'{p} ↦ {v[0]}' for p, v in got) + ' ]', 'grind')
+    # the result of a test or a sum is used further
+    if xs[0] == 'on' and len(xs) > 2 and (m := re.fullmatch(r'λ (\S+)\. (.+)', ' '.join(xs[2:]) if len(xs) > 3 else xs[2][1:-1])) and (a := pulled(xs[1])) and (b := pulled(m[2])):
+        a = test_itself(a[0]), a[1]
+        e = re.sub(rf"(?<![\w'.]){re.escape(m[1])}(?![\w'])", lambda _: a[0] if ' ' not in a[0] or closing(a[0], 0) == len(a[0]) and a[0][0] == '(' else f'({a[0]})', b[0])
+        return test_itself(e), 'grind' if 'grind' in (a[1], b[1]) else 'grind_qf'
+    # a word is below its bound
+    if xs[0] == 'cond' and len(xs) == 4 and xs[3] == 'unfinished' and (m := re.fullmatch(r'\(gives (.+)\)', xs[2])) and re.fullmatch(r'\(ltb ' + re.escape(m[1]) + r' \d+\)', xs[1]):
+        return (m[1][1:-1] if m[1][0] == '(' and closing(m[1], 0) == len(m[1]) else m[1]), 'grind'
     if len(xs) != 4 or xs[0] != 'cond' or not (a := pulled(xs[2])) or not (b := pulled(xs[3])): return None
     par = lambda e: e if closing(e, 0) == len(e) and e[0] in '([' or ' ' not in e else f'({e})'
-    return f'cond {xs[1]} {par(a[0])} {par(b[0])}', f'either {xs[1]} (λ _. {a[1]}) (λ _. {b[1]})'
+    return f'cond {xs[1]} {par(a[0])} {par(b[0])}', f'either {{u = {a[0]}}} {{v = {b[0]}}} {xs[1]} (λ _. {a[1]}) (λ _. {b[1]})'
 
 # the modules with parameters, and what a file without type variables passes for
 # these
@@ -243,9 +318,14 @@ if wanted:
         if 'normal form not shown' in g and not full:
             print(f'{w}: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table'); continue
         m = re.search(r'\((?:unfolded|computed):\s', g)
+        if '[cut: the first ' in g and not full and (m := re.search(rf'(?m)^-- the fields of {re.escape(w[:-3])}: (.*)$', text)): full = 'gives ' + m[1]
+        m = re.search(r'\((?:unfolded|computed):\s', g)
         if '[cut: the first ' in g and not full: print(f'{w}: too long to show: AnTT prints only the first 4096 bytes'); continue
-        s = nice(full if full else g[m.end():closing(g, m.start()) - 1] if m else g.split('\n    (')[0]).strip()
-        s = closed_tests(left_side(s)); bits = re.search(r'\bbit_|2 \^|\bword\d\d\b', s + re.sub(r'(?m)^from .*$|^    [^=]*, .*$', '', text))
+        s = nice(by_import(full if full else re.sub(r'\s+', ' ', g[m.end():closing(g, m.start()) - 1] if m else g.split('\n    (')[0]))).strip()
+        s = closed_tests(left_side(s))
+        # AnTT does not accept a bare numeral there
+        s = re.sub(r'(?<![\w-])on (\{B = (?:[^{}]|\{[^{}]*\})*\} )?\(gives \(?(\d+)\)?\)', lambda m: f'on {{A = ℕ}} {m[1] or ""}(gives {m[2]})', s)
+        bits = re.search(r'\bbit_|2 \^|\bword\d\d\b', s + re.sub(r'(?m)^from .*$|^    [^=]*, .*$', '', text))
         if bits: s = computed_bits(s)
         # `cond (ltb e 256) (gives e) unfinished` is the test that a word is in
         # range: a bound in the proof excludes the `unfinished` branch, mostly
@@ -271,6 +351,8 @@ if wanted:
             # the proof needs nothing about a recursive call
             text = re.sub(rf'(?m)^({re.escape(w[:-3])}_size .* = )\?size$', r'\g<1>0', text)
             text = re.sub(rf'(?m)^({re.escape(w[:-3])}-solves G .* ∙ )\?solves$', lambda m: m[1] + e[1], text)
+            # for the proof that a known word is below its bound
+            if 'unfinished' in s: text = re.sub(rf'(?m)^(unfolding {re.escape(w[:-3])} on)(?=\n{re.escape(w[:-3])}-solves G )', r'\1 word_of wrap_int', text)
     open(path, 'w').write(text)
     subprocess.run(antt + ['fmt', f'src/{name}.antt'], cwd=f'{base}/antt', env=env, capture_output=True)
 code, out = check()
