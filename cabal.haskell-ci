@@ -1,0 +1,18 @@
+-- What the generator has no field for: a run each week, the choice of a tier,
+-- the caches for AnTT and for what make.sh makes, the results, and that the
+-- tests run in the repository.  The package has their program, not the kit.
+-- And the job for GHC 9.12.5, which this version of haskell-ci does not
+-- support and silently skips.  Once it supports it, the patch does not apply any
+-- more: then these lines have to go from the patch.
+github-patches: .github/haskell-ci.patch
+-- For checked/release.sh, for the scripts of the kit, and for the caches, which
+-- without zstd are packed by gzip.
+apt: cpio python3 zstd
+-- The first run builds AnTT and makes the kit from scratch.  GitHub stops a job
+-- after 360 minutes.
+timeout-minutes: 350
+-- The package is the program of the tests: its documentation is not used, and
+-- the build with the tests covers its library.
+haddock: False
+no-tests-no-benchmarks: False
+unconstrained: False

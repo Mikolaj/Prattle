@@ -1,0 +1,25 @@
+# * is the last run of all these tests: 2026-12-25 00:29:04 35e98c7+
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+a check without a pattern is refused, and so is a name that occurs twice	*	-
+a condition is found in the output of a test	*	-
+if a test has both a pass and a failure, the failure counts	*	-
+a new failure is expected only if its script says so	*	-
+a failure that is known beforehand is expected, whatever the table has, unless its value differs from that of GHC	*	-
+a failure for which the script gives the reason	*	-
+a table keeps the time of the last pass and of the last failure of a test	*	-
+a run is red if a test fails unexpectedly or has a different value than GHC	*	-
+a run with the same results changes only one line	*	-
+a table has only the first line of a message	*	-
+a table is read back as it was written	*	-
+a test is not left out without a reason	*	-
+a test that passes loses its mark, except for a condition that it reports, and it is reported if its failure was expected	*	-
+a word selects a test by its name or by a complete first part of the name	*	-
+each test that is left out has its origin and a reason	*	-
+marks: every failure of a test that never passed gets one, and that of a test that has passed only by its name	*	-
+a table has no path of this machine	*	-
+the order in which tables are joined does not matter	*	-
+the common form	*	-
+the list of the known failures has a reason for each, and none twice	*	-
+the loop	*	-
+the survey	*	-
+a message that is too long is cut	*	-

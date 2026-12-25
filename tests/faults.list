@@ -1,0 +1,8 @@
+# planted faults: NAME | a pattern that the output must have | a command that plants faults one at a time and ends with an error if one is not noticed
+linker | [1-9][0-9]* faults noticed$ | checked/linktest.sh faults
+printer | lines differ | checked/faults.sh
+updates | a name that becomes built in | checked/updates.sh
+machine | [1-9][0-9]* noticed: | checked/machine/states.sh && python3 checked/machine/faults.py
+loop | ^[1-9][0-9]* rows$ | said=$(python3 loop/faults.py plant); echo "$said"; ! echo "$said" | grep GONE
+tests | ^faults of the tests: done$ | tests/faults.sh
+steps | ^steps: done$ | tests/steps.sh

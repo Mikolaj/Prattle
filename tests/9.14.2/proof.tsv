@@ -1,0 +1,27 @@
+# * is the last run of all these tests: 2026-12-24 22:26:09 5f5c7e3
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+again	*	-
+bits	*	-
+eval	*	-
+fill	*	-
+group	*	-
+groupof	*	-
+keys	*	-
+letters	*	-
+linker	*	-
+lists	*	-
+loops	*	-
+machine	*	-
+numbers	*	-
+order	*	-
+rests	*	-
+ride	*	-
+steps	*	-
+strict	*	-
+sums	*	-
+symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
+total	*	-
+tree	*	-
+twice	*	-
+usual	*	-
+walk	*	-
