@@ -1,0 +1,12 @@
+made/
+__pycache__/
+dist-newstyle/
+ci/work/
+tests/.lock
+tests/*/*.new
+/antt-target
+# written by checked/nofib.sh
+/checked/programs/Board.hs
+/checked/programs/Move.hs
+/checked/programs/Puzzle.hs
+/checked/programs/Gcd.hs

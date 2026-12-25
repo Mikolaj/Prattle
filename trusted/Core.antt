@@ -1,0 +1,75 @@
+-- GHC's Core with types and coercions erased, as data. A plugin writes such
+-- data.
+
+from Prim.Native.Nat use ℕ
+from RattleIntegers.Integer use ℤ
+
+-- On numbers. A `Natural`, and any literal, is a number here: this models GHC's
+-- primitive operations.
+--
+-- On two values of type `Int#`, `add`, `monus` and `times` wrap around at 64
+-- bits, `eq` and `lt` compare, and `quot` and `rem` have no value. On two
+-- values of type `Integer` all have the exact result; `quot` rounds toward 0,
+-- and `quot` and `rem` fail at 0.
+--
+-- `add` on two values of different types converts the second to the type of the
+-- first and has no other meaning. The result is the low 64 bits, except for an
+-- `Integer` converted to a number: there it is the exact value, and it fails
+-- below 0.
+pub data Op : Type 0 where
+  add : Op
+  monus : Op    -- fails below 0, as `Natural` does
+  times : Op
+  quot : Op     -- fails at divisor 0
+  rem : Op
+  -- on two `Integer`s only: division that rounds down, like `div`, and its
+  -- remainder; both fail at 0
+  fdiv : Op
+  fmod : Op
+  -- on two numbers only, by their binary digits: those set in both, in one or
+  -- both, in exactly one
+  band : Op
+  bor : Op
+  bxor : Op
+  power : Op   -- on two numbers only: the first to the power of the second
+  eq : Op
+  lt : Op
+
+-- `Name` is the type of the names of the program's top-level bindings.
+mutual
+  pub data Expr (Name : Type 0) : Type 0 where
+    -- a bound variable, counted from the innermost
+    var : ℕ → Expr Name
+    top : Name → Expr Name
+    lit : ℕ → Expr Name
+    lit_int : ℤ → Expr Name                     -- of type `Int#`
+    -- of type `Integer`, whatever GHC's constructor is
+    lit_whole : ℤ → Expr Name
+    -- a constructor, by its index in its type
+    con : ℕ → Expr Name
+    lam : Expr Name → Expr Name
+    app : Expr Name → Expr Name → Expr Name
+    -- `let`; the variable is bound in the second
+    bind : Expr Name → Expr Name → Expr Name
+    -- all are bound in all, the first one innermost
+    letrec : Defs Name → Expr Name → Expr Name
+    -- each alternative binds the value, and then the fields
+    case : Expr Name → Alts Name → Expr Name
+    op : Op → Expr Name → Expr Name → Expr Name
+    raise : Expr Name                           -- an exception
+
+  pub data Defs (Name : Type 0) : Type 0 where
+    no_def : Defs Name
+    def : Expr Name → Defs Name → Defs Name
+
+  -- The first that fits is taken.
+  pub data Alts (Name : Type 0) : Type 0 where
+    no_alt : Alts Name
+    alt : ℕ → Expr Name → Alts Name → Alts Name
+    alt_lit : ℕ → Expr Name → Alts Name → Alts Name
+    other : Expr Name → Alts Name → Alts Name
+
+-- A method of a dictionary, or a superclass: the field with this many fields
+-- after it.
+abbrev pub field : {Name : Type 0} → ℕ → Expr Name
+field i = lam (case (var 0) (alt 0 (var i) no_alt))
