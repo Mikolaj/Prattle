@@ -1,0 +1,41 @@
+"""The programs of the loop, as rows. A NAME is as for start.sh."""
+
+# with proofs: the handwritten parts are in programs/NAME/, one FUNCTION.hand
+# for each function and whole modules of facts
+PROVED = {
+    'Fill': dict(functions=['takeLine', 'fill'], facts=['FillFacts.fill-joined', 'FillFacts.fill-fits', 'EqFill.rest-shorter'],
+                 second=[('takeLine2', 'EqTakeLine.takeLine'), ('lines2', 'EqFill.lines'), ('fill2', 'EqFill.fill')]),
+    'Pay': dict(functions=['change', 'pay', 'paid'], facts=['EqPay.pay-less'],
+                second=[('change2', 'EqChange.change'), ('pay2', 'EqPay.pay'), ('paid2', 'EqPaid.paid')]),
+    # `Int`, and a type that contains itself: the first pass and the one with
+    # GHC work; the second pass does not yet support a clause with a call inside
+    # a constructor
+    'Rope': dict(options=['--int'], functions=['weight', 'above'], facts=['RopeFacts.above-twice'], second=[('weight2', 'EqWeight.weight'), ('above2', 'EqAbove.above')]),
+}
+
+# without proofs: file, names, options for the printer
+SMALL = ('less atMost equal minus order quotient remainder literal bare choose no two one orZero swapped largest distance divided modulo rest below next times byte'
+         ' forced unused').split()
+# for the cases that the other programs do not reach (reach.py)
+FORMS = '''hue shade missing spelled letter plain vowel word alphabetic metres coerced point typed evaluated loaded negative wide huge signs compared tested both floored parted ordered product2 signed halves floors tests negated word8 word16 word32 word64 word0 int8 int16 int32 int64 sums8 sums16 sums32 sums64 sums0 ints8 ints16 ints32 ints64 parts8 parts16 parts32 parts64 parts0 cuts8 cuts16 cuts32 cuts64 overflowed carried doubled floored8 floored16 floored32 divided8 divided16 divided32'''.split()
+STANDING = [
+    ('programs/Small.hs', SMALL, []),
+    ('../checked/programs/Fill.hs', ['takeLine', 'fill'], []),
+    ('programs/Pay/Pay.hs', ['change', 'pay', 'paid'], []),
+    ('../checked/programs/Board.hs', 'pieceAt emptyAtAll kingSquare colourOf kindOf onboard'.split(), []),
+    ('../checked/programs/Move.hs', 'tryMove rawmoves bishopmoves rookmoves moveLine kingmoves knightmoves sift pawnmoves queenmoves kingincheck moveDetailsFor'.split(), []),
+    ('../checked/programs/Zlib.hs', ('isHeader adler32 bigEndian littleEndian lsb msb next count number expect howMany nextCode word symbol used isComplete isLone isEmpty'
+                                  ' matchLength matchDistance copyBack run fixedLengths fixedDistances').split(), ['--small=lsb,msb,nextCode,littleEndian,bigEndian']),
+    ('programs/Count.hs', ['count'], []),
+    ('programs/Kinds.hs', ['make', 'leaf', 'tight'], []),
+    ('programs/Rope/Rope.hs', ['weight', 'above'], ['--int']),
+    ('../checked/programs/Lift.hs', ['ride'], []),
+    ('programs/Two.hs', ['twice', 'outer'], []),
+    ('../checked/programs/Total.hs', ['total'], []),
+    ('../checked/programs/Walk.hs', ['sevens'], []),
+    ('programs/Edge.hs', ['down', 'next'], ['--small']),
+    ('programs/Nats.hs', ['down', 'next', 'before'], ['--small']),
+    ('programs/Whole.hs', 'down next digits mixed toNat toInt fromInt'.split(), ['--small']),
+    ('programs/Forms.hs', FORMS, ['--integer']),
+    ('programs/Literals.hs', 'atNatural bigNatural atWord atWord8 atChar atInteger bigInteger atInt8 atInt belowInt twoAt listAt countDown'.split(), ['--integer', '--small=countDown']),
+]

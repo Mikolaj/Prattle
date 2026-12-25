@@ -1,0 +1,17 @@
+@@ function
+pay s [] = s
+pay s (p ∷ ps) = cond (leb p s) (pay (s - p) ps) (pay s ps)
+@@ size
+length x2
+@@ solves
+pay-solves G (s, ([], _)) calls good = pay-is G s []
+pay-solves G (s, (p ∷ ps, _)) calls good =
+    let call1 : G (s - p) ps ≡ gives (pay (s - p) ps) = calls (s - p, (ps, tt)) omega refl in
+    let call2 : G s ps ≡ gives (pay s ps) = calls (s, (ps, tt)) omega refl in
+    pay-is G s (p ∷ ps) ∙ grind (call1, call2)
+@@ after
+pub pay-less : (s : ℕ) (ps : List ℕ) → pay s ps ≤ s
+unfolding pay
+pay-less s [] = omega
+pay-less s (p ∷ ps) = grind (pay-less (s - p) ps, pay-less s ps)
+
