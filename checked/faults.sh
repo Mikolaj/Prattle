@@ -104,6 +104,7 @@ axiom given : ◌≡◌ {A = ℕ} 0 1\
 pub rests : ◌≡◌ {A = ℕ} 0 1\
 rests = given' '1:EqSevens.given is an axiom\|EqSevens.given is assumed'
 tree "a theorem that cases.list gives no case" walk checked/cases.list '$a walk sevens NO CASE: planted' '0:^0 proved; NO CASE .*: walk$'
+tree "a theorem on an order, for which cases.list has none that obeys the laws" orderprops checked/cases.list '/^orderprops p_largestThere /d' '1:CasePLargestThere.antt: rejected.* NO CASE'
 tree "a tree that is conditional" symbols EqSymbols.antt "" '0:^0 proved; conditional, not proved: symbols$'
 before=older
 tree "a cache of an older text in the way" walk EqSevens.antt "" '0:^walk: exit 0; .*; both kernels$'

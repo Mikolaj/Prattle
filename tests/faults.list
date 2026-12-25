@@ -7,3 +7,5 @@ machine | [1-9][0-9]* noticed: | checked/machine/states.sh && python3 checked/ma
 loop | ^[1-9][0-9]* rows$ | said=$(python3 loop/faults.py plant); echo "$said"; ! echo "$said" | grep GONE
 tests | ^faults of the tests: done$ | tests/faults.sh
 steps | ^steps: done$ | tests/steps.sh
+properties | ^faults of the properties: done$ | checked/properties/faults.sh
+verdicts | ^verdicts: done$ | tests/verdicts.sh

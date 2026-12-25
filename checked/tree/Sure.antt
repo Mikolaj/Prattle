@@ -97,7 +97,7 @@ arg-is table right env' e c f false same env sees = λ g is. absurd cc
 
 -- two functions that agree on good arguments: what holds of the one holds of
 -- the other
-agree : (c : Fun) (g h : Fn As c) (k : Comp) → ((xs : Args c) → fine c xs ≡ true → call c g xs ≡ call c h xs) → Is c g k → Is c h k
+pub agree : (c : Fun) (g h : Fn As c) (k : Comp) → ((xs : Args c) → fine c xs ≡ true → call c g xs ≡ call c h xs) → Is c g k → Is c h k
 unfolding fine
 agree (to a) g h k same it = λ y gave. it y (same tt refl ∙ gave)
 agree (a ⇒ c) g h k same it = λ x t of_x.

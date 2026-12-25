@@ -1,0 +1,16 @@
+-- by hand: List`scanl unbounded
+
+mod scanl_scanlGo where
+  scanl_scanlGo f_ q [] = [ q ]
+  scanl_scanlGo f_ q (x ∷ xs) = q ∷ scanl_scanlGo f_ (f_ q x) xs
+
+  scanl_scanlGo_size (_, (_, (xs, _))) = length xs
+
+  scanl_scanlGo-solves G (f_, (q, ([], _))) calls good = scanl_scanlGo-is G f_ q []
+  scanl_scanlGo-solves G (f_, (q, (x ∷ xs, _))) calls good =
+      let call : G f_ (f_ q x) xs ≡ gives (scanl_scanlGo f_ (f_ q x) xs) = calls (f_, (f_ q x, (xs, tt))) omega refl in
+      scanl_scanlGo-is G f_ q (x ∷ xs) ∙ rw call refl
+
+scanl f_ q xs = scanl_scanlGo f_ q xs
+
+scanl-solves G (f_, (q, (xs, _))) calls good = scanl-is G f_ q xs

@@ -1,0 +1,16 @@
+-- by hand: among'
+from std.Path use sym
+
+among' b [] = false
+among' b ((x, xs) ∷ hs) = cond (eq_list_natural_dict.0 b (x ∷ xs)) true (among' b hs)
+
+among'_size (_, (l, _)) = length l
+
+among'-is : (G : Fn As among'_type) (x1 : List ℕ) (x2 : List (ℕ × List ℕ)) → among'_body G x1 x2
+    ≡ elim x2 [ [] ↦ gives false | h ∷ hs ↦ cond (eq_list_natural_dict.0 x1 (h.0 ∷ h.1)) (gives true) (G x1 hs) ]
+among'-is G x1 x2 = sym refl
+
+among'-solves G (b, ([], _)) calls good = among'-is G b []
+among'-solves G (b, ((x, xs) ∷ hs, _)) calls good =
+    let call : G b hs ≡ gives (among' b hs) = calls (b, (hs, tt)) omega grind in
+    among'-is G b ((x, xs) ∷ hs) ∙ rw call grind_qf

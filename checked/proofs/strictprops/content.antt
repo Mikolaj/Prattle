@@ -1,0 +1,34 @@
+-- by hand: content
+
+unfoldable mutual
+  pub content_term : (Vars 0 → ℕ) → Term (Vars 0) → List ℕ
+  content_term f (name_ x) = 0 ∷ f x ∷ []
+  content_term f (number n) = 1 ∷ n ∷ []
+  content_term f (let_ ds t) = content_decls f ds ++ content_term f t
+  content_term f (both_ s t) = 2 ∷ (content_term f s ++ content_term f t)
+  pub content_decls : (Vars 0 → ℕ) → Decls (Vars 0) → List ℕ
+  content_decls f none_ = []
+  content_decls f (decl x t ds) = 3 ∷ f x ∷ (content_term f t ++ content_decls f ds)
+
+content f (ofTerm t) = content_term f t
+content f (ofDecls ds) = content_decls f ds
+
+content_size (_, (ofTerm t, _)) = term_nodes Vars t
+content_size (_, (ofDecls ds, _)) = decls_nodes Vars ds
+
+unfolding term_nodes decls_nodes content_term content_decls
+content-solves G (f, (ofTerm (name_ x), _)) calls good = content-is G f (ofTerm (name_ x))
+content-solves G (f, (ofTerm (number n), _)) calls good = content-is G f (ofTerm (number n))
+content-solves G (f, (ofTerm (let_ ds t), _)) calls good =
+    let first : G f (ofDecls ds) ≡ gives (content_decls f ds) = calls (f, (ofDecls ds, tt)) omega grind in
+    let second : G f (ofTerm t) ≡ gives (content_term f t) = calls (f, (ofTerm t, tt)) omega grind in
+    content-is G f (ofTerm (let_ ds t)) ∙ rw (first, second) refl
+content-solves G (f, (ofTerm (both_ s t), _)) calls good =
+    let first : G f (ofTerm s) ≡ gives (content_term f s) = calls (f, (ofTerm s, tt)) omega grind in
+    let second : G f (ofTerm t) ≡ gives (content_term f t) = calls (f, (ofTerm t, tt)) omega grind in
+    content-is G f (ofTerm (both_ s t)) ∙ rw (first, second) refl
+content-solves G (f, (ofDecls none_, _)) calls good = content-is G f (ofDecls none_)
+content-solves G (f, (ofDecls (decl x t ds), _)) calls good =
+    let first : G f (ofTerm t) ≡ gives (content_term f t) = calls (f, (ofTerm t, tt)) omega grind in
+    let second : G f (ofDecls ds) ≡ gives (content_decls f ds) = calls (f, (ofDecls ds, tt)) omega grind in
+    content-is G f (ofDecls (decl x t ds)) ∙ rw (first, second) refl

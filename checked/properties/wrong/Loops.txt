@@ -1,0 +1,11 @@
+equalToo	(< n)	(<= n)
+filters	dropWhile (< n)	filter (>= n)
+onlyOne	dropWhile (< n)	(\xs -> case xs of { x : r | x < n -> r; _ -> xs })
+otherWay	(< n)	(> n)
+noneIfAll	dropWhile (< n)	(\xs -> if all (< n) xs then xs else dropWhile (< n) xs)
+alwaysEmpty	dropWhile (< n)	const []
+turned	paired = zip	paired xs ys = reverse (zip xs ys)
+oneShort	paired = zip	paired xs ys = drop 1 (zip xs ys)
+filled	paired = zip	paired xs ys = zip xs (ys ++ repeat False)
+firstLefts	paired = zip	paired xs ys = [(x, y) | y <- ys, x <- take 1 xs]
+blankIfLonger	paired = zip	paired xs ys = if length xs > length ys then [(x, False) | (x, _) <- zip xs ys] else zip xs ys

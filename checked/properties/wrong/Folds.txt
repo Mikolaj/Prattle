@@ -1,0 +1,8 @@
+anyTrue	allTrue xs = and xs	allTrue xs = or xs
+dropsFirst	allTrue xs = and xs	allTrue xs = and (drop 1 xs)
+otherOrder	joined xs = concat xs	joined xs = concat (reverse xs)
+losesFirst	joined xs = concat xs	joined xs = concat (drop 1 xs)
+leavesOut	thereAll xs = sequence xs	thereAll xs = Just [x | Just x <- xs]
+backwards	thereAll xs = sequence xs	thereAll xs = fmap reverse (sequence xs)
+leftOnly	lengths xs ys = count xs + count ys	lengths xs ys = count xs
+longer	lengths xs ys = count xs + count ys	lengths xs ys = max (count xs) (count ys)

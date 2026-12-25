@@ -1,0 +1,11 @@
+-- by hand: has
+
+has y [] = false
+has y (x ∷ xs) = cond (eqb y x) true (has y xs)
+
+has_size (_, (l, _)) = length l
+
+has-solves G (y, ([], _)) calls good = has-is G y []
+has-solves G (y, (x ∷ xs, _)) calls good =
+    let call : G y xs ≡ gives (has y xs) = calls (y, (xs, tt)) omega refl in
+    has-is G y (x ∷ xs) ∙ rw call grind_qf

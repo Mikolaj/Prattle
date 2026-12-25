@@ -1,0 +1,12 @@
+oneTooHigh	floor < top	floor <= top
+oneTooLow	floor > 0	floor >= 0
+noGround	floor > 0	floor > 1
+startsAtTop	go 0 buttons	go top buttons
+startsAtOne	go 0 buttons	go (min 1 top) buttons
+twoUp	floor + 1	floor + 2
+stops	otherwise = go floor rest	otherwise = floor
+ignoresTop	floor < top	True
+stayEnds	go floor (Stay : rest) = go floor rest	go floor (Stay : _) = floor
+wrapsRound	floor > 0 = go (floor - 1) rest	floor > 0 || top > 0 = go (if floor > 0 then floor - 1 else top) rest
+backwards	go 0 buttons	go 0 (reverse buttons)
+noTopBelow	floor < top	floor < max 1 top

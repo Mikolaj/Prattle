@@ -425,6 +425,13 @@ class Types:
             if not any(is_it(m) and (m == name or name in below(m, set())) for d, ms in self.linked['calls'].items() if '`$f' in d for m in ms): continue
             try: out.add(tuple(self.code(t, mine) for t in ts[1:]))
             except (Refused, ValueError): out.add(None)
+        t = self.sigs[by]
+        while t[0] in ('all', '=>'): t = t[2]
+        # an instance that uses a function with one type variable: at the type
+        # of the instance
+        if not out and n == 1 and re.search(r'`\$(f|d)[A-Z]', by) and len(t) == 3:
+            try: out.add((self.code(t[2], mine),))
+            except (Refused, ValueError): pass
         return out
 
     def args_core(self, text, mark):

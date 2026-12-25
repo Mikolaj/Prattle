@@ -1,0 +1,9 @@
+-- by hand: taken
+
+taken used [] = used
+taken used (w ∷ ws) = taken (used + 1 + w) ws
+
+taken_size (_, (l, _)) = length l
+
+taken-solves G (used, ([], _)) calls good = taken-is G used []
+taken-solves G (used, (w ∷ ws, _)) calls good = taken-is G used (w ∷ ws) ∙ calls (used + 1 + w, (ws, tt)) omega refl

@@ -1,0 +1,11 @@
+-- by hand: above
+
+above d m [] = true
+above d m (x ∷ xs) = cond (d.3 x m) (above d m xs) false
+
+above_size (_, (_, (l, _))) = length l
+
+above-solves G (d, (m, ([], _))) calls good = above-is G d m []
+above-solves G (d, (m, (x ∷ xs, _))) calls good =
+    let call : G d m xs ≡ gives (above d m xs) = calls (d, (m, (xs, tt))) omega grind in
+    above-is G d m (x ∷ xs) ∙ rw call grind_qf

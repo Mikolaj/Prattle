@@ -1,0 +1,12 @@
+-- by hand: added
+
+added [] = 0
+added (x ∷ xs) = (x + added xs) % 256
+
+added_size (l, _) = length l
+
+unfolding fine fits fits_with word_of wrap_int
+added-solves G ([], _) calls good = added-is G [] ∙ grind
+added-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (added xs) = calls (xs, tt) omega grind in
+    added-is G (x ∷ xs) ∙ rw call grind

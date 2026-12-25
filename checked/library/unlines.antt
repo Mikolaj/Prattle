@@ -1,0 +1,12 @@
+-- by hand: Data_OldList`unlines
+
+unlines [] = []
+unlines (l ∷ ls) = l ++ (10 ∷ unlines ls)
+
+unlines_size (ls, _) = length ls
+
+unfolding fine fits fits_with
+unlines-solves G ([], _) calls good = unlines-is G []
+unlines-solves G (l ∷ ls, _) calls good =
+    let call : G ls ≡ gives (unlines ls) = calls (ls, tt) omega grind in
+    unlines-is G (l ∷ ls) ∙ rw call grind

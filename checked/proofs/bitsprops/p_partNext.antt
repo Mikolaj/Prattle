@@ -1,0 +1,10 @@
+-- by hand: p_partNext
+
+p_partNext x1 x2 x3 = over_back (is_ (eqb (part x1 (pos 0)) x1)) (eq_eq_gt (is_ (cond (ltb 6 x2) false true)) (is_ (eqb (part x1 (pos (suc x2))) (part (part x1 (pos x2)) (pos 1))))) x3
+
+unfolding fine fits fits_with wrap_int
+p_partNext-solves G (x1, (x2, (x3, _))) calls good =
+    let low : x2 < 256 = grind in
+    let same_ : wrap_int (wrap_int (pos x2)) ≡ pos x2 = grind in
+    let next_ : wrap_int (wrap_int (wrap_int (pos x2)) +ℤ pos 1) ≡ pos (suc x2) = grind in
+    p_partNext-is G x1 x2 x3 ∙ rw (next_, same_) grind

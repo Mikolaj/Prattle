@@ -1,0 +1,6 @@
+-- by hand: above
+
+above n xs = filter (λ x. ltb n x) xs
+
+unfolding above_arg1
+above-solves G (n, (xs, _)) calls good = above-is G n xs

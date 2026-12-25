@@ -1,0 +1,72 @@
+-- by hand: Show`itos turns
+
+mod itos_itos' where
+  itos_itos'_turn (x, (cs, _)) =
+      cond (ltb_ℤ x (pos 10)) (done ((48 + magnitude x) ∷ cs))
+        (again (x /ℤ pos 10, ((48 + magnitude (x %ℤ pos 10)) ∷ cs, tt)))
+
+  itos_itos'_stop (_, (cs, _)) = cs
+
+  itos_itos'_limit (x, _) = suc (magnitude x)
+
+  itos_itos'_ok (x, _) = leb_ℤ (pos 0) x
+
+  pub tenth : (x : ℤ) → leb_ℤ (pos 0) x ≡ true → ltb_ℤ x (pos 10) ≡ false
+      → (leb_ℤ (pos 0) (x /ℤ pos 10) ≡ true) × (magnitude (x /ℤ pos 10) < magnitude x)
+  tenth x not_below large = (grind integers, grind integers)
+
+  itos_itos'-falls : (s t : Args itos_itos'_type) → leb_ℤ (pos 0) s.0 ≡ true → goes (itos_itos'_turn s) ≡ some t
+      → (leb_ℤ (pos 0) t.0 ≡ true) × (magnitude t.0 < magnitude s.0)
+  unfolding itos_itos'_turn goes
+  itos_itos'-falls (x, (cs, _)) (y, (ds, _)) good is = by (ltb_ℤ x (pos 10)) refl is
+    where
+      by : (b : Bool) → ltb_ℤ x (pos 10) ≡ b
+          → goes {S = Args itos_itos'_type} {R = List ℕ} (cond b (done ((48 + magnitude x) ∷ cs)) (again (x /ℤ pos 10, ((48 + magnitude (x %ℤ pos 10)) ∷ cs, tt)))) ≡ some (y, (ds, tt))
+          → (leb_ℤ (pos 0) y ≡ true) × (magnitude y < magnitude x)
+      by true small it = absurd cc
+      by false large it = let same : x /ℤ pos 10 ≡ y = cc in rw (sym same) (tenth x good large)
+
+  itos_itos'-enough (x, (cs, u)) good =
+      ends-by itos_itos'_turn (λ xs. magnitude xs.0) (λ xs. leb_ℤ (pos 0) xs.0) (λ s t p is. itos_itos'-falls s t p is)
+        (suc (magnitude x)) _ grind omega
+
+  pub word-digit : (m : ℕ) → m < 10 → word_of (wrap_int (wrap_int (pos 48) +ℤ pos m)) ≡ 48 + m
+  unfolding word_of fits_int
+  word-digit m small = rw (wrap_int-same (pos 48) refl, wrap_int-same (pos 48 +ℤ pos m) grind) grind
+
+  unfolding fine fits fits_with fits_int itos_itos'_turn goes
+  itos_itos'-keeps (x, (cs, u)) (y, (ds, v)) good is =
+      let falls = itos_itos'-falls (x, (cs, u)) (y, (ds, v)) grind is in grind (falls.0, falls.1, is)
+
+  pub digit : (z : ℤ) → leb_ℤ (pos 0) z ≡ true → ltb_ℤ z (pos 10) ≡ true → word_of (wrap_int (wrap_int (pos 48) +ℤ z)) ≡ 48 + magnitude z
+  unfolding magnitude
+  digit (pos m) above small = word-digit m grind
+  digit (negsuc m) above small = absurd grind
+
+  -- for proofs about `itos` in other files
+  pub itos_itos'-loop : (x : ℤ) (cs : List ℕ) → itos_itos' x cs ≡ loop itos_itos'_turn itos_itos'_stop (suc (magnitude x)) (x, (cs, tt))
+  unfolding itos_itos'
+  itos_itos'-loop x cs = refl
+
+  unfolding itos_itos'_turn turned on fine fits fits_with fits_int
+  itos_itos'-turned G (x, (cs, u)) good = itos_itos'-is G x cs ∙ decide (ltb_ℤ x (pos 10))
+      (λ small. let low : ltb (48 + magnitude x) 1114112 ≡ true = grind integers in rw (small, digit x grind small, low) refl)
+      (λ large. let rest : ltb_ℤ (x %ℤ pos 10) (pos 10) ≡ true = grind integers in
+        let above : leb_ℤ (pos 0) (x %ℤ pos 10) ≡ true = grind integers in
+        let low : ltb (48 + magnitude (x %ℤ pos 10)) 1114112 ≡ true = grind integers in
+        rw (large, wrap_int-same (x %ℤ pos 10) (grind integers), wrap_int-same (x /ℤ pos 10) (grind integers), digit (x %ℤ pos 10) above rest, low) refl)
+
+itos n cs =
+    cond (ltb_ℤ n (pos 0))
+      (cond (eqb_ℤ n (negsuc 9223372036854775807))
+        (45 ∷ itos_itos' (pos 922337203685477580) (itos_itos' (pos 8) cs))
+        (45 ∷ itos_itos' (pos 0 -ℤ n) cs))
+      (itos_itos' n cs)
+
+unfolding on fine fits fits_with fits_int wrap_int
+itos-solves G (x, (cs, _)) calls good = itos-is G x cs ∙ decide (ltb_ℤ x (pos 0))
+    (λ below. decide (eqb_ℤ x (negsuc 9223372036854775807))
+      (λ least. let same : x ≡ negsuc 9223372036854775807 = grind in rw same refl)
+      (λ other. let above : leb_ℤ (pos 0) (pos 0 -ℤ x) ≡ true = grind integers in
+        rw (below, other, wrap_int-same (pos 0 -ℤ x) (grind integers), above) refl))
+    (λ up. let above : leb_ℤ (pos 0) x ≡ true = grind in rw (up, above) refl)

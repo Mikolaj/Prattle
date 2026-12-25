@@ -1,0 +1,235 @@
+# * is the last run of all these tests: 2026-12-25 05:57:35 2c5eaca
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Again.p_firstOfThem	*	-
+Again.p_leastHead	*	-
+Again.p_oneOfThem	*	-
+Bezout.p_dividesBoth	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Bezout.p_greatest	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Bezout.p_isSum	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Bits.p_bytesBack	*	-
+Bits.p_downEmpty	-	*		expected: nobody has tried; not proved: not attempted yet
+Bits.p_downOne	-	*		expected: the clause of the function after `==>` is too long to show, and by hand it is stated for o
+Bits.p_flippedBack	*	-
+Bits.p_gapBack	*	-
+Bits.p_halves	*	-
+Bits.p_halvesPlace	-	*		expected: nobody has tried; not proved: not attempted yet
+Bits.p_mixedBack	*	-
+Bits.p_partNext	*	-
+Bits.p_partNextAny	-	*		expected: nobody has tried; not proved: not attempted yet
+Bits.p_partOne	-	*		expected: nobody has tried; not proved: not attempted yet
+Bits.p_splitBack	*	-
+Bits.p_widened	*	-
+Digits.p_integer_no_zero_first	-	*		expected: nobody has tried; not proved: not attempted yet
+Digits.p_integer_read_back	-	*		expected: nobody has tried; not proved: not attempted yet
+Digits.p_natural_as_integer	-	*		expected: nobody has tried; not proved: not attempted yet
+Eval.p_adds	-	*		expected: nobody has tried; not proved: not attempted yet
+Eval.p_leaves	-	*		expected: nobody has tried; not proved: not attempted yet
+Eval.p_minus	-	*		expected: its tree stops at a proof of the kit, where the constructor `Call` has the name of a funct
+Eval.p_otherCalls	-	*		expected: its tree stops at a proof of the kit, where the constructor `Call` has the name of a funct
+Eval.p_replaced	-	*		expected: the kit has no plain function for two functions that call each other, as `replaced` and `a
+Eval.p_times	-	*		expected: its tree stops at a proof of the kit, where the constructor `Call` has the name of a funct
+Fill.p_fewestLines	*	-
+Fill.p_fewestLinesInt	-	*		expected: it is false; not proved: it is false
+Fill.p_keepsWords	*	-
+Fill.p_linesFit	*	-
+Fill.p_linesFull	*	-
+Fill.p_takesAll	*	-
+Fill.p_takesFront	*	-
+Folds.p_allTrueNoFalse	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Folds.p_joinedParts	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Folds.p_lengthsBoth	-	*		expected: it is false; not proved: it is false
+Folds.p_lengthsShort	-	*		expected: nobody has tried; not proved: not attempted yet
+Folds.p_thereAllMissing	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Folds.p_thereAllThere	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Group.p_joinRuns	2026-12-25 09:24:01 c597bcc	-
+Group.p_pickFirst	2026-12-25 09:24:01 c597bcc	-
+Group.p_pickNone	2026-12-25 09:24:01 c597bcc	-
+Group.p_pushesAny	-	2026-12-25 09:24:01 c597bcc		expected: nobody has tried; not proved: not attempted yet
+Group.p_pushesCount	2026-12-25 09:24:01 c597bcc	-
+Group.p_unrollFirst	-	2026-12-25 09:24:01 c597bcc		expected: nobody has tried; not proved: not attempted yet
+Group.p_unrollOpens	2026-12-25 09:24:01 c597bcc	-
+Group.p_unrollRuns	2026-12-25 09:24:01 c597bcc	-
+GroupOf.p_afterKeeps	*	-
+GroupOf.p_flattenFirst	-	*		expected: nobody has tried; not proved: not attempted yet
+GroupOf.p_flattenJoins	*	-
+GroupOf.p_flattenKeeps	*	-
+GroupOf.p_flattenOnce	-	*		expected: nobody has tried; not proved: not attempted yet
+GroupOf.p_numbersCount	*	-
+Handed.p_thinnedLeast	-	*		expected: nobody has tried; not proved: not attempted yet
+Handed.p_thinnedOfNext	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
+Handed.p_thinnedOfThird	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
+Handed.p_thinnedTwice	-	*		expected: nobody has tried; not proved: not attempted yet
+Handed.p_timesAdds	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
+Handed.p_timesDown	-	*		expected: nobody has tried; not proved: not attempted yet
+Handed.p_timesNone	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
+Handed.p_timesStops	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
+Keys.p_aboveCount	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_aboveOne	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_aboveParts	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_heldOccurs	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_heldOne	-	*		expected: nobody has tried; not proved: not attempted yet
+Keys.p_priceOfCard	-	*		expected: nobody has tried; not proved: not attempted yet
+Keys.p_prices	-	*		expected: nobody has tried; not proved: not attempted yet
+Keys.p_valueFirst	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_valueNone	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_vowelsNamed	-	*		expected: `p_vowelsOnly` states it for every character; not proved: `p_vowelsOnly` says it of every cha
+Keys.p_vowelsOnly	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_withoutBack	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Keys.p_withoutFront	-	*		expected: the tree of the properties has another name for an instance than the proofs of the program
+Lefts.p_addedUpOfOne	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_addedUpOfParts	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_digitsLooseAsTyped	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_digitsTypedOfLast	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_digitsTypedWithoutFirst	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_multipliedOfOne	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_multipliedOfParts	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lefts.p_startsAtNone	-	*		expected: nobody has tried; not proved: not attempted yet
+Lefts.p_sumAndCountOfNext	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Letters.p_digitsAsciiOnly	-	*		expected: nobody has tried; not proved: not attempted yet
+Letters.p_digitsOnly	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Letters.p_readsBack	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Letters.p_shiftAsciiOnly	-	*		expected: nobody has tried; not proved: not attempted yet
+Letters.p_shiftChanges	-	*		expected: nobody has tried; not proved: not attempted yet
+Letters.p_shiftClean	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Letters.p_shiftKeeps	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Letters.p_shiftSmall	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Lift.p_inShaft	*	-
+Lift.p_lastButton	*	-
+Lift.p_stayNothing	*	-
+Lift.p_toGround	*	-
+Lists.p_addedBack	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Lists.p_addedLess	-	*		expected: nobody has tried; not proved: not attempted yet
+Lists.p_butLastBack	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Lists.p_cutParts	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Lists.p_firstsFront	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Lists.p_initialNamed	-	*		expected: `p_initialStops` states it for every text; not proved: `p_initialStops` states it for every text
+Lists.p_initialStops	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Lists.p_restBack	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Loops.p_above_in_place	-	*		expected: nobody has tried; not proved: not attempted yet
+Loops.p_above_members	-	*		expected: nobody has tried; not proved: not attempted yet
+Loops.p_backwards_append	-	*		expected: nobody has tried; not proved: not attempted yet
+Loops.p_backwards_twice	-	*		expected: nobody has tried; not proved: not attempted yet
+Loops.p_before_parts	-	*		expected: nobody has tried; not proved: not attempted yet
+Loops.p_lateKeeps	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Loops.p_lateStarts	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Loops.p_pairedBack	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Loops.p_pairedOther	-	*		expected: nobody has tried; not proved: not attempted yet
+Loops.p_pairedShorter	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Numbers.p_closedLess	*	-
+Numbers.p_evenSteps	*	-
+Numbers.p_lessIntBack	*	-
+Numbers.p_lessNaturalBack	*	-
+Numbers.p_narrowRest	*	-
+Numbers.p_totalIntParts	*	-
+Numbers.p_totalNaturalParts	*	-
+Numbers.p_wideBack	*	-
+Numbers.p_wideBounds	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_beforeFirst	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_best	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_bestInt	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_bestPair	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_bothFirst	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_cardCompare	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_cardOrder	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_cardSame	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_closedBest	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_dealInOrder	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_dealKeeps	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_insertInOrder	*	-
+Order.p_insertKeeps	*	-
+Order.p_largestAbove	*	-
+Order.p_largestThere	*	-
+Order.p_orderFirst	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_orderTurned	-	*		expected: `Says.hs` cannot print a proposition without a type variable beside those with one, since 
+Order.p_pairOrder	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_wordsInOrder	-	*		expected: nobody has tried; not proved: not attempted yet
+Order.p_wordsKeep	-	*		expected: nobody has tried; not proved: not attempted yet
+Powers.p_power_none	-	*		expected: nobody has tried; not proved: not attempted yet
+Powers.p_power_sum	-	*		expected: nobody has tried; not proved: not attempted yet
+Powers.p_shared_divides_both	-	*		expected: nobody has tried; not proved: not attempted yet
+Powers.p_shared_greatest	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_below_parts	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_columns_first	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_columns_lengths	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_columns_twice	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_distinct_once	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_distinct_same_members	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_joinedBy_step	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_rows_no_ends	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_stepped	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_text_of_rows	-	*		expected: nobody has tried; not proved: not attempted yet
+Rests.p_timesNone	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Rests.p_timesOnce	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Rests.p_timesSum	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Rook.p_goesWhereverItCan	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Rook.p_jumpsOverNobody	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Rook.p_noMoveTwice	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Rook.p_staysOnItsLines	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Rook.p_takesOnlyTheOtherSide	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Shown.p_bool_apart	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_int_no_zero_first	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_int_read_back	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_ints_apart	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_ints_commas	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_mixed_parts	-	*		expected: nobody has tried; not proved: not attempted yet
+Steps.p_allInOrder	-	*		expected: nobody has tried; not proved: not attempted yet
+Steps.p_allOfNoneTakesNothing	-	*		expected: nobody has tried; not proved: not attempted yet
+Steps.p_allSevens	-	*		expected: nobody has tried; not proved: not attempted yet
+Steps.p_everythingTakesAll	-	*		expected: nobody has tried; not proved: not attempted yet
+Steps.p_onlySeven	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Steps.p_sevensStopsAtAnother	-	*		expected: nobody has tried; not proved: not attempted yet
+Steps.p_takesSeven	-	*		expected: a draft that AnTT has not seen; not proved: there is a draft, but AnTT has not checked it
+Strict.p_flattenFirst	-	*		expected: nobody has tried; not proved: not attempted yet
+Strict.p_flattenJoins	*	-
+Strict.p_flattenKeeps	*	-
+Strict.p_flattenOnce	-	*		expected: nobody has tried; not proved: not attempted yet
+Strict.p_letsStay	-	*		expected: nobody has tried; not proved: not attempted yet
+Strict.p_numbersCount	*	-
+Strict.p_onlyFirst	*	-
+Strict.p_shareCounts	*	-
+Strict.p_shareKeeps	*	-
+Strict.p_shareQuotient	*	-
+Sums.p_onlyWritten	*	-
+Sums.p_readsBack	*	-
+Sums.p_refuses	*	-
+Total.p_anyOrder	*	-
+Total.p_noneAbove	*	-
+Total.p_ofJoined	*	-
+Total.p_ofOne	*	-
+Tree.p_hasKeys	*	-
+Tree.p_sizeCounts	*	-
+Tree.p_staysOrdered	*	-
+Trips.p_allQuickest	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Trips.p_onlyMyTrips	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Trips.p_onlyQuickest	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
+Twice.p_aroundTurned	-	*		expected: the proposition that the tool `says` prints for `p_aroundTurned` is not accepted by AnTT, 
+Twice.p_joinedParts	-	*		expected: the proposition that the tool `says` prints for `p_aroundTurned` is not accepted by AnTT, 
+Twice.p_negatedDiffers	-	*		expected: the proposition that the tool `says` prints for `p_aroundTurned` is not accepted by AnTT, 
+Twice.p_raisedBack	-	*		expected: the proposition that the tool `says` prints for `p_aroundTurned` is not accepted by AnTT, 
+Usual.p_countedParts	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Usual.p_isYesOnly	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Usual.p_isYesSpelled	-	*		expected: `p_isYesOnly` states it for every text; not proved: `p_isYesOnly` states it for every text
+Usual.p_summedParts	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Usual.p_uptoHas	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Usual.p_uptoRises	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
+Walk.p_anyRoad	-	*		expected: `walk` has a value in AnTT only where the road ends, and with any function it may go round
+Walk.p_eachNext	*	-
+Walk.p_endsLate	*	-
+Walk.p_goesRound	-	*		expected: `walk` has a value in AnTT only where the road ends; not proved: `walk` has a value in AnT
+Walk.p_onRoad	*	-
+Walk.p_sevens	*	-
+Walked.p_totalOfLeaf	-	*		expected: nobody has begun; not proved: not started yet
+Walked.p_totalOfLeaves	-	*		expected: nobody has tried; not proved: not attempted yet
+Walked.p_totalOfParts	-	*		expected: it is false; not proved: it is false
+Walked.p_totalOfZero	-	*		expected: nobody has begun; not proved: not started yet
+Zlib.p_badBlocks	-	*		expected: for most of `decode` there is no proof that its plain function agrees with its Core; not proved: mos
+Zlib.p_farBack	-	*		expected: nobody has tried; not proved: not attempted yet
+Zlib.p_front	-	*		expected: for most of `decode` there is no proof that its plain function agrees with its Core; not proved: mos
+Zlib.p_prototype	-	*		expected: nobody has tried; not proved: not attempted yet
+Zlib.p_readsBack	-	*		expected: the proof of `symbols` is made of modules of its own, not of hand files, so a tree of prop
+Zlib.p_refuses	-	*		expected: for most of `decode` there is no proof that its plain function agrees with its Core; not proved: mos
+Zlib.p_rightStreams	-	*		expected: for most of `decode` there is no proof that its plain function agrees with its Core; not proved: mos
+Zlib.p_roomLeft	-	*		expected: nobody has tried; not proved: not attempted yet
+Zlib.p_short	-	*		expected: for most of `decode` there is no proof that its plain function agrees with its Core; not proved: mos
+Zlib.p_sixteenBytes	-	*		expected: nobody has tried; not proved: not attempted yet
+Zlib.p_wrongStreams	-	*		expected: for most of `decode` there is no proof that its plain function agrees with its Core; not proved: mos

@@ -1,0 +1,12 @@
+-- by hand: List`span
+
+span p [] = ([], [])
+span p (x ∷ xs) = cond (p x) (x ∷ (span p xs).0, (span p xs).1) ([], x ∷ xs)
+
+span_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+span-solves G (p, ([], _)) calls good = span-is G p []
+span-solves G (p, (x ∷ xs, _)) calls good =
+    let call : G p xs ≡ gives (span p xs) = calls (p, (xs, tt)) omega grind in
+    span-is G p (x ∷ xs) ∙ rw call grind

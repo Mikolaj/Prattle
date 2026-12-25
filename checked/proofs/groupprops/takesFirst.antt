@@ -1,0 +1,30 @@
+-- by hand: takesFirst
+
+takesFirst end = true
+takesFirst (then (push n) b) = takesFirst b
+takesFirst (then (twice a) b) = cond (takesFirst a) (takesFirst b) false
+takesFirst (then (choose n none_) b) = takesFirst b
+takesFirst (then (choose n (arm m a rest)) b) = cond (eqb n m) (cond (takesFirst a) (takesFirst b) false) false
+takesFirst (then skip b) = takesFirst b
+
+takesFirst_size (x1, _) = block_nodes x1
+
+unfolding block_nodes cmd_nodes arms_nodes
+takesFirst-solves G (end, _) calls good = takesFirst-is G end
+takesFirst-solves G (then (push n) b, _) calls good =
+    let after : G b ≡ gives (takesFirst b) = calls (b, tt) omega refl in
+    takesFirst-is G (then (push n) b) ∙ after
+takesFirst-solves G (then (twice a) b, _) calls good =
+    let first : G a ≡ gives (takesFirst a) = calls (a, tt) omega refl in
+    let after : G b ≡ gives (takesFirst b) = calls (b, tt) omega refl in
+    takesFirst-is G (then (twice a) b) ∙ rw (first, after) grind_qf
+takesFirst-solves G (then (choose n none_) b, _) calls good =
+    let after : G b ≡ gives (takesFirst b) = calls (b, tt) omega refl in
+    takesFirst-is G (then (choose n none_) b) ∙ after
+takesFirst-solves G (then (choose n (arm m a rest)) b, _) calls good =
+    let first : G a ≡ gives (takesFirst a) = calls (a, tt) omega refl in
+    let after : G b ≡ gives (takesFirst b) = calls (b, tt) omega refl in
+    takesFirst-is G (then (choose n (arm m a rest)) b) ∙ rw (first, after) grind_qf
+takesFirst-solves G (then skip b, _) calls good =
+    let after : G b ≡ gives (takesFirst b) = calls (b, tt) omega refl in
+    takesFirst-is G (then skip b) ∙ after

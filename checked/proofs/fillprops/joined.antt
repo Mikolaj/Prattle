@@ -1,0 +1,11 @@
+-- by hand: joined
+
+joined [] = []
+joined (l ∷ ls) = l ++ joined ls
+
+joined_size (x1, _) = length x1
+
+joined-solves G ([], _) calls good = joined-is G []
+joined-solves G (l ∷ ls, _) calls good =
+    let call : G ls ≡ gives (joined ls) = calls (ls, tt) omega refl in
+    joined-is G (l ∷ ls) ∙ rw call refl

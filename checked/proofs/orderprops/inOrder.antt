@@ -1,0 +1,11 @@
+-- by hand: inOrder
+
+inOrder d [] = true
+inOrder d (x ∷ xs) = cond (below d x xs) (inOrder d xs) false
+
+inOrder_size (_, (l, _)) = length l
+
+inOrder-solves G (d, ([], _)) calls good = inOrder-is G d []
+inOrder-solves G (d, (x ∷ xs, _)) calls good =
+    let call : G d xs ≡ gives (inOrder d xs) = calls (d, (xs, tt)) omega grind in
+    inOrder-is G d (x ∷ xs) ∙ rw call grind_qf

@@ -1,0 +1,5 @@
+-- by hand: shownInts
+
+shownInts ns = showInt_dict.2 ns []
+
+shownInts-solves G (ns, _) calls good = shownInts-is G ns

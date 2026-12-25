@@ -1,0 +1,27 @@
+-- by hand: shared
+
+from native.Gcd use euclid
+from native.Nat use mod-lt
+
+-- the greatest common divisor of AnTT's library; `native.Gcd` proves that it
+-- divides both numbers and that each common divisor divides it
+shared a b = pos (native.Gcd.gcd (magnitude a) (magnitude b))
+
+by-euclid : (k a b : ℕ) → b ≤ k → gcd_gcd'_upto eqInteger_dict numInteger_dict integralInteger_dict (suc k) (pos a) (pos b) ≡ gives (pos (euclid k a b))
+unfolding gcd_gcd'_upto on
+by-euclid zero a zero less = refl
+by-euclid (suc k) a zero less = refl
+by-euclid zero a (suc b) less = absurd omega
+by-euclid (suc k) a (suc b) less =
+    let some_ : eqb_ℤ (pos (suc b)) (pos 0) ≡ false = grind in
+    let same : pos a %ℤ pos (suc b) ≡ pos (a % suc b) = grind integers in
+    rw (some_, same) (by-euclid k (suc b) (a % suc b) (omega (less, mod-lt a {m = suc b} omega)))
+
+size-of : (x : ℤ) → integralInteger_dict.0.0.4 x ≡ gives (pos (magnitude x))
+unfolding magnitude
+size-of (pos n) = grind
+size-of (negsuc n) = grind
+
+unfolding gcd gcd_gcd' from_size on native.Gcd.gcd
+shared-solves G (a, (b, _)) calls good =
+    shared-is G a b ∙ rw (size-of a, size-of b) (by-euclid (magnitude b) (magnitude a) (magnitude b) omega)

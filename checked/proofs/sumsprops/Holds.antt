@@ -1,0 +1,83 @@
+-- by hand: that the properties of SumsProps hold
+from Deep.Bounded program names As shape Rs laws use fits, fits_with
+from Deep.EqAdded use added
+from Deep.EqDifferences use differences
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqWord8Dict use eqWord8_dict
+from Deep.EqPrototype use prototype
+from Deep.EqSums use sums
+from Deep.EqTotal use total
+from Deep.Int64 use word_of, wrap_int
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Says use p_onlyWritten_says, p_readsBack_says, p_refuses_says
+from Deep.Types use box, byte, list, no_vars, with_var
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌
+from RattleIntegers.Integer use pos
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+same-bytes : (xs : List ℕ) → eqList_eq (with_var ℕ no_vars) (with_rel (rel (box byte)) no_rels) eqWord8_dict xs xs ≡ true
+unfolding eqList_eq
+same-bytes [] = refl
+same-bytes (x ∷ xs) = grind (same-bytes xs)
+
+all-bytes : (x : ℕ) (xs : List ℕ) → fits (list (box byte)) (x ∷ xs) ≡ true → (x < 256) × (fits (list (box byte)) xs ≡ true)
+unfolding fits fits_with
+all-bytes x xs in_ = (grind, grind)
+
+-- the sums of the differences of a list are the list, and the differences of
+-- its sums are the list
+sums-back : (before : ℕ) (xs : List ℕ) → before < 256 → fits (list (box byte)) xs ≡ true → sums before (differences before xs) ≡ xs
+unfolding sums differences
+sums-back before [] low in_ = refl
+sums-back before (x ∷ xs) low in_ =
+    let it = all-bytes x xs in_ in
+    let same : (before + (x + 256 - before) % 256) % 256 ≡ x = grind (it.0) in
+    rw (same, sums-back x xs it.0 it.1) refl
+
+differences-back : (before : ℕ) (ds : List ℕ) → before < 256 → fits (list (box byte)) ds ≡ true → differences before (sums before ds) ≡ ds
+unfolding sums differences
+differences-back before [] low in_ = refl
+differences-back before (d ∷ ds) low in_ =
+    let it = all-bytes d ds in_ in
+    let same : ((before + d) % 256 + 256 - before) % 256 ≡ d = grind (it.0) in
+    rw (same, differences-back ((before + d) % 256) ds omega it.1) refl
+
+total-added : (before : ℕ) (xs : List ℕ) → before < 256 → total before xs ≡ (before + added xs) % 256
+unfolding total added
+total-added before [] low = grind
+total-added before (x ∷ xs) low = total-added ((before + x) % 256) xs omega ∙ grind
+
+added-byte : (xs : List ℕ) → added xs < 256
+unfolding added
+added-byte [] = omega
+added-byte (x ∷ xs) = omega
+
+checks : (xs : List ℕ) → total 0 xs ≡ added xs
+checks xs = total-added 0 xs omega ∙ grind (added-byte xs)
+
+pub p_readsBack-holds : (xs : List ℕ) → fits (list (box byte)) xs ≡ true → p_readsBack_says xs
+unfolding prototype
+p_readsBack-holds xs in_ = rw (sums-back 0 xs omega in_, checks xs) (grind (same-bytes xs))
+
+written-back : (input : List ℕ) → fits (list (box byte)) input ≡ true → eqb (prototype input).1 0 ≡ true → added (prototype input).0 ∷ differences 0 (prototype input).0 ≡ input
+unfolding prototype
+written-back [] in_ good = absurd grind_qf
+written-back (check ∷ ds) in_ good = go (eqb (total 0 (sums 0 ds)) check) refl good
+  where
+    go : (b : Bool) → eqb (total 0 (sums 0 ds)) check ≡ b → (let r = cond {A = List ℕ × ℕ} b (sums 0 ds, 0) ([], 2) in eqb r.1 0 ≡ true → added r.0 ∷ differences 0 r.0 ≡ check ∷ ds)
+    go true e good = rw (differences-back 0 ds omega (all-bytes check ds in_).1) (ap (λ c. c ∷ ds) (grind (checks (sums 0 ds), e)))
+    go false e good = absurd grind_qf
+
+pub p_onlyWritten-holds : (input : List ℕ) → fits (list (box byte)) input ≡ true → p_onlyWritten_says input
+p_onlyWritten-holds input in_ good = rw (written-back input in_ (grind (good))) (same-bytes input)
+
+pub p_refuses-holds : (input : List ℕ) → fits (list (box byte)) input ≡ true → p_refuses_says input
+unfolding prototype eqList_eq
+p_refuses-holds [] in_ bad = refl
+p_refuses-holds (check ∷ ds) in_ bad = grind_qf

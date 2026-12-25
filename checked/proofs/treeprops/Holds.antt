@@ -1,0 +1,89 @@
+-- by hand: that the properties of TreeProps hold
+from Deep.EqCount use count
+from Deep.EqFollows use follows
+from Deep.EqHas use has
+from Deep.EqInsert use insert
+from Deep.EqKeys use keys
+from Deep.EqRising use rising
+from Deep.EqSize use size_
+from Deep.Own use Tree, leaf, node
+from Deep.Says use p_hasKeys_says, p_sizeCounts_says, p_staysOrdered_says
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌
+from native.Bool use eqb, ltb
+from std.Bool use cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+count-append : (xs ys : List ℕ) → count (xs ++ ys) ≡ count xs + count ys
+unfolding count
+count-append [] ys = grind
+count-append (x ∷ xs) ys = grind (count-append xs ys)
+
+size-counts : (t : Tree) → size_ t ≡ count (keys t)
+unfolding size_ keys count
+size-counts leaf = refl
+size-counts (node l x r) = grind (count-append (keys l) (x ∷ keys r), size-counts l, size-counts r)
+
+pub p_sizeCounts-holds : (t : Tree) → p_sizeCounts_says t
+p_sizeCounts-holds t = grind (size-counts t)
+
+has-append : (y : ℕ) (xs ys : List ℕ) → has y (xs ++ ys) ≡ cond (has y xs) true (has y ys)
+unfolding has
+has-append y [] ys = refl
+has-append y (x ∷ xs) ys = rw (has-append y xs ys) grind_qf
+
+has-insert : (y x : ℕ) (t : Tree) → has y (keys (insert x t)) ≡ cond (eqb y x) true (has y (keys t))
+unfolding insert keys has
+has-insert y x leaf = grind_qf
+has-insert y x (node l z r) = grind (has-append y (keys (insert x l)) (z ∷ keys r), has-append y (keys l) (z ∷ keys (insert x r)),
+  has-append y (keys l) (z ∷ keys r), has-insert y x l, has-insert y x r)
+
+pub p_hasKeys-holds : (y x : ℕ) (t : Tree) → p_hasKeys_says y x t
+p_hasKeys-holds y x t = grind (has-insert y x t)
+
+-- a list with x in the middle is rising exactly if its two parts are, the
+-- second with x in front, and everything before x is below it
+apart : (xs : List ℕ) (x : ℕ) (ys : List ℕ) → rising (xs ++ x ∷ ys) ≡ true → (rising xs ≡ true) × (rising (x ∷ ys) ≡ true) × ((z : ℕ) → has z xs ≡ true → z < x)
+unfolding rising follows has
+apart [] x ys is = (refl, is, λ z e. absurd grind_qf)
+apart (w ∷ []) x ys is = (refl, grind_qf, λ z e. grind)
+apart (w ∷ v ∷ xs) x ys is =
+    let it = apart (v ∷ xs) x ys grind_qf in
+    let above_ : v < x = it.2 v grind in
+    (grind (it.0), it.1, λ z e. grind (it.2 z))
+
+together : (xs : List ℕ) (x : ℕ) (ys : List ℕ) → rising xs ≡ true → rising (x ∷ ys) ≡ true → ((z : ℕ) → has z xs ≡ true → z < x) → rising (xs ++ x ∷ ys) ≡ true
+unfolding rising follows has
+together [] x ys a b c = b
+together (w ∷ []) x ys a b c = grind (c w, b)
+together (w ∷ v ∷ xs) x ys a b c = grind (together (v ∷ xs) x ys grind_qf b (λ z e. c z grind_qf))
+
+-- the same for a list with x in front
+front-of : (x : ℕ) (ys : List ℕ) → rising (x ∷ ys) ≡ true → (rising ys ≡ true) × ((z : ℕ) → has z ys ≡ true → x < z)
+unfolding rising follows has
+front-of x [] is = (refl, λ z e. absurd grind_qf)
+front-of x (y ∷ ys) is = let it = front-of y ys grind_qf in (grind_qf, λ z e. grind (it.1 z))
+
+in-front : (x : ℕ) (ys : List ℕ) → rising ys ≡ true → ((z : ℕ) → has z ys ≡ true → x < z) → rising (x ∷ ys) ≡ true
+unfolding rising follows has
+in-front x [] is c = refl
+in-front x (y ∷ ys) is c = grind (c y)
+
+alone : (x : ℕ) → rising [ x ] ≡ true
+unfolding rising follows
+alone x = refl
+
+stays : (x : ℕ) (t : Tree) → rising (keys t) ≡ true → rising (keys (insert x t)) ≡ true
+unfolding insert keys
+stays x leaf is = alone x
+stays x (node l y r) is =
+    let it = apart (keys l) y (keys r) is in
+    let after = front-of y (keys r) it.1 in
+    let left_ : x < y → rising (keys (insert x l) ++ y ∷ keys r) ≡ true =
+      λ low. together (keys (insert x l)) y (keys r) (stays x l it.0) it.1 (λ z e. grind (has-insert z x l, it.2 z)) in
+    let right_ : y < x → rising (keys l ++ y ∷ keys (insert x r)) ≡ true =
+      λ low. together (keys l) y (keys (insert x r)) it.0 (in-front y (keys (insert x r)) (stays x r after.0) (λ z e. grind (has-insert z x r, after.1 z))) it.2 in
+    grind (left_, right_)
+
+pub p_staysOrdered-holds : (x : ℕ) (t : Tree) → p_staysOrdered_says x t
+p_staysOrdered-holds x t is = stays x t is

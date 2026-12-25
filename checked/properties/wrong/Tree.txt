@@ -1,0 +1,7 @@
+twice	  | y < x = Node	  | y <= x = Node
+losesLeft	Node l y (insert x r)	Node Leaf y (insert x r)
+otherWay	x < y = Node	y < x && x < 9 = Node
+losesRight	  | otherwise = t	  | otherwise = Node l y Leaf
+replaces	  | otherwise = t	  | otherwise = Leaf
+nothing	insert x Leaf = Node Leaf x Leaf	insert x Leaf = Leaf
+halfSize	size l + 1 + size r	size l + 1

@@ -1,0 +1,19 @@
+-- by hand: p_refuses
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqWord8Dict use eqWord8_dict
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+
+p_refuses x1 x2 =
+    eq_eq_gt (is_ (cond (eqb (prototype x1).1 0) false true))
+      (is_ (cond (eqList_eq (with_var ℕ no_vars) (with_rel (rel (box byte)) no_rels) eqWord8_dict (prototype x1).0 []) (cond (eqb (prototype x1).1 2) true false) false)) x2
+
+p_refuses-is : (G : Fn As p_refuses_type) (x1 : List ℕ) (x2 : ℕ) → p_refuses_body G x1 x2 ≡ gives (p_refuses x1 x2)
+unfolding p_refuses word_of wrap_int
+p_refuses-is G x1 x2 = at (eqb (prototype x1).1 0) refl
+  where
+    at : (b : Bool) → eqb (prototype x1).1 0 ≡ b → p_refuses_body G x1 x2 ≡ gives (p_refuses x1 x2)
+    at true e = rw e refl
+    at false e = rw e refl
+
+p_refuses-solves G (x1, (x2, _)) calls good = p_refuses-is G x1 x2

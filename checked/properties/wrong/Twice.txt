@@ -1,0 +1,11 @@
+textsTurned	s ++ t	t ++ s
+noStart	(s ++ t, start ns)	(s ++ t, ns)
+zeroFirst	ns ++ [0]	0 : ns
+one	ns ++ [0]	ns ++ [1]
+onlyFront	[x] ++ xs ++ [x]	[x] ++ xs
+onceIfEmpty	[x] ++ xs ++ [x]	if null xs then [x] else [x] ++ xs ++ [x]
+raisedZero	map (+ 1)	map (max 1)
+raisedTwo	map (+ 1)	map (+ 2)
+allTrue	map not	map (const True)
+negatedBack	map not	foldl (\bs b -> not b : bs) []
+negatedKeeps	map not	filter not

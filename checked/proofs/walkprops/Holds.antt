@@ -1,0 +1,84 @@
+-- by hand: that the properties of WalkProps hold
+from Deep.EqAllOn use allOn
+from Deep.EqEnd use end
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqLinked use linked
+from Deep.EqOnRoad use onRoad
+from Deep.EqSevens use sevens, sevens_next
+from Deep.EqStride use stride
+from Deep.EqStrides use strides, strides-ends, strides_next
+from Deep.EqWalk use ahead, walk, walk_go, walk_go_stop, walk_go_turn
+from Deep.Int64 use fits_int, wrap_int
+from Deep.Says use p_eachNext_says, p_endsLate_says, p_onRoad_says, p_sevens_says
+from Deep.Turns use done, ends, loop, short, then_, to_next
+from Deep.EqEqIntDict use eqInt_dict
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program
+from Deep.Bounded program names As shape Rs laws use fits, fits_with
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use box, byte, int, no_vars, with_var
+from Prim.Native.Nat use suc, zero, ℕ
+from RattleIntegers.Integer use eqb_ℤ, leb_ℤ, ltb_ℤ, pos, ℤ, ◌+ℤ◌
+from std.Bool use cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- a property that holds at a last place, and passes from each place to the one
+-- before it, holds of every walk that ends
+mod _ (next : ℤ → ℤ) (Q : ℤ → List ℤ → Type 0) (last : (x : ℤ) → ahead next x ≡ none → Q x []) (more : (x y : ℤ) (r : List ℤ) → ahead next x ≡ some y → Q y r → Q x (y ∷ r)) where
+  -- from the next place on, one turn less is enough
+  one-less : (n : ℕ) (x : ℤ) (o : Option ℤ) → ahead next x ≡ o → short (ahead next) (suc n) x ≡ true → elim o [ none ↦ true | some y ↦ short (ahead next) n y ] ≡ true
+  unfolding ends to_next
+  one-less n x none is e = refl
+  one-less n x (some y) is e = rw is at e
+
+  one-turn : (n : ℕ) (x : ℤ) (o : Option ℤ) → ahead next x ≡ o
+      → loop (walk_go_turn next) (walk_go_stop next) (suc n) (x, tt) ≡ elim o [ none ↦ [] | some y ↦ y ∷ loop (walk_go_turn next) (walk_go_stop next) n (y, tt) ]
+  unfolding loop walk_go_turn
+  one-turn n x none is = rw is refl
+  one-turn n x (some y) is = rw is refl
+
+  by-turns : (n : ℕ) (x : ℤ) → short (ahead next) n x ≡ true → Q x (loop (walk_go_turn next) (walk_go_stop next) n (x, tt))
+  unfolding loop ends walk_go_turn to_next
+  by-turns zero x e = absurd cc
+  by-turns (suc n) x e = subst (λ r. Q x r) (sym (one-turn n x (ahead next x) refl)) (by (by-turns n) (ahead next x) refl (one-less n x (ahead next x) refl e))
+    where
+      by : ((y : ℤ) → short (ahead next) n y ≡ true → Q y (loop (walk_go_turn next) (walk_go_stop next) n (y, tt)))
+          → (o : Option ℤ) → ahead next x ≡ o → elim o [ none ↦ true | some y ↦ short (ahead next) n y ] ≡ true
+          → Q x (elim o [ none ↦ [] | some y ↦ y ∷ loop (walk_go_turn next) (walk_go_stop next) n (y, tt) ])
+      by ih none is e = last x is
+      by ih (some y) is e = more x y _ is (ih y e)
+
+  on-walk : (x : ℤ) → short (ahead next) 101 x ≡ true → Q x (walk next x)
+  unfolding walk walk_go
+  on-walk x e = by-turns 101 x e
+
+pub p_onRoad-holds : (step : ℕ) → fits (box byte) step ≡ true → (from_ : ℤ) → fits (box int) from_ ≡ true → p_onRoad_says step from_
+unfolding strides allOn onRoad ahead
+p_onRoad-holds step small from_ _ = on-walk (strides_next step) (λ _ r. allOn r ≡ true) (λ x is. refl) (λ x y r is rest. grind) from_ (strides-ends step small from_)
+
+pub p_eachNext-holds : (step : ℕ) → fits (box byte) step ≡ true → (from_ : ℤ) → fits (box int) from_ ≡ true → p_eachNext_says step from_
+unfolding strides linked ahead strides_next
+p_eachNext-holds step small from_ _ = on-walk (strides_next step) (λ x r. linked step x r ≡ true) (λ x is. refl) (λ x y r is rest. grind) from_ (strides-ends step small from_)
+
+ends-late : (step : ℕ) → fits (box byte) step ≡ true → (from_ : ℤ) → onRoad (wrap_int (end from_ (strides step from_) +ℤ stride step)) ≡ false
+unfolding strides end onRoad ahead strides_next
+ends-late step small from_ = on-walk (strides_next step) (λ x r. onRoad (wrap_int (end x r +ℤ stride step)) ≡ false) (λ x is. grind) (λ x y r is rest. rest) from_ (strides-ends step small from_)
+
+pub p_endsLate-holds : (step : ℕ) → fits (box byte) step ≡ true → (from_ : ℤ) → fits (box int) from_ ≡ true → p_endsLate_says step from_
+p_endsLate-holds step small from_ _ = rw (ends-late step small from_) refl
+
+same-list : (xs : List ℤ) → eqList_eq (with_var ℤ no_vars) (with_rel (rel (box int)) no_rels) eqInt_dict xs xs ≡ true
+unfolding eqList_eq
+same-list [] = refl
+same-list (x ∷ xs) = grind (same-list xs)
+
+same-step : (x : ℤ) → sevens_next x ≡ strides_next 6 x
+unfolding sevens_next strides_next stride wrap_int
+same-step x = grind
+
+pub p_sevens-holds : (from_ : ℤ) → fits (box int) from_ ≡ true → p_sevens_says from_
+unfolding sevens strides strides_next Deep.Int64.word_of wrap_int
+p_sevens-holds from_ _ = rw (ap (λ f. walk f from_) (fun_ext same-step)) (same-list (walk (strides_next 6) from_))

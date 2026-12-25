@@ -1,0 +1,43 @@
+-- by hand: opened
+
+unfoldable mutual
+  pub opened_block : Block → ℕ
+  opened_block end = 0
+  opened_block (then (push n) b) = opened_block b
+  opened_block (then (twice a) b) = 1 + (opened_block a + (opened_block a + opened_block b))
+  opened_block (then (choose n arms) b) = 1 + (opened_arms n arms + opened_block b)
+  opened_block (then skip b) = opened_block b
+  pub opened_arms : ℕ → Arms → ℕ
+  opened_arms n none_ = 0
+  opened_arms n (arm m b rest) = cond (eqb n m) (opened_block b) (opened_arms n rest)
+
+opened_ b = opened_block b
+
+opened__size (x1, _) = block_nodes x1
+
+pub opened-pick : (n : ℕ) (arms : Arms) → opened_block (pick n arms) ≡ opened_arms n arms
+unfolding opened_block opened_arms pick
+opened-pick n none_ = refl
+opened-pick n (arm m b rest) = grind (opened-pick n rest)
+
+smaller-pick : (n : ℕ) (arms : Arms) → block_nodes (pick n arms) ≤ arms_nodes arms
+unfolding pick block_nodes arms_nodes
+smaller-pick n none_ = omega
+smaller-pick n (arm m b rest) = grind (smaller-pick n rest)
+
+unfolding block_nodes cmd_nodes opened_block opened_arms
+opened_-solves G (end, _) calls good = opened_-is G end
+opened_-solves G (then (push n) b, _) calls good =
+    let after : G b ≡ gives (opened_ b) = calls (b, tt) omega refl in
+    opened_-is G (then (push n) b) ∙ after
+opened_-solves G (then (twice a) b, _) calls good =
+    let first : G a ≡ gives (opened_ a) = calls (a, tt) omega refl in
+    let after : G b ≡ gives (opened_ b) = calls (b, tt) omega refl in
+    opened_-is G (then (twice a) b) ∙ rw (first, after) refl
+opened_-solves G (then (choose n arms) b, _) calls good =
+    let first : G (pick n arms) ≡ gives (opened_ (pick n arms)) = calls (pick n arms, tt) (omega (smaller-pick n arms)) refl in
+    let after : G b ≡ gives (opened_ b) = calls (b, tt) omega refl in
+    opened_-is G (then (choose n arms) b) ∙ rw (first, after, opened-pick n arms) refl
+opened_-solves G (then skip b, _) calls good =
+    let after : G b ≡ gives (opened_ b) = calls (b, tt) omega refl in
+    opened_-is G (then skip b) ∙ after

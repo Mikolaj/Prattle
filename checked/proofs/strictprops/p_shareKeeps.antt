@@ -1,0 +1,8 @@
+-- by hand: p_shareKeeps
+from Deep.EqEqNaturalDict use eqNatural_dict
+from Deep.EqEqListEq use eqList_eq
+
+p_shareKeeps f m n t e =
+    is_ (eqList_eq (with_var ℕ no_vars) (with_rel (rel nat) no_rels) eqNatural_dict (beside f (share m (n + 1) t)) (content f (ofTerm t))) e
+
+p_shareKeeps-solves G (f, (m, (n, (t, (e, _))))) calls good = p_shareKeeps-is G f m n t e ∙ (let some_ : eqb (n + 1) 0 ≡ false = grind in rw some_ refl)

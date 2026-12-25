@@ -1,0 +1,218 @@
+-- by hand: that the properties of FillProps hold
+from Deep.EqAllFit use allFit
+from Deep.EqColumns use columns
+from Deep.EqCount use count
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqNaturalDict use eqNatural_dict
+from Deep.EqFill use fill, lines
+from Deep.EqFits use fits_
+from Deep.EqFull use full
+from Deep.EqJoined use joined
+from Deep.EqNone use none_
+from Deep.EqPlusPlus use plus_plus
+from Deep.EqStuck use stuck
+from Deep.EqTakeLine use takeLine
+from Deep.EqTaken use taken
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use nat, no_vars, with_var
+from Deep.Says use p_fewestLines_says, p_keepsWords_says, p_linesFit_says, p_linesFull_says, p_takesAll_says, p_takesFront_says
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌≤◌
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+same-list : (xs : List ℕ) → eqList_eq (with_var ℕ no_vars) (with_rel (rel nat) no_rels) eqNatural_dict xs xs ≡ true
+unfolding eqList_eq
+same-list [] = refl
+same-list (x ∷ xs) = grind (same-list xs)
+
+takes : (width used : ℕ) (ws : List ℕ) → (takeLine width used ws).0 ++ (takeLine width used ws).1 ≡ ws
+unfolding takeLine
+takes width used [] = refl
+takes width used (w ∷ ws) = on (leb (used + 1 + w) width) (takes width (used + 1 + w) ws)
+  where
+    on : (b : Bool) → (takeLine width (used + 1 + w) ws).0 ++ (takeLine width (used + 1 + w) ws).1 ≡ ws → (let r = cond {A = List ℕ × List ℕ} b (let next = takeLine width (used + 1 + w) ws in (w ∷ next.0, next.1)) ([], w ∷ ws) in r.0 ++ r.1) ≡ w ∷ ws
+    on true a = ap (λ l. w ∷ l) a
+    on false a = refl
+
+pub p_takesFront-holds : (width used : ℕ) (ws : List ℕ) → p_takesFront_says width used ws
+p_takesFront-holds width used ws = rw (takes width used ws) (same-list ws)
+
+in-lines : (width used : ℕ) (ws : List ℕ) → (lines width used ws).0 ++ joined (lines width used ws).1 ≡ ws
+unfolding lines joined
+in-lines width used [] = refl
+in-lines width used (w ∷ ws) = on (leb (used + 1 + w) width) (in-lines width (used + 1 + w) ws) (in-lines width w ws)
+  where
+    on : (b : Bool) → (lines width (used + 1 + w) ws).0 ++ joined (lines width (used + 1 + w) ws).1 ≡ ws → (lines width w ws).0 ++ joined (lines width w ws).1 ≡ ws
+        → (let r = cond {A = List ℕ × List (List ℕ)} b (let next = lines width (used + 1 + w) ws in (w ∷ next.0, next.1)) (let next = lines width w ws in ([], (w ∷ next.0) ∷ next.1)) in r.0 ++ joined r.1) ≡ w ∷ ws
+    on true a b = ap (λ l. w ∷ l) a
+    on false a b = ap (λ l. w ∷ l) b
+
+keeps : (width : ℕ) (ws : List ℕ) → joined (fill width ws) ≡ ws
+unfolding fill joined
+keeps width [] = refl
+keeps width (w ∷ ws) = ap (λ l. w ∷ l) (in-lines width w ws)
+
+pub p_keepsWords-holds : (width : ℕ) (ws : List ℕ) → p_keepsWords_says width ws
+p_keepsWords-holds width ws = rw (keeps width ws) (same-list ws)
+
+-- a line, or the rest of one after the columns `used`, has no word or ends
+-- within the width
+unfoldable short : (width used : ℕ) → List ℕ → Bool
+short width used l = cond (none_ l) true (leb (taken used l) width)
+
+short-word : (width used w : ℕ) (l : List ℕ) → leb (used + 1 + w) width ≡ true → short width (used + 1 + w) l ≡ true → short width used (w ∷ l) ≡ true
+unfolding short taken none_
+short-word width used w [] low is = low
+short-word width used w (v ∷ vs) low is = is
+
+taken-add : (a u : ℕ) (l : List ℕ) → taken (a + u) l ≡ a + taken u l
+unfolding taken
+taken-add a u [] = refl
+taken-add a u (w ∷ l) = ap (λ n. taken n l) omega ∙ taken-add a (u + 1 + w) l
+
+columns-taken : (w : ℕ) (l : List ℕ) → columns (w ∷ l) ≡ taken w l
+unfolding columns taken
+columns-taken w [] = refl
+columns-taken w (v ∷ vs) = ap (λ n. w + 1 + n) (columns-taken v vs) ∙ sym (taken-add (w + 1) v vs)
+
+fits-short : (width w : ℕ) (l : List ℕ) → fits_ width (w ∷ l) ≡ short width w l
+unfolding fits_ short none_
+fits-short width w [] = refl
+fits-short width w (v ∷ vs) = ap (λ n. leb n width) (columns-taken w (v ∷ vs))
+
+-- a property of `lines`, proved for the case where the next word fits and for
+-- the one where it does not
+by-word : (P : List ℕ × List (List ℕ) → Type 0) (width used w : ℕ) (ws : List ℕ)
+    → (leb (used + 1 + w) width ≡ true → P (w ∷ (lines width (used + 1 + w) ws).0, (lines width (used + 1 + w) ws).1))
+    → (leb (used + 1 + w) width ≡ false → P ([], (w ∷ (lines width w ws).0) ∷ (lines width w ws).1))
+    → P (lines width used (w ∷ ws))
+unfolding lines
+by-word P width used w ws here next_ = go (leb (used + 1 + w) width) refl
+  where
+    go : (b : Bool) → leb (used + 1 + w) width ≡ b
+        → P (cond b (w ∷ (lines width (used + 1 + w) ws).0, (lines width (used + 1 + w) ws).1) ([], (w ∷ (lines width w ws).0) ∷ (lines width w ws).1))
+    go true e = here e
+    go false e = next_ e
+
+all-short : (width used : ℕ) (ws : List ℕ) → (short width used (lines width used ws).0 ≡ true) × (allFit width (lines width used ws).1 ≡ true)
+unfolding lines allFit short none_
+all-short width used [] = (refl, refl)
+all-short width used (w ∷ ws) = by-word (λ r. (short width used r.0 ≡ true) × (allFit width r.1 ≡ true)) width used w ws
+    (λ e. let it = all-short width (used + 1 + w) ws in (short-word width used w _ e it.0, it.1))
+    (λ e. let it = all-short width w ws in (refl, rw (fits-short width w (lines width w ws).0, it.0) it.1))
+
+pub p_linesFit-holds : (width : ℕ) (ws : List ℕ) → p_linesFit_says width ws
+unfolding fill allFit
+p_linesFit-holds width [] = refl
+p_linesFit-holds width (w ∷ ws) = let it = all-short width w ws in rw (fits-short width w (lines width w ws).0, it.0) it.1
+
+-- the first word of the next line does not fit after the columns `used`
+unfoldable blocked : (width used : ℕ) → List (List ℕ) → Bool
+blocked width used [] = true
+blocked width used ([] ∷ ls) = true
+blocked width used ((w ∷ ws) ∷ ls) = ltb width (used + 1 + w)
+
+full-line : (width w : ℕ) (l : List ℕ) (ls : List (List ℕ)) → blocked width (taken w l) ls ≡ true → full width ls ≡ true → full width ((w ∷ l) ∷ ls) ≡ true
+unfolding full blocked
+full-line width w l [] a b = refl
+full-line width w l ([] ∷ ls) a b = refl
+full-line width w l ((v ∷ vs) ∷ ls) a b = rw (columns-taken w l, a) b
+
+all-full : (width used : ℕ) (ws : List ℕ) → (blocked width (taken used (lines width used ws).0) (lines width used ws).1 ≡ true) × (full width (lines width used ws).1 ≡ true)
+unfolding lines full blocked taken
+all-full width used [] = (refl, refl)
+all-full width used (w ∷ ws) = by-word (λ r. (blocked width (taken used r.0) r.1 ≡ true) × (full width r.1 ≡ true)) width used w ws
+    (λ e. all-full width (used + 1 + w) ws)
+    (λ e. let it = all-full width w ws in (grind, full-line width w _ _ it.0 it.1))
+
+pub p_linesFull-holds : (width : ℕ) (ws : List ℕ) → p_linesFull_says width ws
+unfolding fill full
+p_linesFull-holds width [] = refl
+p_linesFull-holds width (w ∷ ws) = let it = all-full width w ws in full-line width w _ _ it.0 it.1
+
+takes-all : (width used : ℕ) (ws : List ℕ) → (short width used (takeLine width used ws).0 ≡ true) × (stuck width (taken used (takeLine width used ws).0) (takeLine width used ws).1 ≡ true)
+unfolding takeLine short none_ stuck taken
+takes-all width used [] = (refl, refl)
+takes-all width used (w ∷ ws) = go (leb (used + 1 + w) width) refl (takes-all width (used + 1 + w) ws)
+  where
+    go : (b : Bool) → leb (used + 1 + w) width ≡ b
+        → (short width (used + 1 + w) (takeLine width (used + 1 + w) ws).0 ≡ true) × (stuck width (taken (used + 1 + w) (takeLine width (used + 1 + w) ws).0) (takeLine width (used + 1 + w) ws).1 ≡ true)
+        → (let r = cond {A = List ℕ × List ℕ} b (let next = takeLine width (used + 1 + w) ws in (w ∷ next.0, next.1)) ([], w ∷ ws) in (short width used r.0 ≡ true) × (stuck width (taken used r.0) r.1 ≡ true))
+    go true e it = (short-word width used w _ e it.0, it.1)
+    go false e it = (refl, grind)
+
+pub p_takesAll-holds : (width used : ℕ) (ws : List ℕ) → p_takesAll_says width used ws
+unfolding short
+p_takesAll-holds width used ws = let it = takes-all width used ws in (grind (it.0), it.1)
+
+-- how many lines are still to come when the columns `used` are taken
+unfoldable more : (width used : ℕ) → List ℕ → ℕ
+more width used ws = count (lines width used ws).1
+
+more-word : (width used w : ℕ) (ws : List ℕ) → more width used (w ∷ ws) ≡ cond (leb (used + 1 + w) width) (more width (used + 1 + w) ws) (suc (more width w ws))
+unfolding more count
+more-word width used w ws = by-word (λ r. count r.1 ≡ cond (leb (used + 1 + w) width) (more width (used + 1 + w) ws) (suc (more width w ws))) width used w ws
+    (λ e. rw e refl) (λ e. rw e omega)
+
+-- with fewer columns taken there are never more lines to come, and with any
+-- other number at most one more
+no-more : (width : ℕ) (ws : List ℕ) → ((u v : ℕ) → u ≤ v → more width u ws ≤ more width v ws) × ((u v : ℕ) → more width u ws ≤ suc (more width v ws))
+unfolding more lines count
+no-more width [] = (λ u v low. omega, λ u v. omega)
+no-more width (w ∷ ws) = let it = no-more width ws in
+    (λ u v low. grind (more-word width u w ws, more-word width v w ws, it.0 (u + 1 + w) (v + 1 + w) omega, it.1 (u + 1 + w) w),
+     λ u v. grind (more-word width u w ws, more-word width v w ws, it.0 w (v + 1 + w) omega, it.1 (u + 1 + w) (v + 1 + w), it.1 (u + 1 + w) w))
+
+grows : (used : ℕ) (l : List ℕ) → used ≤ taken used l
+unfolding taken
+grows used [] = omega
+grows used (w ∷ l) = omega (grows (used + 1 + w) l)
+
+both-true : (a b : Bool) → cond a b false ≡ true → (a ≡ true) × (b ≡ true)
+both-true a b is = grind_qf
+
+no-empty : (width : ℕ) {b : Bool} → cond (fits_ width []) b false ≡ true → ⊥
+unfolding fits_
+no-empty width is = grind_qf
+
+first-fits : (width used w : ℕ) (l : List ℕ) → short width used (w ∷ l) ≡ true → leb (used + 1 + w) width ≡ true
+unfolding short none_ taken
+first-fits width used w l is = grind (grows (used + 1 + w) l)
+
+rest-short : (width used w : ℕ) (l : List ℕ) → short width used (w ∷ l) ≡ true → short width (used + 1 + w) l ≡ true
+unfolding short none_ taken
+rest-short width used w [] is = refl
+rest-short width used w (v ∷ l) is = is
+
+-- a line that fits is consumed without starting a new one
+passed_ : (width used : ℕ) (l ws : List ℕ) → short width used l ≡ true → more width used (l ++ ws) ≡ more width (taken used l) ws
+unfolding short none_ taken
+passed_ width used [] ws is = refl
+passed_ width used (w ∷ l) ws is = more-word width used w (l ++ ws)
+    ∙ rw (first-fits width used w l is) (passed_ width (used + 1 + w) l ws (rest-short width used w l is))
+
+at-most-all : (width used : ℕ) (ws : List ℕ) → more width used ws ≤ count (fill width ws)
+unfolding more lines fill count
+at-most-all width used [] = omega
+at-most-all width used (w ∷ ws) = grind (more-word width used w ws, (no-more width ws).1 (used + 1 + w) w)
+
+fill-count : (width w : ℕ) (ws : List ℕ) → count (fill width (w ∷ ws)) ≡ suc (more width w ws)
+unfolding fill count more
+fill-count width w ws = omega
+
+fewest : (width : ℕ) (other : List (List ℕ)) → allFit width other ≡ true → count (fill width (joined other)) ≤ count other
+unfolding allFit joined count fill
+fewest width [] is = omega
+fewest width ([] ∷ ls) is = absurd (no-empty width is)
+fewest width ((w ∷ l) ∷ ls) is =
+    let fits_in = both-true (fits_ width (w ∷ l)) (allFit width ls) is in
+    let rest = passed_ width w l (joined ls) (sym (fits-short width w l) ∙ fits_in.0) in
+    rw (fill-count width w (l ++ joined ls), rest) (omega (at-most-all width (taken w l) (joined ls), fewest width ls fits_in.1))
+
+pub p_fewestLines-holds : (width : ℕ) (other : List (List ℕ)) → p_fewestLines_says width other
+p_fewestLines-holds width other is = grind (fewest width other is)

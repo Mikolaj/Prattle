@@ -1,0 +1,95 @@
+-- by hand: that the properties of BitsProps hold
+from Deep.Bits use word_of-same, word_of-twice
+from Deep.Bounded program names As shape Rs laws use fits, fits_with
+from Deep.EqBytes use bytes
+from Deep.EqFlipped use flipped
+from Deep.EqGap use gap
+from Deep.EqGlued use glued
+from Deep.EqHigh use high
+from Deep.EqLow use low
+from Deep.EqMixed use mixed
+from Deep.EqPart use part
+from Deep.EqSplit use split
+from Deep.EqWidened use widened
+from Deep.Int64 use word_of, wrap_int
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program
+from Deep.Says use p_bytesBack_says, p_flippedBack_says, p_gapBack_says, p_halves_says, p_mixedBack_says, p_partNext_says, p_splitBack_says, p_widened_says
+from Deep.Types use box, byte, word64
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, zero, ℕ, ◌%◌, ◌^◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from RattleIntegers.Integer use pos
+from native.Bits use bit_and-two-pow-sub-one, bit_xor-add-bit_and, bit_xor-mod-two-pow, bit_xor-zero, bit_xor_cancel_right, bit_xor_self, mul-two-pow-bit_or
+from native.Bool use eqb, leb, ltb
+from native.Nat use div-div-eq-div-mul, mod-mod, pow-add
+from std.Bool use cond, false, true
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+is-byte : (x : ℕ) → fits (box byte) x ≡ true → x < 256
+unfolding fits fits_with
+is-byte x in_ = grind
+
+is-word : (x : ℕ) → fits (box word64) x ≡ true → x < 18446744073709551616
+unfolding fits fits_with
+is-word x in_ = grind
+
+pub p_halves-holds : (x : ℕ) → fits (box byte) x ≡ true → p_halves_says x
+unfolding low high glued word_of wrap_int
+p_halves-holds x in_ =
+    let small : x < 256 = is-byte x in_ in
+    let sum : bit_or (x / 16 % 16 * 16) (x % 16) ≡ x / 16 % 16 * 16 + x % 16 = mul-two-pow-bit_or 4 (x / 16 % 16) (x % 16) omega in
+    (grind, (grind, grind (sum)))
+
+pub p_splitBack-holds : (x : ℕ) → fits (box word64) x ≡ true → p_splitBack_says x
+unfolding split
+p_splitBack-holds x in_ =
+    let small : x < 18446744073709551616 = is-word x in_ in
+    let high_ : x / 32 * 32 % 18446744073709551616 ≡ x / 32 * 32 = grind in
+    (grind, (grind, rw high_ grind))
+
+pub p_bytesBack-holds : (a : ℕ) → fits (box byte) a ≡ true → (b : ℕ) → fits (box byte) b ≡ true → (c : ℕ) → fits (box byte) c ≡ true → p_bytesBack_says a b c
+unfolding bytes part mixed word_of wrap_int
+p_bytesBack-holds a in_a b in_b c in_c =
+    let small_a : a < 256 = is-byte a in_a in
+    let small_b : b < 256 = is-byte b in_b in
+    let small_c : c < 256 = is-byte c in_c in
+    let high_ : ((a * 256 + b) * 256 + c) / 65536 ≡ a = omega in
+    let middle : bit_xor (((a * 256 + b) * 256 + c) / 256) 0 % 256 ≡ b = rw (bit_xor-zero (((a * 256 + b) * 256 + c) / 256)) omega in
+    let last : bit_xor ((a * 256 + b) * 256 + c) 0 % 256 ≡ c = rw (bit_xor-zero ((a * 256 + b) * 256 + c)) omega in
+    (rw (high_, word_of-twice a omega) grind, (rw (middle, word_of-twice b omega) grind, rw (last, word_of-twice c omega) grind))
+
+pub p_flippedBack-holds : (x : ℕ) → fits (box word64) x ≡ true → p_flippedBack_says x
+unfolding flipped word_of wrap_int
+p_flippedBack-holds x in_ =
+    let small : x < 18446744073709551616 = is-word x in_ in
+    let common : bit_and x 18446744073709551615 ≡ x % 18446744073709551616 = bit_and-two-pow-sub-one 64 x in
+    let both_ : bit_xor x 18446744073709551615 + 2 * bit_and x 18446744073709551615 ≡ x + 18446744073709551615 = bit_xor-add-bit_and x 18446744073709551615 in
+    (rw (bit_xor_cancel_right x 18446744073709551615) grind, grind (common, both_))
+
+pub p_mixedBack-holds : (x : ℕ) → fits (box word64) x ≡ true → (y : ℕ) → fits (box word64) y ≡ true → p_mixedBack_says x y
+unfolding mixed
+p_mixedBack-holds x in_x y in_y =
+    let first : bit_xor (bit_xor x y % 256) y % 256 ≡ x % 256 =
+      bit_xor-mod-two-pow 8 (bit_xor x y % 256) y ∙ ap (λ w. bit_xor w (y % 256)) (mod-mod (bit_xor x y) 256)
+        ∙ sym (bit_xor-mod-two-pow 8 (bit_xor x y) y) ∙ ap (λ w. w % 256) (bit_xor_cancel_right x y) in
+    (rw (first, bit_xor-zero x) grind, rw (bit_xor_self x) grind)
+
+pub p_gapBack-holds : (x : ℕ) → fits (box word64) x ≡ true → (y : ℕ) → fits (box word64) y ≡ true → p_gapBack_says x y
+unfolding gap
+p_gapBack-holds x in_x y in_y =
+    let small : y < 18446744073709551616 = is-word y in_y in
+    (grind, λ low_. (grind, grind))
+
+pub p_widened-holds : (x : ℕ) → fits (box byte) x ≡ true → p_widened_says x
+unfolding widened part mixed word_of wrap_int
+p_widened-holds x in_ =
+    let small : x < 256 = is-byte x in_ in
+    let back_ : 256 * x / 256 ≡ x = omega in
+    let last : bit_xor (256 * x) 0 % 256 ≡ 0 = rw (bit_xor-zero (256 * x)) omega in
+    (rw (back_, word_of-twice x omega) grind, rw last refl)
+
+next-part : (x k : ℕ) → x / 2 ^ (8 * suc k) ≡ x / 2 ^ (8 * k) / 256
+next-part x k = ap (λ n. x / 2 ^ n) omega ∙ ap (λ n. x / n) (pow-add 2 (8 * k) 8) ∙ sym (div-div-eq-div-mul x (2 ^ (8 * k)) 256)
+
+pub p_partNext-holds : (x : ℕ) → fits (box word64) x ≡ true → (k : ℕ) → fits (box byte) k ≡ true → p_partNext_says x k
+unfolding part
+p_partNext-holds x in_x k in_k = (grind, λ low_. grind (next-part x k, low_))

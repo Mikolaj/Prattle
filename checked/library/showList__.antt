@@ -1,0 +1,13 @@
+-- by hand: Show`showList__
+
+mod showList_showl (f_ : _) (s_ : _) where
+  showList_showl [] = 93 ∷ s_
+  showList_showl (y ∷ ys) = 44 ∷ f_ y (showList_showl ys)
+
+  showList_showl_size (ys, _) = length ys
+
+  unfolding fine fits fits_with
+  showList_showl-solves G ([], _) calls good = showList_showl-is G []
+  showList_showl-solves G (y ∷ ys, _) calls good =
+      let call : G ys ≡ gives (showList_showl ys) = calls (ys, tt) omega grind in
+      showList_showl-is G (y ∷ ys) ∙ rw call refl

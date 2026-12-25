@@ -1,0 +1,7 @@
+-- by hand: shownBool
+
+shownBool true = [ 84, 114, 117, 101 ]
+shownBool false = [ 70, 97, 108, 115, 101 ]
+
+shownBool-solves G (true, _) calls good = shownBool-is G true
+shownBool-solves G (false, _) calls good = shownBool-is G false

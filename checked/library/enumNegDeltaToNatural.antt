@@ -1,0 +1,37 @@
+-- by hand: Enum`enumNegDeltaToNatural turns
+
+mod enumNegDeltaToNatural_go (d_ : ℕ) (l_ : ℕ) where
+  enumNegDeltaToNatural_go_turn (x, _) = cond (ltb x l_) (done []) (cond (leb d_ x) (then_ (x - d_, tt) λ r. x ∷ r) (done [ x ]))
+
+  enumNegDeltaToNatural_go_stop _ = []
+
+  enumNegDeltaToNatural_go_limit (x, _) = suc x
+
+  enumNegDeltaToNatural_go_ok (x, _) = ltb x l_ || ltb 0 d_
+
+  enumNegDeltaToNatural_go-falls : (s t : Args enumNegDeltaToNatural_go_type) → enumNegDeltaToNatural_go_ok s ≡ true → goes (enumNegDeltaToNatural_go_turn s) ≡ some t → (enumNegDeltaToNatural_go_ok t ≡ true) × (t.0 < s.0)
+  unfolding enumNegDeltaToNatural_go_turn goes
+  enumNegDeltaToNatural_go-falls (x, u) (y, v) good is = by (ltb x l_) (leb d_ x) refl refl good is
+    where
+      by : (b c : Bool) → ltb x l_ ≡ b → leb d_ x ≡ c → (b || ltb 0 d_) ≡ true
+          → goes {S = Args enumNegDeltaToNatural_go_type} {R = List ℕ} (cond b (done []) (cond c (then_ (x - d_, tt) λ r. x ∷ r) (done [ x ]))) ≡ some (y, tt)
+          → (enumNegDeltaToNatural_go_ok (y, tt) ≡ true) × (y < x)
+      by true c past room good it = absurd cc
+      by false false in_ room good it = absurd cc
+      by false true in_ room good it = let same : x - d_ ≡ y = cc in rw (sym same) (grind, grind)
+
+  enumNegDeltaToNatural_go-enough (x, u) good = ends-by enumNegDeltaToNatural_go_turn (λ xs. xs.0) enumNegDeltaToNatural_go_ok (λ s t p is. enumNegDeltaToNatural_go-falls s t p is) (suc x) _ grind omega
+
+  unfolding enumNegDeltaToNatural_go_turn goes fine fits fits_with
+  enumNegDeltaToNatural_go-keeps (x, u) (y, v) good is = (enumNegDeltaToNatural_go-falls (x, u) (y, v) good is).0
+
+  unfolding enumNegDeltaToNatural_go_turn turned on
+  enumNegDeltaToNatural_go-turned G (x, u) good = enumNegDeltaToNatural_go-is G x ∙ decide (ltb x l_) (λ past. rw past refl)
+      (λ in_. decide (leb d_ x) (λ room. let above : ltb x d_ ≡ false = grind in rw (in_, room, above) refl) (λ short_. let below_ : ltb x d_ ≡ true = grind in rw (in_, short_, below_) refl))
+
+enumNegDeltaToNatural x d l = enumNegDeltaToNatural_go d l x
+
+-- with a step of 0 the list is infinite, unless it begins below the limit
+enumNegDeltaToNatural_ok (x, (d, (l, _))) = ltb x l || ltb 0 d
+
+enumNegDeltaToNatural-solves G (x, (d, (l, _))) calls good = enumNegDeltaToNatural-is G x d l ∙ rw good refl

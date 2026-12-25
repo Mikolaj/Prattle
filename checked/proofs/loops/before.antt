@@ -1,0 +1,6 @@
+-- by hand: before
+
+before n xs = break (λ x. eqb x n) xs
+
+unfolding before_arg1
+before-solves G (n, (xs, _)) calls good = before-is G n xs

@@ -1,0 +1,9 @@
+leastLost	x < 2 then Just x	x < 2 then Nothing
+threeKept	x < 2	x < 4
+onceAtMost	times (x `mod` 3)	times (min 1 (x `mod` 3))
+byTwo	x `mod` 3	x `mod` 2
+thirds	x `div` 2)	x `div` 3)
+onceMore	times 0 _ = Just	times 0 f = f
+keepsOnFailure	Nothing -> Nothing	Nothing -> Just x
+halfAsOften	times (n - 1) f	times (n `div` 2) f
+keepsLast	Just y -> g y }	Just y -> case g y of { Nothing -> Just y; z -> z } }

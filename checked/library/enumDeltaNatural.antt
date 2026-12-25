@@ -1,0 +1,12 @@
+-- by hand: Enum`enumDeltaNatural
+
+-- the list is infinite, so nothing is claimed about it: a caller gets `throws`
+-- for it. The function is here so that the dictionary of `Enum Natural` has a
+-- value
+enumDeltaNatural x d = []
+
+enumDeltaNatural_ok _ = false
+
+enumDeltaNatural-solves G xs calls good = absurd cc
+
+enumDeltaNatural_size _ = 0

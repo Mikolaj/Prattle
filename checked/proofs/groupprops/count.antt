@@ -1,0 +1,11 @@
+-- by hand: count
+
+count [] = 0
+count (x ∷ xs) = cond (eqb x 0) (count xs) (1 + count xs)
+
+count_size (l, _) = length l
+
+count-solves G ([], _) calls good = count-is G []
+count-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (count xs) = calls (xs, tt) omega refl in
+    count-is G (x ∷ xs) ∙ rw call grind_qf

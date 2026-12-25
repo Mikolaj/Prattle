@@ -1,0 +1,16 @@
+-- by hand: strides
+from Deep.EqWalk use ahead
+from Deep.Turns use short, short-by
+
+mod strides_next (step : ℕ) where
+  strides_next x1 = wrap_int (x1 +ℤ stride step)
+
+pub strides-ends : (step : ℕ) → fits (box byte) step ≡ true → (from : ℤ) → short (ahead (strides_next step)) 101 from ≡ true
+unfolding ahead strides_next stride wrap_int fits fits_with
+strides-ends step small =
+    short-by (ahead (strides_next step)) (λ x. 99 - positive_part x) 100 (λ a b is. grind) λ a b c is is2. grind
+
+strides step from = walk (strides_next step) from
+
+unfolding fine
+strides-solves G (step, (from, _)) calls good = strides-is G step from ∙ rw (strides-ends step grind from) refl

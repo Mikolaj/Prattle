@@ -1,0 +1,11 @@
+-- by hand: trues
+
+trues [] = 0
+trues (b ∷ bs) = cond b (1 + trues bs) (trues bs)
+
+trues_size (l, _) = length l
+
+trues-solves G ([], _) calls good = trues-is G []
+trues-solves G (b ∷ bs, _) calls good =
+    let call : G bs ≡ gives (trues bs) = calls (bs, tt) omega refl in
+    trues-is G (b ∷ bs) ∙ rw call grind_qf

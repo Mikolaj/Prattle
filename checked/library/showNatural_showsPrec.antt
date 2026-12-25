@@ -1,0 +1,13 @@
+-- by hand: Show`$fShowNatural.showsPrec
+
+same-digits : (n m : ℕ) (cs : List ℕ) → word_digits n m cs ≡ decimal_in n m cs
+unfolding word_digits decimal_in
+same-digits zero m cs = refl
+same-digits (suc n) m cs = ap (λ r. cond (ltb m 10) ((48 + m) ∷ cs) r) (same-digits n (m / 10) ((48 + m % 10) ∷ cs))
+
+showNatural_showsPrec _ m cs = decimal m cs
+
+unfolding showWord showInteger_showsPrec signed decimal
+showNatural_showsPrec-solves G (p, (m, (cs, _))) calls good = showNatural_showsPrec-is G p m cs ∙ decide (ltb m 18446744073709551616)
+    (λ word. rw word (ap gives (same-digits (suc m) m cs)))
+    (λ large. let up : ltb_ℤ (pos m) (pos 0) ≡ false = grind in let no : (ltb_ℤ (pos 6) p && false) ≡ false = grind in rw (large, up, no) refl)

@@ -1,0 +1,60 @@
+-- by hand: Data_OldList`transpose unbounded
+
+mod transpose_ds where
+  -- the head and the tail of each nonempty list
+  transpose_ds [] = []
+  transpose_ds ([] ∷ xss) = transpose_ds xss
+  transpose_ds ((x ∷ xs) ∷ xss) = (x, xs) ∷ transpose_ds xss
+
+  transpose_ds_size (xss, _) = length xss
+
+  unfolding fine fits fits_with
+  transpose_ds-solves G ([], _) calls good = transpose_ds-is G []
+  transpose_ds-solves G ([] ∷ xss, _) calls good = transpose_ds-is G ([] ∷ xss) ∙ calls (xss, tt) omega grind
+  transpose_ds-solves G ((x ∷ xs) ∷ xss, _) calls good =
+      let call : G xss ≡ gives (transpose_ds xss) = calls (xss, tt) omega grind in
+      transpose_ds-is G ((x ∷ xs) ∷ xss) ∙ rw call refl
+
+unfoldable pub cells : {A : Type 0} → List (List A) → ℕ
+cells [] = 0
+cells (xs ∷ xss) = suc (length xs + cells xss)
+
+-- one column after another, at most n; `split` returns the heads of the
+-- nonempty lists, and their tails
+unfoldable pub columns_in : {A : Type 0} → (List (List A) → List A × List (List A)) → ℕ → List (List A) → List (List A)
+columns_in split zero xss = []
+columns_in split (suc n) [] = []
+columns_in split (suc n) ([] ∷ xss) = columns_in split n xss
+columns_in split (suc n) ((x ∷ xs) ∷ xss) = (x ∷ (split xss).0) ∷ columns_in split n (xs ∷ (split xss).1)
+
+transpose xss = columns_in (λ yss. unzip (transpose_ds yss)) (cells xss) xss
+
+transpose_size (xss, _) = cells xss
+
+rests-fewer : (xss : List (List _)) → cells (unzip (transpose_ds xss)).1 ≤ cells xss
+unfolding cells unzip transpose_ds
+rests-fewer [] = omega
+rests-fewer ([] ∷ xss) = omega (rests-fewer xss)
+rests-fewer ((x ∷ xs) ∷ xss) = omega (rests-fewer xss)
+
+pub columns-same : {A : Type 0} (split : List (List A) → List A × List (List A)) → ((xss : List (List A)) → cells (split xss).1 ≤ cells xss)
+    → (n m : ℕ) (xss : List (List A)) → cells xss ≤ n → cells xss ≤ m → columns_in split n xss ≡ columns_in split m xss
+unfolding cells columns_in
+columns-same split fewer zero zero xss p q = refl
+columns-same split fewer zero (suc m) [] p q = refl
+columns-same split fewer (suc n) zero [] p q = refl
+columns-same split fewer (suc n) (suc m) [] p q = refl
+columns-same split fewer zero (suc m) (xs ∷ xss) p q = absurd omega
+columns-same split fewer (suc n) zero (xs ∷ xss) p q = absurd omega
+columns-same split fewer (suc n) (suc m) ([] ∷ xss) p q = columns-same split fewer n m xss omega omega
+columns-same split fewer (suc n) (suc m) ((x ∷ xs) ∷ xss) p q =
+    ap (λ yss. (x ∷ (split xss).0) ∷ yss) (columns-same split fewer n m _ (omega (p, fewer xss)) (omega (q, fewer xss)))
+
+unfolding fine fits fits_with cells columns_in
+transpose-solves G ([], _) calls good = transpose-is G []
+transpose-solves G ([] ∷ xss, _) calls good = transpose-is G ([] ∷ xss) ∙ calls (xss, tt) omega grind
+    ∙ ap gives (columns-same (λ yss. unzip (transpose_ds yss)) rests-fewer (cells xss) (0 + cells xss) xss omega omega)
+transpose-solves G ((x ∷ xs) ∷ xss, _) calls good =
+    let rest = xs ∷ (unzip (transpose_ds xss)).1 in
+    let call : G rest ≡ gives (transpose rest) = calls (rest, tt) (omega (rests-fewer xss)) grind in
+    transpose-is G ((x ∷ xs) ∷ xss) ∙ rw (call, columns-same (λ yss. unzip (transpose_ds yss)) rests-fewer (cells rest) (suc (length xs) + cells xss) rest omega (omega (rests-fewer xss))) refl

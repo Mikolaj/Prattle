@@ -1,0 +1,6 @@
+# the programs of checked/programs/ that have no properties, each with its reason; `properties.sh` reports an error for a program that is not listed here and has no module of properties
+Board | no proof is about any of its functions; the properties of Rook are about boards
+Compared | none has been written: a new program gets its properties first, from an author who has not seen it
+Found | none has been written: a new program gets its properties first, from an author who has not seen it
+Lazy | none has been written: its lists refer to themselves, for which the kit has no plain function; checked/runs.py compares it with GHC
+Plan | none has been written: a new program gets its properties first, from an author who has not seen it

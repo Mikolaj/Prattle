@@ -202,7 +202,8 @@ dataType :: TyCon -> String
 dataType tc = node ("data" : nameOf tc : node (map var (tyConTyVars tc)) : mapMaybe con (tyConDataCons tc))
  where
   con dc = Just (node [occNameString (occName (dataConName dc)), flag dc, node (map (ty . scaledThing) (fieldsOf dc))])
-  oneField dc = isNewTyCon tc || length (dataConOrigArgTys dc) == 1
+  -- including the superclasses, which `dataConOrigArgTys` leaves out
+  oneField dc = isNewTyCon tc || length (fieldsOf dc) == 1
   fieldsOf dc | isVanillaDataCon dc || isClassTyCon tc = dataConInstArgTys dc (mkTyVarTys (tyConTyVars tc))
               | otherwise = []
   flag dc | isClassTyCon tc = if oneField dc then "unary" else "class"

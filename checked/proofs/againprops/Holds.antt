@@ -1,0 +1,81 @@
+-- by hand: that the properties of AgainProps hold
+from Deep.Cases use decide
+from Deep.EqAmong use among'
+from Deep.EqBest use best, first
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqNaturalDict use eqNatural_dict
+from Deep.EqLeast use least
+from Deep.EqLists use lists'
+from Deep.EqPicked use picked
+from Deep.EqPickedOf use pickedOf
+from Deep.EqRaised use raised
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use nat, no_vars, with_var
+from Deep.Says use p_firstOfThem_says, p_leastHead_says, p_oneOfThem_says
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb, leb, ltb
+from std.Bool use cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev Full : Type 0
+Full = ℕ × List ℕ
+
+same-list : (xs : List ℕ) → eqList_eq (with_var ℕ no_vars) (with_rel (rel nat) no_rels) eqNatural_dict xs xs ≡ true
+unfolding eqList_eq
+same-list [] = refl
+same-list (x ∷ xs) = grind (same-list xs)
+
+-- a list with a larger head may be put in front, and one with a head that is
+-- not smaller in second place
+front : (m : List ℕ) (x y : ℕ) (xs ys : List ℕ) (hs : List Full) → ltb y x ≡ true → least m ((y, ys) ∷ hs) ≡ true → least m ((x, xs) ∷ ((y, ys) ∷ hs)) ≡ true
+unfolding least
+front [] x y xs ys hs less is = absurd cc
+front (m ∷ ms) x y xs ys hs less is = grind
+
+second : (m : List ℕ) (x y : ℕ) (xs ys : List ℕ) (hs : List Full) → ltb y x ≡ false → least m ((x, xs) ∷ hs) ≡ true → least m ((x, xs) ∷ ((y, ys) ∷ hs)) ≡ true
+unfolding least
+second [] x y xs ys hs less is = absurd cc
+second (m ∷ ms) x y xs ys hs less is = grind
+
+picked-least : (x : ℕ) (xs : List ℕ) (hs : List Full) → least (picked (x, xs) hs) ((x, xs) ∷ hs) ≡ true
+unfolding picked best lists' first
+picked-least x xs [] = unfold least in grind
+picked-least x xs ((y, ys) ∷ hs) = decide (ltb y x)
+    (λ less. rw less (front _ x y xs ys hs less (picked-least y ys hs)))
+    λ not_less. rw not_less (second _ x y xs ys hs not_less (picked-least x xs hs))
+
+pub p_leastHead-holds : (b : Full) (hs : List Full) → p_leastHead_says b hs
+p_leastHead-holds (x, xs) hs = picked-least x xs hs
+
+picked-among : (x : ℕ) (xs : List ℕ) (hs : List Full) → among' (picked (x, xs) hs) ((x, xs) ∷ hs) ≡ true
+unfolding picked best lists' first among'
+picked-among x xs [] = rw (same-list (x ∷ xs)) refl
+picked-among x xs ((y, ys) ∷ hs) = decide (ltb y x)
+    (λ less. rw less (grind_qf (picked-among y ys hs)))
+    λ not_less. rw not_less (grind_qf (picked-among x xs hs))
+
+pub p_oneOfThem-holds : (b : Full) (hs : List Full) → p_oneOfThem_says b hs
+p_oneOfThem-holds (x, xs) hs = picked-among x xs hs
+
+-- none after it has a smaller head, all before it have a larger one
+stays : (x : ℕ) (xs : List ℕ) (after : List Full) → picked (x, xs) (raised x after) ≡ x ∷ xs
+unfolding picked best lists' first raised
+stays x xs [] = refl
+stays x xs ((d, ds) ∷ after) = let not_less : ltb (x + d) x ≡ false = grind in rw not_less (stays x xs after)
+
+comes : (x : ℕ) (xs : List ℕ) (after before : List Full) (y : ℕ) (ys : List ℕ) → ltb x y ≡ true
+    → picked (y, ys) (raised (x + 1) before ++ ((x, xs) ∷ raised x after)) ≡ x ∷ xs
+unfolding picked best lists' first raised
+comes x xs after [] y ys less = rw less (stays x xs after)
+comes x xs after ((d, ds) ∷ before) y ys less = decide (ltb (x + 1 + d) y)
+    (λ is. rw is (comes x xs after before (x + 1 + d) ds grind))
+    λ is. rw is (comes x xs after before y ys less)
+
+pub p_firstOfThem-holds : (before : List Full) (x : ℕ) (xs : List ℕ) (after : List Full) → p_firstOfThem_says before x xs after
+unfolding raised pickedOf
+p_firstOfThem-holds [] x xs after = rw (stays x xs after) (same-list (x ∷ xs))
+p_firstOfThem-holds ((d, ds) ∷ before) x xs after = rw (comes x xs after before (x + 1 + d) ds grind) (same-list (x ∷ xs))

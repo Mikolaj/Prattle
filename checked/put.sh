@@ -3,9 +3,9 @@
 #
 # Makes the Eq files of DIR, a project of start.sh, again from the folder HANDS,
 # callees first. For each file NAME.antt there with the first line `-- by
-# hand: NAME [turns] [partial] [chars] [open] [unbounded]` it makes a new print,
-# puts this text in, and has its clauses computed. Any other file is a module
-# and is copied. This needs MADE/tools/hand.
+# hand: NAME [turns] [rounds] [partial] [chars] [open] [unbounded]` it makes a
+# new print, puts this text in, and has its clauses computed. Any other file is
+# a module and is copied. This needs MADE/tools/hand.
 #
 # The script stops if there is no place for the handwritten text, or if AnTT
 # refuses the file or reaches a limit. DIR/out/EqNAME.print is the print, and

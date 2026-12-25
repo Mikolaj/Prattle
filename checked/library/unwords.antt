@@ -1,0 +1,20 @@
+-- by hand: Data_OldList`unwords
+
+-- the words after the first one, each with a space before it
+mod unwords_go where
+  unwords_go [] = []
+  unwords_go (w ∷ ws) = 32 ∷ (w ++ unwords_go ws)
+
+  unwords_go_size (ws, _) = length ws
+
+  unfolding fine fits fits_with
+  unwords_go-solves G ([], _) calls good = unwords_go-is G []
+  unwords_go-solves G (w ∷ ws, _) calls good =
+      let call : G ws ≡ gives (unwords_go ws) = calls (ws, tt) omega grind in
+      unwords_go-is G (w ∷ ws) ∙ rw call grind
+
+unwords [] = []
+unwords (w ∷ ws) = w ++ unwords_go ws
+
+unwords-solves G ([], _) calls good = unwords-is G []
+unwords-solves G (w ∷ ws, _) calls good = unwords-is G (w ∷ ws)

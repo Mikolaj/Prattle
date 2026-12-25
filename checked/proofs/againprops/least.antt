@@ -1,0 +1,13 @@
+-- by hand: least
+
+least m [] = true
+least [] (h ∷ hs) = false
+least (x ∷ ms) (h ∷ hs) = cond (leb x h.0) (least (x ∷ ms) hs) false
+
+least_size (_, (l, _)) = length l
+
+least-solves G (m, ([], _)) calls good = least-is G m []
+least-solves G ([], (h ∷ hs, _)) calls good = least-is G [] (h ∷ hs)
+least-solves G (x ∷ ms, ((y, ys) ∷ hs, _)) calls good =
+    let call : G (x ∷ ms) hs ≡ gives (least (x ∷ ms) hs) = calls (x ∷ ms, (hs, tt)) omega grind in
+    least-is G (x ∷ ms) ((y, ys) ∷ hs) ∙ rw call grind_qf

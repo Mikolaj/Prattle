@@ -1,0 +1,11 @@
+-- by hand: downs
+
+downs [] = []
+downs (_ ∷ bs) = down_ ∷ downs bs
+
+downs_size (l, _) = length l
+
+downs-solves G ([], _) calls good = downs-is G []
+downs-solves G (b ∷ bs, _) calls good =
+    let call : G bs ≡ gives (downs bs) = calls (bs, tt) omega grind in
+    downs-is G (b ∷ bs) ∙ rw call refl

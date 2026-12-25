@@ -1,0 +1,13 @@
+joinDrops	Then c (join a b)	join a b
+joinTurned	Then c (join a b)	join a (Then c b)
+once	join a (join a b)	join a b
+lastArm	if n == m then b else pick n rest	case pick n rest of { End -> if n == m then b else End; c -> c }
+anyArm	if n == m then b	if n <= m then b
+pushOnce	pushes a + (pushes a + pushes b)	pushes a + pushes b
+pushRestLost	pushes (Then _ b) = pushes b	pushes (Then _ b) = 0
+skipDropped	unroll b = b	unroll b = case b of { Then Skip c -> c; _ -> b }
+skipKept	unroll b = b	unroll b = join b (Then Skip End)
+restForgotten	join (pick n arms) b	pick n arms
+closed	join (pick n arms) b	Then (Choose n arms) b
+secondOpened	unroll (Then (Twice a) b) =	unroll (Then (Twice a) (Then (Twice c) b)) = Then (Twice a) (join c (join c b)); unroll (Then (Twice a) b) =
+onlyIfChosen	pushes (Then (Choose _ (Arm _ a _)) b) = pushes a + pushes b	pushes (Then (Choose n (Arm m a _)) b) = (if n == m then pushes a else 0) + pushes b

@@ -269,7 +269,7 @@ tests given = do
   -- behind, closes each file descriptor up to this limit: half a second for a
   -- command where that is a million
   files <- getResourceLimit ResourceOpenFiles; setResourceLimit ResourceOpenFiles files { softLimit = ResourceLimit (case softLimit files of ResourceLimit n -> min 1024 n; _ -> 1024) }
-  list <- readFile' "tests/tiers.list"; began' <- getCurrentTime
+  list <- readFile' "tests/tiers.list"; began' <- getCurrentTime; let first = fromMaybe [] (tier list "first")
   let ws = if "full" `elem` given then [] else nub (concat [fromMaybe [w] (tier list w) | w <- given])
   when (null ws && not (null given) && "full" `notElem` given) (die ("tests/tiers.list has nothing for " ++ unwords given))
   from <- fromMaybe "../ghc" <$> lookupEnv "GHC_TREE"; to <- fromMaybe "made" <$> lookupEnv "MADE"; cs <- maybe ["0"] numbers <$> lookupEnv "CPUS"
@@ -290,10 +290,8 @@ tests given = do
     ts <- known env made' given' ws
     forM_ foreseen' $ \(n, _, _) -> unless (any (\t -> kind t ++ "." ++ name t == n) ts || any (\t -> name t == "run" && picked [n] t) ts) (die ("tests/expected.tsv has " ++ n ++ ", which no list has"))
     forM_ ws $ \w -> unless (any (picked [w]) ts) (die ("no test " ++ w ++ "; the kinds are " ++ unwords (nub (map kind ts))))
-    listing <- any (`elem` ["-l", "--list-tests"]) <$> getArgs; memory <- maybe 4194304 read <$> lookupEnv "MEMORY"; let large = [k ++ "." ++ n | t <- ts, let { k = kind t; n = name t }, picked ws t, any (`chosen` (k ++ "." ++ n)) (fromMaybe [] (tier list "memory"))]
-    when (memory < (4194304 :: Int) && large /= [] && not listing) (die ("MEMORY is " ++ show memory ++ " KiB, and these tests need 4194304, as " ++ concat (take 1 large)))
     putStrLn ("GHC " ++ g ++ ", version " ++ version ++ ", CPUs " ++ intercalate "," cs)
-    defaultMainWithIngredients [listingTests, keeping env ws given' (began ++ " " ++ version) ts (tookOf given began' cs made')]
+    defaultMainWithIngredients [listingTests, keeping env ws given' first (began ++ " " ++ version) ts (tookOf given began' cs made')]
       (testGroup "tests" [testGroup k [tree t | t <- ts, kind t == k, picked ws t] | k <- nub (map kind ts)])
 
 -- | How long a run took, with the name of the tier that was requested.
@@ -316,20 +314,20 @@ versionNow = either (\e -> const "unknown" (e :: IOException)) id <$> try (do
 -- | The console reporter, followed by the list: the verdicts go into the
 -- tables, and the run is red if a test has no verdict or fails and is not
 -- expected to.
-keeping :: Env -> [String] -> Map (String, Name) String -> Stamp -> [Test] -> IO () -> Ingredient
-keeping env ws given began ts end = case consoleTestReporter of
+keeping :: Env -> [String] -> Map (String, Name) String -> [String] -> Stamp -> [Test] -> IO () -> Ingredient
+keeping env ws given firsts began ts end = case consoleTestReporter of
   TestReporter os report -> TestReporter os $ \opts tests' -> report opts tests' <&> \go status -> do
     final <- go status
     rs <- forM (zip (testsNames opts tests') (IntMap.elems status)) $ \(n, v) -> (,) (split (drop (length "tests.") n)) <$> atomically (readTVar v >>= \case Done r -> pure r; _ -> retry)
-    pure (\t -> do _ <- final t; ok <- enter env ws given began ts rs; end; pure ok)
+    pure (\t -> do _ <- final t; ok <- enter env ws given firsts began ts rs; end; pure ok)
   other -> other
 
 -- | Kind and name.
 split :: String -> (String, Name)
 split n = let (k, m) = break (== '.') n in (k, drop 1 m)
 
-enter :: Env -> [String] -> Map (String, Name) String -> Stamp -> [Test] -> [((String, Name), Result)] -> IO Bool
-enter env ws given began ts rs = do
+enter :: Env -> [String] -> Map (String, Name) String -> [String] -> Stamp -> [Test] -> [((String, Name), Result)] -> IO Bool
+enter env ws given firsts began ts rs = do
   more <- Map.unions <$> readIORef (news env); version <- versionNow
   let of' r = case resultOutcome r of
         Success -> Right (case resultShortDescription r of s | s == asExpected -> Failed (resultDescription r) | s == if' -> PassedIf (resultDescription r); _ -> Passed)
@@ -349,10 +347,12 @@ enter env ws given began ts rs = do
         full = and [Map.member (k, name t) vs | t <- ts, kind t == k] && (every || all ((/= k) . fst) shared')
     if null mine && null none then pure True else do
       let f = tableOf (ghc env) k; failures = length [() | (_, v) <- mine, v >= Foreseen "" ""]
-      -- if the table has no run of all tests yet, a function that the kit
-      -- refuses is not a regression: it is marked at once
-      let
-          new old = if whole old /= "" then Map.empty else Map.fromList [(n, "the first table") | (n, Failed w) <- mine, (k, n) `Set.member` shared', not (worst w), Map.notMember n (entries old), Map.notMember n here]
+      let -- if the table has no run of all yet and nothing of a program,
+          -- the failures of that program are not regressions: they are marked
+          -- at once, except for a value that differs from GHC's. This is done
+          -- only for the kinds that tiers.list names for it
+          new old = if whole old /= "" || not (any (`chosen` k) firsts) then Map.empty else let had = Set.fromList (map word (Map.keys (entries old))) in
+            Map.fromList [(n, "the first table") | (n, Failed w) <- mine, (k, n) `Set.member` shared', not (worst w), word n `Set.notMember` had, Map.notMember n here]
       old <- if null mine then load f else fst <$> update f (\t -> marked (`Map.member` new t) (const False) (t `joined` ofRun stamp full mine))
       let first = new old; bad = wrong (Map.union here first) old mine; lost = [show (length none) ++ " without a verdict, as " ++ why | why <- take 1 none]
       putStrLn (k ++ ": " ++ show (length mine - failures) ++ " passed, " ++ show (failures - length bad) ++ " failed as expected, " ++ show (length bad) ++ " failed" ++ (if null mine then "" else ", see " ++ f))

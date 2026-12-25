@@ -1,5 +1,6 @@
 module Lists where
-import Data.List (foldl', sort, isPrefixOf)
+import Data.List (foldl', intercalate, intersperse, isPrefixOf, sort)
+import Data.Maybe (mapMaybe)
 b :: Bool -> Int
 b x = if x then 1 else 0
 o :: Ordering -> Int
@@ -36,3 +37,11 @@ t_enum = [1, 3 .. 9] ++ [5, 4 .. 1] ++ map fromEnum ['a' .. 'e'] ++ [fromEnum (s
 t_sort = sort [3, 1, 2, 3, -1] ++ [b (isPrefixOf [1] [1, 2 :: Int])]
 t_shown = map fromEnum (show (-120 :: Int) ++ show (Just [True]) ++ show (12345678901234567890123 :: Integer))
 t_negated = [negate minBound, abs (-3), signum (-3)]
+-- the elements, separators and list tails that GHC does not evaluate are
+-- undefined
+t_intersperse, t_intercalate, t_unwords, t_mapMaybe, t_scanl :: [Int]
+t_intersperse = [length (intersperse undefined [undefined, undefined, 1 :: Int]), length (intersperse undefined "")] ++ intersperse undefined [7] ++ take 3 (intersperse 0 (1 : 2 : undefined))
+t_intercalate = [length (intercalate [undefined] [[undefined], [], [3 :: Int]])] ++ intercalate undefined [[4, 5]] ++ take 1 (intercalate undefined ([6] : undefined))
+t_unwords = [length (unwords [[undefined], [undefined, undefined], ""]), length (unwords [])] ++ map fromEnum (take 1 (unwords ("a" : undefined)))
+t_mapMaybe = [length (mapMaybe (const (Just undefined)) [undefined, 1 :: Int] :: [Int]), length (mapMaybe (const Nothing) [undefined :: Int, undefined] :: [Int])] ++ take 1 (mapMaybe Just (8 : undefined))
+t_scanl = [length (scanl undefined (5 :: Int) [undefined :: Int, undefined])] ++ take 1 (scanl undefined 5 (undefined :: [Int])) ++ take 2 (scanl (+) 5 (3 : undefined))

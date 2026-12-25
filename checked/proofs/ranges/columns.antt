@@ -1,0 +1,5 @@
+-- by hand: columns
+
+columns xss = transpose xss
+
+columns-solves G (x, _) calls good = columns-is G x

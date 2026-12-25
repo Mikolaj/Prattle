@@ -1,0 +1,27 @@
+takesNothing	@94:then	&& False then
+takesItsOwn	@94:then	|| True then
+goesOnAfterTaking	@95:cont	(ml $! sq')
+neverLeft	@80:-	* 0 *
+mayStay	@87:=	= (. (uncurry (Move sq) (Nothing, Nothing) :)) $
+upTwice	@79:=	= (\ms -> take 1 ms ++ ms) $
+takenNotTold	@95:Just	const Nothing
+takenWrong	@95:Just	(\p -> Just (colourOf p, Rook))
+jumpsOverFirst	@81:+	+ 1 +
+slides	@82:->	-> (\t -> (fst t - 1, snd t)) $
+losesAtOwn	@96:ms	[]
+otherOrder	@83:id	reverse	passes: no property speaks of the order of the moves
+pawnBothWays	@175:-	+	passes: the customer asks for `rookmoves` alone, and this is in `kingincheck`
+kingStep	@155:<=	+ abs (subtract yk y) <=	passes: the customer asks for `rookmoves` alone, and this is in `kingincheck`
+knightOnce	@170:&&	&& False &&	passes: the customer asks for `rookmoves` alone, and this is in `kingincheck`
+throughNext	@162,165,167:<	+ 1 <	passes: the customer asks for `rookmoves` alone, and this is in `kingincheck`
+checkByOwn	@150:opponent	id	passes: the customer asks for `rookmoves` alone, and this is in `kingincheck`
+checkIgnored	@48:not	(const True)	passes: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` calls
+staysToo	@52:rmPieceAt	(\_ _ b -> b)	passes: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` calls
+takenStays	@55:rmPieceAt	(\_ _ b -> b)	passes: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` calls
+gainsNothing	@53:id	(const p)	passes: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` calls
+twoFromAnywhere	@129:==	>=	passes: the customer asks for `rookmoves` alone, and this is in `pawnmoves`
+jumpsAhead	@130:on2	on1	passes: the customer asks for `rookmoves` alone, and this is in `pawnmoves`
+noKnight	@142:Knight	Rook	passes: the customer asks for `rookmoves` alone, and this is in `pawnmoves`
+whiteStaysPawn	@140:8	9	passes: the customer asks for `rookmoves` alone, and this is in `pawnmoves`
+leapsOnlyToTake	@117:Move	const ms $ Move	passes: the customer asks for `rookmoves` alone, and this is in `sift`, for the moves of a king and a knight
+otherPieceHidden	@35:||	|| False &&	passes: the customer asks for `rookmoves` alone, and this is in `showMoves`

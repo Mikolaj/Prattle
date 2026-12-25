@@ -1,0 +1,13 @@
+-- by hand: Real`powImpl rounds
+
+powImpl_upto zero d e x y = throws
+powImpl_upto (suc n) d e x y =
+    on (on (e.0.0.6 (pos 2)) λ two. e.3 y two) λ rest. on (e.0.0.6 (pos 0)) λ none_.
+      cond (e.0.1.0.0 rest none_)
+        (on (d.2 x x) λ xx. on (on (e.0.0.6 (pos 2)) λ two. e.2 y two) λ half. powImpl_upto n d e xx half)
+        (on (e.0.0.6 (pos 1)) λ one. cond (e.0.1.0.0 y one) (gives x)
+          (on (d.2 x x) λ xx. on (on (e.0.0.6 (pos 2)) λ two. e.2 y two) λ half. powImplAcc d e xx half x))
+
+powImpl_rounds (_, (e, (_, (y, _)))) = rounds_for (e.8 y)
+
+powImpl-more n (d, (e, (x, (y, u)))) good = powImpl-is (powImpl_upto n) d e x y

@@ -1,0 +1,15 @@
+-- by hand: Say`/\
+from Deep.Claim use Means
+from std.Logic use inl, inr, ◌⊎◌
+
+both_yes : (v w : Verdict) → elim v [ no_ ↦ no_ | unknown ↦ elim w [ no_ ↦ no_ | unknown ↦ unknown | yes_ ↦ unknown ] | yes_ ↦ w ] ≡ yes_ → (v ≡ yes_) × (w ≡ yes_)
+both_yes v w e = grind_qf
+
+one_no : (v w : Verdict) → elim v [ no_ ↦ no_ | unknown ↦ elim w [ no_ ↦ no_ | unknown ↦ unknown | yes_ ↦ unknown ] | yes_ ↦ w ] ≡ no_ → (v ≡ no_) ⊎ (w ≡ no_)
+one_no v w e = grind_qf
+
+pub over_back-means : {s t : ℕ → Verdict} {P Q : Type 0} → Means s P → Means t Q → Means (over_back s t) (P × Q)
+unfolding over_back
+over_back-means {s} {t} p q = record {
+  proves = λ n e. (let it = both_yes (s n) (t n) e in (p.proves n it.0, q.proves n it.1));
+  refutes = λ n e h. elim (one_no (s n) (t n) e) [ inl a ↦ p.refutes n a h.0 | inr b ↦ q.refutes n b h.1 ] }

@@ -1,33 +1,51 @@
-# * is the last run of all these tests: 2026-12-25 00:34:30 fef88dd
+# * is the last run of all these tests: 2026-12-25 05:34:47 2c5eaca
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 again	*	-
-bits	*	-
-compared	*	-
+againprops	2026-12-25 09:24:01 c597bcc	-
+bits	2026-12-25 09:24:01 c597bcc	-
+bitsprops	2026-12-25 09:24:01 c597bcc	-
+compared	2026-12-25 09:24:01 c597bcc	-
+digits	2026-12-25 09:24:01 c597bcc	-
 eval	*	-
 fill	*	-
-folds	*	-
-found	*	-
+fillprops	2026-12-25 09:24:01 c597bcc	-
+folds	2026-12-25 09:24:01 c597bcc	-
+found	2026-12-25 09:24:01 c597bcc	-
 group	*	-
 groupof	*	-
-handed	*	-
+groupofprops	2026-12-25 09:24:01 c597bcc	-
+groupprops	2026-12-25 09:24:01 c597bcc	-
+handed	2026-12-25 09:24:01 c597bcc	-
 keys	*	-
-lefts	*	-
+lefts	2026-12-25 09:24:01 c597bcc	-
 letters	*	-
+liftprops	2026-12-25 09:24:01 c597bcc	-
 linker	*	-
-lists	*	-
-loops	*	-
+lists	2026-12-25 09:24:01 c597bcc	-
+loops	2026-12-25 09:24:01 c597bcc	-
 machine	*	-
-numbers	*	-
-order	*	-
-rests	*	-
+numbers	2026-12-25 09:24:01 c597bcc	-
+numbersprops	2026-12-25 09:24:01 c597bcc	-
+order	2026-12-25 09:24:01 c597bcc	-
+orderprops	2026-12-25 09:24:01 c597bcc	-
+plan	2026-12-25 09:24:01 c597bcc	-
+powers	2026-12-25 09:24:01 c597bcc	-
+ranges	2026-12-25 09:24:01 c597bcc	-
+rests	2026-12-25 09:24:01 c597bcc	-
 ride	*	-
-steps	*	-
+shown	2026-12-25 09:24:01 c597bcc	-
+steps	2026-12-25 09:24:01 c597bcc	-
 strict	*	-
+strictprops	2026-12-25 09:24:01 c597bcc	-
 sums	*	-
+sumsprops	2026-12-25 09:24:01 c597bcc	-
 symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
 total	*	-
+totalprops	2026-12-25 09:24:01 c597bcc	-
 tree	*	-
+treeprops	2026-12-25 09:24:01 c597bcc	-
 twice	*	-
 usual	*	-
 walk	*	-
-walked	*	-
+walked	2026-12-25 09:24:01 c597bcc	-
+walkprops	2026-12-25 09:24:01 c597bcc	-

@@ -1,0 +1,16 @@
+noEnd	quote "" = "'"	quote "" = ""
+noBackslash	"\\'" ++	"'" ++
+doubled	"\\'" ++	"''" ++
+lettersOnly	isDigit c &&	isDigit c ||
+aboveNine	isDigit c	(c >= '0' && c <= ':')
+emptyNo	digits "" = True	digits "" = False
+hidden	c == 'z' = 'a'	c == 'z' = 'z'
+zToStar	c == 'z' = 'a'	c == 'z' = '*'
+capitalLow	isAsciiUpper c = '*'	isAsciiUpper c = succ c
+edge	isAsciiUpper c = '*'	c > 'A' && c <= 'Z' = '*'
+lowered	isAsciiUpper c = '*'	isAsciiUpper c = toEnum (fromEnum c + 32)
+backslashToo	  | otherwise = c : quote s	  | otherwise = (if c == '\\' then "\\\\" else [c]) ++ quote s
+zToB	c == 'z' = 'a'	c == 'z' = 'b'
+capitalToHash	isAsciiUpper c = '*'	isAsciiUpper c = '#'
+capitalOfAny	isAsciiUpper	isUpper
+numberOfAny	isDigit	isNumber

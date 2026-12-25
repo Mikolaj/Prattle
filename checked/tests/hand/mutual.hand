@@ -1,0 +1,9 @@
+-- by hand: f
+from B use c
+
+unfoldable mutual
+  pub f : T
+  f 0 = c
+  f x = g x
+  pub g : T
+  g x = f x

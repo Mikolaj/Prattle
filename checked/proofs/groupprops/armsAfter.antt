@@ -1,0 +1,12 @@
+-- by hand: armsAfter
+
+armsAfter none_ bs = bs
+armsAfter (arm m b rest) bs = arm m b (armsAfter rest bs)
+
+armsAfter_size (x1, _) = arms_nodes x1
+
+unfolding arms_nodes
+armsAfter-solves G (none_, (bs, _)) calls good = armsAfter-is G none_ bs
+armsAfter-solves G (arm m b rest, (bs, _)) calls good =
+    let call : G rest bs ≡ gives (armsAfter rest bs) = calls (rest, (bs, tt)) omega refl in
+    armsAfter-is G (arm m b rest) bs ∙ rw call refl

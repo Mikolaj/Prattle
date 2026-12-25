@@ -1,0 +1,9 @@
+-- printed
+from A use a
+
+-- WRITE
+unfoldable pub f : T
+f x = ?f
+
+abbrev pub f_size : T
+f_size x = ?size

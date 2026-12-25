@@ -1,0 +1,9 @@
+-- by hand: fits
+
+fits_ width [] = false
+fits_ width (w ∷ []) = true
+fits_ width (w ∷ v ∷ ws) = leb (columns (w ∷ v ∷ ws)) width
+
+fits_-solves G (width, ([], _)) calls good = fits_-is G width []
+fits_-solves G (width, (w ∷ [], _)) calls good = fits_-is G width (w ∷ [])
+fits_-solves G (width, (w ∷ v ∷ ws, _)) calls good = fits_-is G width (w ∷ v ∷ ws) ∙ grind_qf

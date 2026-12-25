@@ -1,0 +1,70 @@
+-- by hand: that the properties of OrderProps hold
+mod Holds (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqBelow Vars VarRs use below
+from Deep.EqInOrder Vars VarRs use inOrder
+from Deep.EqInsertBy Vars VarRs use insertBy'
+from Deep.EqAbove Vars VarRs use above
+from Deep.EqLargest Vars VarRs use largest
+from Deep.EqTimes Vars VarRs use times
+from Deep.Laws use OrdFacts, OrdLaws, OrdOf, facts
+from Deep.Program use program
+from Deep.Rules use Rel
+from Deep.Says Vars VarRs use p_insertInOrder_says, p_insertKeeps_says, p_largestAbove_says, p_largestThere_says
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌
+from native.Bool use eqb
+from std.Bool use cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+keeps : (d : OrdOf (Vars 0)) (y x : Vars 0) (ys : List (Vars 0)) → times d.0 y (insertBy' d x ys) ≡ times d.0 y (x ∷ ys)
+unfolding insertBy' times
+keeps d y x [] = refl
+keeps d y x (z ∷ ys) = grind (keeps d y x ys)
+
+pub p_insertKeeps-holds : (d : OrdOf (Vars 0)) (y x : Vars 0) (ys : List (Vars 0)) → p_insertKeeps_says d y x ys
+p_insertKeeps-holds d y x ys = grind (keeps d y x ys)
+
+-- an element that is at most x and at most the first element is at most the
+-- first one after insertion
+below-insert : (d : OrdOf (Vars 0)) (z x : Vars 0) (ys : List (Vars 0)) → d.3 z x ≡ true → below d z ys ≡ true → below d z (insertBy' d x ys) ≡ true
+unfolding below insertBy'
+below-insert d z x [] low is = low
+below-insert d z x (y ∷ ys) low is = grind_qf
+
+stays : (d : OrdOf (Vars 0)) → OrdFacts d → (x : Vars 0) (ys : List (Vars 0)) → inOrder d ys ≡ true → inOrder d (insertBy' d x ys) ≡ true
+unfolding inOrder insertBy' below
+stays d laws x [] is = refl
+stays d laws x (y ∷ ys) is = grind (stays d laws x ys, below-insert d y x ys, laws.total x y)
+
+pub p_insertInOrder-holds : (d : OrdOf (Vars 0)) → OrdLaws d → (x : Vars 0) (ys : List (Vars 0)) → p_insertInOrder_says d x ys
+p_insertInOrder-holds d laws x ys = stays d (facts d laws) x ys
+
+itself : (d : OrdOf (Vars 0)) → OrdFacts d → (x : Vars 0) → d.3 x x ≡ true
+itself d laws x = grind_qf (laws.total x x)
+
+first-below : (d : OrdOf (Vars 0)) → OrdFacts d → (x : Vars 0) (ys : List (Vars 0)) → d.3 x (largest d x ys) ≡ true
+unfolding largest
+first-below d laws x [] = itself d laws x
+first-below d laws x (y ∷ ys) = laws.onward x (d.6 x y) _ (laws.max_first x y) (first-below d laws (d.6 x y) ys)
+
+all-below : (d : OrdOf (Vars 0)) → OrdFacts d → (x : Vars 0) (ys : List (Vars 0)) → above d (largest d x ys) ys ≡ true
+unfolding largest above
+all-below d laws x [] = refl
+all-below d laws x (y ∷ ys) =
+    rw (laws.onward y (d.6 x y) _ (laws.max_second x y) (first-below d laws (d.6 x y) ys)) (all-below d laws (d.6 x y) ys)
+
+pub p_largestAbove-holds : (d : OrdOf (Vars 0)) → OrdLaws d → (x : Vars 0) (ys : List (Vars 0)) → p_largestAbove_says d x ys
+unfolding above
+p_largestAbove-holds d laws x ys = rw (first-below d (facts d laws) x ys) (all-below d (facts d laws) x ys)
+
+-- the result of `max` is only `==` to one of its two arguments, so the proof
+-- has to continue from there with `==`
+there : (d : OrdOf (Vars 0)) → OrdFacts d → (x : Vars 0) (ys : List (Vars 0)) → 0 < times d.0 (largest d x ys) (x ∷ ys)
+unfolding largest times
+there d laws x [] = grind (laws.both_ways x x (itself d laws x) (itself d laws x))
+there d laws x (y ∷ ys) =
+    let top = largest d (d.6 x y) ys in
+    grind (there d laws (d.6 x y) ys, laws.max_is x y, laws.same_onward top (d.6 x y) x, laws.same_onward top (d.6 x y) y)
+
+pub p_largestThere-holds : (d : OrdOf (Vars 0)) → OrdLaws d → (x : Vars 0) (ys : List (Vars 0)) → p_largestThere_says d x ys
+p_largestThere-holds d laws x ys = grind (there d (facts d laws) x ys)

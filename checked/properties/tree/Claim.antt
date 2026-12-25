@@ -1,0 +1,11 @@
+-- What connects the run of a claim, from an effort to a verdict, to a
+-- proposition: a `No` at any effort refutes it and a `Yes` proves it.
+-- The lemma for each connective of Say.hs is in the hand file of the
+-- connective, and is about the plain function that the kit makes from its Core.
+from Prim.Native.Nat use ℕ
+from Deep.Own use Verdict, no_, unknown, yes_
+from std.Path use ◌≡◌
+
+pub record Means (s : ℕ → Verdict) (P : Type 0) : Type 0 where
+  pub proves : (n : ℕ) → s n ≡ yes_ → P
+  pub refutes : (n : ℕ) → s n ≡ no_ → ¬ P

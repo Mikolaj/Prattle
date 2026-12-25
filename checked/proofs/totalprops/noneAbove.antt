@@ -1,0 +1,11 @@
+-- by hand: noneAbove
+
+noneAbove m [] = true
+noneAbove m (x ∷ xs) = cond (leb x m) (noneAbove m xs) false
+
+noneAbove_size (_, (l, _)) = length l
+
+noneAbove-solves G (m, ([], _)) calls good = noneAbove-is G m []
+noneAbove-solves G (m, (x ∷ xs, _)) calls good =
+    let call : G m xs ≡ gives (noneAbove m xs) = calls (m, (xs, tt)) omega refl in
+    noneAbove-is G m (x ∷ xs) ∙ rw call grind_qf

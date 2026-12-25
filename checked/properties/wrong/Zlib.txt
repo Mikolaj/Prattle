@@ -1,0 +1,41 @@
+noCheckSum	guard (trailer == bigEndian 4 (adler32 out))	guard (genericLength trailer == (4 :: Natural))
+trailerMayGoOn	guard (trailer == bigEndian 4 (adler32 out))	guard (take 4 trailer == bigEndian 4 (adler32 out))
+littleSum	guard (trailer == bigEndian 4 (adler32 out))	guard (trailer == littleEndian 4 (adler32 out))
+sumOf16Bits	`mod` 65521)	`mod` 65536)
+dictionaryIgnored	&& even (flg `div` 32)	
+windowIgnored	&& cmf `div` 16 <= 7	
+kindsMixed	kind <- number 2	kind <- (3 -) <$> number 2
+complementIgnored	guard (total + complement == 65535)	pure ()
+oneBlock	if final == 1 then pure out else blocks out	pure out
+byteTooFar	guard (distance <= size out)	guard (distance < size out)
+copyFromStart	genericIndex out (size out - distance)	genericIndex out (size out `mod` distance)
+codeLowFirst	word lengths v = msb n	word lengths v = lsb n
+zeroRunsShort	copies 0 11 7	copies 0 10 7
+lastOfZeros	copies (last before) 3 2	copies (head before) 3 2
+loneRefused	guard (isComplete distances || isLone distances || isEmpty distances)	guard (isComplete distances || isEmpty distances)
+emptyRefused	guard (isComplete distances || isLone distances || isEmpty distances)	guard (isComplete distances || isLone distances)
+length258	163, 195, 227, 258 ]	163, 195, 227, 257 ]
+baseWrong	257, 385, 513	257, 383, 513
+farBaseWrong	16385, 24577 ]	16385, 24576 ]
+noAlign	_ <- count (left `mod` 8) next	_ <- count 5 next
+anyStored	guard (hlit <= 29 && hdist <= 29)	guard (hlit <= 31 && hdist <= 31)
+incompleteTaken	guard (isComplete lengthCode)	pure ()
+literalsLoose	guard (isComplete literals || isLone literals)	pure ()
+statusThree	([], 2)	([], 3)
+statusOfWrong	([], 2)	([], 0)
+firstLost	Just out -> (out, 0)	Just out -> (drop 1 out, 0)
+saysTheInput	Nothing -> ([], 2)	Nothing -> (input, 2)
+all19Given	count (hclen + 4)	count 19
+farAsWindow	guard (distance <= size out)	guard (distance <= 32768)
+distancesLoose	guard (isComplete distances || isLone distances || isEmpty distances)	pure ()
+overFull	used lengths == 2 ^ (15 :: Natural)	used lengths >= 2 ^ (15 :: Natural)
+symbolsAny	guard (hlit <= 29 && hdist <= 29)	guard (hdist <= 29)
+distancesAny	guard (hlit <= 29 && hdist <= 29)	guard (hlit <= 29)
+kindThree	block 2 out	block _ out
+symbol286	guard (k <= 28)	guard (k <= 29)
+distance30	guard (k <= 29)	pure ()
+loneOfMany	used lengths == 2 ^ (14 :: Natural) && howMany 1 lengths == 1	howMany 1 lengths == 1
+runPast	GT -> empty	GT -> pure (genericTake total lengths)
+nothingBefore	guard (not (null before))	pure ()
+twoRuns	runs lengthCode (hlit + 257 + hdist + 1) []	(++) <$> runs lengthCode (hlit + 257) [] <*> runs lengthCode (hdist + 1) []
+farBaseOff	12289	12288

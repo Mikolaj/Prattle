@@ -1,0 +1,43 @@
+-- by hand: power
+
+-- a power, one factor after another
+unfoldable pub raise : ℤ → ℕ → ℤ
+raise b zero = pos 1
+raise b (suc n) = b *ℤ raise b n
+
+power b e = raise b e
+
+squared : (b : ℤ) (n : ℕ) → raise (b *ℤ b) n ≡ raise b (n + n)
+unfolding raise
+squared b zero = refl
+squared b (suc n) = rw (squared b n, ap (λ m. raise b m) {x = suc n + suc n} {y = suc (suc (n + n))} omega) (grind integers)
+
+halved : (b : ℤ) (y : ℕ) → y % 2 ≡ 0 → raise (b *ℤ b) (y / 2) ≡ raise b y
+halved b y even_ = squared b (y / 2) ∙ ap (λ m. raise b m) {x = y / 2 + y / 2} {y = y} (grind even_)
+
+halved-odd : (b : ℤ) (y : ℕ) → eqb (y % 2) 0 ≡ false → b *ℤ raise (b *ℤ b) (y / 2) ≡ raise b y
+unfolding raise
+halved-odd b y odd_ = rw (squared b (y / 2)) (ap (λ m. raise b m) {x = suc (y / 2 + y / 2)} {y = y} (grind odd_))
+
+acc-raises : (k : ℕ) (b : ℤ) (y : ℕ) (z : ℤ) → 0 < y → y ≤ k → powImplAcc_upto k numInteger_dict integralNatural_dict b y z ≡ gives (raise b y *ℤ z)
+unfolding powImplAcc_upto on raise
+acc-raises zero b y z some_ less = absurd omega
+acc-raises (suc k) b y z some_ less = decide (eqb (y % 2) 0)
+    (λ even_. rw (even_, acc-raises k (b *ℤ b) (y / 2) z grind grind, halved b y grind) refl)
+    (λ odd_. decide (eqb y 1)
+      (λ one. rw (odd_, one) (let is : y ≡ 1 = grind in rw is (ap gives (grind integers))))
+      (λ more_. rw (odd_, more_, acc-raises k (b *ℤ b) (y / 2) (b *ℤ z) grind grind, sym (halved-odd b y odd_)) (ap gives (grind integers))))
+
+raises : (k : ℕ) (b : ℤ) (y : ℕ) → 0 < y → y ≤ k → powImpl_upto k numInteger_dict integralNatural_dict b y ≡ gives (raise b y)
+unfolding powImpl_upto powImplAcc rounds_for on raise
+raises zero b y some_ less = absurd omega
+raises (suc k) b y some_ less = decide (eqb (y % 2) 0)
+    (λ even_. rw (even_, raises k (b *ℤ b) (y / 2) grind grind, halved b y grind) refl)
+    (λ odd_. decide (eqb y 1)
+      (λ one. rw (odd_, one) (let is : y ≡ 1 = grind in rw is (ap gives (grind integers))))
+      (λ more_. rw (odd_, more_, acc-raises (suc (y / 2)) (b *ℤ b) (y / 2) b grind omega, sym (halved-odd b y odd_)) (ap gives (grind integers))))
+
+unfolding powImpl rounds_for raise
+power-solves G (b, (e, _)) calls good = power-is G b e ∙ decide (eqb e 0)
+    (λ none_. let is : e ≡ 0 = grind in rw is refl)
+    (λ some_. rw (some_, raises (suc e) b e grind omega) grind)

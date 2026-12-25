@@ -1,0 +1,5 @@
+-- by hand: rows
+
+rows s = lines s
+
+rows-solves G (x, _) calls good = rows-is G x

@@ -1,7 +1,7 @@
 # every check of the kit, for the test program (TESTING.md): a name, | a pattern that its output must match, | the command, run in the folder of the kit, with a finished MADE
 # Where a check has inputs, tests or programs, the pattern says how many, since otherwise a check that has lost some of them would pass.
 Spelled | ^Spelled: 8 tests, 8 the same, 0 refused, 0 given up | python3 checked/test.py Spelled
-Lists | ^Lists: 28 tests, 28 the same, 0 refused, 0 given up | python3 checked/test.py Lists
+Lists | ^Lists: 33 tests, 33 the same, 0 refused, 0 given up | python3 checked/test.py Lists
 Repairs | ^Repairs: 20 tests, 19 the same, 1 refused, 0 given up | python3 checked/test.py Repairs
 Prims | ^Prims: 264 tests, 264 the same, 0 refused, 14 given up | python3 checked/test.py Prims
 bounds | ^25 shifts, 0 with another bound | awk '/^`unchecked[A-Za-z]*Shift/ {n = $1; gsub(/[^0-9]/, "", n); if (n == "") n = 64; c++; if (!index($0, "(op lt (op add (lit 0) (var 0)) (lit " n ")) (alt 0 raise ")) b++} END {print c " shifts, " b + 0 " with another bound"}' $MADE/primitives.core
@@ -76,6 +76,7 @@ lessNatural | ^lessNatural: 16 inputs, 0 different, 6 outside | checked/compare.
 wide | ^wide: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "wide" "checked/inputs/wide"
 narrow | ^narrow: 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "narrow" "checked/inputs/narrow"
 isEven | ^isEven: 11 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "isEven" "checked/inputs/isEven"
+leftOpen | ^sharedWith6_arg1 x1 = ?plain$ | grep '^sharedWith6_arg1 x1 = ' $MADE/trees/powers/out/EqSharedWith6.print
 statedOrd | (eqCard_dict, card_compare, below, | grep "^ordCard_dict = " $MADE/trees/order/antt/src/EqOrdCardDict.antt
 late | ^late: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs late checked/inputs/late
 paired | ^paired: 15 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs paired checked/inputs/paired
@@ -100,6 +101,7 @@ addedUp | ^addedUp: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/
 multiplied | ^multiplied: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lefts checked/programs/Lefts.hs multiplied checked/inputs/multiplied
 sumAndCount | ^sumAndCount: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lefts checked/programs/Lefts.hs sumAndCount checked/inputs/sumAndCount
 thinned | ^thinned: 10 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/handed checked/programs/Handed.hs thinned checked/inputs/thinned
+stairs | ^stairs: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/handed checked/programs/Handed.hs stairs checked/inputs/stairs
 all_ | ^all_: 8 inputs, 0 different, 1 outside | checked/compare.sh $MADE/trees/steps checked/programs/Steps.hs all_ checked/inputs/all_
 everything | ^everything: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/steps checked/programs/Steps.hs everything checked/inputs/everything
 sevenFirst | ^sevenFirst: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/steps checked/programs/Steps.hs sevenFirst checked/inputs/sevenFirst
@@ -110,3 +112,30 @@ times | ^times: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/tree
 totalAny | ^total: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs total checked/inputs/totalAny
 lessAny | ^less: 5 inputs, 0 different, 2 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs less checked/inputs/lessAny
 largest | ^largest: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs largest checked/inputs/largest
+shownInt | ^shownInt: 9 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/shown checked/programs/Shown.hs shownInt checked/inputs/shownInt
+shownBool | ^shownBool: 2 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/shown checked/programs/Shown.hs shownBool checked/inputs/shownBool
+shownInts | ^shownInts: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/shown checked/programs/Shown.hs shownInts checked/inputs/shownInts
+shownColour | ^shownColour: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/shown checked/programs/Shown.hs shownColour checked/inputs/shownColour
+stepped | ^stepped: 16 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs stepped checked/inputs/stepped
+joinedBy | ^joinedBy: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs joinedBy checked/inputs/joinedBy
+distinct | ^distinct: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs distinct checked/inputs/distinct
+below | ^below: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs below checked/inputs/below
+rows | ^rows: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs rows checked/inputs/rows
+text | ^text: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs text checked/inputs/text
+columns | ^columns: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ranges checked/programs/Ranges.hs columns checked/inputs/columns
+shownInteger | ^shownInteger: 33 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/digits checked/programs/Digits.hs shownInteger checked/inputs/shownInteger
+shownNatural | ^shownNatural: 23 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/digits checked/programs/Digits.hs shownNatural checked/inputs/shownNatural
+shared | ^shared: 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/powers checked/programs/Powers.hs shared checked/inputs/shared
+power | ^power: 13 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/powers checked/programs/Powers.hs power checked/inputs/power
+sharedWith6 | ^sharedWith6: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/powers checked/programs/Powers.hs sharedWith6 checked/inputs/sharedWith6
+above | ^above: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs above checked/inputs/above
+backwards | ^backwards: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs backwards checked/inputs/backwards
+beforeLoops | ^before: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs before checked/inputs/before_
+withCuts | ^withCuts: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs withCuts checked/inputs/withCuts
+starts | ^starts: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs starts checked/inputs/starts
+leftOvers | ^leftOvers: 9 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs leftOvers checked/inputs/leftOvers
+title | ^title: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs title checked/inputs/title
+joinedWith | ^joinedWith: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs joinedWith checked/inputs/joinedWith
+line | ^line: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs line checked/inputs/line
+bite | ^16 claims, 0 with another verdict than the one in the name$ | checked/properties.sh bite
+hands | ^1 hand files, 0 put wrongly$ | checked/handtest.sh

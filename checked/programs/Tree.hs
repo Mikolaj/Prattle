@@ -1,4 +1,4 @@
-module Tree (size, insert) where
+module Tree (Tree (..), size, insert) where
 
 import Numeric.Natural
 

@@ -1,0 +1,33 @@
+-- by hand: that the properties of TotalProps hold
+from Deep.EqNoneAbove use noneAbove
+from Deep.EqTotal use total
+from Deep.Says use p_anyOrder_says, p_noneAbove_says, p_ofJoined_says, p_ofOne_says
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.Bool use eqb, leb
+from std.Bool use cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+total-append : (xs ys : List ℕ) → total (xs ++ ys) ≡ total xs + total ys
+unfolding total
+total-append [] ys = grind
+total-append (x ∷ xs) ys = grind (total-append xs ys)
+
+pub p_ofOne-holds : (x : ℕ) → p_ofOne_says x
+unfolding total
+p_ofOne-holds x = grind
+
+pub p_ofJoined-holds : (xs ys : List ℕ) → p_ofJoined_says xs ys
+p_ofJoined-holds xs ys = grind (total-append xs ys)
+
+pub p_anyOrder-holds : (x : ℕ) (xs ys : List ℕ) → p_anyOrder_says x xs ys
+unfolding total
+p_anyOrder-holds x xs ys = grind (total-append xs ys, total-append xs (x ∷ ys))
+
+none-above : (m : ℕ) (xs : List ℕ) → total xs ≤ m → noneAbove m xs ≡ true
+unfolding total noneAbove
+none-above m [] low = refl
+none-above m (x ∷ xs) low = grind (none-above m xs)
+
+pub p_noneAbove-holds : (xs : List ℕ) → p_noneAbove_says xs
+p_noneAbove-holds xs = none-above (total xs) xs grind

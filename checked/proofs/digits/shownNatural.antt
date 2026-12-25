@@ -1,0 +1,6 @@
+-- by hand: shownNatural
+
+shownNatural m = decimal m []
+
+unfolding showNatural_showsPrec
+shownNatural-solves G (m, _) calls good = shownNatural-is G m

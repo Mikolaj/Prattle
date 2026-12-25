@@ -1,0 +1,21 @@
+-- by hand: Real`gcd rounds
+
+-- one round more than the size of a number: enough if each round makes the
+-- number smaller
+unfoldable pub from_size : Outcome ℤ → ℕ
+from_size (gives z) = suc (magnitude z)
+from_size throws = 0
+from_size unfinished = 0
+
+mod gcd_gcd' (eq_dict : _) (num_dict : _) (integral_dict : _) where
+  gcd_gcd'_upto zero a b = throws
+  gcd_gcd'_upto (suc n) a b =
+      on (num_dict.6 (pos 0)) λ z. cond (eq_dict.0 b z) (gives a) (on (integral_dict.3 a b) λ r. gcd_gcd'_upto n b r)
+
+  gcd_gcd'_rounds (_, (b, _)) = from_size (integral_dict.8 b)
+
+  gcd_gcd'-more n (a, (b, u)) good = gcd_gcd'-is (gcd_gcd'_upto n) a b
+
+gcd d a b = on (d.0.0.4 a) λ x. on (d.0.0.4 b) λ y. gcd_gcd' d.0.1.0 d.0.0 d x y
+
+gcd-solves G (d, (a, (b, _))) calls good = gcd-is G d a b

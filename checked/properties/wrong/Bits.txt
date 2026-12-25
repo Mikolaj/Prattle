@@ -1,0 +1,10 @@
+mask	x .&. 0x0f	x .&. 0x07
+shift	x `shiftR` 4	x `shiftR` 3
+seven	(8 * i)	(7 * i)
+sixBits	x .&. 31, x	x .&. 63, x
+gapOneWay	if x <= y then y - x else x - y	y - x
+swapped	fromIntegral a `shiftL` 8 .|. fromIntegral b	fromIntegral b `shiftL` 8 .|. fromIntegral a
+downTwo	down (n - 1)	down (n - 2)
+downToZero	down 0 = []	down 0 = [0]
+partOfThree	x `shiftR` (8 * i)	(if i == 0 then x else x .&. 0xffffff) `shiftR` (8 * i)
+partHighest	x `shiftR` (8 * i)	x `shiftR` (8 * min 7 i)

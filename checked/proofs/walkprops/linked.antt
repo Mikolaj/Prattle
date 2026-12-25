@@ -1,0 +1,12 @@
+-- by hand: linked
+
+linked step before [] = true
+linked step before (x ∷ xs) = cond (eqb_ℤ x (wrap_int (before +ℤ stride step))) (linked step x xs) false
+
+linked_size (_, (_, (l, _))) = length l
+
+unfolding fine fits fits_with fits_int
+linked-solves G (step, (before, ([], _))) calls good = linked-is G step before []
+linked-solves G (step, (before, (x ∷ xs, _))) calls good =
+    let call : G step x xs ≡ gives (linked step x xs) = calls (step, (x, (xs, tt))) omega grind in
+    linked-is G step before (x ∷ xs) ∙ rw call grind_qf

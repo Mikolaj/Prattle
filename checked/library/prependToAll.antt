@@ -1,0 +1,12 @@
+-- by hand: Data_OldList`prependToAll
+
+prependToAll sep [] = []
+prependToAll sep (x ∷ xs) = sep ∷ (x ∷ prependToAll sep xs)
+
+prependToAll_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+prependToAll-solves G (sep, ([], _)) calls good = prependToAll-is G sep []
+prependToAll-solves G (sep, (x ∷ xs, _)) calls good =
+    let call : G sep xs ≡ gives (prependToAll sep xs) = calls (sep, (xs, tt)) omega grind in
+    prependToAll-is G sep (x ∷ xs) ∙ rw call refl

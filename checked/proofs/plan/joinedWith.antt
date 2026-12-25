@@ -1,0 +1,5 @@
+-- by hand: joinedWith
+
+joinedWith sep ws = intercalate sep ws
+
+joinedWith-solves G (sep, (ws, _)) calls good = joinedWith-is G sep ws

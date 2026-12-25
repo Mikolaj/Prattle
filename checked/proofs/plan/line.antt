@@ -1,0 +1,13 @@
+-- by hand: line
+from std.Path use fun_ext, sym
+
+-- `"Board "`, the number, `": "`, and the pieces with `", "` between them
+line n pieces = [ 66, 111, 97, 114, 100, 32 ] ++ (itos n [] ++ (58 ∷ (32 ∷ intercalate [ 44, 32 ] (map (λ m. itos m []) pieces))))
+
+line-shows : line_arg1 ≡ (λ m. itos m [])
+unfolding line_arg1
+line-shows = fun_ext (λ m. decide (ltb_ℤ m (pos 0)) (λ below. rw below refl) (λ up. rw up refl))
+
+unfolding line_arg1
+line-solves G (n, (pieces, _)) calls good =
+    line-is G n pieces ∙ decide (ltb_ℤ n (pos 0)) (λ below. rw (below, sym line-shows) refl) (λ up. rw (up, sym line-shows) refl)

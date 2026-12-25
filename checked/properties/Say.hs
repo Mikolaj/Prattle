@@ -5,7 +5,7 @@
 module Say where
 
 import Numeric.Natural (Natural)
-import Said (labelled)
+import Said (labelled, premise, skipped, told)
 
 data Verdict = No | Unknown | Yes
 
@@ -20,7 +20,7 @@ type Say = Natural -> Verdict
 type Tries a = Natural -> Maybe a
 
 is :: Bool -> Say
-is b _ = if b then Yes else No
+is b _ = told (if b then Yes else No)
 
 infixr 3 /\
 infixr 2 \/
@@ -36,7 +36,7 @@ infixr 0 .:
   Yes -> Yes
   No -> t n
   Unknown -> case t n of Yes -> Yes; _ -> Unknown
-(s ==> t) n = case s n of
+(s ==> t) n = case premise isNo (s n) of
   No -> Yes
   Yes -> t n
   Unknown -> case t n of Yes -> Yes; _ -> Unknown
@@ -66,7 +66,7 @@ some tries f n = go n
 -- | The claim for all, or for some, of the members of this list. The answer can
 -- be Yes or No.
 each, oneOf :: [a] -> (a -> Say) -> Say
-each [] _ = is True
+each [] _ = \_ -> Yes
 each (x : xs) f = f x /\ each xs f
 oneOf [] _ = is False
 oneOf (x : xs) f = f x \/ oneOf xs f
@@ -74,7 +74,17 @@ oneOf (x : xs) f = f x \/ oneOf xs f
 -- | The English for a part, and the values that it is about: the runner prints
 -- it with a No, AnTT drops it.
 (.:) :: String -> Say -> Say
-(english .: s) n = labelled (\v -> case v of No -> True; _ -> False) english (s n)
+(english .: s) n = labelled isNo english (s n)
+
+-- | A claim that is tested only where this condition is true, since a run takes
+-- too long elsewhere. The claim is made for all arguments: Prattle drops the
+-- condition, so a proof is about the claim without it. To limit the tests
+-- with `==>` instead would make the claim weaker.
+tested :: Bool -> Say -> Say
+tested ok s n = skipped ok (s n)
+
+isNo :: Verdict -> Bool
+isNo v = case v of No -> True; _ -> False
 
 -- | Turns any function into one that meets a test; @spare@ has to meet it.
 meeting :: (a -> b -> Bool) -> (a -> b) -> (a -> b) -> (a -> b)

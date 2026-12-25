@@ -1,0 +1,11 @@
+upTo100	y < 100	y <= 100
+notZero	0 <= y	0 < y
+noLower	0 <= y && y < 100	y < 100 && (0 <= y || y < -1000)
+looksAtOld	if 0 <= y && y < 100	if 0 <= x && x < 100
+startToo	walk next from = go from	walk next from = from : go from
+givesOld	then y : go y	then x : go y
+skipsOne	then y : go y	then y : go (next y)
+stopsAtSame	y < 100	y < 100 && y /= x
+sixes	x + 7	x + 6
+lastKept	else []	else [y | y == 100]
+hundredAtMost	walk next from = go from	walk next from = take 100 (go from)

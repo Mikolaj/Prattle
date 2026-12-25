@@ -1,0 +1,14 @@
+-- by hand: isQuotient
+
+isQuotient m n (name_ x) = false
+isQuotient m n (number k) = false
+isQuotient m n (let_ ds t) = false
+isQuotient m n (both_ s t) = elim s [ name_ _ ↦ false | number q ↦ cond (leb (q * n) m) (ltb m (q * n + n)) false | let_ _ _ ↦ false | both_ _ _ ↦ false ]
+
+isQuotient-solves G (m, (n, (name_ x, _))) calls good = isQuotient-is G m n (name_ x)
+isQuotient-solves G (m, (n, (number k, _))) calls good = isQuotient-is G m n (number k)
+isQuotient-solves G (m, (n, (let_ ds t, _))) calls good = isQuotient-is G m n (let_ ds t)
+isQuotient-solves G (m, (n, (both_ (name_ x) t, _))) calls good = isQuotient-is G m n (both_ (name_ x) t)
+isQuotient-solves G (m, (n, (both_ (number q) t, _))) calls good = isQuotient-is G m n (both_ (number q) t) ∙ grind_qf
+isQuotient-solves G (m, (n, (both_ (let_ ds s) t, _))) calls good = isQuotient-is G m n (both_ (let_ ds s) t)
+isQuotient-solves G (m, (n, (both_ (both_ r s) t, _))) calls good = isQuotient-is G m n (both_ (both_ r s) t)

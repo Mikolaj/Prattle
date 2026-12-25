@@ -33,8 +33,12 @@ statements :: [String] -> [[String]]
 statements [] = []
 statements (l : ls) = let (more, rest) = span (\x -> indent x > indent l) ls in (l : more) : statements rest
 
+-- | what can come before the name of a declaration, or before `mutual`
+marks :: [String]
+marks = ["abbrev", "unfoldable", "pub", "data", "record", "instance"]
+
 sigName, clauseName :: [String] -> [String]
-sigName s = case span (`elem` ["abbrev", "unfoldable", "pub", "data", "record", "instance"]) (words (concat (take 1 s))) of
+sigName s = case span (`elem` marks) (words (concat (take 1 s))) of
   (_, "mutual" : _) -> concatMap (sigName . pure) (drop 1 s)
   (_, n : ":" : _) -> [n]
   (marks, n : r) | any (`elem` marks) ["data", "record"] || "{" `isPrefixOf` concat (take 1 r) && ":" `elem` takeWhile (/= "=") r -> [n]
@@ -124,7 +128,7 @@ merge :: Part -> Part -> Part
 merge p q = p { notes = notes p ++ move (notes q), stmts = if any isMutual (stmts q) then map move (stmts q) else pick isSig ++ unfolded ++ pick isClause }
  where
   move = map (shift (level p - level q))
-  isMutual s = take 1 (words (concat (take 1 s))) == ["mutual"]
+  isMutual s = take 1 (dropWhile (`elem` marks) (words (concat (take 1 s)))) == ["mutual"]
   isSig s = not (null (sigName s))
   isClause s = not (isSig s || isUnfolding s)
   pick f = case filter f (stmts q) of { [] -> filter f (stmts p); xs -> map move xs }

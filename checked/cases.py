@@ -91,7 +91,8 @@ class Case:
             o, f = f'(lazy {T.show(c[1][1])} {some(c[1][1], v)})', ([], c[1][1])
             for a in reversed(c[1][0]): o = f'(always_ {T.show(a)} {T.show_fun(f, False)} {o})'; f = ([a, *f[0]], f[1])
             return o
-        cons = T.constructors(c); name, vs = (v[1], v[2:]) if isinstance(v, list) and v[0] == 'con' else (v, [])
+        # a dictionary is a tuple
+        cons = T.constructors(c); name, vs = (v[1], v[2:]) if isinstance(v, list) and v[0] == 'con' else (cons[0][0], v[1:]) if isinstance(v, list) and v[0] == 'tuple' else (v, [])
         k = self.depth[c][1] if v == '_' else [x[0] for x in cons].index(name); fs = cons[k][1]; o = 'tt'
         for f, x in zip(fs, vs or ['_'] * len(fs)): o = f'({some(f, x)}, {o})'
         return f'(made_of {T.own.index(c)} refl {k} {o} _ refl)'

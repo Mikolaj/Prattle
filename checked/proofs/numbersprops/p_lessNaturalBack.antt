@@ -1,0 +1,5 @@
+-- by hand: p_lessNaturalBack
+
+p_lessNaturalBack x y n = is_ (eqb (lessNatural (x + y) y) x) n
+
+p_lessNaturalBack-solves G (x, (y, (n, _))) calls good = p_lessNaturalBack-is G x y n ∙ (let some_ : leb y (x + y) ≡ true = grind in rw some_ refl)

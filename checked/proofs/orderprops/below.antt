@@ -1,0 +1,7 @@
+-- by hand: below
+
+below d x [] = true
+below d x (y ∷ ys) = d.3 x y
+
+below-solves G (d, (x, ([], _))) calls good = below-is G d x []
+below-solves G (d, (x, (y ∷ ys, _))) calls good = below-is G d x (y ∷ ys) ∙ grind

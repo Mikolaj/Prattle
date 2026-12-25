@@ -1,0 +1,16 @@
+-- by hand: shownColour
+
+-- a number as a field of a constructor: in parentheses if it is below 0
+unfoldable pub field_ : ℤ → List ℕ → List ℕ
+field_ n s = cond (ltb_ℤ n (pos 0)) (40 ∷ itos n (41 ∷ s)) (itos n s)
+
+shownColour red = [ 82, 101, 100 ]
+shownColour green = [ 71, 114, 101, 101, 110 ]
+shownColour (mixed a b) = 77 ∷ 105 ∷ 120 ∷ 101 ∷ 100 ∷ 32 ∷ field_ a (32 ∷ field_ b [])
+
+unfolding field_
+shownColour-solves G (red, _) calls good = shownColour-is G red
+shownColour-solves G (green, _) calls good = shownColour-is G green
+shownColour-solves G (mixed a b, _) calls good = shownColour-is G (mixed a b) ∙ decide (ltb_ℤ a (pos 0))
+    (λ p. decide (ltb_ℤ b (pos 0)) (λ q. rw (p, q) refl) (λ q. rw (p, q) refl))
+    (λ p. decide (ltb_ℤ b (pos 0)) (λ q. rw (p, q) refl) (λ q. rw (p, q) refl))

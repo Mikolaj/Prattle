@@ -1,0 +1,13 @@
+-- by hand: columns
+
+columns [] = 0
+columns (w ∷ []) = w
+columns (w ∷ v ∷ ws) = w + 1 + columns (v ∷ ws)
+
+columns_size (l, _) = length l
+
+columns-solves G ([], _) calls good = columns-is G []
+columns-solves G (w ∷ [], _) calls good = columns-is G (w ∷ [])
+columns-solves G (w ∷ v ∷ ws, _) calls good =
+    let call : G (v ∷ ws) ≡ gives (columns (v ∷ ws)) = calls (v ∷ ws, tt) omega refl in
+    columns-is G (w ∷ v ∷ ws) ∙ rw call refl
