@@ -6,6 +6,7 @@ Repairs | ^Repairs: 20 tests, 19 the same, 1 refused, 0 given up | python3 check
 Prims | ^Prims: 264 tests, 264 the same, 0 refused, 14 given up | python3 checked/test.py Prims
 bounds | ^25 shifts, 0 with another bound | awk '/^`unchecked[A-Za-z]*Shift/ {n = $1; gsub(/[^0-9]/, "", n); if (n == "") n = 64; c++; if (!index($0, "(op lt (op add (lit 0) (var 0)) (lit " n ")) (alt 0 raise ")) b++} END {print c " shifts, " b + 0 " with another bound"}' $MADE/primitives.core
 Cuts | ^Cuts: 84 tests, 84 the same, 0 refused, 4 given up, 8908 elements | python3 checked/test.py Cuts
+Wild | ^Wild: 9 tests, 7 the same, 2 refused, 0 given up | python3 checked/test.py Wild
 Literals | ^Literals: 14 tests, 13 the same, 1 refused, 0 given up | python3 checked/test.py Literals
 Reached | ^Reached: 6 tests, 4 the same, 2 refused, 0 given up | python3 checked/test.py Reached
 Alike | ^Alike: 5 tests, 1 the same, 4 refused, 0 given up | python3 checked/test.py Alike

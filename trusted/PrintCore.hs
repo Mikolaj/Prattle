@@ -21,6 +21,7 @@ import Data.Char (ord)
 import Data.List (elemIndex, find, group, isPrefixOf, mapAccumL, partition, sort, tails)
 import Data.Maybe (fromJust)
 import GHC.Builtin.PrimOps (PrimOp (..))
+import GHC.Builtin.Types.Prim (alphaTyVar)
 import GHC.Core.Class (classAllSelIds, classKey, classTyCon)
 import GHC.Core.Predicate (isCoVarType)
 import GHC.Core.TyCo.Rep (scaledThing)
@@ -171,8 +172,14 @@ expr names env = \case
   e -> refuse "expression" (ppr e)
  where
   strict a = not (exprIsTrivial a) && mightBeUnliftedType (exprType a)
-  unused = mkWildValBinder ManyTy unitTy
   string = foldr (\c rest -> "(app (app (con 1) (app (con 0) (lit " ++ show (ord c) ++ "))) " ++ rest ++ ")") "(con 0)"
+
+-- | A variable that the text binds and that GHC's Core does not have. No
+-- expression may refer to it, so it is a type variable: `mkWildValBinder`
+-- gives the same variable that GHC binds to the value of a `case`, and after
+-- the simple optimiser an expression can refer to that one too.
+unused :: Var
+unused = alphaTyVar
 
 signed :: Integer -> String
 signed n = if n >= 0 then node "pos" [show n] else node "negsuc" [show (-1 - n)]
@@ -214,7 +221,7 @@ inside names env0 alts
   -- variables
   by :: (String -> String) -> (Int -> [Var] -> String) -> (Int -> [Var] -> String) -> Int -> [Var] -> String
   by test yes no k env = node "case" [test (node "var" [show k]), node "alt" ["0", no (k + 1) env', node "alt" ["1", yes (k + 1) env', "no_alt"]]]
-   where env' = mkWildValBinder ManyTy unitTy : env
+   where env' = unused : env
   branch :: DataCon -> (String -> String) -> Int -> [Var] -> String
   branch dc field k env = case find (\(Alt c _ _) -> c == DataAlt dc) alts of
     Just (Alt _ bs e) -> node "case" [field (node "var" [show k]), node "other" [expr names (bs ++ env) e, "no_alt"]]

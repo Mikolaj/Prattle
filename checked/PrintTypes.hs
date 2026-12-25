@@ -38,6 +38,7 @@ module PrintTypes (printTypes) where
 import Data.List (elemIndex)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (mapMaybe)
+import GHC.Builtin.Types.Prim (alphaTyVar)
 import GHC.Core.Class (classAllSelIds)
 import GHC.Core.Predicate (isDictTy)
 import GHC.Core.TyCo.Rep (Type (..), scaledThing)
@@ -97,7 +98,7 @@ found d env lets = \case
     | Coercion _ <- a -> go f
     -- like `expr` of `PrintCore`: a `case` of the argument, and the function
     -- under one more variable
-    | not (exprIsTrivial a) && mightBeUnliftedType (exprType a) -> go a ++ found d (mkWildValBinder ManyTy unitTy : env) lets f
+    | not (exprIsTrivial a) && mightBeUnliftedType (exprType a) -> go a ++ found d (alphaTyVar : env) lets f
     | otherwise -> go f ++ [Passed a env lets | isFunction (exprType a), not (known a), not (isCon f) || isDictCon f] ++ go a
   Lam b e | erasedVar b -> go e
           | otherwise -> found d (b : env) lets e
