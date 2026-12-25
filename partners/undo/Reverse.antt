@@ -1,0 +1,20 @@
+-- by hand: reverse
+from native.List use length
+from std.List use reverse_aux
+
+reverse_rev x1 x2 = reverse_aux x1 x2
+
+reverse_rev_size (x1, (x2, _)) = length x1
+
+unfolding on fine fits fits_with
+reverse_rev-solves G ([], (x2, _)) calls good = reverse_rev-is G [] x2
+reverse_rev-solves G (x ∷ xs, (x2, _)) calls good = reverse_rev-is G (x ∷ xs) x2 ∙ calls (xs, (x ∷ x2, tt)) omega grind
+
+reverse x1 = reverse_aux x1 []
+
+unfolding reverse_rev
+reverse-solves G (x1, _) calls good = reverse-is G x1 ∙ refl
+
+pub reverse-partner : (xs : List ℤ) → reverse xs ≡ reverse_aux xs []
+unfolding reverse
+reverse-partner xs = refl

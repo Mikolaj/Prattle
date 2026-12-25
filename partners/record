@@ -1,0 +1,26 @@
+lookup: holds
+insert: differs
+insert-after-remove: holds
+delete: holds
+union: differs
+union-exchanged: holds, inside
+split: differs
+split-and-remove: holds
+lookupMin: holds
+take: holds, inside
+reverse: holds
+length: holds
+index: holds, inside
+isPrefixOf: holds, inside
+nub: differs
+heads-of-group: holds
+div: differs
+div-by-positive: holds, inside
+quot: holds
+min: holds
+popCount: holds
+isSpace: differs
+isSpace-ascii: holds, inside
+digitToInt: holds
+fromMaybe: holds
+sort: holds
