@@ -1,0 +1,17 @@
+-- by hand: Base`foldr partial
+
+mod foldr_go (k : _) (z : _) where
+  foldr_go [] = gives z
+  foldr_go (x ∷ xs) = on (foldr_go xs) λ r. k x r
+
+  foldr_go_size (xs, _) = length xs
+
+  unfolding fine fits fits_with on
+  foldr_go-solves G ([], _) calls good = foldr_go-is G []
+  foldr_go-solves G (x ∷ xs, _) calls good =
+      let call : G xs ≡ foldr_go xs = calls (xs, tt) omega grind in
+      foldr_go-is G (x ∷ xs) ∙ rw call refl
+
+foldr k z xs = foldr_go k z xs
+
+foldr-solves G (k, (z, (xs, _))) calls good = foldr-is G k z xs

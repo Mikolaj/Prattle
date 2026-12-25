@@ -3,9 +3,9 @@
 #
 # Makes the Eq files of DIR, a project of start.sh, again from the folder HANDS,
 # callees first. For each file NAME.antt there with the first line `-- by
-# hand: NAME [turns] [partial] [chars]` it makes a new print, puts this text in,
-# and has its clauses computed. Any other file is a module and is copied. This
-# needs MADE/tools/hand.
+# hand: NAME [turns] [partial] [chars] [open] [unbounded]` it makes a new print,
+# puts this text in, and has its clauses computed. Any other file is a module
+# and is copied. This needs MADE/tools/hand.
 #
 # The script stops if there is no place for the handwritten text, or if AnTT
 # refuses the file or reaches a limit. DIR/out/EqNAME.print is the print, and
@@ -14,11 +14,11 @@
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd); hands=$(cd "$2" && pwd); made=$(cd "${MADE:-$kit/../made}" && pwd); src=$dir/antt/src
 # a handwritten module would replace a file of the same name
 for f in "$hands"/*.antt; do
-  b=${f##*/}; if [ -e "$kit/../trusted/$b" ] || [ -e "$kit/tree/$b" ] || [ "$b" = Program.antt ] || [ "$b" = Own.antt ] || [ "$b" = Lib.antt ]; then echo "STOP: $f has the name of a file of the kit"; exit 1; fi; done
+  b=${f##*/}; if [ -e "$kit/../trusted/$b" ] || [ -e "$kit/tree/$b" ] || [ "$b" = Program.antt ] || [ "$b" = Own.antt ] || [ "$b" = Lib.antt ] || [ "$b" != "${b#Said}" ] || [ "$b" != "${b#Case}" ]; then echo "STOP: $f has the name of a file of the kit"; exit 1; fi; done
 # put.sh was run by hand on a tree of make.sh: make.sh will make the tree again,
 # whatever the result here
 [ ! -f "$dir/finished" ] || rm -f "$made/stamps/trees" "$dir/finished"
-rm -f "$dir/partial"; [ ! -f "$dir/modules" ] || (cd "$src" && xargs rm -f < "$dir/modules")
+rm -f "$dir/partial" "$dir/from.hands"; [ ! -f "$dir/modules" ] || (cd "$src" && xargs rm -f < "$dir/modules")
 for f in "$hands"/*.antt; do head -1 "$f" | grep -q '^-- by hand: ' || { cp "$f" "$src/"; basename "$f"; }; done > "$dir/modules"
 (cd "$kit" && python3 -c 'import sys, codes; codes.library_file(sys.argv[1])' "$dir")
 python3 "$kit/skeleton.py" "$dir" order "$hands"/*.antt > "$dir/order" || { cat "$dir/order"; exit 1; }
@@ -44,5 +44,6 @@ while read -r f name how; do
   python3 "$kit/clause.py" "$dir" "$m" again >> "$dir/out/$m.put" 2>&1; code=$?
   grep '^note: .*in the hand file' "$dir/out/$m.put"; tail -1 "$dir/out/$m.put"
   case $code in 3 | 124) limit "$f";; esac
-  [ $code = 0 ] || { echo "STOP: $f: AnTT refuses $m:"; grep ': [A-Z][A-Za-z]*:' "$dir/out/$m.put" | cut -c1-600 | head -5; exit 1; }
+  [ $code = 0 ] || { echo "STOP: $f: AnTT refuses $m:"; grep ': [A-Z][A-Za-z]*:' "$dir/out/$m.put" | cut -c1-600 | head -5 | grep . || { echo "  AnTT gave no message with a location; the end of out/$m.put:"; tail -5 "$dir/out/$m.put" | cut -c1-600; }; exit 1; }
 done < "$dir/order"
+"$kit/from.sh" "$dir" "$hands" > "$dir/from.hands"

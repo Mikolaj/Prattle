@@ -1,0 +1,11 @@
+-- by hand: multiplied
+
+-- the product from the left, with each step wrapped around to an `Int`
+multiplied xs = foldl (λ a x. wrap_int (a *ℤ x)) (pos 1) xs
+
+multiplied-folded : (xs : List ℤ) → foldr (multiplied_arg3 multiplied_arg1) multiplied_arg2 xs (pos 1) ≡ multiplied xs
+unfolding foldr Deep.EqFoldrOf.foldr_go multiplied_arg2 multiplied_arg3 multiplied multiplied_arg1
+multiplied-folded xs = from-left multiplied_arg1 (foldr (multiplied_arg3 multiplied_arg1) multiplied_arg2) (λ z. refl) (λ x xs z. refl) xs (pos 1)
+
+unfolding wrap_int
+multiplied-solves G (xs, _) calls good = multiplied-is G xs ∙ ap gives (multiplied-folded xs)

@@ -1,0 +1,15 @@
+-- a step over a flag, one over a flag that is 0 or 1 alone, and one that leaves all as it is
+haskell flag = \xs -> case xs of { x : r -> Just (x /= 0, r); _ -> Nothing }
+antt flag = λ xs. elim xs [ [] ↦ none | x ∷ r ↦ some (not (eqb x 0), r) ]
+haskell strictly = \xs -> case xs of { x : r | x < 2 -> Just (x == 1, r); _ -> Nothing }
+antt strictly = λ xs. elim xs [ [] ↦ none | x ∷ r ↦ cond (ltb x 2) (some (eqb x 1, r)) none ]
+haskell still = \xs -> Just (True, xs)
+antt still = λ xs. some (true, xs)
+0 flag []
+0 strictly [2]
+2 flag [1,0,255]
+3 flag [1,0]
+1 strictly [2,1]
+2 strictly [1,0,2]
+3 strictly [1,0,2]
+5 still [9]

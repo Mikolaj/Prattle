@@ -1,0 +1,16 @@
+-- by hand: joined
+
+joined [] = []
+joined (x ∷ xs) = x ++ joined xs
+
+joined-one : (xs ys : List ℕ) → foldr2 joined_arg1 ys xs ≡ xs ++ ys
+unfolding foldr2 Deep.EqFoldrOf.foldr_go joined_arg1
+joined-one [] ys = refl
+joined-one (x ∷ xs) ys = rw (joined-one xs ys) refl
+
+joined-folded : (xs : List (List ℕ)) → foldr (joined_arg2 joined_arg1) [] xs ≡ joined xs
+unfolding foldr Deep.EqFoldrOf.foldr_go joined joined_arg2
+joined-folded [] = refl
+joined-folded (x ∷ xs) = rw (joined-folded xs) (joined-one x (joined xs))
+
+joined-solves G (x1, _) calls good = joined-is G x1 ∙ ap gives (joined-folded x1)

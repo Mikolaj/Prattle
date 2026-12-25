@@ -34,18 +34,22 @@ An Eq file is printed text with your text inserted, and it is regenerated each t
 
 To keep a proof, put the hand files into `checked/proofs/TREE/`, a line `TREE MODULE NAME..` into `checked/proofs.list`, and the Haskell into `checked/programs/`. Then run `./make.sh trees` and `checked/prove.sh TREE`.
 
+`prove.sh` requires a **case** for each NAME: values at which all premises of its theorem hold at once, with thunks for them. It builds one from the simplest values: 0, `[]`, and a constant function. If AnTT refuses `CaseNAME.antt`, the theorem says nothing at these values, since `ok` is false or a `partial` function has no value: write values in Haskell into `checked/cases.list`, as `TREE NAME VALUE..`. If there are none, the theorem says nothing. If you cannot tell, write `TREE NAME NO CASE: REASON` there: `prove.sh` prints it and counts the tree separately, not among the proved ones.
+
+A handwritten theorem that is the purpose of the tree, such as `sums-final`, comes after a `#` in the line, `# MODULE.THEOREM MODULE.CASE`. Its case is a use of it, as in `proofs/sums/SumsCase.antt`; `checked/prove.sh accept TREE` records its statement once you have read it. If its premises are claims about other functions that the tree does not prove, write `conditional` instead of the case: the tree then does not count as proved. Currently `symbols` is the only such tree.
+
 ## Steps
 
 1. `start.sh`. It prints the data types with their names in AnTT, and the functions that need a file, callees first. It exits with 0 even if functions are refused: look for `REFUSED` in the list. The list includes functions that only a dictionary refers to and that no clause reaches; a function needs a file from you only if a clause names it.
-2. For each of them, callees first, write a hand file with only its first line, `-- by hand: NAME`, and run `put.sh`. It stops at this function, and the Eq file has the clause. `skeleton.py` also prints a single function, but only `put.sh` adds the files of `library/`. A callee whose `Eq` file exists gets an entry in the table. If a loop does not recurse on a part of an argument, add `turns`.
+2. For each of them, callees first, write a hand file with only its first line, `-- by hand: NAME`, next to the finished ones, and run `put.sh` over the folder: it deletes the Eq file of each function that has no hand file there. It stops at this function, and the Eq file has the clause. `skeleton.py` also prints a single function, but only `put.sh` adds the files of `library/`. A callee whose `Eq` file exists gets an entry in the table. If a loop does not recurse on a part of an argument, add `turns`.
 3. Read the clause, the right side of `NAME-is`: what the Core does on unknown arguments, where `G` is the function.
 4. Write the parts listed under WRITE:
-   - **the plain function**, total. Compare it with GHC by `compare.sh` before you prove anything.
+   - **the plain function**, total. Compare it with GHC by `compare.sh` before you prove anything. For a type variable the inputs have a `Natural`, with its `Eq`, `Ord` or `Num`. For an argument that is a function, give a name that the inputs define for both sides, `haskell half = ..` and `antt half = ..`: `inputs/times`, `inputs/all_`.
    - **`size`**, a number that decreases with each recursive call.
    - **`ok`**, the condition on the arguments under which the theorem holds; `true` unless the clause has a `throws` that the guards before it do not rule out. After changing it run `clause.py .. again`: it is part of the clauses of every caller.
    - **`solves`**: by clauses on the argument that the clause pattern-matches on, `NAME-is G .. ∙ ..`. State each call as a typed `let`: `let call : G .. ≡ gives (f ..) = calls (.., tt) omega grind in .. rw call grind`. If the proof needs the result of a test, use `either` of `Cases.antt`. See `proofs/ride/ride.antt`.
    After an edit run `clause.py DIR EqNAME`: it imports missing names and checks. Functions called by `ok` or `size` have to be `unfoldable pub`.
-5. `checked/check.sh DIR all` exits 0. In `DIR/antt`, `antt report --no-cache src/EqNAME.antt` (the binary is `antt-target/release/antt` in the kit, or `ANTT`) has `"assumed": []` (`"clean": false` only says that native arithmetic is on).
+5. `checked/check.sh DIR all` exits 0. In `DIR/antt`, `antt report --no-cache src` (the binary is `antt-target/release/antt` in the kit, or `ANTT`) has the verdict `accepted` and nothing in `"assumed"` under `"trust"` (`"clean": false` only says that native arithmetic is on); `checked/assumed.py` reads it. For a tree made by `make.sh`, as described at the end of *What you keep*, `checked/prove.sh TREE` does all this and also runs the second kernel.
 
 `grind` does most of the proof if the `unfolding` line has the plain function, `on fine fits fits_with`, and for bounds `fits_int`; with data types also `level level_at fits_all`.
 
@@ -62,6 +66,8 @@ For a loop that iterates until something is found. Example: `programs/Walk.hs`, 
 - **The caller** shows that its path is short: `short-by next measure n low falls`. The number is below n from the second place on, and decreases from there.
 - **Facts about results**: `loop-gives turn stop P Q each n s enough p`, where `each` says what one turn does with P: `after-cond` splits it at the test. `enough` is your lemma, so `stop` does not have to satisfy anything.
 
+A loop that terminates because each step leaves less of its input, such as `many`, needs no turns: its plain function is `repeated step n xs`, at most n steps, with n greater than the length of the input, and its `size` is that length. `ok` is `shortens step n xs`: a step that succeeds leaves less than it was given, at the places that the loop reaches and not necessarily at every input. A caller with a known step proves this by induction, and its theorem has no such premise. Example: `programs/Steps.hs`, `proofs/steps/many.antt`, `everything.antt`.
+
 ## Recursive and mutually recursive types
 
 - Types that contain each other are printed as one group, each with a separate relation and a separate count `.._nodes`. All must have the same type variables in the same order. Examples: `programs/Group.hs`, `programs/GroupOf.hs`.
@@ -70,6 +76,8 @@ For a loop that iterates until something is found. Example: `programs/Walk.hs`, 
 - `start.sh` prints for each a count `.._nodes`: use it as `size` and name it in the `unfolding` line; `calls .. omega refl` then gives each part.
 - AnTT does not support a type inside a list of itself. A list, `Maybe` or pair that contains the type gets a copy, such as `ExprList` for `[Expr]`, with `of_exprList` to convert it to the list. Write the plain function by `mutual` recursion on the type and the copy.
 - If a callee such as `map` is given the function being defined, print the callee with `skeleton.py DIR map partial` first, and prove by recursion on the copy that all its calls together give the plain list. See `proofs/eval/`.
+- Do the same for `traverse`, `mapM` or a `foldr` that you wrote: copy `proofs/walked/foldr.antt`, which is `foldr` with `partial`. Every use of `foldr` in the program then gives an outcome, even if its function has a value, as in `foldr (λ x y. gives (x + y)) 0 ns`: prove by induction that it is `gives` of a plain value. If the clause is too long to show, write it by hand, using the constructors, as in `proofs/walked/total.antt`.
+- If you wrote the callee that is given the function being defined, as in `times k thinned x`, print it with `partial` too. The induction then covers the function at smaller arguments only, so prove that the callee applies it to no others: `near` in `proofs/handed/thinned.antt`.
 
 ## Characters and strings
 
@@ -90,6 +98,7 @@ For a loop that iterates until something is found. Example: `programs/Walk.hs`, 
 ## Type classes
 
 - A dictionary is an ordinary argument: a tuple of the superclasses and the methods of the class, each a plain function. In a function with `Eq a` the first argument `d` has `==` as `d.0` and `/=` as `d.1`. A theorem holds for every dictionary whose methods have these plain functions. Examples: `library/lookup.antt`, `programs/Keys.hs`, `proofs/keys/`.
+- **A hand file with only its first line** takes the clause as the plain function, if every path through it ends in a value. The theorem then says what the Core does, in the terms of AnTT, and a mistake in the program is on both sides of it; `prove.sh` reports this for such a NAME. Let a caller specify what it should be, as `sevens` does for `sevenFirst` in `proofs/steps/`.
 - An instance gets a file without any handwritten line if its clause has a value. The file is named after the instance, or after the class and the type: `eqChar_dict`, `eqCard_dict`, `eq_list_char_dict`. **It is generated from the Core, so it says what the instance does and not what it should do.** To state an instance yourself, write a hand file for it, `-- by hand: z`$fPricedCard open`, like `proofs/keys/pricedCard.antt`. `put.sh` prints a `note:` for each instance of the program that has not been stated by hand.
 - A method that calls itself has a hand file named after the instance and the method, `-- by hand: Classes`$fEqList.==`; its words begin with `eqList_eq`.
 - A method with an additional type variable, such as `fmap`, has no code: no theorem says anything about it.
@@ -103,12 +112,16 @@ For a loop that iterates until something is found. Example: `programs/Walk.hs`, 
 
 - These are proved in `library/`, for any types and without any lines from you: `++`, `map`, `foldr`, `length`, `filter`, `break`, `dropWhile`, `zip`, `reverse`, `elem`, `lookup`, `isPrefixOf`, `stripPrefix`, `==` and `compare` on lists, `take` (its loop `unsafeTake`), `drop`, `splitAt`, `takeWhile`, `zipWith`, `init`, `[m .. n]` of `Int` and `==` against a string literal. The printed file has an entry for each caller at the types at which it uses them, and `put.sh` adds their files. `library/append.antt` has the word `open`, so a clause has `xs ++ ys` for it. `init` requires a nonempty list: the `ok` of a caller has to say so if its own tests do not ensure it. Examples: `programs/Twice.hs`, `proofs/twice/`; `programs/Lists.hs`, `proofs/lists/`; `programs/Usual.hs`, `proofs/usual/`, where `foldr` and `length` are reached through `Foldable`.
 - To add another loop, write its hand file, `-- by hand: List`reverse`, without any type in it, and it is handled in the same way. A file that is useful for every program belongs in `library/`, and one with a class constraint has to be there: only then are the types of its dictionaries among those of the program.
-- A table has one entry for each name. A function that uses `map` at two types gets none, and a `note:` reports this: move one of the uses into a separate function with a signature.
+- A loop may be reached through a method of a known instance, as `foldr` is by `and`, `concat` and `sequence`, and a function that such a method passes on gets an entry too, as `NAME_argN`. Your text may have to name it: read the clause. Example: `programs/Folds.hs`, `proofs/folds/`.
+- If a loop is used at two types, the names for the second type have a 2: `lenAcc xs n` and `lenAcc2 ys n`. The run uses the entry whose type fits the arguments. If it uses the wrong one, the clause has `unfinished`: move one of the uses into a separate function with a signature.
+- To unfold `foldr` at known types, write `unfolding foldr Deep.EqFoldrOf.foldr_go`.
+- `foldl'`, `sum` and `product` become a `foldr` over functions, `foldr (f_arg3 f_arg1) f_arg2 xs z`, with one entry for your step, one for that of `foldl'` and one for `id`. `from-left` of `Lefts.antt` turns it into `foldl f_arg1 z xs`; both of its equations are `refl` if `foldr Deep.EqFoldrOf.foldr_go` and the entries for `foldl'` and `id` are unfolded. Then prove by induction, over any accumulator, what the fold is. Examples: `programs/Lefts.hs`, `proofs/lefts/`. The accumulator must have a known type: at a type variable the clause has `unfinished`, since nothing says that such a value is ever evaluated.
+- `infer.py` may guess the types at which a loop is used, from the number of fields of a constructor. If the guess is wrong, AnTT refuses the file.
 - If the clause of a function that is passed on consists of tests that all end in a value, its plain function is generated, for example `cond x1 false true`.
 
 ## Functions as arguments
 
-- An argument that is a function has the code `pure`: it has a value at each argument, and is a plain AnTT function. The caller has to prove this. A lambda has a section `NAME_argN` in the caller's file, with its plain function filled in. For a callee that is given fewer arguments than it takes, the table has `NAME-early`, and `ok` then covers only these first arguments.
+- An argument that is a function has the code `pure`: it has a value at each argument, and is a plain AnTT function. The caller has to prove this. A lambda has a section `NAME_argN` in the caller's file, with its plain function filled in. For a callee that is given fewer arguments than it takes, the table has `NAME-early`, and `ok` then covers only these first arguments: `NAME_early_ok`. A method counts as such a callee, since its instance names it without arguments. If its `ok` has to cover all arguments, write `NAME_ok` in the hand file: then there is no `NAME-early`, and a caller has an entry for it where it gives all arguments (`proofs/steps/many.antt`).
 - If it may throw, print with `partial`: the plain function then gives an `Outcome`, in its signature and in `F`.
 
 ## Strict fields
@@ -129,7 +142,7 @@ A constructor evaluates its strict fields, so if a field throws, the clause has 
 | Message | Usual meaning |
 |---|---|
 | "the run is too long to show" | a loop over an unknown list or number has no entry: prove that callee or loop first; or the function has many cases: state `NAME-is` yourself with the plain function on the right and prove it by cases, as in `proofs/machine/compute.antt` |
-| `unfinished` in a clause | a wrong code, or a loop or lambda without an entry: read the notes of `skeleton.py`. One kind of clause with the word is right: a strict field that is filled by a test, such as `width >= 1`, becomes `elim (.. .make 0 xs) [ \| none ↦ unfinished \| some x ↦ gives x ]`, whose first case does not happen |
+| `unfinished` in a clause | a wrong code, or a loop or lambda without an entry: read the notes of `skeleton.py`. In two places the word is right. `cond (ltb e 256) (gives e) unfinished` only tests whether a word is in range: prove it, mostly by `grind`. And a strict field that is filled by a test, such as `width >= 1`, becomes `elim (.. .make 0 xs) [ \| none ↦ unfinished \| some x ↦ gives x ]`, whose first case does not happen |
 | `throws` in a clause | an exception in the Core, or the `ok` of a callee: find what refutes it, or else put it into `ok` |
 | "refused" at `start.sh` | the plugin or the kit does not support it, such as a class over a type constructor: report it |
 | `call .. F` left in the goal | the `unfolding` line lacks a plain function |

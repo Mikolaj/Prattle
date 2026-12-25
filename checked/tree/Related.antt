@@ -9,14 +9,14 @@ from Deep.Machine use
     Env, Stack, State, Thunk, Value, argument, built, closure, delayed, exact, integer, knot, look, number, operand, operate, ready, select,
     step, steps, truth, ◌at◌, ◌▹◌, ∅
 from Deep.Rules use Rel
-from Deep.Rules program use Comp, FunR, MaybeV, PureR, of, with
+from Deep.Rules program use TwiceR, Comp, FunR, MaybeV, PureR, of, with
 pub from Deep.Rules program use ListV', OutR, Settles, data', settles-back, steps-add
 from Deep.Run names As shape use
     Env', Free, Stack', State', Table, Thunk', Value', argument', broken', built', closure', delayed', exact', halt', knot', known, number', operand',
     operate', ready', select', unless, whether, ◌at'◌, ◌▹'◌, ∅', arrows, integer', named, typed
 from Deep.Int64 use fits_int
 from Deep.Texts use Names
-from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
+from Deep.Types use choice, El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌
 from Deep.Outcome use Outcome, gives
 from native.Nat use zero-add
@@ -43,6 +43,7 @@ abbrev mutual
   rel (both a b) = data' λ p v. (s : Thunk Name) × (t : Thunk Name) × (v ≡ built 0 (∅ ▹ s ▹ t)) × (rel a).is p.0 (of s) × (rel b).is p.1 (of t)
   rel (later c) = rel_fun c
   rel (pure a b) = PureR (rel a) (rel b)
+  rel (choice a b) = TwiceR (rel a) (rel b)
   rel (any i) = Rs i
   pub rel_fun : (c : Fun) → Rel program (Fn As c)
   rel_fun (to a) = OutR (rel a)

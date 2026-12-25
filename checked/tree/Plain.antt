@@ -8,11 +8,11 @@ from Deep.Machine use
     Stack, State, Thunk, Value, argument, broken, delayed, enter, give, halt, operand, operate, ready, select, step, steps, ◌at◌
 from Deep.Related program names As shape Rs use ListV', OutR, Settles, rel, rel_fun
 from Deep.Rules use Rel
-from Deep.Rules program use BoolR, Comp, FunR, ListR, ListV, MaybeR, NumR, PairR, PureR, Yields, data_, of, with
+from Deep.Rules program use TwiceR, BoolR, Comp, FunR, ListR, ListV, MaybeR, NumR, PairR, PureR, Yields, data_, of, with
 from Deep.Sound program names As shape Rs use settles-map
 from Deep.Int64 use fits_int
 from Deep.Texts use Names
-from Deep.Types use Shape, El, Fn, Fun, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
+from Deep.Types use choice, Shape, El, Fn, Fun, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
 from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
 from Deep.Outcome use gives
 from std.Bool use true
@@ -39,6 +39,7 @@ abbrev mutual
   plain (both a b) = PairR (plain a) (plain b)
   plain (later c) = plain_fun c
   plain (pure a b) = PureR (plain a) (plain b)
+  plain (choice a b) = TwiceR (plain a) (plain b)
   plain (any i) = Rs i
   pub plain_fun : (c : Fun) → Rel program (Fn As c)
   plain_fun (to a) = OutR (plain a)
@@ -152,6 +153,7 @@ mutual
   down (both a b) p c framed it = yield (settles-map
       (λ v h. (h.0, h.1, h.2, down a p.0 (of h.0) (framed-of h.0) h.3, down b p.1 (of h.1) (framed-of h.1) h.4)) it)
   down (later d) f c framed it = down_fun d f c framed it
+  down (choice a b) p c framed it = (down a p.0 c framed it.0, down b p.1 c framed it.1)
   down (pure a b) f c framed it = record { on = λ x t of_x.
       down b (f x) (with c t) (framed-with c t framed) (it.on x t (up a x (of t) (framed-of t) of_x)) }
   down (any i) x c framed it = it
@@ -174,6 +176,7 @@ mutual
   up (both a b) p c framed it = settles-map
       (λ v h. (h.0, h.1, h.2, up a p.0 (of h.0) (framed-of h.0) h.3, up b p.1 (of h.1) (framed-of h.1) h.4)) (settle framed it)
   up (later d) f c framed it = up_fun d f c framed it
+  up (choice a b) p c framed it = (up a p.0 c framed it.0, up b p.1 c framed it.1)
   up (pure a b) f c framed it = record { on = λ x t of_x.
       up b (f x) (with c t) (framed-with c t framed) (it.on x t (down a x (of t) (framed-of t) of_x)) }
   up (any i) x c framed it = it

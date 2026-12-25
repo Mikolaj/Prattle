@@ -1,0 +1,53 @@
+-- by hand: thinned
+
+pub again_ : ℕ → (ℕ → ℕ) → ℕ → ℕ
+again_ zero f x = x
+again_ (suc n) f x = again_ n f (f x)
+
+-- a number below 2 stays as it is; any other number is halved, and `thin` is
+-- applied to the half as often as the remainder by 3 says. The first argument
+-- bounds the depth
+pub thin : ℕ → ℕ → ℕ
+thin zero x = x
+thin (suc m) x = cond (ltb x 2) x (again_ (x % 3) (thin m) (x / 2))
+
+thinned x = some (thin x x)
+
+thinned_size (x, _) = x
+
+again-low : (n : ℕ) (f : ℕ → ℕ) (x : ℕ) → ((y : ℕ) → f y ≤ y) → again_ n f x ≤ x
+unfolding again_
+again-low zero f x low = omega
+again-low (suc n) f x low = omega (again-low n f (f x) low, low x)
+
+thin-low : (m x : ℕ) → thin m x ≤ x
+unfolding thin
+thin-low zero x = omega
+thin-low (suc m) x = let it = again-low (x % 3) (thin m) (x / 2) (thin-low m) in grind (it)
+
+again-same : (n : ℕ) (f g : ℕ → ℕ) (b x : ℕ) → x ≤ b → ((y : ℕ) → f y ≤ y) → ((y : ℕ) → y ≤ b → f y ≡ g y) → again_ n f x ≡ again_ n g x
+unfolding again_
+again-same zero f g b x less low same = refl
+again-same (suc n) f g b x less low same = again-same n f g b (f x) (omega (low x, less)) low same ∙ ap (again_ n g) (same x less)
+
+thin-same : (m n x : ℕ) → x ≤ m → x ≤ n → thin m x ≡ thin n x
+unfolding thin
+thin-same zero zero x p q = refl
+thin-same zero (suc n) x p q = grind
+thin-same (suc m) zero x p q = grind
+thin-same (suc m) (suc n) x p q = decide (ltb x 2) (λ is. rw is refl) λ is.
+    rw is (again-same (x % 3) (thin m) (thin n) (x / 2) (x / 2) omega (thin-low m) λ y less. thin-same m n y (grind) (grind))
+
+-- `times` calls the function that it is given only at numbers up to the first
+-- one, if the function never returns a number larger than its argument
+near : (n : ℕ) (h : ℕ → Outcome (Option ℕ)) (f : ℕ → ℕ) (b x : ℕ) → x ≤ b → ((y : ℕ) → f y ≤ y) → ((y : ℕ) → y ≤ b → h y ≡ gives (some (f y)))
+    → times n h x ≡ gives (some (again_ n f x))
+unfolding times again_ on
+near zero h f b x less low same = refl
+near (suc n) h f b x less low same = rw (same x less) (near n h f b (f x) (omega (low x, less)) low same)
+
+unfolding thin
+thinned-solves G (zero, _) calls good = thinned-is G zero
+thinned-solves G (suc m, _) calls good = thinned-is G (suc m) ∙ decide (ltb (suc m) 2) (λ is. rw is refl) λ is.
+    rw is (near (suc m % 3) (λ y. G y) (thin m) (suc m / 2) (suc m / 2) omega (thin-low m) λ y less.
+      calls (y, tt) (grind) refl ∙ ap (λ v. gives (some v)) (thin-same y m y omega (grind)))

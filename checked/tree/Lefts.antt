@@ -1,0 +1,17 @@
+-- Folds from the left. GHC defines `foldl'`, and with it `sum` and `product`,
+-- as a `foldr` over functions; `from-left` turns such a `foldr` into `foldl`.
+
+from std.List use List, [], ◌∷◌
+from std.Path use ◌∙◌, ◌≡◌
+
+unfoldable pub foldl : {A B : Type 0} → (B → A → B) → B → List A → B
+foldl k z [] = z
+foldl k z (x ∷ xs) = foldl k (k z x) xs
+
+-- `over` is that `foldr`; the two equations are `refl` where the plain
+-- functions of the arguments are unfolded
+pub from-left : {A B : Type 0} (k : B → A → B) (over : List A → B → B) → ((z : B) → over [] z ≡ z)
+    → ((x : A) (xs : List A) (z : B) → over (x ∷ xs) z ≡ over xs (k z x)) → (xs : List A) (z : B) → over xs z ≡ foldl k z xs
+unfolding foldl
+from-left k over at_end at_one [] z = at_end z
+from-left k over at_end at_one (x ∷ xs) z = at_one x xs z ∙ from-left k over at_end at_one xs (k z x)

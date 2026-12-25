@@ -1,0 +1,13 @@
+-- by hand: thereAll
+
+thereAll [] = some []
+thereAll (none ∷ xs) = none
+thereAll (some x ∷ xs) = elim (thereAll xs) [ none ↦ none | some ys ↦ some (x ∷ ys) ]
+
+thereAll-folded : (xs : List (Option ℕ)) → foldr (thereAll_arg2 thereAll_arg1) (some []) xs ≡ thereAll xs
+unfolding foldr Deep.EqFoldrOf.foldr_go thereAll thereAll_arg1 thereAll_arg2
+thereAll-folded [] = refl
+thereAll-folded (none ∷ xs) = refl
+thereAll-folded (some x ∷ xs) = rw (thereAll-folded xs) refl
+
+thereAll-solves G (x1, _) calls good = thereAll-is G x1 ∙ ap gives (thereAll-folded x1)

@@ -14,12 +14,12 @@ from Deep.Related program names As shape Rs use
 from Deep.Rules use Rel
 from Deep.Rules program use Comp, FunR, MaybeV, PureR, of, with
 from Deep.Run names As shape use
-    Env', Free, Runner, Stack', State', Table, Thunk', Tops, Value', append', apply', argument', arrows, begin, broken', built', calculate', calculate_int', calculate_whole', choose', close', closure',
+    Env', Free, Runner, Stack', State', Table, Thunk', Tops, Value', append', apply', argument', arrows, begin, broken', built', calculate', chosen, calculate_int', calculate_whole', choose', close', closure',
     compute', delayed', enter', exact', fn, give', halt', integer', is_name, knot', known, known_all, look', meet, meet_any, named, number', operand', operate', read, ready', run, select', supply, take, take_all, take_any, typed,
     unless, whether, ◌at'◌, ◌▹'◌, ∅'
 from Deep.Int64 use fits_int, wrap_int, wrap_int-fits
 from Deep.Texts use Names, name-right
-from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, move, move_any, move_fun, nat, pure, to, unit, whole, ◌⇒◌
+from Deep.Types use choice, El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, move, move_any, move_fun, nat, pure, to, unit, whole, ◌⇒◌
 from Prim.Native.Nat use ◌<◌, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
 from Deep.Outcome use Outcome, gives, on, throws, unfinished
 from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, magnitude, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
@@ -453,6 +453,11 @@ mod _ (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law i s
  meet-right r holds a x halt' t y is c K of_x frames =
      go (rel t) 0 (λ rest. ap c (frames rest)) (move-right a t (El As) (λ b z. (rel b).is z c) x y is of_x)
  meet-right r holds (pure a b) f _ t y is c K of_x frames = absurd cc
+ meet-right r holds (choice a b) p rest' t y is c K of_x frames = by (chosen r a rest') is
+   where
+     by : (z : Bool) → cond z (r (known a p.0 at' rest') t) (r (known b p.1 at' rest') t) ≡ gives y → (rel t).is y (λ rest. c (K rest))
+     by true is2 = holds (known a p.0) rest' t y is2 c K of_x.0 frames
+     by false is2 = holds (known b p.1) rest' t y is2 c K of_x.1 frames
  meet-right r holds bool x (select' env' (other e alts) rest') t y is c K of_x frames =
      bound-right r holds env' e alts rest' (known bool x) t y is c K (settles-map (λ v good. settled good) of_x) frames
  meet-right r holds (list a) x (select' env' (other e alts) rest') t y is c K of_x frames =

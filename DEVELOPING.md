@@ -8,7 +8,7 @@ Follow *Try it* in the README once. Then, in each new shell, set the variables l
 |---|---|---|
 | `GHC_TREE` | the sources of GHC joined with its compiler: `checked/release.sh` makes such a tree, or it is a tree built by GHC's build system Hadrian | `../ghc` |
 | `RATTLE_TREE` | the Rattle repository | `../rattle` |
-| `ANTT` | the program `antt` | `antt-target/release/antt` |
+| `ANTT` | the program `antt`. Its second kernel, `antt-core`, has to be in the same folder, or where `ANTT_CORE` points | `antt-target/release/antt` |
 | `MADE` | the folder for everything that is made | `made/` |
 | `CPUS` | the numbers of the CPUs to use, with commas between them | `0` |
 | `SLOW` | the factor for every time limit, on a slow machine | `1` |
@@ -29,7 +29,7 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | Folder | Written by | Rule |
 |---|---|---|
 | `trusted/` | hand | Every theorem rests on it. Keep it short. |
-| `checked/`, `loop/`, `partners/`, `ci/` | hand | AnTT, GHC or a test checks it. Three of their files are written by commands: `checked/originals.record` by `make.sh accept`, `loop/standing.json` by `python3 loop/standing.py accept`, `partners/record` by `partners/partners.sh accept`. |
+| `checked/`, `loop/`, `partners/`, `ci/` | hand | AnTT, GHC or a test checks it. Four of their files are written by commands: `checked/originals.record` by `make.sh accept`, `checked/statements.record` by `checked/prove.sh accept TREE`, `loop/standing.json` by `python3 loop/standing.py accept`, `partners/record` by `partners/partners.sh accept`. |
 | `tests/` | hand | The test program writes the tables in a folder that is named by a version of GHC, such as `tests/9.14.2/`. The first full run creates them. |
 | `.github/workflows/` | `haskell-ci` | Never edit it, see below. |
 | the folder of `MADE`, and `Board.hs`, `Move.hs`, `Puzzle.hs`, `Gcd.hs` in `checked/programs/` | `make.sh` and the tests | Never edit them. Git ignores them. The four programs are copied from nofib by `checked/nofib.sh`. |
@@ -38,7 +38,7 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | Test | The question |
 |---|---|
 | `make.kit`, `make.trees` | Does everything compile, print and link? Does each hand file still fit into the printed file, and does AnTT accept the result? |
-| `proof.TREE` | Has `make.sh` finished the tree? Does AnTT accept all of it, without its cache from earlier runs and with no part left open, and does no file of it assume anything? |
+| `proof.TREE` | Has `make.sh` finished the tree, from the current files? Is there a theorem for each name of its line in `checked/proofs.list`, stated again by `checked/said.py`, and a case in which its premises hold? Do AnTT and its second kernel accept all of it, without AnTT's cache from earlier runs and with no part left open, and does no file of it assume anything? |
 | `check.Spelled`, `Alike`, `Lists`, `Repairs`, `Literals`, `Reached`, `Optimised`, `Tools`, `Fields`, `Weaker` | Does the machine return the same as GHC at `-O0`, on the expressions in `checked/tests/`? `Weaker` has one where the machine deliberately returns less |
 | `check.Prims`, `check.bounds` | The same for each operation that is built into GHC and has a row here, at edge values |
 | `check.Cuts` | The same for each cut, at edge values, at arguments that throw, and at arguments that do not terminate |
@@ -49,7 +49,7 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `check.partners` | Do the contracts in Rattle's library still say the same, and agree with GHC's functions as before? `partners/undo` is an additional example, which no test runs: a function proved equal to what such a contract says |
 | `loop`, `check.loop`, `check.loopFill`, `check.loopPay` | Does the plugin translate Core with the meaning that it has in GHC? See *To AnTT and back* |
 | `nofib` | Which functions of nofib does Prattle refuse, and why? `nofib.PROGRAM.printed`: does GHC still accept the program? |
-| `fault.linker`, `fault.printer`, `fault.updates`, `fault.machine`, `fault.tests`, `fault.steps` | Does a test fail if there is a mistake? Each of these tests plants faults in a copy: in the linker; in the plugin, the cuts and the operations; in GHC's files; in the machine written in Haskell, after comparing it with the one in AnTT; in a small kit for the test program, and in another one for `make.sh` and `prove.sh` |
+| `fault.linker`, `fault.printer`, `fault.trees`, `fault.updates`, `fault.machine`, `fault.tests`, `fault.steps` | If there is a mistake, does a test fail? Each plants faults in a copy: in the linker; in the plugin, the cuts and the operations; in a finished tree, or in a file that it is made from; in GHC's files; in the machine written in Haskell, after comparing it with the one in AnTT; in a small kit for the test program, and in another one for `make.sh` and `prove.sh` |
 | `fault.loop` | Is the text still there that each fault in `loop/faults.py` replaces? For the code printed as Haskell it reads the files that `check.loopFill` and `check.loopPay` have left, so run these first. The faults themselves are planted by `python3 loop/faults.py`, which is not a test |
 | `law` | Do the pure parts of the test program have the properties in `tests/Laws.hs`? |
 
@@ -62,10 +62,10 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `trusted/primitives.rows`, `trusted/Primitives.hs`, `trusted/cuts.core` | the same, and see the sections below |
 | `trusted/Core.antt`, `Machine.antt` or `Int64.antt` | `t check proof loop fault.machine`. Make the same change in the Haskell file of this name in `checked/machine/`, and in the second version of the machine, `checked/tree/Run.antt`, with its proof in `Sound.antt` |
 | a hand file | `./make.sh trees`, then `t proof.TREE` |
-| `checked/library/`, or a script in `checked/` | `t check proof loop` |
+| `checked/library/`, or a script in `checked/` | `t check proof loop fault.trees` |
 | a script in `loop/` | `t loop check.loopFill check.loopPay`, and `python3 loop/faults.py` |
 | `tests/` | `t law fault.tests` |
-| `make.sh`, `checked/prove.sh`, `checked/on` | `rm $MADE/stamps/*`, since otherwise no step runs again, then `t fault.steps make proof loop` |
+| `make.sh`, `checked/prove.sh`, `checked/on` | `rm $MADE/stamps/*`, since otherwise no step runs again, then `t fault.steps make proof fault.trees loop` |
 | anything, before you publish it | `t ci` |
 
 A program that you start yourself, such as one with a planted fault, can use memory without limit. `checked/on COMMAND...` runs it on `CPUS` and with the limit of `MEMORY`.
@@ -74,7 +74,7 @@ A program that you start yourself, such as one with a planted fault, can use mem
 1. Put it into `checked/programs/Mine.hs`. The functions that you want theorems for have to be exported.
 2. Run `checked/start.sh $MADE/trees/mine checked/programs/Mine.hs NAME...`. It lists the functions that need a hand file, each one before the functions that call it. It exits without an error even if it prints `REFUSED`.
 3. Write the hand files `checked/proofs/mine/NAME.antt`, as METHOD.md says. The first line is `-- by hand: NAME`. `checked/put.sh $MADE/trees/mine checked/proofs/mine` puts them into the printed files, and stops if there is no place for a part or if AnTT rejects the result.
-4. Add the line `mine Mine NAME...` to `checked/proofs.list`. From now on `make.sh` makes the tree, and `t proof.mine` tests it.
+4. Add the line `mine Mine NAME...` to `checked/proofs.list`. From now on `make.sh` makes the tree, and `t proof.mine` tests it. If the test reports that a theorem has no case, write arguments for one into `checked/cases.list`, as METHOD.md describes.
 5. To compare a plain function with GHC, write the arguments of some calls into `checked/inputs/NAME`, one call on each line, in Haskell. Then add the line `NAME | ^NAME: 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/mine checked/programs/Mine.hs NAME checked/inputs/NAME` to `checked/checks.list`, with the number of your inputs. The first word is the name of the test, and *outside* is the number of inputs that the condition of the hand file excludes.
 
 ## An operation that is built into GHC
@@ -92,7 +92,7 @@ An operation on a type that the machine does not have, such as `Double#`, needs 
 1. Take a program that uses the loop, or write a small one, and make its tree. The list of `start.sh` has the name of the loop, for example ``List`reverse``: the module without `GHC.Internal.`, a backquote, and the name.
 2. Write the hand file beside those of the program. Its first line is ``-- by hand: List`reverse``. Do not write a type into it, so that it fits every use.
 3. When `put.sh` accepts it, move it to `checked/library/`. From then on it serves every program that reaches the loop. A loop with a class constraint has to be in `checked/library/` from the start.
-4. Keep a program in `checked/proofs.list` that reaches the loop. Otherwise no test runs AnTT on the file. This is currently the case for `filter.antt`, `break.antt` and `reverse.antt`.
+4. Keep a program in `checked/proofs.list` that reaches the loop. Otherwise no test runs AnTT on the file. This is currently the case for `break.antt` and `reverse.antt`.
 
 ## After an update of GHC
 **A new release.** Change the version in `ci/run.sh`, with the commit of the sources; in `cabal.project`; in `tested-with` of `prattle.cabal`, from which the workflow is generated, and in `.github/haskell-ci.patch`, whose context names the version; and in the lines of `tests/expected.tsv` that hold for the new version too. Then run `GHC=VERSION CI_DIR=/some/new/folder ci/run.sh smoke`.
@@ -140,5 +140,6 @@ After a change these places have to be read:
 - **The cuts that deliberately say less than GHC:** `generalCategory`, which always throws here, and those that build an exception.
 - **A call of C** that the plugin would print as an exception. The plugin refuses such calls; when we changed this as an experiment, no test failed.
 - **A cut** that is wrong at values that `checked/tests/Cuts.hs` does not have.
-- **A theorem** that has been removed, or has one more premise. No test compares the statements with earlier ones.
+- **What a name in a statement stands for,** such as the plain function or its condition. The tests state the theorem of each name in `checked/proofs.list` again, and compare a handwritten statement listed there with `checked/statements.record`, but only by its text.
+- **Any other theorem in a hand file,** such as `sums-always` in `checked/proofs/sums/SumsFinal.antt`, that has been removed or has one more premise; and a name that has been removed from a line of `checked/proofs.list`.
 - **The order in which the arguments of an operation on `Int#` are evaluated.** For some programs it differs from the order in GHC. GHC has no fixed order either, the value is the same where there is one, and no theorem says that something throws.

@@ -106,7 +106,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 219
+  "seconds": 168
  },
  "../checked/programs/Fill.hs": {
   "res": {
@@ -119,7 +119,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 9
+  "seconds": 8
  },
  "programs/Pay/Pay.hs": {
   "res": {
@@ -136,7 +136,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 49
+  "seconds": 38
  },
  "../checked/programs/Board.hs": {
   "res": {
@@ -165,7 +165,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 75
+  "seconds": 58
  },
  "../checked/programs/Move.hs": {
   "res": {
@@ -207,7 +207,7 @@
    ],
    "queenmoves": [
     "closed",
-    "alone: beside the others refused, printer: standing/Move/antt/src/EqPlusPlus.antt:66: no form for the type `Vars`"
+    "alone: beside the others refused, printer: standing/Move/antt/src/EqPlusPlus.antt:68: no form for the type `Vars`"
    ],
    "kingincheck": [
     "refused",
@@ -215,10 +215,10 @@
    ],
    "moveDetailsFor": [
     "refused",
-    "clause: moveDetailsFor_arg1-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+    "clause: moveDetailsFor-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ]
   },
-  "seconds": 516
+  "seconds": 372
  },
  "../checked/programs/Zlib.hs": {
   "res": {
@@ -260,7 +260,7 @@
    ],
    "expect": [
     "refused",
-    "printer: standing/Zlib/antt/src/EqExpect.antt:127: no form for `expect` without a lemma `expect-is`"
+    "printer: standing/Zlib/antt/src/EqExpect.antt:291: no form for `expect` without a lemma `expect-is`"
    ],
    "howMany": [
     "refused",
@@ -308,7 +308,7 @@
    ],
    "run": [
     "refused",
-    "clause: note: Data_OldList`genericTake has a loop and no file: its text will be in the clause, or the run ends at a limit"
+    "clause: note: the types could not be inferred: the run is too long"
    ],
    "fixedLengths": [
     "refused",
@@ -319,13 +319,13 @@
     "clause: fixedDistances-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ]
   },
-  "seconds": 462
+  "seconds": 375
  },
  "programs/Count.hs": {
   "res": {
    "count": [
     "refused",
-    "printer: standing/Count/antt/src/EqCount.antt:54: no form for the type `As`"
+    "printer: standing/Count/antt/src/EqCount.antt:56: no form for the type `As`"
    ]
   },
   "seconds": 5
@@ -334,7 +334,7 @@
   "res": {
    "make": [
     "refused",
-    "printer: standing/Kinds-make/antt/src/EqMake.antt:74: no form for the type `Vars`"
+    "printer: standing/Kinds-make/antt/src/EqMake.antt:76: no form for the type `Vars`"
    ],
    "leaf": [
     "closed",
@@ -345,7 +345,7 @@
     "alone: beside the others refused, clause: tight-is: AnTT shows no clause"
    ]
   },
-  "seconds": 21
+  "seconds": 18
  },
  "programs/Rope/Rope.hs": {
   "res": {
@@ -355,10 +355,10 @@
    ],
    "above": [
     "refused",
-    "printer: standing/Rope/antt/src/EqAbove.antt:49: no form for `above` without a lemma `above-is`"
+    "printer: standing/Rope/antt/src/EqAbove.antt:51: no form for `above` without a lemma `above-is`"
    ]
   },
-  "seconds": 32
+  "seconds": 28
  },
  "../checked/programs/Lift.hs": {
   "res": {
@@ -367,7 +367,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 23
+  "seconds": 18
  },
  "programs/Two.hs": {
   "res": {
@@ -380,16 +380,16 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 33
+  "seconds": 27
  },
  "../checked/programs/Total.hs": {
   "res": {
    "total": [
     "refused",
-    "printer: standing/Total/antt/src/EqTotal.antt:148: no form for the field `foldr`"
+    "printer: standing/Total/antt/src/EqTotal.antt:150: no form for the field `foldr`"
    ]
   },
-  "seconds": 26
+  "seconds": 20
  },
  "../checked/programs/Walk.hs": {
   "res": {
@@ -398,7 +398,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 27
+  "seconds": 23
  },
  "programs/Edge.hs": {
   "res": {
@@ -411,7 +411,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 28
+  "seconds": 29
  },
  "programs/Nats.hs": {
   "res": {
@@ -428,7 +428,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 10
+  "seconds": 9
  },
  "programs/Whole.hs": {
   "res": {
@@ -461,7 +461,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 122
+  "seconds": 90
  },
  "programs/Forms.hs": {
   "res": {
@@ -734,7 +734,7 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 1011
+  "seconds": 882
  },
  "programs/Literals.hs": {
   "res": {
@@ -791,6 +791,6 @@
     "Unknown at 3000"
    ]
   },
-  "seconds": 173
+  "seconds": 135
  }
 }

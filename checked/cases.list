@@ -1,0 +1,11 @@
+# values at which a theorem of proofs.list holds, where the simplest ones are not suitable (cases.py): tree, name, the arguments in Haskell, `_` for the simplest; for an argument that is a
+# function, the value that it returns everywhere. Or `NO CASE: REASON`, for a theorem for which values have been looked for and none was found that AnTT accepts: prove.sh then
+# counts its tree separately and does not fail; a theorem without a case that is not listed here fails
+again best [1] []
+lists butLast "a"
+bits part 5 1
+walk walk (-1) 0
+strict share _ 1 _
+machine Int64:modulo _ 1
+machine Int64:floor_quot _ 1
+machine Int64:floor_rem _ 1

@@ -1,0 +1,11 @@
+-- by hand: allTrue
+
+allTrue [] = true
+allTrue (x ∷ xs) = cond x (allTrue xs) false
+
+allTrue-folded : (xs : List Bool) → foldr allTrue_arg4 true (map allTrue_arg1 xs) ≡ allTrue xs
+unfolding foldr Deep.EqFoldrOf.foldr_go map allTrue allTrue_arg1 allTrue_arg4
+allTrue-folded [] = refl
+allTrue-folded (x ∷ xs) = rw (allTrue-folded xs) refl
+
+allTrue-solves G (x1, _) calls good = allTrue-is G x1 ∙ ap gives (allTrue-folded x1)

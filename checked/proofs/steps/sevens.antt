@@ -1,0 +1,18 @@
+-- by hand: sevens
+from Deep.EqAlternativeStepMany (with_var (Unit {0}) no_vars) (with_rel (rel unit) no_rels) use repeated, shortens
+
+-- one element for each seven at the front, and what follows them
+unfoldable pub front : List ℕ → List (Unit {0}) × List ℕ
+front [] = ([], [])
+front (x ∷ xs) = cond (eqb x 7) (tt ∷ (front xs).0, (front xs).1) ([], x ∷ xs)
+
+sevens xs = some (front xs)
+
+front-taken : (n : ℕ) (xs : List ℕ) → length xs < n → (shortens sevenFirst n xs ≡ true) × (repeated sevenFirst n xs ≡ front xs)
+unfolding shortens repeated sevenFirst front Deep.EqNext.next
+front-taken zero xs less = absurd omega
+front-taken (suc n) [] less = (refl, refl)
+front-taken (suc n) (x ∷ xs) less = let it = front-taken n xs grind in (grind, grind (it))
+
+unfolding all
+sevens-solves G (xs, _) calls good = let it = front-taken (suc (length xs)) xs omega in sevens-is G xs ∙ rw (it.0, it.1) refl

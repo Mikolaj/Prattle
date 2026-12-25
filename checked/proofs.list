@@ -1,7 +1,8 @@
-# the trees of prove.sh: folder of proofs/, module, names. After a `#` a theorem by hand, MODULE.THEOREM, and the word `conditional`: then it holds only under claims
-# about other functions that nothing in the tree proves, and neither it nor a name of the line is proved
+# the trees of prove.sh: folder of proofs/, module, names, for which said.py states the theorem and a case. After a `#` a handwritten theorem, MODULE.THEOREM, whose statement is in
+# statements.record, and MODULE.CASE, a use of it with all its premises met, or the word `conditional`: then it holds only under claims about other functions that nothing in
+# the tree proves, and neither it nor a name of the line is proved
 fill Fill fill
-sums Sums prototype
+sums Sums prototype # SumsFinal.sums-final SumsCase.sums-case
 symbols Zlib symbols # EqSymbols.symbols-whole conditional
 again Again best
 tree Tree size insert
@@ -24,4 +25,10 @@ numbers Numbers total less totalInt totalNatural lessInt lessNatural closedLess 
 loops Loops late paired
 bits Bits low high glued bytes split part flipped mixed gap widened down
 rests Rests times
-steps Steps sevenFirst
+steps Steps all_ everything sevenFirst sevens
+folds Folds allTrue joined thereAll lengths
+lefts Lefts digitsTyped digitsLoose addedUp multiplied sumAndCount
+walked Walked total
+handed Handed times thinned
+compared Compared alike first_
+found Found outside inBag called starts after alikeLists

@@ -3,7 +3,8 @@
 from Prim.Native.Nat use suc, zero, ℕ
 from Deep.Outcome use Outcome, gives, on, unfinished
 from RattleIntegers.Integer use ℤ
-from std.Bool use Bool
+from native.Bool use eqb
+from std.Bool use Bool, false, true, ◌&&◌
 from std.List use List, [], ◌∷◌
 from std.Option use Option
 
@@ -34,6 +35,9 @@ mutual
     -- a function, or an argument that is not evaluated; either may have no
     -- value
     later : Fun → Ty
+    -- the same Core at two types: the value of an entry for a function that is
+    -- used at both
+    choice : Ty → Ty → Ty
     -- a function that has a value at each argument; of two arguments: `pure a
     -- (pure b c)`
     pure : Ty → Ty → Ty
@@ -64,6 +68,7 @@ mod _ (As : ℕ → Type 0) where
     El (both a b) = El a × El b
     El (later c) = Fn c
     El (pure a b) = El a → El b
+    El (choice a b) = El a × El b
     El (any i) = As i
     pub Fn : Fun → Type 0
     Fn (to a) = Outcome (El a)
@@ -116,6 +121,27 @@ unfoldable mutual
   move_fun (to a) (to b) P x = move a b (λ c. P (to c)) x
   move_fun (a ⇒ c) (b ⇒ d) P x = on (move a b (λ e. P (e ⇒ c)) x) λ y. move_fun c d (λ e. P (b ⇒ e)) y
   move_fun _ _ P x = unfinished
+
+-- whether two codes are the same: for a choice between two entries, which are
+-- both right, so nothing depends on it
+unfoldable pub same_ty : Ty → Ty → Bool
+same_ty nat nat = true
+same_ty byte byte = true
+same_ty char char = true
+same_ty word16 word16 = true
+same_ty word32 word32 = true
+same_ty word64 word64 = true
+same_ty int int = true
+same_ty whole whole = true
+same_ty bool bool = true
+same_ty unit unit = true
+same_ty (list a) (list b) = same_ty a b
+same_ty (maybe a) (maybe b) = same_ty a b
+same_ty (box a) (box b) = same_ty a b
+same_ty (both a b) (both c d) = same_ty a c && same_ty b d
+same_ty (pure a b) (pure c d) = same_ty a c && same_ty b d
+same_ty (any i) (any j) = eqb i j
+same_ty _ _ = false
 
 -- What the type variables of a callee stand for, one after the other; after the
 -- last one, a type that is never used.

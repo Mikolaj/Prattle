@@ -58,7 +58,8 @@ file s = File heads (map use us) (inSections (not (any ("_text" `isSuffixOf`) (c
   (us, body) = useLines (dropWhile (== "from") rest)
   useLines (l : more) | "from " `isPrefixOf` l = let (a, b) = span ((> 0) . indent) more; (x, y) = useLines (dropWhile null b) in ((l : a) : x, y)
   useLines more = ([], more)
-  use l = let (m, xs) = break (== "use") (words (unwords l)) in (unwords (drop 1 m), words (filter (/= ',') (unwords (drop 1 xs))))
+  use l = let (m, xs) = break (== "use") (words (unwords l)) in (unwords (drop 1 m), renamings (words (filter (/= ',') (unwords (drop 1 xs)))))
+  renamings = \case { a : "as" : b : r -> unwords [a, "as", b] : renamings r; a : r -> a : renamings r; [] -> [] }
   -- a comment `-- ---- ..` is a separate paragraph
   apart p = case span (" ---- " `isInfixOf`) p of { ([], _) -> [p]; (a, []) -> [a]; (a, b) -> [a, b] }
 
@@ -147,7 +148,14 @@ renamed :: String -> String -> String -> String
 renamed a w x = case stripPrefix a x of { Just r | null r || take 1 r `elem` ["_", "-"] -> w ++ r; _ -> x }
 
 sameText :: String -> String -> [String] -> [String] -> Bool
-sameText w a c r = tokens c == tokens [mapWords (renamed a w) (unwords r)]
+sameText w a c r = bare (tokens c) == bare (tokens [mapWords (renamed a w) (unwords r)])
+ where
+  -- without the parentheses around the complete right side: a print has them, a
+  -- handwritten clause mostly does not
+  bare ts = let (l, e) = break (== "=") ts in l ++ inside (drop 1 e)
+  inside ("(" : m) | Just (e, ")") <- unsnoc m, closed (0 :: Int) e = inside e
+  inside e = e
+  closed n = \case { [] -> n == 0; "(" : m -> closed (n + 1) m; ")" : m -> n > 0 && closed (n - 1) m; _ : m -> closed n m }
 
 -- | the words and signs of a text, regardless of its line breaks
 tokens :: [String] -> [String]
@@ -195,7 +203,7 @@ takeOut line given whole print_ = unlines (line : map useLine extra ++ [""] ++ i
   split _ a [] = [reverse a]
   printedNote p = any (\x -> any (x `isInfixOf`) (notes p)) ["-- WRITE", "-- ---- the function", "-- ---- the loop", "-- ---- a function that is passed on"]
   body = concatMap (concat . stmts) found
-  used x = if '◌' `elem` x then any (filter (/= '◌') x `isInfixOf`) body else any ((x `elem`) . wordsOf) body
+  used x = " as " `isInfixOf` x || if '◌' `elem` x then any (filter (/= '◌') x `isInfixOf`) body else any ((x `elem`) . wordsOf) body
   wordsOf = words . map (\c -> if c `elem` "(),;[]{}." then ' ' else c)
   extra = [(m, xs) | (m, ys) <- uses kept, let xs = [y | y <- ys, y `notElem` concat [zs | (n, zs) <- uses fresh, n == m], used y], not (null xs)]
   sections _ [] = []

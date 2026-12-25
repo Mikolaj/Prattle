@@ -77,6 +77,10 @@ def one(r):
             if x.returncode: each[a] = 'print: ' + (x.stdout + x.stderr).strip()[-160:]; continue
             path = x.stdout.strip().splitlines()[-1]; mod = os.path.basename(path)[:-5]
             if '/library/' in file:
+                # as in put.sh: a hand file refers to a function that is passed
+                # as an argument by its plain function, which a print has only
+                # after this step
+                if '-- ---- a function that is passed on' in open(path).read(): run('python3', f'{K}/checked/clause.py', d, mod)
                 os.rename(path, f'{d}/out/{mod}.print'); h_ = run(f'{MADE}/tools/hand', 'put', file, f'{d}/out/{mod}.print', path)
                 if h_.returncode: each[a] = 'library no place: ' + (h_.stdout + h_.stderr).strip()[-120:]; continue
             y = run('python3', f'{K}/checked/clause.py', d, mod, 'again')

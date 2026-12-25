@@ -34,6 +34,12 @@ unfoldable mutual
   loops_alts (alt_lit k e alts) = loops e ++ loops_alts alts
   loops_alts (other e alts) = loops e ++ loops_alts alts
 
+-- what is left of a function after its first k arguments
+unfoldable pub behind_lambdas : {Name : Type 0} → ℕ → Expr Name → Expr Name
+behind_lambdas zero e = e
+behind_lambdas (suc k) (lam e) = behind_lambdas k e
+behind_lambdas (suc k) e = e
+
 -- what an expression passes on: the argument of each `app`, and what each
 -- `bind` names; codes.py lists them in the same way
 unfoldable mutual

@@ -1,0 +1,30 @@
+-- by hand: digitsLoose
+from Prim.Native.Nat use ◌^◌
+
+mod digitsLoose_arg1 where
+  digitsLoose_arg1 n d = n * 10 + d
+
+  digitsLoose_arg1-same good (n, (d, u)) in_ = digitsLoose_arg1-is n d ∙ grind
+  unfolding fine fits fits_with wrap_int magnitude
+
+-- the number that the digits stand for, the most significant one first
+pub digitsLoose_of : List ℕ → ℕ
+digitsLoose_of [] = 0
+digitsLoose_of (d ∷ ds) = d * 10 ^ length ds + digitsLoose_of ds
+
+digitsLoose b ds = digitsLoose_of (cond b ds (drop (pos 1) ds))
+
+tenfold : (m : ℕ) → 10 ^ suc m ≡ 10 * 10 ^ m
+tenfold m = grind
+
+digitsLoose-grows : (ds : List ℕ) (n : ℕ) → foldl digitsLoose_arg1 n ds ≡ n * 10 ^ length ds + digitsLoose_of ds
+unfolding foldl digitsLoose_of digitsLoose_arg1
+digitsLoose-grows [] n = grind
+digitsLoose-grows (d ∷ ds) n = digitsLoose-grows ds (n * 10 + d) ∙ rw (tenfold (length ds)) grind
+
+digitsLoose-folded : (ds : List ℕ) → foldr (digitsLoose_arg3 digitsLoose_arg1) digitsLoose_arg2 ds 0 ≡ digitsLoose_of ds
+unfolding foldr Deep.EqFoldrOf.foldr_go digitsLoose_arg2 digitsLoose_arg3
+digitsLoose-folded ds = from-left digitsLoose_arg1 (foldr (digitsLoose_arg3 digitsLoose_arg1) digitsLoose_arg2) (λ z. refl) (λ d ds z. refl) ds 0 ∙ digitsLoose-grows ds 0 ∙ grind
+
+digitsLoose-solves G (true, (ds, _)) calls good = digitsLoose-is G true ds ∙ ap gives (digitsLoose-folded ds)
+digitsLoose-solves G (false, (ds, _)) calls good = digitsLoose-is G false ds ∙ ap gives (digitsLoose-folded (drop (pos 1) ds))

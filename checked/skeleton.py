@@ -21,6 +21,8 @@ calculates with their numbers
 - open: the plain function is an abbreviation, for one that AnTT has under
 another name, such as `◌++◌`: the clauses of its callers then have that
 name
+- unbounded: `good` has no bounds of the arguments, for a function that
+calculates with none of them
 - hand FILE: the handwritten text for NAME (METHOD.md): the loops and their
 free variables get the words of its lines `mod WORD (x : T) .. where`; no
 clause is computed
@@ -33,6 +35,7 @@ A callee with a finished file EqY.antt gets an entry; the others are entered,
 that is, their text is a part of the clause.
 """
 import os, re, shutil, subprocess, sys
+from infer import Infer
 from rec import Rec
 import codes
 from codes import LATER, SILENT, Refused, Types, core_of, head_of, imports, library_file, lower, passed, spine, word
@@ -59,7 +62,10 @@ def module(n):
     """The file of a function; the kit has some files with such names in tree/,
     such as EqLink and EqFoldr.
     """
-    m = 'Eq' + ''.join(p[:1].upper() + p[1:] for p in called(n).replace("'", '_').split('_'))
+    file = lambda x: 'Eq' + ''.join(p[:1].upper() + p[1:] for p in x.replace("'", '_').split('_'))
+    m = file(called(n))
+    # `size'` beside `size`
+    if "'" in n and any(file(called(x)) == m for x in core if x != n and "'" not in x and '$' not in x): m += 'Prime'
     return m + ('Of' if os.path.exists(f'{kit}/tree/{m}.antt') else '')
 known = lambda n: os.path.exists(f'{src}/{module(n)}.antt')
 
@@ -118,7 +124,12 @@ if name == 'order':
     # all programs, unless the folder has one
     for f in sorted(os.listdir(f'{kit}/library')):
         words = open(f'{kit}/library/{f}').readline().split(':', 1)[1].split()
-        if words[0].split('.')[0] in core and (n := resolve(words[0])) not in [resolve(w[0]) for w in named.values()] and any(n in reached(resolve(w[0])) for w in named.values()): named[f'{kit}/library/{f}'] = words
+        if words[0].split('.')[0] in core and (n := resolve(words[0])) not in [resolve(w[0]) for w in named.values()] and any(n in reached(resolve(w[0])) for w in named.values()):
+            # a function that is there only as a method of an instance, such as
+            # `elem` of `Foldable` for lists, may have a type that this program
+            # does not use
+            try: T.signature(n); named[f'{kit}/library/{f}'] = words
+            except Refused as e: print(f'note: {n} gets no entry; a clause that reaches it contains its text: {e}', file=sys.stderr)
     # a handwritten entry, for an argument that is a function and may have no value
     if any('Deep.EqFoldr ' in open(f).read() for f in named): named.pop(f'{kit}/library/foldr.antt', None)
     # a dictionary of a class whose dictionaries are data of the program gets an
@@ -224,7 +235,7 @@ def table(w, loops, rec):
     tops, right, extra = 'no_tops', 'no_tops-right', []
     for c in callees:
         y = plain(c); n = early(c)
-        e = (f'{y}_at {y}_at_F', f'{y}-right') if c in at_types else (f'{y}_type (if_ {y}_type {y}_ok {y}_F)', f'{y}-right') if n is None else \
+        e = (f'{y}_at {y}_at_F', f'{y}-right' if len(at_types[c]) == 1 else f'{y}-at') if c in at_types else (f'{y}_type (if_ {y}_type {y}_ok {y}_F)', f'{y}-right') if n is None else \
             (f'(early {n} {y}_type) (if_ (early {n} {y}_type) {y}_early_ok (early_giving {n} {y}_type {y}))', f'{y}-early')
         tops = f'(with_top {c} {e[0]} {tops})'; right = f'(with_top-right {c} {e[0]} _ {e[1]} {right})'
     if rec: tops, right = f'(with_top {name} {w}_type G {tops})', f'(with_top-right {name} {w}_type G _ of_G {right})'
@@ -320,6 +331,24 @@ def uses_of(c):
             elif m not in callees: todo += [(m, x) for x in ats if not (known(m) and T.signature(m)[1])]
     return out
 
+def has_entry(n):
+    """Whether a callee has a file with an entry that can be put into a table."""
+    try: return n != name and known(n) and f'{plain(n)}_F' in open(f'{src}/{module(n)}.antt').read() and bool(T.signature(n))
+    except Refused: return False
+run_ = []
+def inferred(c, open_=False):
+    """Like `uses_of`, by a run of the Core on arguments of known types
+    (infer.py), for types that GHC's output does not determine.
+    """
+    if not run_:
+        run_.append(Infer(T, name, sig, lambda n: not has_entry(n)))
+        if run_[0].why: notes.append(f'the types could not be inferred: {run_[0].why}')
+    # a type that is not determined is `unit`
+    if open_: return set() if run_[0].why else {tuple(map(T.total, ts)) for ts in run_[0].at(c, True)}
+    # a function that stands for a type variable has a value at each argument,
+    # like an argument
+    return set() if run_[0].why else set() if None in run_[0].at(c) else {tuple(map(T.total, ts)) for ts in run_[0].at(c)}
+
 def reach(n, same=True):
     """`same`: `n` has the same type variables as the function"""
     for c in calls[n]:
@@ -330,16 +359,18 @@ def reach(n, same=True):
                 if f'{plain(c)}_F' not in open(f'{src}/{module(c)}.antt').read(): notes.append(f'{c} has a file of another form, tree/{module(c)}.antt: its entry has to be written by hand, see proofs/total/total.antt'); continue
                 if T.signature(c)[1] and not (same and T.same_variables(n, c)):
                     ats = uses_of(c)
-                    if None in ats or not ats: ats = T.used_by_method(name, c)
+                    if None in ats or not ats: ats = inferred(c) or (lambda g: set() if None in g else g)(T.used_by_method(name, c)) or inferred(c, True)
                     if None in ats or not ats: notes.append(f'{c} gets no entry: the types at which it is used here are not known, as when it is called by a method without a file'); continue
-                    if len(ats) > 1: notes.append(f'{c} is used at {len(ats)} types here and gets no entry, since a table has one for each name: move one of the uses into a separate function'); continue
-                    at_types[c] = ats.pop()
+                    at_types[c] = sorted({tuple(map(T.total, ts)) for ts in ats}, key=str)
             except Refused: continue
             callees.append(c)
         else:
             if reaches(c, c) or T.loops.get(c): notes.append(f'{c} has a loop and no file: its text will be in the clause, or the run ends at a limit')
             reach(c, same and c in T.sigs and n in T.sigs and T.same_variables(n, c))
 seen = set(); reach(name)
+if any(isinstance(x[2], tuple) for x in ([] if not run_ or run_[0].why else [(0, 0, i) for _, i in run_[0].passes])): UNFOLD += ' behind_lambdas'
+# two entries for one name
+if any(len(x) > 1 for x in at_types.values()): UNFOLD += ' chosen all_agree some_value agrees same_ty'
 def itself():
     """Whether the function calls itself, directly or through an instance, as
     `==` on lists selects itself from the dictionary that it is in.
@@ -358,23 +389,15 @@ funs, seen_texts = [], []
 # a method of a class such as `Num` may throw: its plain function returns an
 # outcome, and the field of the instance for it has the same type
 throwing = '`$' in name and T.dictionary_of(name) and head_of(T.sigs[name])[1][1].split(':')[-1] in LATER
-listed_ = [x for x in passed(core_of(core[name]))]
-for text, t, free, mark in T.args.get(name, []):
-    linked = re.sub(r'(?<![^\s(])`([^\s()]+)', lambda m: '(top ' + T.linked['raw'].get(mark + ' ' + m[1], '?') + ')', text)
-    e = core_of(linked) if text != 'refused' else None
-    if e not in listed_: notes.append(f'a function that is passed on has no form: {text[:60]}'); continue
-    head, n = spine(e); at = listed_.index(e)
-    if head[0] == 'con' or at in seen_texts or head[0] == 'top' and head[1] in callees and early(head[1]) is not None and n >= early(head[1]): continue
-    # it is applied through `$`
-    if n and head[0] == 'top' and head[1] in callees and spine(e)[1] < len(T.signature(head[1])[0][0]): continue
-    seen_texts.append(at)
-    if f'(top {name})' in linked: notes.append(f'a function that is passed on calls {name}: it gets no entry; a callee with a file that takes it has to be printed with `partial` (then its F has outcomes), else the clause will have `unfinished`'); continue
-    try:
-        f = T.fun(t, env); a = f'{w}_arg{len(funs) + 1}'; names, typed, ps, us, envs, sees, listed, given = scope(frees(free, mark), f, a)
-    except Refused as x: notes.append(f'a function that is passed on gets no entry: {x}'); continue
+def funs_of(owner, at, f, vs, linked):
+    """prints the entry of a function that is passed on: the one at the place AT
+    in the text of OWNER, with its type and its free variables
+    """
+    global o
+    a = f'{w}_arg{len(funs) + 1}'; names, typed, ps, us, envs, sees, listed, given = scope(vs, f, a)
     tops, right, recs, right2 = table(a, [], False); ind = '  ' if typed else ''; xs = args(f); R = T.el(f[1], V)
     o += [f'-- ---- a function that is passed on: {" ".join(re.sub(r"[{][-].*?[-][}]", "", linked).split())[:150]}', '',
-          f'abbrev pub {a}_text : Expr Name', f'{a}_text = at_place (passed (program {name})) {at}', '', f'abbrev pub {a}_type : Fun', f'{a}_type = {T.show_fun(f)}', '',
+          f'abbrev pub {a}_text : Expr Name', f'{a}_text = ' + (f'at_place (passed (program {owner})) {at}' if isinstance(at, int) else f'behind_lambdas {at[1]} (at_place (passed (program {owner})) {at[0]})') + f'', '', f'abbrev pub {a}_type : Fun', f'{a}_type = {T.show_fun(f)}', '',
           f'abbrev pub {a}_free : List Free', f'{a}_free = {listed}', '', f'abbrev {a}_table : Table', f'{a}_table = table_of {tops} {recs}', '',
           f'{a}_table-right : Right {a}_table', f'{a}_table-right = table_of-right _ _ _ {right} {right2}', '']
     if typed: o += [f'mod _{ps} where']
@@ -388,7 +411,7 @@ for text, t, free, mark in T.args.get(name, []):
               f'abbrev pub {a}_entry : Fn {A} (arrows {a}_free (to (later {a}_type)))', f'{a}_entry = {"λ" + us + ". " if typed else ""}gives ({a}{us})', '',
               f'{a}-given : (env : Env Name) → Given {a}_free (to (later {a}_type)) {a}_entry (look env) (of (delayed env {a}_text))',
               f'{a}-given env = {given}partial-arg-is {a}_table {a}_table-right ({a}_env{us}) {a}_text {a}_type ({a}{us}) ({a}-same{us}) env {sees}', '']
-        funs.append(a); continue
+        funs.append(a); return
     o += [f"{ind}abbrev {a}_env : Env'", f'{ind}{a}_env = {envs}', '',
           f'{ind}-- the plain function: put in where the clause is one; `ok`: a condition on what is free, WRITE it if the clause has a `throws`',
           f'{ind}{"abbrev" if "open" in how else "unfoldable"} pub {a} : {T.el_fun(f, V, "")}', f'{ind}{" ".join([a] + xs)} = ?plain', '', f'{ind}abbrev pub {a}_ok : Bool', f'{ind}{a}_ok = true', '',
@@ -401,6 +424,47 @@ for text, t, free, mark in T.args.get(name, []):
           f'{a}-given : (env : Env Name) → Given {a}_free (to (sure {a}_type)) {a}_entry (look env) (of (delayed env {a}_text))',
           f'{a}-given env = {given}arg-is {a}_table {a}_table-right ({a}_env{us}) {a}_text {a}_type ({a}{us}) ({a}_ok{us}) ({a}-same{us}) env {sees}', '']
     funs.append(a)
+listed_ = [x for x in passed(core_of(core[name]))]
+def given_by_run(n, at):
+    """the type of a function that is passed on, and its free variables, as the
+    run of infer.py finds them
+    """
+    inferred(name)
+    for m, i, f, vs in [] if run_[0].why else run_[0].functions():
+        if (m, i) == (n, at): return tuple(map(as_arg, (f[0], (f[1],)))), sorted((v if v[0] == 'named' else ('typed', v[1], lower(word(v[2])), T.passed(v[3])) for v in vs), key=lambda v: -v[1])
+def as_arg(cs): return [T.passed(c) for c in cs]
+# those of the function, and then those of the functions that are entered, as
+# `foldMap` for lists passes `mappend . f` to `foldr`: only the run determines
+# their types
+todo_ = [(name, *x) for x in T.args.get(name, [])]
+if any(at_types) or callees:
+    inferred(name)
+    todo_ += [(n, None, at, None, None) for n, at, _, _ in ([] if run_[0].why else run_[0].functions()) if n != name or isinstance(at, tuple)]
+# If a callee takes functions that may have no value, a function that no callee
+# needs with a value at each argument needs no entry: the run goes into it.
+unwanted = {(name, i) for i in range(len(listed_))} - set(run_[0].passes) if run_ and not run_[0].why and any(c in T.partial for c in callees) else set()
+for owner, text, t, free, mark in todo_:
+    if text is None:
+        e, at = passed(core_of(core[owner]))[t if isinstance(t, int) else t[0]], t; linked = 'in ' + owner; head, n = spine(e)
+        for _ in range(0 if isinstance(at, int) else at[1]): e = e[1]
+        head, n = spine(e)
+        if e in seen_texts or head[0] == 'top' and head[1] in callees and n < len(T.signature(head[1])[0][0]): continue
+        seen_texts.append(e); (xs_, (r_,)), vs_ = given_by_run(owner, at); f = (xs_, r_)
+        funs_of(owner, at, f, vs_, linked); continue
+    linked = re.sub(r'(?<![^\s(])`([^\s()]+)', lambda m: '(top ' + T.linked['raw'].get(mark + ' ' + m[1], '?') + ')', text)
+    e = core_of(linked) if text != 'refused' else None
+    if e not in listed_: notes.append(f'a function that is passed on has no form: {text[:60]}'); continue
+    head, n = spine(e); at = listed_.index(e)
+    if (name, at) in unwanted or head[0] == 'con' or at in seen_texts or head[0] == 'top' and head[1] in callees and early(head[1]) is not None and n >= early(head[1]): continue
+    # it is applied through `$`
+    if n and head[0] == 'top' and head[1] in callees and spine(e)[1] < len(T.signature(head[1])[0][0]): continue
+    seen_texts.append(at)
+    if f'(top {name})' in linked: notes.append(f'a function that is passed on calls {name}: it gets no entry; a callee with a file that takes it has to be printed with `partial` (then its F has outcomes), else the clause will have `unfinished`'); continue
+    try: f, vs_ = T.fun(t, env), frees(free, mark)
+    except Refused as x:
+        if not (got := given_by_run(name, at)): notes.append(f'a function that is passed on gets no entry: {x}'); continue
+        f, vs_ = (got[0][0], got[0][1][0]), got[1]
+    funs_of(name, at, f, vs_, linked)
 
 # ---- the loops, inner ones first
 made, infos = {}, T.loops.get(name, [])
@@ -452,27 +516,40 @@ for i in reversed(range(len(infos))):
 # `unbounded`: `good` has no bounds of the arguments, for a function that
 # calculates with none of them; its theorem is the same
 fine = T.bounded(('list', *sig[0])) and 'unbounded' not in how
+# the second type of a callee uses the names of its file with a 2 added, such as
+# `foldr2`
+def nth(i): return str(i + 1) if i else ''
 def entry_at(c):
     """For a callee with type variables, its type and its value at the types
     at which it is used here; what is proved of it at all types becomes, by
     computing, the same at these.
     """
-    f = T.signature(c)[0]; f = ([T.put(a, at_types[c]) for a in f[0]], T.put(f[1], at_types[c])); y, xs = plain(c), args(f)
-    return [f'-- {c} at the types at which it is used here', f'abbrev {y}_at : Fun', f'{y}_at = {T.show_fun(f)}', '',
-            f'abbrev {y}_at_F : Fn {A} {y}_at', f'{" ".join([y + "_at_F"] + xs)} = cond ({y}_ok {tup(xs, "tt")}) ({" ".join([y + "_F"] + xs)}) throws', '']
+    y, n, out = plain(c), len(at_types[c]), [f'-- {c} at the types at which it is used here']
+    for i, at in enumerate(at_types[c]):
+        f = T.signature(c)[0]; f = ([T.put(a, at) for a in f[0]], T.put(f[1], at)); xs = args(f); z = f'{y}_at' + (str(i + 1) if n > 1 else '')
+        out += [f'abbrev {z} : Fun', f'{z} = {T.show_fun(f)}', '',
+                f'abbrev {z}_F : Fn {A} {z}', f'{" ".join([z + "_F"] + xs)} = cond ({y}_ok{nth(i)} {tup(xs, "tt")}) ({" ".join([f"{y}_F{nth(i)}"] + xs)}) throws', '']
+    if n == 1: return out
+    a, v, r = f'(later {y}_at{n})', f'{y}_at{n}_F', f'(last_type {c} {y}_at{n} {y}_at{n}_F {y}-right{nth(n - 1)})'
+    for i in range(n - 1, 0, -1):
+        r = f'(one_type_more {c} {y}_at{i} {a} {y}_at{i}_F {v} {y}-right{nth(i - 1)} {r})'; a, v = f'(choice (later {y}_at{i}) {a})', f'({y}_at{i}_F, {v})'
+    return out + [f'-- the run takes the first of these whose type fits the arguments', f'abbrev {y}_at : Fun', f'{y}_at = to {a}', '', f'abbrev {y}_at_F : Fn {A} {y}_at', f'{y}_at_F = gives {v}', '',
+                  f'{y}-at : Computes {c} {y}_at {y}_at_F', f'{y}-at = {r[1:-1]}', '']
 o = [l for c in at_types for l in entry_at(c)] + o
-def module_at(c):
+def module_at(c, i=0):
     """The parameters of the module of a callee: what its type variables stand
     for, and their relations.
     """
     if c not in at_types: return '' if not T.signature(c)[1] else ' Vars VarRs' if own else ' As Rs'
     V_, R_ = 'no_vars', 'no_rels'
-    for x in reversed(at_types[c]): V_ = f'(with_var {T.el(x, V)} {V_})'; R_ = f'(with_rel (rel {T.show(x)}) {R_})'
+    for x in reversed(at_types[c][i]): V_ = f'(with_var {T.el(x, V)} {V_})'; R_ = f'(with_rel (rel {T.show(x)}) {R_})'
     return f' {V_} {R_}'
 tops, right, recs, right2 = table(w, [made[i] for i in sorted(made)], rec)
-# with outcomes its entry has all its arguments, since `early_giving` makes a
-# function that has values
-first_ = None if 'partial' in how else T.early(name)
+# With outcomes the entry is for all arguments, since `early_giving` makes a
+# function that has values. The same holds if a handwritten `ok` is about all
+# of them, as for a method that is named in its instance without arguments and
+# called with all.
+first_ = None if 'partial' in how or hand and re.search(rf'(?m)^{re.escape(w)}_ok ', open(hand).read()) else T.early(name)
 o += [f'-- ---- the function', '', f'abbrev pub {w}_type : Fun', f'{w}_type = {T.show_fun(sig)}', ''] + block(w, sig, '', first_, turns and rec, '?size' if rec else '0')
 o += [f'abbrev {w}_table : Fn {A} {w}_type → Table', f'{w}_table G = table_of {tops} {recs}', '',
       f'{w}_table-right : (G : Fn {A} {w}_type) → Computes {name} {w}_type G → Right ({w}_table G)', f'{w}_table-right G of_G = table_of-right _ _ _ {right} {right2}', '',
@@ -502,20 +579,21 @@ own_names = [n for g in dict.fromkeys(T.recursive.values()) for n in Rec(T, g).n
 own_names = [x for x in own_names if x not in sum(T.places().values(), [])]
 uses = [*T.places().items(), (f'Deep.Bounded {P}', ['fine', 'fits', 'fits-of', 'fits_with', 'level', 'level_at', 'fits_all']), ('Deep.Core', ['Expr', 'top']), (f'Deep.EqLink {P}', ['made', 'name-solved', 'turn']),
         (f'Deep.Equation {A}', ['Args', 'Solves', 'call', 'if_'])] + [(f'Deep.{module(c)}' + module_at(c), [plain(c) + s for s in ('', '_type', '_ok', '_F', '-right') + (('_early_ok', '-early') if early(c) is not None else ())]) for c in callees]
+uses += [(f'Deep.{module(c)}' + module_at(c, i), [f'{plain(c)}{x} as {plain(c)}{x}{nth(i)}' for x in ('', '_ok', '_F', '-right')]) for c in at_types for i in range(1, len(at_types[c]))]
 with_bits = re.search(r'op (band|bor|bxor|power) |word\d\d', open(f'{src}/Program.antt').read() + '\n'.join(o))
 uses += [('Deep.Bits', ['word_of-wrap', 'word_of-same', 'word_of-twice', 'power-test']), ('native.Bits', ['bit_and-two-pow-sub-one', 'mul-two-pow-bit_or', 'bit_or-lt-two-pow', 'bit_xor-lt-two-pow', 'bit_and-le_right', 'bit_and-le_left'])] if with_bits else []
-uses += [('Deep.Cases', ['either', 'parts', 'decide', 'count-down']), ('Deep.Chars', ['is_digit', 'digit-test']), ('Deep.Int64', ['fits_int', 'word_of', 'wrap_int', 'wrap_int-fits', 'wrap_int-same', 'floor_quot', 'floor_rem']), ('Deep.Kit', ['at_place', 'loops', 'loops_alts', 'loops_defs', 'passed', 'passed_alts', 'passed_defs']),
+uses += [('Deep.Cases', ['either', 'parts', 'decide', 'count-down']), ('Deep.Chars', ['is_digit', 'digit-test']), ('Deep.Lefts', ['foldl', 'from-left']), ('Deep.Int64', ['fits_int', 'word_of', 'wrap_int', 'wrap_int-fits', 'wrap_int-same', 'floor_quot', 'floor_rem']), ('Deep.Kit', ['behind_lambdas', 'at_place', 'loops', 'loops_alts', 'loops_defs', 'passed', 'passed_alts', 'passed_defs']),
          (f'Deep.Family {Q}', ['opened']), ('Deep.Machine', ['Env', 'Thunk', 'delayed', 'find', 'look', '∅']), ('Deep.Mono', [] if poly else ['As', 'Rs', 'laws', 'names', 'shape']), ('Deep.Named', ['names'] if poly else []), ('Deep.Rules program', ['no_rels', 'with_rel']),
          ('Deep.Outcome', ['Outcome', 'gives', 'on', 'throws', 'unfinished']), ('Deep.Own', own_names + (['OwnAs', 'OwnRs', 'own_laws', 'own_shape'] if poly else [])),
          ('Deep.Program', ['Name', 'place', 'program', *sorted(core)]), (f'Deep.Related {Q}', ['Given', 'Right', 'rel', 'rel_fun', 'tied']), ('Deep.Rules', ['Rel']), ('Deep.Rules program', ['of', 'with']),
          (f'Deep.Sure {P}', 'arg-is partial-arg-is early early-is early_giving first_args giving sure'.split()), ('Deep.Loops As', ['turned', 'turns-solve'] if turns else []),
          ('Deep.Turns', 'Turn done again then_ loop left ends goes short to_next along-path short-next short-by ends-by loop-keeps loop-gives After after-cond'.split() if turns else []),
-         (f'Deep.Run names {A} {S}', "Env' Free Table append' apply' arrows begin broken' calculate' calculate_int' calculate_whole' choose' close' compute' delayed' enter' fn give' is_name "
-          "known known_all look' meet meet_any named read run supply take take_all take_any typed ∅' ◌▹'◌".split()),
-         (f'Deep.Tables {P}', 'no_args no_args-right with_arg with_arg-right no_loops no_loops-right no_tops no_tops-right table_of table_of-right with_loop with_loop-right with_top with_top-right'.split()),
+         (f'Deep.Run names {A} {S}', "Env' Free Table append' apply' agrees all_agree arrows begin broken' calculate' calculate_int' calculate_whole' choose' chosen close' compute' delayed' enter' fn give' is_name "
+          "known known_all look' meet meet_any named read run some_value supply take take_all take_any typed ∅' ◌▹'◌".split()),
+         (f'Deep.Tables {P}', 'last_type one_type_more no_args no_args-right with_arg with_arg-right no_loops no_loops-right no_tops no_tops-right table_of table_of-right with_loop with_loop-right with_top with_top-right'.split()),
          ('Deep.Texts', 'same same_alts same_defs same_int same_op'.split()), (f'Deep.Top {P}', ['Computes', 'loop-fine', 'name-fine']),
-         ('Deep.Types', 'El Fn Fun any bool both box byte char int later list maybe move move_any move_fun nat no_vars pure to unit whole with_var word16 word32 word64 ◌⇒◌'.split()),
-         ('Prim.Native.Nat', 'suc zero ℕ ◌%◌ ◌*◌ ◌+◌ ◌-◌ ◌/◌ ◌<◌ ◌≤◌'.split()),
+         ('Deep.Types', 'El Fn Fun any bool both box byte char int later list maybe move move_any move_fun nat no_vars pure to unit whole with_var word16 word32 word64 choice same_ty ◌⇒◌'.split()),
+         ('Prim.Native.Nat', 'suc zero ℕ ◌%◌ ◌*◌ ◌+◌ ◌-◌ ◌/◌ ◌<◌ ◌≤◌ ◌^◌'.split()),
          ('RattleIntegers.Integer', 'eqb_ℤ leb_ℤ ltb_ℤ magnitude modulo negsuc pos positive_part ℤ ◌%ℤ◌ ◌*ℤ◌ ◌+ℤ◌ ◌-ℤ◌ ◌/ℤ◌'.split()),
          ('RattleIntegers.Proofs.Integer', ['integers']), ('native.Bool', ['eqb', 'leb', 'ltb']), ('native.List', ['length']), ('std.Bool', ['Bool', 'cond', 'false', 'true', 'not', '◌&&◌', '◌||◌']), ('std.List', ['List', '[]', '◌++◌', '◌∷◌']),
          ('std.Option', ['Option', 'none', 'some']), ('std.Path', ['ap', 'refl', '◌∙◌', '◌≡◌'])]
@@ -528,7 +606,7 @@ text = imports(head, uses, o + ['-- keep'] )
 lines = text.split('\n'); have = {l.split(' use ')[0]: i for i, l in enumerate(lines) if ' use ' in l}
 for m, xs in uses:
     k = f'from {m}'
-    if m.startswith(('Deep.Tables', 'Deep.Related')) or m in ('Deep.Cases', 'Deep.Chars', 'Deep.Bits', 'native.Bits', 'Deep.Turns', 'Deep.Types', 'Deep.Int64', 'Prim.Native.Nat', 'RattleIntegers.Integer', 'native.Bool', 'native.List', 'std.Bool', 'std.List', 'std.Option', 'std.Path', 'Deep.Outcome') or (m == 'Deep.Own' and xs and own) or (m, xs) in T.places().items() or (k.startswith('from Deep.Bounded') and (any(re.search(r'\bfine\b', l) for l in o) or hand and 'fits_with' in open(hand).read())) or m == 'RattleIntegers.Proofs.Integer':
+    if m.startswith(('Deep.Tables', 'Deep.Related')) or any(' as ' in x for x in xs) or m in ('Deep.Cases', 'Deep.Chars', 'Deep.Lefts', 'Deep.Bits', 'native.Bits', 'Deep.Turns', 'Deep.Types', 'Deep.Int64', 'Prim.Native.Nat', 'RattleIntegers.Integer', 'native.Bool', 'native.List', 'std.Bool', 'std.List', 'std.Option', 'std.Path', 'Deep.Outcome') or (m == 'Deep.Own' and xs and own) or (m, xs) in T.places().items() or (k.startswith('from Deep.Bounded') and (any(re.search(r'\bfine\b', l) for l in o) or hand and 'fits_with' in open(hand).read())) or m == 'RattleIntegers.Proofs.Integer':
         if m in T.places() and k in have: xs = xs + [x for x in lines[have[k]].split(' use ')[1].split(', ') if x not in xs]
         l = f'{k} use {", ".join(x for x in xs if x != w)}'
         if not xs: continue

@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Checks what `antt report --no-cache` reports for a whole project; prove.sh
-runs it.
-
-If something is an axiom, has a hole, is refused or was taken on trust, or if
-a file of SRC was not checked, it names that and exits with 1. AnTT accepts
-an axiom that the project file allows; here the project file allows none. It
-prints how much was checked.
+"""Reads the output of `antt report` on a project that was checked with an empty
+cache or without one, for prove.sh. It ends with 1, and names the culprit, if
+something is an axiom, has a hole, is refused or was taken on trust, or if
+a file of SRC was not checked. AnTT accepts an axiom that the project file
+allows; here none is allowed. It prints how much was checked.
 
 usage: checked/assumed.py REPORT.json SRC
 """
@@ -27,7 +25,8 @@ if trust['native_extensions'] != ['nat']: bad.append(f'native extensions: {trust
 for f in sorted(glob.glob(f'{src}/**/*.antt', recursive=True)):
     m = modules.get(os.path.realpath(f))
     if m is None or m['verdict'] != 'accepted' or not m['kernel_checked']:
-        bad.append(f'{os.path.basename(f)}: ' + ('not checked, since Lib.antt does not name it' if m is None else m['verdict']))
+        why = 'not checked, since Lib.antt does not name it' if m is None else m['verdict']; name = os.path.basename(f)
+        bad.append(f'{name}: {why}' + ('; NO CASE that AnTT accepts, at which all premises of this theorem hold at once: if there is one, write its values into cases.list' if name.startswith('Case') and name != 'Cases.antt' else ''))
 for x in bad: print('ASSUMED OR NOT CHECKED: ' + x)
 print(f'{d["sums"]["admitted"]} declaration(s) admitted, {d["sums"]["not_admitted"]} not, in {d["sums"]["modules"]} modules; ' + ('nothing assumed' if not bad else f'{len(bad)} fault(s)'))
 sys.exit(1 if bad else 0)

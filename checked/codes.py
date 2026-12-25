@@ -31,7 +31,7 @@ MADE = {'GHC.Internal.Types:List': 'list', 'GHC.Internal.Maybe:Maybe': 'maybe', 
 RESERVED = set("""abbrev and any as at axiom bool both box byte char cond data def do elim field from gives hiding in infixl infixr instance int it lam later let
 list make maybe mod mutual nat no none on op out pub record refl rel rw shape some suc table this throws to true false type unfold unfolding unfinished
 unfoldable unit use val where whole with zero left right f ok size go names laws program place clause body free tops here inl inr yes not pos negsuc positive_part integers
-F G As Rs Args Bool Env Expr Fields Fn Fun Free Law List Name Names Option Outcome Rel Shape Table Tops Thunk Ty Type Unit Vars VarRs Computes Right
+F G As Rs Args Bool Env Expr Fields Fn Fun FieldsR ShapeV State Stack Value Solves Given El Turn After Free Law List Name Names Option Outcome Rel Shape Table Tops Thunk Ty Type Unit Vars VarRs Computes Right
 env go it is made pure giving sure early done again then_ loop ends left turn short along goes up down undo xs ys unsome rel_fun fine fits good calls
 same same_defs same_alts same_op same_int is_name supply begin run fn meet read find move move_fun move_any loops at_place known typed named top turn look
 either parts decide is_digit opened ap arrows fits_int wrap_int word_of floor_quot floor_rem modulo magnitude eqb leb ltb length Entries Recs Table word16 word32 word64 bit_and bit_or bit_xor""".split()) | set('abcdefghijklmnopqrstuvwxyz') | {f'x{i}' for i in range(20)}
@@ -152,7 +152,7 @@ def head_of(t):
 class Types:
     def __init__(self, base):
         self.linked = json.load(open(f'{base}/build/linked.json')); self.near = near(self.linked['core'], self.linked['calls'])
-        self.sigs, self.loops, self.data, self.args, uses = {}, {}, {}, {}, []; at, self.once = {}, {}
+        self.sigs, self.loops, self.data, self.args, uses, of_method = {}, {}, {}, {}, [], []; at, self.once = {}, {}
         # DIR/partial names the functions whose function arguments may have no
         # value at some argument: `later` instead of `pure`
         self.partial = open(f'{base}/partial').read().split() if os.path.exists(f'{base}/partial') else []
@@ -186,10 +186,11 @@ class Types:
                     xs, d = [], self.linked['raw'].get(mark + ' ' + it[3][1:])
                     e = core_of(self.linked['core'][d]) if d in self.linked['core'] else None
                     while isinstance(e, list) and e[0] == 'app': xs.append(e[2]); e = e[1]
-                    if int(it[2]) < len(xs) and xs[int(it[2])][0] == 'top': uses.append((name, xs[int(it[2])][1], it[4]))
+                    if int(it[2]) < len(xs) and xs[int(it[2])][0] == 'top': of_method.append((name, xs[int(it[2])][1], it[4], d, int(it[2])))
                 # a method has no name in the program: `.foldr`
                 elif it[0] == 'use': uses.append((name, self.linked['raw'].get(mark + ' ' + it[2][1:]) or '.' + it[2][1:].split(':')[-1], it[3]))
                 else: self.loops.setdefault(name, []).append(it[2:] + [mark])
+        uses += [(by, g, self.reordered(g, ts, d, k)) for by, g, ts, d, k in of_method]
         self.generalised(at); self.uses = uses
         self.instances(uses)
         # the types in `own` that contain themselves, directly or through
@@ -211,6 +212,27 @@ class Types:
         # `own` is complete: shapes.py has printed it, and the codes of type
         # variables are numbered from its end
         self.dictionaries(); self.whole = True
+
+    def reordered(self, g, ts, d, k):
+        """The types at which a method is used, the K-th from the end of the
+        instance D, in the order of the type variables of G, the function
+        that the instance has for it. For `foldl'` the order differs between
+        the method and the function on lists.
+        """
+        def binders(t):
+            vs = []
+            while t[0] in ('all', '=>'): vs += [t[1]] if t[0] == 'all' else []; t = t[2]
+            return vs, t
+        c = head_of(self.sigs[d])[1] if d in self.sigs else ['no']
+        if c[0] != 'c' or c[1] not in self.data or g not in self.sigs: return ts
+        fields = self.data[c[1]][1][2]
+        if k >= len(fields): return ts
+        (vs, t), (ws, u), of = binders(fields[-1 - k]), binders(self.sigs[g]), {}
+        def along(t, u):
+            if t[0] == 'v' and u[0] == 'v': of.setdefault(u[1], t[1])
+            elif t[0] == u[0] == '->' or t[0] == u[0] == 'c' and t[1] == u[1]: [along(x, y) for x, y in zip(t[1:], u[1:]) if isinstance(x, list) and isinstance(y, list)]
+        along(t, u)
+        return [ts[vs.index(of[w])] for w in ws] if len(ts) == len(vs) == len(ws) and all(of.get(w) in vs for w in ws) else ts
 
     def is_class(self, name): return name in self.data and any(c[1] in ('class', 'unary') for c in self.data[name][1:])
 
@@ -301,8 +323,10 @@ class Types:
         """the name that GHC gives to the instance of a class at a type without
         arguments
         """
-        if t[0] != 'c' or len(t) != 3 or t[2][0] != 'c' or len(t[2]) != 2: return None
-        n = '$f' + ''.join(x.split(':')[-1] for x in (t[1], t[2][1]))
+        if t[0] != 'c' or len(t) != 3 or not (t[2][0] == 'c' and len(t[2]) == 2 or t[2][0] == 'no'): return None
+        # a type constructor without its argument, as in `Applicative Step`, is
+        # printed as a string: its name
+        n = '$f' + ''.join(x.split(':')[-1] for x in (t[1], t[2][1].strip('"')))
         found = [x for x in self.linked['core'] if x.split('`', 1)[1] == n]
         return found[0] if len(found) == 1 else None
 
@@ -321,9 +345,12 @@ class Types:
         """If the program uses a polymorphic function at one closed type, the
         function and its loops are read at this type; `inst` has the type. In
         a local loop GHC gives a type variable another unique than in the
-        signature, so a variable is found by its name.
+        signature, so a variable is found by its name. A use that takes a
+        method out of a dictionary that is an argument is not among USES,
+        so the single type is a guess, and `general` keeps the original
+        signature.
         """
-        self.inst, word_of = {}, lambda v: v.split('.')[0]
+        self.inst, self.general, word_of = {}, {}, lambda v: v.split('.')[0]
         def put(at, t):
             if not isinstance(t, list): return t
             return at.get(word_of(t[1]), t) if t[:1] == ['v'] else [put(at, x) for x in t]
@@ -340,7 +367,7 @@ class Types:
                 ts = json.loads(at.pop()) if len(at) == 1 else None
                 if not ts or variables(['c', ''] + ts, []): continue
                 at = {word_of(v): t for v, t in zip(order, ts)}
-                self.inst[name] = at; self.sigs[name] = put(at, t)
+                self.inst[name] = at; self.general[name] = sig; self.sigs[name] = put(at, t)
                 for l in self.loops.get(name, []) + self.args.get(name, []): l[:] = [put(at, x) for x in l]
                 uses[:] = [(by, g, put(at, x) if by == name else x) for by, g, x in uses]
             if len(self.inst) == before: break
@@ -399,6 +426,13 @@ class Types:
             try: out.add(tuple(self.code(t, mine) for t in ts[1:]))
             except (Refused, ValueError): out.add(None)
         return out
+
+    def args_core(self, text, mark):
+        """An expression that is passed on, from the file of types, with the
+        names that the program uses; None if the plugin has no form for it.
+        """
+        if text == 'refused': return None
+        return core_of(re.sub(r'(?<![^\s(])`([^\s()]+)', lambda m: '(top ' + self.linked['raw'].get(mark + ' ' + m[1], '?') + ')', text))
 
     def signature(self, name):
         "the code of a function's type, and the names of its type variables"
@@ -654,8 +688,9 @@ def imports(head, uses, body):
     that BODY uses.
     """
     text = '\n'.join(body) + '\n'
-    code = re.sub(r'(?m)--.*$', '', text if isinstance(head, str) else '\n'.join(head) + ''.join(' ' + m.partition(' ')[2] for m, _ in uses) + text)
+    code = re.sub(r'(?m)--.*$', '', text if isinstance(head, str) else '\n'.join(head) + ''.join(' ' + m.partition(' ')[2] for m, _ in uses) + ' ' + text)
     def used(x):
+        x = x.split(' as ')[-1]
         return re.search(r"(?<![\w◌'`])" + re.escape(x) + r"(?![\w'`])", code) if x[0] not in '◌∅[' else x.replace('◌', '') in code
     lines = [head, ''] if isinstance(head, str) else head + ['']
     merged = {}

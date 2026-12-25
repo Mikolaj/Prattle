@@ -1,0 +1,30 @@
+-- by hand: digitsTyped
+from Prim.Native.Nat use ◌^◌
+
+mod digitsTyped_arg1 where
+  digitsTyped_arg1 n d = n * 10 + d
+
+  digitsTyped_arg1-same good (n, (d, u)) in_ = digitsTyped_arg1-is n d ∙ grind
+  unfolding fine fits fits_with wrap_int magnitude
+
+-- the number that the digits stand for, the most significant one first
+pub digitsTyped_of : List ℕ → ℕ
+digitsTyped_of [] = 0
+digitsTyped_of (d ∷ ds) = d * 10 ^ length ds + digitsTyped_of ds
+
+digitsTyped b ds = digitsTyped_of (cond b ds (drop (pos 1) ds))
+
+tenfold : (m : ℕ) → 10 ^ suc m ≡ 10 * 10 ^ m
+tenfold m = grind
+
+digitsTyped-grows : (ds : List ℕ) (n : ℕ) → foldl digitsTyped_arg1 n ds ≡ n * 10 ^ length ds + digitsTyped_of ds
+unfolding foldl digitsTyped_of digitsTyped_arg1
+digitsTyped-grows [] n = grind
+digitsTyped-grows (d ∷ ds) n = digitsTyped-grows ds (n * 10 + d) ∙ rw (tenfold (length ds)) grind
+
+digitsTyped-folded : (ds : List ℕ) → foldr (digitsTyped_arg3 digitsTyped_arg1) digitsTyped_arg2 ds 0 ≡ digitsTyped_of ds
+unfolding foldr Deep.EqFoldrOf.foldr_go digitsTyped_arg2 digitsTyped_arg3
+digitsTyped-folded ds = from-left digitsTyped_arg1 (foldr (digitsTyped_arg3 digitsTyped_arg1) digitsTyped_arg2) (λ z. refl) (λ d ds z. refl) ds 0 ∙ digitsTyped-grows ds 0 ∙ grind
+
+digitsTyped-solves G (true, (ds, _)) calls good = digitsTyped-is G true ds ∙ ap gives (digitsTyped-folded ds)
+digitsTyped-solves G (false, (ds, _)) calls good = digitsTyped-is G false ds ∙ ap gives (digitsTyped-folded (drop (pos 1) ds))

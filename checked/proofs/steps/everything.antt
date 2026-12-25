@@ -1,0 +1,13 @@
+-- by hand: everything
+from Deep.EqAlternativeStepMany (with_var ℕ no_vars) (with_rel (rel nat) no_rels) use repeated, shortens
+
+everything xs = some (xs, [])
+
+all-taken : (n : ℕ) (xs : List ℕ) → length xs < n → (shortens next n xs ≡ true) × (repeated next n xs ≡ (xs, []))
+unfolding shortens repeated next
+all-taken zero xs less = absurd omega
+all-taken (suc n) [] less = (refl, refl)
+all-taken (suc n) (x ∷ xs) less = let it = all-taken n xs grind in (grind, rw it.1 refl)
+
+unfolding all
+everything-solves G (xs, _) calls good = let it = all-taken (suc (length xs)) xs omega in everything-is G xs ∙ rw (it.0, it.1) refl
