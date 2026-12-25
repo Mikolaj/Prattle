@@ -1,0 +1,124 @@
+--- a/.github/workflows/haskell-ci.yml
++++ b/.github/workflows/haskell-ci.yml
+@@ -12,14 +12,24 @@
+ #
+ # REGENDATA ("0.19.20261204",["github","cabal.project"])
+ #
+ name: Haskell-CI
+ on:
+-  - push
+-  - pull_request
+-  - merge_group
+-  - workflow_dispatch
++  push:
++  pull_request:
++  merge_group:
++  schedule:
++    - cron: '17 1 * * 0'
++  workflow_dispatch:
++    inputs:
++      tier:
++        type: choice
++        options: [ci, smoke, full]
++permissions:
++  contents: read
++env:
++  TIER: ${{ inputs.tier || 'ci' }}
+ jobs:
+   linux:
+     name: Haskell-CI - Linux - ${{ matrix.compiler }}
+     runs-on: ubuntu-24.04
+     timeout-minutes:
+@@ -33,10 +43,15 @@
+           - compiler: ghc-9.14.2
+             compilerKind: ghc
+             compilerVersion: 9.14.2
+             setup-method: ghcup
+             allow-failure: false
++          - compiler: ghc-9.12.5
++            compilerKind: ghc
++            compilerVersion: 9.12.5
++            setup-method: ghcup
++            allow-failure: false
+       fail-fast: false
+     steps:
+       - name: apt-get install
+         run: |
+           apt-get update
+@@ -127,10 +142,11 @@
+           cabal-plan --version
+       - name: checkout
+         uses: actions/checkout@v7
+         with:
+           path: source
++          fetch-depth: 0  # the tables name the last commit that changed the kit
+       - name: initial cabal.project for sdist
+         run: |
+           touch cabal.project
+           echo "packages: $GITHUB_WORKSPACE/source/." >> cabal.project
+           cat cabal.project
+@@ -176,13 +192,63 @@
+           $CABAL v2-build $ARG_COMPILER --disable-tests --disable-benchmarks --dependencies-only -j2 all
+           $CABAL v2-build $ARG_COMPILER $ARG_TESTS $ARG_BENCH --dependencies-only -j2 all
+       - name: build
+         run: |
+           $CABAL v2-build $ARG_COMPILER $ARG_TESTS $ARG_BENCH all --write-ghc-environment-files=always
++      # once a week everything is built again, and only cabal's store comes from earlier runs
++      - name: restore tools
++        id: tools
++        if: github.event_name != 'schedule'
++        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
++        with:
++          key: tools-${{ hashFiles('source/ci/run.sh', 'source/revisions') }}
++          path: source/ci/work/tools
++      # also restores GHC's sources, so this step is before `fetch`, which looks for them. make.sh rebuilds what has changed since, but does not notice a change of make.sh or checked/on, so both are in each key. Each run has a separate key, since a run that was stopped may have saved only a part
++      - name: restore what make.sh made
++        id: made
++        if: github.event_name != 'schedule'
++        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
++        with:
++          key: made-${{ matrix.compiler }}-${{ hashFiles('source/make.sh', 'source/checked/on') }}-${{ hashFiles('source/revisions', 'source/trusted/**', 'source/checked/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
++          path: |
++            source/ci/work/ghc
++            source/ci/work/made
++          restore-keys: |
++            made-${{ matrix.compiler }}-${{ hashFiles('source/make.sh', 'source/checked/on') }}-${{ hashFiles('source/revisions', 'source/trusted/**', 'source/checked/**') }}-
++            made-${{ matrix.compiler }}-${{ hashFiles('source/make.sh', 'source/checked/on') }}-
++      - name: fetch
++        run: |
++          rm -rf source/ci/work/made/said  # the output of the tests of an earlier run
++          source/ci/run.sh fetch
++      - name: save tools
++        if: github.event_name != 'schedule' && steps.tools.outputs.cache-hit != 'true'
++        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
++        with:
++          key: ${{ steps.tools.outputs.cache-primary-key }}
++          path: source/ci/work/tools
++      # shorter than the limit of the job, so that the last two steps have time to finish; `timeout` also stops what runs in the container, which GitHub's limit does not
+       - name: tests
++        timeout-minutes: 310
+         run: |
+-          $CABAL v2-test $ARG_COMPILER $ARG_TESTS $ARG_BENCH all --test-show-details=direct
++          timeout -k 2m 305m source/ci/run.sh "$TIER"
++      - name: save what make.sh made
++        if: always() && github.event_name != 'schedule'
++        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
++        with:
++          key: ${{ steps.made.outputs.cache-primary-key }}
++          path: |
++            source/ci/work/ghc
++            source/ci/work/made
++      - name: results
++        if: always()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
++        with:
++          name: results-${{ matrix.compiler }}
++          path: |
++            source/tests/*/*.tsv
++            source/ci/work/made/said
++          if-no-files-found: ignore
+       - name: cabal check
+         run: |
+           cd ${PKGDIR_prattle} || false
+           ${CABAL} -vnormal check
+       - name: save cache

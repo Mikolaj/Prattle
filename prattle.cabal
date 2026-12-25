@@ -1,0 +1,32 @@
+cabal-version: 3.0
+name:          prattle
+version:       0.1
+synopsis:      The tests of Prattle, which translates Haskell for the proof assistant AnTT
+description:   Only the program that runs the tests. The kit is not in the package: make.sh makes it, in the repository.
+category:      Testing
+license:       GPL-3.0-or-later
+copyright:     Copyright (C) 2026 Mikolaj Konarski
+build-type:    Simple
+tested-with:   GHC ==9.14.2 || ==9.12.5
+
+common all
+  default-language: GHC2024
+  ghc-options:      -Wall
+  build-depends:    base >= 4.21 && < 5, containers
+
+-- the pure part of the program, which haskell-ci can also build without the tests
+library
+  import:           all
+  hs-source-dirs:   tests/pure
+  exposed-modules:  Ledger, Output
+
+-- cabal test, or cabal run prattle-tests -- NAME..; see TESTING.md
+test-suite prattle-tests
+  import:           all
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   tests
+  main-is:          Main.hs
+  other-modules:    Laws
+  ghc-options:      -threaded
+  -- all but the last two come with GHC; QuickCheck is what tasty-quickcheck passes on
+  build-depends:    prattle, directory, filepath, process, stm, time, unix, tasty, tasty-quickcheck

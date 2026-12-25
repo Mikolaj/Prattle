@@ -1,0 +1,8 @@
+# failures that are known beforehand: the test, KIND.NAME	the version of GHC, or * for all	why it fails
+check.Fields	9.14.2	GHC evaluates the last of two strict fields first at -O0, the machine and GHC at -O1 the first one; no theorem says that something throws
+loop.Count.count	*	the printer of Haskell has no form for the type variable of this function
+nofib.imaginary/bernouilli.Main:main	*	it is an IO action
+nofib.imaginary/bernouilli.Main:pascal	*	an infinite list
+nofib.imaginary/bernouilli.Main:powers	*	an infinite list
+nofib.imaginary/bernouilli.Main:neg_powers	*	an infinite list
+nofib.imaginary/bernouilli.Main:bernoulli	*	it uses these lists
