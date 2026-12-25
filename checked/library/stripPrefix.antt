@@ -1,0 +1,14 @@
+-- by hand: Data_OldList`stripPrefix
+
+stripPrefix d [] ys = some ys
+stripPrefix d (x ∷ xs) [] = none
+stripPrefix d (x ∷ xs) (y ∷ ys) = cond (d.0 x y) (stripPrefix d xs ys) none
+
+stripPrefix_size (_, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+stripPrefix-solves G (d, ([], (ys, _))) calls good = stripPrefix-is G d [] ys
+stripPrefix-solves G (d, (x ∷ xs, ([], _))) calls good = stripPrefix-is G d (x ∷ xs) []
+stripPrefix-solves G (d, (x ∷ xs, (y ∷ ys, _))) calls good =
+    let call : G d xs ys ≡ gives (stripPrefix d xs ys) = calls (d, (xs, (ys, tt))) omega grind in
+    stripPrefix-is G d (x ∷ xs) (y ∷ ys) ∙ rw call grind

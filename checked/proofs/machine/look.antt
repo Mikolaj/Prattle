@@ -1,0 +1,18 @@
+-- by hand: look
+
+look_ env i = look env i
+
+look__size (env, (i, _)) = env__nodes Vars env
+
+unfolding look find_ env__nodes
+look_-solves G (∅, (i, _)) calls good = look_-is G ∅ i
+look_-solves G (env ▹ t, (zero, _)) calls good = look_-is G (env ▹ t) zero
+look_-solves G (env ▹ t, (suc i, _)) calls good =
+    look_-is G (env ▹ t) (suc i) ∙ count-down i _ (G env) ∙ calls (env, (i, tt)) omega refl
+look_-solves G (knot env defs, (i, _)) calls good =
+    look_-is G (knot env defs) i ∙ by (find defs i)
+  where
+    by : (found : Found {Name = Vars 0}) → elim found [ here e ↦ gives (delayed (knot env defs) e) | beyond j ↦ G env j ]
+        ≡ gives (elim found [ here e ↦ delayed (knot env defs) e | beyond j ↦ look env j ])
+    by (here e) = refl
+    by (beyond j) = calls (env, (j, tt)) omega refl

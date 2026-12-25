@@ -1,0 +1,32 @@
+-- Small steps for handwritten proofs of `solves`.
+
+from Deep.Outcome use Outcome, gives, on, throws
+from Prim.Native.Nat use suc, ℕ, ◌-◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Path use ap, refl, ◌≡◌
+
+-- a test in the clause that is also the test of the plain function: each side
+-- may use its result
+pub either : {A : Type 0} {x y : Outcome A} {u v : A} (b : Bool) → (b ≡ true → x ≡ gives u) → (b ≡ false → y ≡ gives v) → cond b x y ≡ gives (cond b u v)
+either true yes_ no_ = yes_ refl
+either false yes_ no_ = no_ refl
+
+-- a fact, proved by case analysis on a test: in each case `rw is ..`
+-- substitutes the result of the test
+pub decide : {P : Type 0} (b : Bool) → (b ≡ true → P) → (b ≡ false → P) → P
+decide true yes_ no_ = yes_ refl
+decide false yes_ no_ = no_ refl
+
+-- the parts of a condition, such as the bounds and `ok` in `good`
+pub parts : {a b : Bool} → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+parts e = grind
+
+-- a `Natural` that counts down and is tested for 0 first, at a number that is
+-- not 0
+pub count-down : {A : Type 0} (n : ℕ) (z : Outcome A) (go : ℕ → Outcome A) → cond (eqb (suc n) 0) z (on (cond (ltb (suc n) 1) throws (gives (suc n - 1))) go) ≡ go n
+unfolding on
+count-down n z go =
+    let above : eqb (suc n) 0 ≡ false = grind in
+    let below : ltb (suc n) 1 ≡ false = grind in
+    rw (above, below) (ap go {x = suc n - 1} {y = n} omega)

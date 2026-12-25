@@ -1,0 +1,12 @@
+-- by hand: quote
+
+quote [] = [ 39 ]
+quote (c ∷ s) = cond (eqb c 39) (92 ∷ 39 ∷ quote s) (c ∷ quote s)
+
+quote_size (s, _) = length s
+
+unfolding plus_plus
+quote-solves G ([], _) calls good = quote-is G []
+quote-solves G (c ∷ s, _) calls good =
+    let call : G s ≡ gives (quote s) = calls (s, tt) omega grind in
+    quote-is G (c ∷ s) ∙ rw call grind

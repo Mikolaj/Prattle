@@ -1,0 +1,26 @@
+-- The result of a call of a Haskell function, evaluated strictly and with a
+-- bound on the depth of its recursion.
+-- If strict evaluation gives a value, Haskell's lazy evaluation gives the same
+-- one.
+
+from Prim.Native.Nat use ℕ
+from std.List use List
+from std.Option use Option, none, some
+
+pub data Outcome (A : Type 0) : Type 0 where
+  gives : A → Outcome A
+  -- an exception: a partial operation was called where it has no value
+  throws : Outcome A
+  -- the bound was reached
+  unfinished : Outcome A
+
+mod _ {A B : Type 0} where
+  unfoldable pub on : Outcome A → (A → Outcome B) → Outcome B
+  on (gives x) k = k x
+  on throws k = throws
+  on unfinished k = unfinished
+
+  infixl 10 ◌>>=◌
+  abbrev pub ◌>>=◌ : Outcome A → (A → Outcome B) → Outcome B
+  ◌>>=◌ = on
+

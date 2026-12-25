@@ -1,0 +1,23 @@
+-- No distance of the format is 0.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌, ◌≤◌
+from Rattle.format.specs.Tables use distance_base, distance_bases
+from native.Bool use leb
+from native.List use get_or, length
+from std.Bool use Bool, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+all_above : List ℕ → Bool
+all_above [] = true
+all_above (x ∷ xs) = leb 1 x && all_above xs
+
+above-get : (xs : List ℕ) → all_above xs ≡ true → (k : ℕ) → k < length xs → 1 ≤ get_or xs k 0
+unfolding all_above
+above-get [] holds k inside = absurd omega
+above-get (x ∷ xs) holds zero inside = grind_qf
+above-get (x ∷ xs) holds (suc k) inside = above-get xs grind_qf k omega
+
+pub distance_base-pos : (k : ℕ) → k < 30 → 1 ≤ distance_base k
+unfolding distance_base distance_bases all_above
+distance_base-pos = above-get distance_bases refl

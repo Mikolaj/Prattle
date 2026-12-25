@@ -1,0 +1,197 @@
+-- The relations of `Rules` and those of `Related` agree on the computations
+-- that occur, so the results can be stated with the former.
+mod Plain {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) where
+
+from Deep.Core use Expr, app, bind, case, con, lam, letrec, lit, lit_int, lit_whole, op, raise, top, var
+from Deep.Machine use
+    Stack, State, Thunk, Value, argument, broken, delayed, enter, give, halt, operand, operate, ready, select, step, steps, ◌at◌
+from Deep.Related program names As shape Rs use ListV', OutR, Settles, rel, rel_fun
+from Deep.Rules use Rel
+from Deep.Rules program use BoolR, Comp, FunR, ListR, ListV, MaybeR, NumR, PairR, PureR, Yields, data_, of, with
+from Deep.Sound program names As shape Rs use settles-map
+from Deep.Int64 use fits_int
+from Deep.Texts use Names
+from Deep.Types use Shape, El, Fn, Fun, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Deep.Outcome use gives
+from std.Bool use true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Deep.Machine use built, exact, integer, number, ◌▹◌, ∅
+
+abbrev mutual
+  pub plain : (a : Ty) → Rel program (El As a)
+  plain nat = NumR
+  plain whole = data_ λ z v. v ≡ exact z
+  plain byte = data_ λ n v. (v ≡ number n) × (n < 256)
+  plain char = data_ λ n v. (v ≡ number n) × (n < 1114112)
+  plain word16 = data_ λ n v. (v ≡ number n) × (n < 65536)
+  plain word32 = data_ λ n v. (v ≡ number n) × (n < 4294967296)
+  plain word64 = data_ λ n v. (v ≡ number n) × (n < 18446744073709551616)
+  plain bool = BoolR
+  plain int = data_ λ z v. (v ≡ integer z) × (fits_int z ≡ true)
+  plain unit = data_ λ _ v. v ≡ built 0 ∅
+  plain (list a) = ListR (plain a)
+  plain (maybe a) = MaybeR (plain a)
+  plain (box a) = data_ λ x v. (t : Thunk Name) × (v ≡ built 0 (∅ ▹ t)) × (plain a).is x (of t)
+  plain (both a b) = PairR (plain a) (plain b)
+  plain (later c) = plain_fun c
+  plain (pure a b) = PureR (plain a) (plain b)
+  plain (any i) = Rs i
+  pub plain_fun : (c : Fun) → Rel program (Fn As c)
+  plain_fun (to a) = OutR (plain a)
+  plain_fun (a ⇒ to b) = FunR (plain a) (plain b)
+  plain_fun (a ⇒ b ⇒ c) = PureR (plain a) (plain_fun (b ⇒ c))
+
+-- ---- what the machine does on a stack, it also does on a longer one
+
+unfoldable pub plug : Stack Name → Stack Name → Stack Name
+plug halt r = r
+plug (argument t s) r = argument t (plug s r)
+plug (select env alts s) r = select env alts (plug s r)
+plug (operand o env e s) r = operand o env e (plug s r)
+plug (operate o v s) r = operate o v (plug s r)
+
+plug-plug : (s p q : Stack Name) → plug (plug s p) q ≡ plug s (plug p q)
+unfolding plug
+plug-plug halt p q = refl
+plug-plug (argument t s) p q = ap (argument t) (plug-plug s p q)
+plug-plug (select env alts s) p q = ap (select env alts) (plug-plug s p q)
+plug-plug (operand o env e s) p q = ap (operand o env e) (plug-plug s p q)
+plug-plug (operate o v s) p q = ap (operate o v) (plug-plug s p q)
+
+unfoldable pub under : State Name → Stack Name → State Name
+under (t at s) r = t at plug s r
+
+enter-under : (env : _) (e : Expr Name) (s r : Stack Name) → enter program env e (plug s r) ≡ under (enter program env e s) r
+unfolding enter plug under
+enter-under env (var i) s r = refl
+enter-under env (top name) s r = refl
+enter-under env (lit n) s r = refl
+enter-under env (lit_int z) s r = refl
+enter-under env (lit_whole z) s r = refl
+enter-under env (con k) s r = refl
+enter-under env (lam e) s r = refl
+enter-under env (app f a) s r = refl
+enter-under env (bind a e) s r = refl
+enter-under env (letrec defs e) s r = refl
+enter-under env (case e alts) s r = refl
+enter-under env (op o a b) s r = refl
+enter-under env raise s r = refl
+
+-- if a run ends on the empty stack, then on any longer stack it reaches the
+-- same value, after a number of steps that does not depend on the stack
+alike : (n : ℕ) (z : State Name) (v : Value Name) → steps program n z ≡ (ready v at halt)
+    → (m : ℕ) × ((r : Stack Name) → steps program m (under z r) ≡ (ready v at r))
+unfolding steps step give under plug
+alike zero z v is = (0, λ r. ap (λ y. under y r) is)
+alike (suc n) (delayed env e at s) v is =
+    let it = alike n _ v is in (suc it.0, λ r. ap (steps program it.0) (enter-under env e s r) ∙ it.1 r)
+alike (suc n) (broken at s) v is = let it = alike n _ v is in (suc it.0, it.1)
+alike (suc n) (ready w at halt) v is = alike n _ v is
+alike (suc n) (ready w at argument t s) v is = let it = alike n _ v is in (suc it.0, it.1)
+alike (suc n) (ready w at select env alts s) v is = let it = alike n _ v is in (suc it.0, it.1)
+alike (suc n) (ready w at operand o env e s) v is = let it = alike n _ v is in (suc it.0, it.1)
+alike (suc n) (ready w at operate o u s) v is = let it = alike n _ v is in (suc it.0, it.1)
+
+-- a computation that only puts something on the stack, such as a thunk with
+-- arguments
+abbrev pub Framed : Comp → Type 0
+Framed c = (r : Stack Name) → c r ≡ under (c halt) r
+
+framed-of : (t : Thunk Name) → Framed (of t)
+unfolding under plug
+framed-of t r = refl
+
+under-under : (z : State Name) (p q : Stack Name) → under (under z p) q ≡ under z (plug p q)
+unfolding under
+under-under (t at s) p q = ap (λ k. t at k) (plug-plug s p q)
+
+framed-with : (c : Comp) (t : Thunk Name) → Framed c → Framed (with c t)
+unfolding plug
+framed-with c t it r = it (argument t r) ∙ sym (under-under (c halt) (argument t halt) r) ∙ ap (λ z. under z r) (sym (it (argument t halt)))
+
+settle : {Good : Value Name → Type 0} {c : Comp} → Framed c → Yields c Good → Settles c Good
+settle {c} framed it =
+    let first = it halt in
+    let all = alike first.turns (c halt) first.value first.there in
+    record { turns = all.0; value = first.value; there = λ r. ap (steps program all.0) (framed r) ∙ all.1 r; good = first.good }
+
+yield : {Good : Value Name → Type 0} {c : Comp} → Settles c Good → Yields c Good
+yield it = λ rest. record { turns = it.turns; value = it.value; there = it.there rest; good = it.good }
+
+-- ---- from each of the two relations to the other, by recursion on the type
+
+mod _ {A : Type 0} (R S : Rel program A) where
+  list-down : ((x : A) (t : Thunk Name) → R.is x (of t) → S.is x (of t)) → (xs : List A) (v : Value Name) → ListV' R xs v → ListV S xs v
+  list-down each [] v is = is
+  list-down each (x ∷ xs) v (t, ts, is, of_x, of_xs) = (t, ts, is, each x t of_x, yield (settles-map (list-down each xs) of_xs))
+
+  list-up : ((x : A) (t : Thunk Name) → S.is x (of t) → R.is x (of t)) → (xs : List A) (v : Value Name) → ListV S xs v → ListV' R xs v
+  list-up each [] v is = is
+  list-up each (x ∷ xs) v (t, ts, is, of_x, of_xs) = (t, ts, is, each x t of_x, settles-map (list-up each xs) (settle (framed-of ts) of_xs))
+
+mutual
+  pub down : (a : Ty) (x : El As a) (c : Comp) → Framed c → (rel a).is x c → (plain a).is x c
+  down nat x c framed it = yield it
+  down whole x c framed it = yield it
+  down byte x c framed it = yield it
+  down char x c framed it = yield it
+  down word16 x c framed it = yield it
+  down word32 x c framed it = yield it
+  down word64 x c framed it = yield it
+  down bool x c framed it = yield it
+  down unit x c framed it = yield it
+  down int x c framed it = yield it
+  down (list a) xs c framed it = yield (settles-map (list-down (rel a) (plain a) (λ x t. down a x (of t) (framed-of t)) xs) it)
+  down (maybe a) none c framed it = yield it
+  down (maybe a) (some x) c framed it = yield (settles-map (λ v h. (h.0, h.1, down a x (of h.0) (framed-of h.0) h.2)) it)
+  down (box a) x c framed it = yield (settles-map (λ v h. (h.0, h.1, down a x (of h.0) (framed-of h.0) h.2)) it)
+  down (both a b) p c framed it = yield (settles-map
+      (λ v h. (h.0, h.1, h.2, down a p.0 (of h.0) (framed-of h.0) h.3, down b p.1 (of h.1) (framed-of h.1) h.4)) it)
+  down (later d) f c framed it = down_fun d f c framed it
+  down (pure a b) f c framed it = record { on = λ x t of_x.
+      down b (f x) (with c t) (framed-with c t framed) (it.on x t (up a x (of t) (framed-of t) of_x)) }
+  down (any i) x c framed it = it
+
+  pub up : (a : Ty) (x : El As a) (c : Comp) → Framed c → (plain a).is x c → (rel a).is x c
+  up nat x c framed it = settle framed it
+  up whole x c framed it = settle framed it
+  up byte x c framed it = settle framed it
+  up char x c framed it = settle framed it
+  up word16 x c framed it = settle framed it
+  up word32 x c framed it = settle framed it
+  up word64 x c framed it = settle framed it
+  up bool x c framed it = settle framed it
+  up unit x c framed it = settle framed it
+  up int x c framed it = settle framed it
+  up (list a) xs c framed it = settles-map (list-up (rel a) (plain a) (λ x t. up a x (of t) (framed-of t)) xs) (settle framed it)
+  up (maybe a) none c framed it = settle framed it
+  up (maybe a) (some x) c framed it = settles-map (λ v h. (h.0, h.1, up a x (of h.0) (framed-of h.0) h.2)) (settle framed it)
+  up (box a) x c framed it = settles-map (λ v h. (h.0, h.1, up a x (of h.0) (framed-of h.0) h.2)) (settle framed it)
+  up (both a b) p c framed it = settles-map
+      (λ v h. (h.0, h.1, h.2, up a p.0 (of h.0) (framed-of h.0) h.3, up b p.1 (of h.1) (framed-of h.1) h.4)) (settle framed it)
+  up (later d) f c framed it = up_fun d f c framed it
+  up (pure a b) f c framed it = record { on = λ x t of_x.
+      up b (f x) (with c t) (framed-with c t framed) (it.on x t (down a x (of t) (framed-of t) of_x)) }
+  up (any i) x c framed it = it
+
+  pub down_fun : (d : Fun) (f : Fn As d) (c : Comp) → Framed c → (rel_fun d).is f c → (plain_fun d).is f c
+  down_fun (to a) o c framed it = λ y is. down a y c framed (it y is)
+  down_fun (a ⇒ to b) f c framed it = record { on = λ x t of_x y is.
+      down b y (with c t) (framed-with c t framed) (it.on x t (up a x (of t) (framed-of t) of_x) y is) }
+  down_fun (a ⇒ b ⇒ d) f c framed it = record { on = λ x t of_x.
+      down_fun (b ⇒ d) (f x) (with c t) (framed-with c t framed) (it.on x t (up a x (of t) (framed-of t) of_x)) }
+
+  pub up_fun : (d : Fun) (f : Fn As d) (c : Comp) → Framed c → (plain_fun d).is f c → (rel_fun d).is f c
+  up_fun (to a) o c framed it = λ y is. up a y c framed (it y is)
+  up_fun (a ⇒ to b) f c framed it = record { on = λ x t of_x y is.
+      up b y (with c t) (framed-with c t framed) (it.on x t (down a x (of t) (framed-of t) of_x) y is) }
+  up_fun (a ⇒ b ⇒ d) f c framed it = record { on = λ x t of_x.
+      up_fun (b ⇒ d) (f x) (with c t) (framed-with c t framed) (it.on x t (down a x (of t) (framed-of t) of_x)) }
+
+-- for a function of the program
+pub down_top : (d : Fun) (f : Fn As d) (t : Thunk Name) → (rel_fun d).is f (of t) → (plain_fun d).is f (of t)
+down_top d f t it = down_fun d f (of t) (framed-of t) it

@@ -1,0 +1,5 @@
+-- by hand: vowel
+
+vowel c = elem eqChar_dict c [ 97, 101, 105, 111, 117 ]
+
+vowel-solves G (c, _) calls good = vowel-is G c

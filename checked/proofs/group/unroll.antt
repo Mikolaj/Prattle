@@ -1,0 +1,13 @@
+-- by hand: unroll
+
+unroll end = end
+unroll (then (push n) b) = then (push n) b
+unroll (then (twice a) b) = join a (join a b)
+unroll (then (choose n arms) b) = join (pick n arms) b
+unroll (then skip b) = then skip b
+
+unroll-solves G (end, _) calls good = unroll-is G end
+unroll-solves G (then (push n) b, _) calls good = unroll-is G (then (push n) b)
+unroll-solves G (then (twice a) b, _) calls good = unroll-is G (then (twice a) b)
+unroll-solves G (then (choose n arms) b, _) calls good = unroll-is G (then (choose n arms) b)
+unroll-solves G (then skip b, _) calls good = unroll-is G (then skip b)

@@ -1,0 +1,5 @@
+-- by hand: aboveCard
+
+aboveCard x l = above pricedCard_dict x l
+
+aboveCard-solves G (x, (l, _)) calls good = aboveCard-is G x l

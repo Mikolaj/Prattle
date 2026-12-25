@@ -1,0 +1,5 @@
+-- by hand: value
+
+value x l = lookup eq_list_char_dict x l
+
+value-solves G (x, (l, _)) calls good = value-is G x l

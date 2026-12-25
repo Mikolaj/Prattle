@@ -1,0 +1,28 @@
+-- by hand: total
+from Deep.EqFoldr (λ _. ℕ) (λ _. rel nat) use foldr-right
+from Deep.Program use Base`foldr
+from std.List use foldr
+
+abbrev foldr_type : Fun
+foldr_type = later (nat ⇒ later (to nat) ⇒ to nat) ⇒ later (to nat) ⇒ list nat ⇒ to nat
+
+abbrev foldr_f : Fn As foldr_type
+foldr_f k z xs = foldr k z xs
+
+total [] = 0
+total (x ∷ rest) = x + total rest
+
+total_size _ = 0
+
+total_table G = table_of (with_top Base`foldr foldr_type foldr_f no_tops) no_loops no_args
+
+total_table-right G of_G =
+    table_of-right _ _ _ (with_top-right Base`foldr foldr_type foldr_f _ foldr-right no_tops-right)
+      no_loops-right no_args-right
+
+folded : (xs : List ℕ) → foldr (λ x o. on o λ y. gives (x + y)) (gives 0) xs ≡ gives (total xs)
+unfolding total on
+folded [] = refl
+folded (x ∷ rest) = rw (folded rest) refl
+
+total-solves G (x1, _) calls good = total-is G x1 ∙ rw (folded x1) refl

@@ -1,0 +1,5 @@
+-- by hand: cut
+
+cut n xs = splitAt n xs
+
+cut-solves G (n, (xs, _)) calls good = cut-is G n xs

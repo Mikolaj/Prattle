@@ -1,0 +1,19 @@
+-- by hand: List`splitAt
+
+mod splitAt_splitAt' where
+  splitAt_splitAt' n [] = ([], [])
+  splitAt_splitAt' n (x ∷ xs) =
+      cond (eqb_ℤ n (pos 1)) ([ x ], xs)
+        (x ∷ (splitAt_splitAt' (wrap_int (n -ℤ pos 1)) xs).0, (splitAt_splitAt' (wrap_int (n -ℤ pos 1)) xs).1)
+
+  splitAt_splitAt'_size (_, (l, _)) = length l
+
+  unfolding fine fits fits_with fits_int
+  splitAt_splitAt'-solves G (n, ([], _)) calls good = splitAt_splitAt'-is G n []
+  splitAt_splitAt'-solves G (n, (x ∷ xs, _)) calls good =
+      let call : G (wrap_int (n -ℤ pos 1)) xs ≡ gives (splitAt_splitAt' (wrap_int (n -ℤ pos 1)) xs) = calls (wrap_int (n -ℤ pos 1), (xs, tt)) omega (grind (wrap_int-fits (n -ℤ pos 1))) in
+      splitAt_splitAt'-is G n (x ∷ xs) ∙ rw call grind
+
+splitAt n xs = cond (leb_ℤ n (pos 0)) ([], xs) (splitAt_splitAt' n xs)
+
+splitAt-solves G (n, (xs, _)) calls good = splitAt-is G n xs ∙ grind

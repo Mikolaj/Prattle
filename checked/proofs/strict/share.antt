@@ -1,0 +1,7 @@
+-- by hand: share
+
+share m n t = both_ (number (m / n)) t
+
+share_ok (m, (n, (t, _))) = not (eqb n 0)
+
+share-solves G (m, (n, (t, _))) calls good = share-is G m n t ∙ (let some : eqb n 0 ≡ false = grind in rw some refl)

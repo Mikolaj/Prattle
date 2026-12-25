@@ -1,0 +1,12 @@
+-- by hand: digits chars
+
+digits [] = true
+digits (c ∷ s) = is_digit c && digits s
+
+digits_size (s, _) = length s
+
+unfolding fine fits fits_with
+digits-solves G ([], _) calls good = digits-is G []
+digits-solves G (c ∷ s, _) calls good =
+    let call : G s ≡ gives (digits s) = calls (s, tt) omega grind in
+    digits-is G (c ∷ s) ∙ rw (call, digit-test c grind) grind

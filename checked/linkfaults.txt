@@ -1,0 +1,60 @@
+definitions s/line \/= "", take 2 line \/= "--"/line \/= ""/
+definitions s/line \/= "", take 2 line/take 2 line/
+definitions s/^    n : _ -> Left (Unreadable (n ++ " is defined twice"))/    _ -> Right defs/
+definition s/fst (splitOn " -- " rest)/rest/
+definition s/^  ('`' : n, Just rest) -> Right (n,/  (_ : n, Just rest) -> Right (n,/
+definition s/splitOn " = " line of/splitOn " =" line of/
+twice s/a == b \]$/a \/= b ]/
+twice s/^ where sorted = sort names/ where sorted = names/
+splitOn s/= ("", Just rest)$/= ("", Just s)/
+splitOn s/^splitOn by (c : s) = (c : before, rest)/splitOn by (_ : s) = (before, rest)/
+world s/(each (library s))/(each (program s ++ library s))/
+world s/(lines (builtIn s))/[]/
+meaning s/  | '(' `elem` n = Left Bracket/  | null n = Left Bracket/
+meaning s/      (Just _, Just _) -> Left InBoth/      (Just defs, Just _) -> defs >>= meaningIn n/
+meaning s/      (Just _, Just _) -> Left InBoth/      (Just _, Just defs) -> defs >>= meaningIn n/
+meaning s/Nothing | (m ++ ":" ++ n) `elem` wired, now \/= prim -> Left BuiltIn/Nothing | False -> Left BuiltIn/
+meaning s/`elem` wired, now \/= prim/`elem` wired/
+meaning s/Just text | text \/= "original" -> Right text/Just text -> Right text/
+meaning s/Just text | text \/= "original" -> Right text/Just text | text == "" -> Right text/
+meaning s/fromMaybe (Left NoModule) (if/fromMaybe (Left Missing) (if/
+meaning s/lookup (now ++ ":" ++ n) <$> byHand/lookup (m ++ ":" ++ n) <$> byHand/
+meaning s/(if now == prim then lookup prim theirs else found)/found/
+meaning s/`elem` wired, now \/= prim/`elem` wired, m \/= prim/
+table s/_ -> Left (Unreadable ("no row/_ -> Right ("", "") ; _ -> Left (Unreadable ("no row/
+mark s/short (fromMaybe m (lookup m rows))/short m/
+meaningIn s/^  Nothing -> Left Missing/  Nothing -> Right "raise"/
+meaningIn s/maybe (Right text) (Left . Refused)/maybe (Right text) Right/
+parts s/(`elem` " )") s in Refers/(== ' ') s in Refers/
+parts s/(`elem` " )") s in Refers/(`elem` " ()") s in Refers/
+parts s/^  '{' : '-' : s -> let/  '{' : '!' : s -> let/
+parts s/Plain c : parts m s/if c == '=' then parts m s else Plain c : parts m s/;s/^  '`' : s -> let/  '\\'' : s -> let/
+nameIn s/isAsciiUpper c, n \/= ""/n \/= ""/
+nameIn s/  _ -> Name m word/  _ -> Name m (takeWhile (\/= '_') word)/
+nameIn s/-> Name (c : other) n/-> Name m n/
+link s/(failed ++ alike (mark sources main) defs)/failed/
+reach s/Linked (reverse done) failed/Linked done failed/
+reach s/  | n `elem` map name done ||/  | called n `elem` map (called . name) done ||/
+reach s/|| n `elem` \[ s | Stop s _ _ <- failed \] =/=/
+reach s/(rest ++ \(\[ (r, Just n) | Refers r <- ps \]\))/(\1 ++ rest)/
+reach s/let ps = parts (home n) text/let ps = parts "M" text/
+reach s/Definition n by ps : done/Definition n Nothing ps : done/
+alike s/spell a == spell b \]/called (name a) == called (name b) ]/
+alike s/sortOn spell defs/defs/
+spelled s/if c == '.' then "dot"/if c == '.' then "_"/
+spelled s/(\\c -> if c == '.' then "dot" else \[c\]) n/(: []) n/
+mark s/if m == main then "z"/if m == main then "m"/
+mark s/(stripPrefix "GHC.Internal." m)/(stripPrefix "GHC." m)/
+mark s/then '_' else c) (fromMaybe/then '-' else c) (fromMaybe/
+message s/(callers 12 defs by)/(callers 11 defs by)/
+message s/    Missing | marks m == "Prim" ->/    Missing | m == "" ->/
+message s/^    InBoth -> /    InBoth -> "?" ++ /
+callers s/listToMaybe \[ c | Definition d (Just c) _ <- defs, d == n \]/listToMaybe [ c | Definition _ (Just c) _ <- defs ]/
+written s/= "(top " ++ spelled marks n/= "(top " ++ called n/
+written s/part (Remark s) = "{-" ++ s ++ "-}"/part (Remark _) = ""/
+programText s/("Expr" : filter (`elem` used) forms)/("Expr" : forms)/
+programText s/if c `elem` "()" then/if c `elem` ")" then/
+programText s/| Definition _ _ ps <- defs, Refers _ <- ps \]/| Definition _ _ ps <- drop 9 defs, Refers _ <- ps ]/
+programText s/numbered = zip \[0 ::/numbered = zip [1 ::/
+programText s/concat (take 1 names)/concat (take 1 (reverse names))/
+forms s/lit_whole lt monus/lit_whole monus/

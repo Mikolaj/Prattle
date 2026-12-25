@@ -1,0 +1,144 @@
+-- Whether two Core expressions are the same. A printed program has a number for
+-- each of its names; nothing else is needed.
+
+from Deep.Core use
+    Alts, Defs, Expr, Op, add, alt, alt_lit, app, band, bind, bor, bxor, case, con, def, eq, fdiv, fmod, lam, letrec, lit, lit_int, lit_whole, lt, monus, no_alt, no_def,
+    op, other, power, quot, raise, rem, times, top, var
+from Prim.Native.Nat use suc, zero, ℕ
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from native.Bool use eqb
+from std.Bool use Bool, false, true, ◌&&◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub record Names (Name : Type 0) : Type 0 where
+  pub place : Name → ℕ
+  pub named : ℕ → Name
+  pub back : (d : Name) → named (place d) ≡ d
+
+eqb-right : (m n : ℕ) → eqb m n ≡ true → m ≡ n
+eqb-right m n is = grind
+
+and-parts : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+and-parts true b is = (refl, is)
+and-parts false b is = absurd cc
+
+unfoldable pub same_op : Op → Op → Bool
+same_op add add = true
+same_op monus monus = true
+same_op times times = true
+same_op quot quot = true
+same_op rem rem = true
+same_op fdiv fdiv = true
+same_op fmod fmod = true
+same_op band band = true
+same_op bor bor = true
+same_op bxor bxor = true
+same_op power power = true
+same_op eq eq = true
+same_op lt lt = true
+same_op _ _ = false
+
+same_op-right : (o p : Op) → same_op o p ≡ true → o ≡ p
+unfolding same_op
+same_op-right add add is = refl
+same_op-right monus monus is = refl
+same_op-right times times is = refl
+same_op-right quot quot is = refl
+same_op-right rem rem is = refl
+same_op-right fdiv fdiv is = refl
+same_op-right fmod fmod is = refl
+same_op-right band band is = refl
+same_op-right bor bor is = refl
+same_op-right bxor bxor is = refl
+same_op-right power power is = refl
+same_op-right eq eq is = refl
+same_op-right lt lt is = refl
+same_op-right _ _ is = absurd cc
+
+unfoldable pub same_int : ℤ → ℤ → Bool
+same_int (pos m) (pos n) = eqb m n
+same_int (negsuc m) (negsuc n) = eqb m n
+same_int _ _ = false
+
+same_int-right : (x y : ℤ) → same_int x y ≡ true → x ≡ y
+unfolding same_int
+same_int-right (pos m) (pos n) is = ap pos (eqb-right m n is)
+same_int-right (negsuc m) (negsuc n) is = ap negsuc (eqb-right m n is)
+same_int-right _ _ is = absurd cc
+
+mod _ {Name : Type 0} (names : Names Name) where
+  pub name-right : (a b : Name) → eqb (names.place a) (names.place b) ≡ true → a ≡ b
+  name-right a b is = sym (names.back a) ∙ ap names.named (eqb-right _ _ is) ∙ names.back b
+
+  unfoldable mutual
+    pub same : Expr Name → Expr Name → Bool
+    same (var i) (var j) = eqb i j
+    same (top a) (top b) = eqb (names.place a) (names.place b)
+    same (lit m) (lit n) = eqb m n
+    same (lit_int x) (lit_int y) = same_int x y
+    same (lit_whole x) (lit_whole y) = same_int x y
+    same (con i) (con j) = eqb i j
+    same (lam a) (lam b) = same a b
+    same (app a b) (app c d) = same a c && same b d
+    same (bind a b) (bind c d) = same a c && same b d
+    same (letrec a b) (letrec c d) = same_defs a c && same b d
+    same (case a b) (case c d) = same a c && same_alts b d
+    same (op o a b) (op p c d) = same_op o p && (same a c && same b d)
+    same raise raise = true
+    same _ _ = false
+    pub same_defs : Defs Name → Defs Name → Bool
+    same_defs no_def no_def = true
+    same_defs (def a b) (def c d) = same a c && same_defs b d
+    same_defs _ _ = false
+    pub same_alts : Alts Name → Alts Name → Bool
+    same_alts no_alt no_alt = true
+    same_alts (alt k a b) (alt l c d) = eqb k l && (same a c && same_alts b d)
+    same_alts (alt_lit k a b) (alt_lit l c d) = eqb k l && (same a c && same_alts b d)
+    same_alts (other a b) (other c d) = same a c && same_alts b d
+    same_alts _ _ = false
+
+  mutual
+    unfolding same same_defs same_alts
+    pub same-right : (a b : Expr Name) → same a b ≡ true → a ≡ b
+    same-right (var i) (var j) is = ap var (eqb-right i j is)
+    same-right (top a) (top b) is = ap top (name-right a b is)
+    same-right (lit m) (lit n) is = ap lit (eqb-right m n is)
+    same-right (lit_int x) (lit_int y) is = ap lit_int (same_int-right x y is)
+    same-right (lit_whole x) (lit_whole y) is = ap lit_whole (same_int-right x y is)
+    same-right (con i) (con j) is = ap con (eqb-right i j is)
+    same-right (lam a) (lam b) is = ap lam (same-right a b is)
+    same-right (app a b) (app c d) is = let two = and-parts _ _ is in rw (same-right a c two.0, same-right b d two.1) refl
+    same-right (bind a b) (bind c d) is = let two = and-parts _ _ is in rw (same-right a c two.0, same-right b d two.1) refl
+    same-right (letrec a b) (letrec c d) is = let two = and-parts _ _ is in rw (same_defs-right a c two.0, same-right b d two.1) refl
+    same-right (case a b) (case c d) is = let two = and-parts _ _ is in rw (same-right a c two.0, same_alts-right b d two.1) refl
+    same-right (op o a b) (op p c d) is =
+        let one = and-parts _ _ is in
+        let two = and-parts _ _ one.1 in
+        rw (same_op-right o p one.0, same-right a c two.0, same-right b d two.1) refl
+    same-right raise raise is = refl
+    same-right _ _ is = absurd cc
+    same_defs-right : (a b : Defs Name) → same_defs a b ≡ true → a ≡ b
+    same_defs-right no_def no_def is = refl
+    same_defs-right (def a b) (def c d) is = let two = and-parts _ _ is in rw (same-right a c two.0, same_defs-right b d two.1) refl
+    same_defs-right _ _ is = absurd cc
+    same_alts-right : (a b : Alts Name) → same_alts a b ≡ true → a ≡ b
+    same_alts-right no_alt no_alt is = refl
+    same_alts-right (alt k a b) (alt l c d) is =
+        let one = and-parts _ _ is in
+        let two = and-parts _ _ one.1 in
+        rw (eqb-right k l one.0, same-right a c two.0, same_alts-right b d two.1) refl
+    same_alts-right (alt_lit k a b) (alt_lit l c d) is =
+        let one = and-parts _ _ is in
+        let two = and-parts _ _ one.1 in
+        rw (eqb-right k l one.0, same-right a c two.0, same_alts-right b d two.1) refl
+    same_alts-right (other a b) (other c d) is = let two = and-parts _ _ is in rw (same-right a c two.0, same_alts-right b d two.1) refl
+    same_alts-right _ _ is = absurd cc
+
+-- the Core of the first loop in an expression, below λs, `let`s and the first
+-- alternative of a `case`
+abbrev pub loop_text : {Name : Type 0} → Expr Name → Expr Name
+loop_text (lam e) = loop_text e
+loop_text (bind a e) = loop_text e
+loop_text (letrec (def s defs) e) = s
+loop_text (case a (alt k e alts)) = loop_text e
+loop_text e = e

@@ -1,0 +1,25 @@
+-- What the tests of GHC's library on a character amount to: there, `isDigit` is
+-- one comparison of words, after a subtraction.
+
+from Deep.Int64 use fits_int, word_of, wrap_int, wrap_int-same
+from Prim.Native.Nat use ℕ, ◌<◌
+from RattleIntegers.Integer use pos, ◌-ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+from native.Bool use leb
+from std.Bool use Bool, not, ◌&&◌
+from std.Path use refl, ◌≡◌
+
+unfoldable pub is_digit : ℕ → Bool
+is_digit c = leb 48 c && leb c 57
+
+digits_apart : (c : ℕ) → c < 1114112 → leb 10 (word_of (pos c -ℤ pos 48)) ≡ not (is_digit c)
+unfolding is_digit word_of
+digits_apart c low = grind integers
+
+pub digit-test : (c : ℕ) → c < 1114112 → leb 10 (word_of (wrap_int (wrap_int (wrap_int (pos c) -ℤ wrap_int (pos 48))))) ≡ not (is_digit c)
+unfolding fits_int
+digit-test c low =
+    let one : wrap_int (pos c) ≡ pos c = wrap_int-same (pos c) grind in
+    let two : wrap_int (pos 48) ≡ pos 48 = wrap_int-same (pos 48) refl in
+    let three : wrap_int (pos c -ℤ pos 48) ≡ (pos c -ℤ pos 48) = wrap_int-same (pos c -ℤ pos 48) (grind integers) in
+    rw (one, two, three, three) (digits_apart c low)

@@ -1,0 +1,5 @@
+# the programs that are linked and compared with GHC (runs.py): folder, module, names
+zlib Zlib prototype
+fill Fill fill takeLine
+lazy Lazy fib prime crossedPrime
+chess Move moveDetailsFor kingincheck showMoves

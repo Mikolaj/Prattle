@@ -1,0 +1,8 @@
+-- by hand: Int64`modulo
+
+modulo_ x1 x2 = modulo x1 x2
+
+modulo__ok (x1, (x2, _)) = ltb 0 x2
+
+unfolding floor_rem
+modulo_-solves G (x1, (x2, _)) calls good = modulo_-is G x1 x2 ∙ grind

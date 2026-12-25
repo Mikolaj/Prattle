@@ -1,0 +1,18 @@
+-- by hand: calculate_int
+
+calculate_int o x y = Deep.Machine.calculate_int o x y
+
+unfolding Deep.Machine.calculate_int truth wrap_int_
+calculate_int-solves G (add, (x, (y, _))) calls good = calculate_int-is G add x y
+calculate_int-solves G (monus, (x, (y, _))) calls good = calculate_int-is G monus x y
+calculate_int-solves G (times, (x, (y, _))) calls good = calculate_int-is G times x y
+calculate_int-solves G (quot, (x, (y, _))) calls good = calculate_int-is G quot x y
+calculate_int-solves G (rem, (x, (y, _))) calls good = calculate_int-is G rem x y
+calculate_int-solves G (fdiv, (x, (y, _))) calls good = calculate_int-is G fdiv x y
+calculate_int-solves G (fmod, (x, (y, _))) calls good = calculate_int-is G fmod x y
+calculate_int-solves G (band, (x, (y, _))) calls good = calculate_int-is G band x y
+calculate_int-solves G (bor, (x, (y, _))) calls good = calculate_int-is G bor x y
+calculate_int-solves G (bxor, (x, (y, _))) calls good = calculate_int-is G bxor x y
+calculate_int-solves G (power, (x, (y, _))) calls good = calculate_int-is G power x y
+calculate_int-solves G (eq, (x, (y, _))) calls good = calculate_int-is G eq x y ∙ grind
+calculate_int-solves G (lt, (x, (y, _))) calls good = calculate_int-is G lt x y ∙ grind

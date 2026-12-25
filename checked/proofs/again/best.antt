@@ -1,0 +1,36 @@
+-- by hand: best
+
+-- the head of a nonempty list
+unfoldable pub first : List ℕ → ℕ
+first [] = 0
+first (x ∷ _) = x
+
+unfoldable pub some_head : List ℕ → Bool
+some_head [] = false
+some_head (_ ∷ _) = true
+
+unfoldable pub heads : List (List ℕ) → Bool
+heads [] = true
+heads (h ∷ t) = some_head h && heads t
+
+best b [] = b
+best b (h ∷ t) = cond (ltb (first h) (first b)) (best h t) (best b t)
+
+best_size (x1, (x2, _)) = length x2
+
+best_ok (x1, (x2, _)) = some_head x1 && heads x2
+
+solved_by : {x y : Outcome (List ℕ)} {u v : List ℕ} (b h : List ℕ) {t : List (List ℕ)} → (some_head b && (some_head h && heads t)) ≡ true
+    → (some_head h ≡ true → x ≡ gives u) → y ≡ gives v
+    → elim h [ [] ↦ throws | m ∷ _ ↦ elim b [ [] ↦ throws | n ∷ _ ↦ cond (ltb m n) x y ] ] ≡ gives (cond (ltb (first h) (first b)) u v)
+unfolding some_head first
+solved_by b [] good less same_ = absurd grind
+solved_by [] (m ∷ _) good less same_ = absurd grind
+solved_by (n ∷ _) (m ∷ _) good less same_ = either (ltb m n) (λ _. less refl) λ _. same_
+
+unfolding first some_head heads
+best-solves G (b, ([], _)) calls good = best-is G b []
+best-solves G (b, (h ∷ t, _)) calls good =
+    let least : some_head h ≡ true → G h t ≡ gives (best h t) = λ is. calls (h, (t, tt)) omega grind in
+    let same_ : G b t ≡ gives (best b t) = calls (b, (t, tt)) omega grind in
+    best-is G b (h ∷ t) ∙ solved_by b h {t = t} good least same_

@@ -1,0 +1,22 @@
+-- by hand: choose
+
+choose env v alts = Deep.Machine.choose env v alts
+
+choose_size (env, (v, (alts, _))) = alts_nodes Vars alts
+
+unfolding Deep.Machine.choose append alts_nodes
+choose-solves G (env, (v, (no_alt, _))) calls good = choose-is G env v no_alt
+choose-solves G (env, (v, (other e alts, _))) calls good = choose-is G env v (other e alts)
+choose-solves G (env, (closure env2 b, (alt j e alts, _))) calls good = choose-is G env (closure env2 b) (alt j e alts)
+choose-solves G (env, (built k fields, (alt j e alts, _))) calls good = choose-is G env (built k fields) (alt j e alts)
+    ∙ either (eqb k j) (λ _. refl) (λ _. calls (env, (built k fields, (alts, tt))) omega refl)
+choose-solves G (env, (number n, (alt j e alts, _))) calls good = choose-is G env (number n) (alt j e alts)
+choose-solves G (env, (integer z, (alt j e alts, _))) calls good = choose-is G env (integer z) (alt j e alts)
+choose-solves G (env, (exact z, (alt j e alts, _))) calls good = choose-is G env (exact z) (alt j e alts)
+choose-solves G (env, (closure env2 b, (alt_lit j e alts, _))) calls good = choose-is G env (closure env2 b) (alt_lit j e alts)
+choose-solves G (env, (built k fields, (alt_lit j e alts, _))) calls good = choose-is G env (built k fields) (alt_lit j e alts)
+choose-solves G (env, (number n, (alt_lit j e alts, _))) calls good = choose-is G env (number n) (alt_lit j e alts)
+    ∙ either (eqb n j) (λ _. refl) (λ _. calls (env, (number n, (alts, tt))) omega refl)
+choose-solves G (env, (integer z, (alt_lit j e alts, _))) calls good = choose-is G env (integer z) (alt_lit j e alts)
+    ∙ either (eqb_ℤ z (pos j)) (λ _. refl) (λ _. calls (env, (integer z, (alts, tt))) omega refl)
+choose-solves G (env, (exact z, (alt_lit j e alts, _))) calls good = choose-is G env (exact z) (alt_lit j e alts)

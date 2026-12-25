@@ -1,0 +1,14 @@
+-- by hand: down
+
+down_ zero = []
+down_ (suc n) = suc n % 256 ∷ down_ n
+
+down__size (n, _) = n
+
+unfolding down_ on fine fits fits_with
+down_-solves G (zero, _) calls good = down_-is G zero
+down_-solves G (suc n, _) calls good =
+    let call : G n ≡ gives (down_ n) = calls (n, tt) omega grind in
+    let word_ : word_of (wrap_int (pos (suc n))) ≡ suc n = word_of-same (suc n) grind in
+    let less_ : (suc n + 18446744073709551616 - 1) % 18446744073709551616 ≡ n = grind in
+    down_-is G (suc n) ∙ rw (word_, less_) (grind (call))

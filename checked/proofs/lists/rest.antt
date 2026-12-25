@@ -1,0 +1,5 @@
+-- by hand: rest
+
+rest n xs = drop n xs
+
+rest-solves G (n, (xs, _)) calls good = rest-is G n xs

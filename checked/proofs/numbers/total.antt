@@ -1,0 +1,11 @@
+-- by hand: total partial
+
+total d [] = d.6 (pos 0)
+total d (x ∷ xs) = on (total d xs) λ r. d.0 x r
+
+total_size (_, (l, _)) = length l
+
+total-solves G (d, ([], _)) calls good = total-is G d []
+total-solves G (d, (x ∷ xs, _)) calls good =
+    let call : G d xs ≡ total d xs = calls (d, (xs, tt)) omega grind in
+    total-is G d (x ∷ xs) ∙ rw call refl

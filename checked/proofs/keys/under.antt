@@ -1,0 +1,5 @@
+-- by hand: under
+
+under x y = isPrefixOf eqChar_dict x y
+
+under-solves G (x, (y, _)) calls good = under-is G x y

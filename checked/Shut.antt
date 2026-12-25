@@ -1,0 +1,38 @@
+-- Integers whose arithmetic does not compute, so that AnTT leaves `x +ℤ pos
+-- 1` as it is. Only clause.py uses this file, to show a clause. The values
+-- here never appear, and a clause found this way is checked with the real
+-- arithmetic.
+
+from Prim.Native.Nat use ℕ
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from native.Bool use eqb
+from std.Bool use Bool, false
+
+infixl 20 ◌+ℤ◌
+infixl 20 ◌-ℤ◌
+infixl 21 ◌*ℤ◌
+infixl 21 ◌/ℤ◌
+infixl 21 ◌%ℤ◌
+
+pub eqb_ℤ : ℤ → ℤ → Bool
+eqb_ℤ x y = false
+pub ltb_ℤ : ℤ → ℤ → Bool
+ltb_ℤ x y = false
+pub magnitude : ℤ → ℕ
+magnitude x = 0
+pub ◌+ℤ◌ : ℤ → ℤ → ℤ
+x +ℤ y = pos 0
+pub ◌-ℤ◌ : ℤ → ℤ → ℤ
+x -ℤ y = pos 0
+pub ◌*ℤ◌ : ℤ → ℤ → ℤ
+x *ℤ y = pos 0
+pub ◌/ℤ◌ : ℤ → ℤ → ℤ
+x /ℤ y = pos 0
+pub ◌%ℤ◌ : ℤ → ℤ → ℤ
+x %ℤ y = pos 0
+
+-- for a pattern that is a literal: this one computes
+abbrev pub literal_eq : ℤ → ℤ → Bool
+literal_eq (pos m) (pos n) = eqb m n
+literal_eq (negsuc m) y = false
+literal_eq (pos m) (negsuc n) = false

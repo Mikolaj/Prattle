@@ -1,0 +1,91 @@
+# every check of the kit, for the test program (TESTING.md): a name, | a pattern that its output must match, | the command, run in the folder of the kit, with a finished MADE
+# Where a check has inputs, tests or programs, the pattern says how many, since otherwise a check that has lost some of them would pass.
+Spelled | ^Spelled: 8 tests, 8 the same, 0 refused, 0 given up | python3 checked/test.py Spelled
+Lists | ^Lists: 28 tests, 28 the same, 0 refused, 0 given up | python3 checked/test.py Lists
+Repairs | ^Repairs: 20 tests, 19 the same, 1 refused, 0 given up | python3 checked/test.py Repairs
+Prims | ^Prims: 264 tests, 264 the same, 0 refused, 14 given up | python3 checked/test.py Prims
+bounds | ^25 shifts, 0 with another bound | awk '/^`unchecked[A-Za-z]*Shift/ {n = $1; gsub(/[^0-9]/, "", n); if (n == "") n = 64; c++; if (!index($0, "(op lt (op add (lit 0) (var 0)) (lit " n ")) (alt 0 raise ")) b++} END {print c " shifts, " b + 0 " with another bound"}' $MADE/primitives.core
+Cuts | ^Cuts: 84 tests, 84 the same, 0 refused, 4 given up, 8908 elements | python3 checked/test.py Cuts
+Literals | ^Literals: 14 tests, 13 the same, 1 refused, 0 given up | python3 checked/test.py Literals
+Reached | ^Reached: 6 tests, 4 the same, 2 refused, 0 given up | python3 checked/test.py Reached
+Alike | ^Alike: 5 tests, 1 the same, 4 refused, 0 given up | python3 checked/test.py Alike
+Packages | ^Packages: 3 tests, 1 the same, 2 refused, 0 given up | python3 checked/test.py Packages
+Weaker | ^Weaker: 3 tests, 2 the same, 0 refused, 0 given up | python3 checked/test.py Weaker | sed '/^DIFFERENT t_taken [a-z]* raise | GHC \[4\]$/d'
+Fields | ^Fields: 1 tests, 1 the same, 0 refused, 0 given up | python3 checked/test.py Fields
+Optimised | ^Optimised: 24 tests, 24 the same, 0 refused, 0 given up | python3 checked/test.py Optimised
+Tools | ^Tools: 10 tests, 10 the same, 0 refused, 10 given up | python3 checked/test.py Tools
+Linking | ^Linking: 18 tests, 18 the same, 0 refused, 13 given up | python3 checked/test.py Linking
+linktest | 19 tests, all as expected | checked/linktest.sh
+names | ^2 inputs, 2 different | n=$MADE/tmp/names; printf 'a\nb\n' > $n.in; printf 'Rule_1_11\nAbC\n' > $n.ghc; echo '(true, rule_11_1) ∷ (true, abc) ∷ []' > $n.antt; $MADE/tools/hand compare $n.in $n.ghc $n.antt | sed 's/^DIFFERENT/another constructor/'
+zlib | ^zlib: 43 of 57 runs end, 0 wrong$ | python3 checked/runs.py zlib
+fill | ^fill: 32 of 32 runs end, 0 wrong$ | python3 checked/runs.py fill
+lazy | ^lazy: 36 of 38 runs end, 0 wrong$ | python3 checked/runs.py lazy
+chess | ^chess: 240 of 240 runs end, 0 wrong$ | python3 checked/runs.py chess
+sums | ^prototype: 13 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/sums checked/programs/Sums.hs prototype checked/inputs/sums
+ride | ^ride: 9 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ride checked/programs/Lift.hs ride checked/inputs/ride
+size | ^size: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/tree checked/programs/Tree.hs size checked/inputs/size
+insert | ^insert: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/tree checked/programs/Tree.hs insert checked/inputs/insert
+unroll | ^unroll: 40 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/group checked/programs/Group.hs unroll checked/inputs/unroll
+pushes | ^pushes: 40 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/group checked/programs/Group.hs pushes checked/inputs/pushes
+flatten | ^flatten: 40 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/groupof checked/programs/GroupOf.hs flatten checked/inputs/flatten
+numbers | ^numbers: 40 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/groupof checked/programs/GroupOf.hs numbers checked/inputs/numbers
+share | ^share: 40 inputs, 0 different, 15 outside | checked/compare.sh $MADE/trees/strict checked/programs/Strict.hs share checked/inputs/share
+shift | ^shift: 31 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/letters checked/programs/Letters.hs shift checked/inputs/shift
+quote | ^quote: 41 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/letters checked/programs/Letters.hs quote checked/inputs/quote
+digits | ^digits: 43 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/letters checked/programs/Letters.hs digits checked/inputs/digits
+joined | ^joined: 30 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs joined checked/inputs/joined
+around | ^around: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs around checked/inputs/around
+raised | ^raised: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs raised checked/inputs/raised
+negated | ^negated: 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs negated checked/inputs/negated
+summed | ^summed: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/usual checked/programs/Usual.hs summed checked/inputs/summed
+counted | ^counted: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/usual checked/programs/Usual.hs counted checked/inputs/counted
+upto | ^upto: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/usual checked/programs/Usual.hs upto checked/inputs/upto
+isYes | ^isYes: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/usual checked/programs/Usual.hs isYes checked/inputs/isYes
+loop | ^closed [0-9]*.* functions in 3 programs$ | python3 loop/standing.py Small Pay Board
+loopFill | one theorem on both Cores: accepted | python3 loop/full.py $MADE/loop/test-Fill Fill
+loopPay | one theorem on both Cores: accepted | python3 loop/full.py $MADE/loop/test-Pay Pay
+partners | as in the record | partners/partners.sh
+stated | (card_price, card_dearer) | grep "^pricedCard_dict = " $MADE/trees/keys/antt/src/EqPricedCardDict.antt
+vowel | ^vowel: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs vowel checked/inputs/vowel
+value | ^value: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs value checked/inputs/value
+held | ^held: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs held checked/inputs/held
+under | ^under: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs under checked/inputs/under
+without | ^without: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs without checked/inputs/without
+aboveCard | ^aboveCard: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs aboveCard checked/inputs/aboveCard
+aboveSuit | ^aboveSuit: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/keys checked/programs/Keys.hs aboveSuit checked/inputs/aboveSuit
+splitOn | ^splitOn: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/linker trusted/Link.hs splitOn checked/inputs/splitOn
+firsts | ^firsts: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lists checked/programs/Lists.hs firsts checked/inputs/firsts
+rest | ^rest: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lists checked/programs/Lists.hs rest checked/inputs/rest
+cut | ^cut: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lists checked/programs/Lists.hs cut checked/inputs/cut
+initial | ^initial: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lists checked/programs/Lists.hs initial checked/inputs/initial
+added | ^added: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lists checked/programs/Lists.hs added checked/inputs/added
+butLast | ^butLast: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/lists checked/programs/Lists.hs butLast checked/inputs/butLast
+deal | ^deal: 24 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "deal" "checked/inputs/deal"
+best | ^best: 24 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "best" "checked/inputs/best"
+bestInt | ^bestInt: 35 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "bestInt" "checked/inputs/bestInt"
+bestPair | ^bestPair: 9 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "bestPair" "checked/inputs/bestPair"
+order | ^order: 25 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "order" "checked/inputs/order"
+before | ^before: 25 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "before" "checked/inputs/before"
+wordsIn | ^words': 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "words'" "checked/inputs/words'"
+pairOrder | ^both': 27 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/order checked/programs/Order.hs "both'" "checked/inputs/both'"
+totalInt | ^totalInt: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "totalInt" "checked/inputs/totalInt"
+totalNatural | ^totalNatural: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "totalNatural" "checked/inputs/totalNatural"
+lessInt | ^lessInt: 49 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "lessInt" "checked/inputs/lessInt"
+lessNatural | ^lessNatural: 16 inputs, 0 different, 6 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "lessNatural" "checked/inputs/lessNatural"
+wide | ^wide: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "wide" "checked/inputs/wide"
+narrow | ^narrow: 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "narrow" "checked/inputs/narrow"
+isEven | ^isEven: 11 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "isEven" "checked/inputs/isEven"
+statedOrd | (eqCard_dict, card_compare, below, | grep "^ordCard_dict = " $MADE/trees/order/antt/src/EqOrdCardDict.antt
+late | ^late: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs late checked/inputs/late
+paired | ^paired: 15 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs paired checked/inputs/paired
+low | ^low: 256 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs low checked/inputs/low
+high | ^high: 256 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs high checked/inputs/high
+glued | ^glued: 63 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs glued checked/inputs/glued
+bytes | ^bytes: 42 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs bytes checked/inputs/bytes
+split | ^split: 29 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs split checked/inputs/split
+part | ^part: 98 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs part checked/inputs/part
+flipped | ^flipped: 29 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs flipped checked/inputs/flipped
+mixed | ^mixed: 120 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs mixed checked/inputs/mixed
+gap | ^gap: 120 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs gap checked/inputs/gap
+widened | ^widened: 256 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs widened checked/inputs/widened
+down | ^down: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/bits checked/programs/Bits.hs down checked/inputs/down

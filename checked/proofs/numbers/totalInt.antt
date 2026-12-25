@@ -1,0 +1,11 @@
+-- by hand: totalInt
+
+totalInt [] = pos 0
+totalInt (x ∷ xs) = wrap_int (x +ℤ totalInt xs)
+
+total-int : (xs : List ℤ) → total numInt_dict xs ≡ gives (totalInt xs)
+unfolding total totalInt on wrap_int
+total-int [] = refl
+total-int (x ∷ xs) = rw (total-int xs) refl
+
+totalInt-solves G (xs, _) calls good = totalInt-is G xs ∙ total-int xs

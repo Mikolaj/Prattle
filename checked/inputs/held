@@ -1,0 +1,4 @@
+(Card Clubs 0) []
+(Card Hearts 3) [Card Clubs 3,Card Hearts 2,Card Hearts 3]
+(Card Hearts 3) [Card Clubs 3,Card Hearts 2,Card Spades 3]
+(Card Spades 0) [Card Spades 0]

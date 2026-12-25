@@ -1,0 +1,45 @@
+-- A proof that a loop written as one turn (`Turns`) solves its clause. The
+-- clause has to be the turn, on any good arguments; the rest is here.
+mod Loops (As : ℕ → Type 0) where
+
+from Deep.Equation As use Args, Result, Solves, call
+from Deep.Outcome use Outcome, gives, on
+from Deep.Turns use Turn, again, along-path, done, ends, ends-by, ends-next, goes, left, loop, loop-same, short, short-next, then_
+from Deep.Types use El, Fn, Fun
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from std.Bool use Bool, false, true, ◌&&◌
+from std.Option use Option, none, some
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+-- one turn, where `rec` is the function itself
+unfoldable pub turned : {S R : Type 0} → (S → Outcome R) → Turn S R → Outcome R
+turned rec (done r) = gives r
+turned rec (again t) = rec t
+turned rec (then_ t k) = on (rec t) λ y. gives (k y)
+
+mod _ (c : Fun) (turn : Args c → Turn (Args c) (El As (Result c))) (stop : Args c → El As (Result c)) (limit : Args c → ℕ) (good : Args c → Bool)
+    (body : Fn As c → Fn As c) (F : Fn As c) where
+  -- `enough`: the bound on the turns is large enough; `keeps`: the arguments of
+  -- the next turn are good again; `is`: the clause is the turn
+  pub turns-solve : ((xs : Args c) → call c F xs ≡ gives (loop turn stop (limit xs) xs))
+      → ((xs : Args c) → good xs ≡ true → ends turn (limit xs) xs ≡ true)
+      → ((xs ys : Args c) → good xs ≡ true → goes (turn xs) ≡ some ys → good ys ≡ true)
+      → ((G : Fn As c) (xs : Args c) → good xs ≡ true → call c (body G) xs ≡ turned (call c G) (turn xs))
+      → Solves c (λ xs. left turn (limit xs) xs) good body F
+  unfolding ends left loop goes turned on
+  turns-solve F-is enough keeps is G xs calls g = is G xs g ∙ by (limit xs) refl (turn xs) refl ∙ sym (F-is xs)
+    where
+      -- the call, where the turn continues with `ys`: with one turn less than
+      -- for `xs`
+      round : (n : ℕ) → limit xs ≡ suc n → (ys : Args c) → goes (turn xs) ≡ some ys → ends turn n ys ≡ true
+          → left turn (limit xs) xs ≡ suc (left turn n ys) → call c G ys ≡ gives (loop turn stop n ys)
+      round n n_is ys at_ e size =
+          let same = loop-same turn stop (limit ys) n ys (enough ys (keeps xs ys g at_)) e in
+          calls ys (rw (same.1, size) omega) (keeps xs ys g at_) ∙ F-is ys ∙ rw same.0 refl
+      by : (n : ℕ) → limit xs ≡ n → (o : Turn (Args c) (El As (Result c))) → turn xs ≡ o → turned (call c G) (turn xs) ≡ gives (loop turn stop n xs)
+      by zero n_is o o_is = let no : ends turn 0 xs ≡ true = rw n_is at (enough xs g) in absurd cc
+      by (suc n) n_is (done r) o_is = rw o_is refl
+      by (suc n) n_is (again ys) o_is =
+          rw (o_is, round n n_is ys (rw o_is refl) (rw (n_is, o_is) at (enough xs g)) (rw (n_is, o_is) refl)) refl
+      by (suc n) n_is (then_ ys k) o_is =
+          rw (o_is, round n n_is ys (rw o_is refl) (rw (n_is, o_is) at (enough xs g)) (rw (n_is, o_is) refl)) refl

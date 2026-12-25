@@ -1,0 +1,16 @@
+-- by hand: splitOn
+
+unfoldable pub split_at : Option (List ℕ) → (List ℕ) × Option (List ℕ) → (List ℕ) × Option (List ℕ)
+split_at none later_on = later_on
+split_at (some rest) _ = ([], some rest)
+
+splitOn by [] = split_at (stripPrefix eqChar_dict by []) ([], none)
+splitOn by (c ∷ s) = split_at (stripPrefix eqChar_dict by (c ∷ s)) (c ∷ (splitOn by s).0, (splitOn by s).1)
+
+splitOn_size (_, (s, _)) = length s
+
+unfolding split_at
+splitOn-solves G (by, ([], _)) calls good = splitOn-is G by [] ∙ grind_qf
+splitOn-solves G (by, (c ∷ s, _)) calls good =
+    let call : G by s ≡ gives (splitOn by s) = calls (by, (s, tt)) omega grind in
+    splitOn-is G by (c ∷ s) ∙ rw call grind_qf

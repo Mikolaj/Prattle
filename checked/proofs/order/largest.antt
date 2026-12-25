@@ -1,0 +1,10 @@
+-- by hand: largest
+
+largest d x [] = x
+largest d x (y ∷ ys) = largest d (d.6 x y) ys
+
+largest_size (_, (_, (l, _))) = length l
+
+largest-solves G (d, (x, ([], _))) calls good = largest-is G d x []
+largest-solves G (d, (x, (y ∷ ys, _))) calls good =
+    largest-is G d x (y ∷ ys) ∙ calls (d, (d.6 x y, (ys, tt))) omega grind

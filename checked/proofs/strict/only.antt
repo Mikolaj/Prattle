@@ -1,0 +1,5 @@
+-- by hand: only
+
+only s t = s
+
+only-solves G (s, (t, _)) calls good = only-is G s t

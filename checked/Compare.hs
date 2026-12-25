@@ -1,0 +1,192 @@
+-- | Compares a plain function in AnTT with the Haskell function that it is
+-- proved equal to, on inputs that you write: the program that GHC runs, the
+-- definition that `antt nf` evaluates, and the comparison of the two outputs.
+module Compare (haskell, antt, differences) where
+
+import Data.Char (isDigit, ord)
+import Data.List
+
+-- | A value, as Haskell and AnTT both print it.
+data V = Num Integer | Con String [V] | Many [V] | Tup [V] deriving Eq
+
+lexer :: String -> [String]
+lexer s = case dropWhile space s of
+  [] -> []
+  '"' : r -> let (cs, r') = literal '"' r in "[" : intersperse "," (map show cs) ++ "]" : lexer r'
+  '\'' : r -> let (cs, r') = literal '\'' r in map show cs ++ lexer r'
+  c : r | c `elem` "()[]{},∷" -> [c] : lexer r
+        | otherwise -> let (a, b) = break (\x -> space x || x `elem` "()[]{},∷") (c : r) in a : lexer b
+
+-- | the character codes of a literal, up to its closing quote, and the rest of
+-- the input
+literal :: Char -> String -> ([Int], String)
+literal end s = case s of
+  '\\' : '&' : r -> literal end r
+  '\\' : r -> let (c, r') = escape r in more c (literal end r')
+  c : r | c == end -> ([], r)
+        | otherwise -> more (ord c) (literal end r)
+  [] -> ([], [])
+ where more c (cs, r) = (c : cs, r)
+
+-- | what follows a backslash: a number, an ASCII name, a letter, or the
+-- character itself
+escape :: String -> (Int, String)
+escape s = case span isDigit s of
+  (n@(_ : _), r) -> (fromInteger (number n), r)
+  _ -> case [(i, drop (length n) s) | (i, n) <- names, n `isPrefixOf` s] of
+    x : _ -> x
+    [] -> case s of { c : r -> (ord c, r); [] -> (0, []) }
+ where
+  names = zip [7 ..] (map pure "abtnvfr") ++ (127, "DEL") : zip [0 ..] (words
+    "NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN EM SUB ESC FS GS RS US")
+
+-- | the values at the start of a text, one after another
+values :: [String] -> ([V], [String])
+values ts = case ts of
+  "(" : r -> let (xs, r') = list r in more (case xs of { [x] -> x; _ -> Tup xs }) r'
+  "[" : r -> let (xs, r') = list r in more (Many xs) r'
+  ('-' : n) : r | not (null n), all isDigit n -> more (Num (negate (number n))) r
+  t@(c : _) : r | isDigit c -> more (Num (number t)) r
+                | c `notElem` ")]},∷" -> more (Con (name t) []) r
+  _ -> ([], ts)
+ where more v r = let (vs, r') = values r in (v : vs, r')
+
+number :: String -> Integer
+number = foldl (\n d -> 10 * n + toInteger (ord d - 48)) 0
+
+-- | the items between commas, up to the closing bracket
+list :: [String] -> ([V], [String])
+list ts = case values ts of
+  ([], _ : r) -> ([], r)
+  (vs, "," : r) -> let (xs, r') = list r in (chain vs : xs, r')
+  (vs, "∷" : r) -> let (xs, r') = list r in (tie (chain vs) xs, r')
+  (vs, _ : r) -> ([chain vs], r)
+  (vs, []) -> ([chain vs], [])
+
+tie :: V -> [V] -> [V]
+tie v (Many xs : r) = Many (v : xs) : r
+tie v r = v : r
+
+-- | a constructor and its fields, with the different names of the two sides
+-- unified
+chain :: [V] -> V
+chain vs = case vs of
+  [Con "pos" [], n] -> n
+  [Con "negsuc" [], Num n] -> Num (negate n - 1)
+  Con c [] : r | "tuple" `isPrefixOf` c, all isDigit (drop 5 c), not (null r) -> Tup r
+  Con c [] : r -> Con c r
+  v : _ -> v
+  [] -> Tup []
+
+-- `toLower`, `isAlphaNum`, and `isSpace` for a wide character use Unicode
+-- tables, which the machine does not have
+space :: Char -> Bool
+space c = c `elem` " \n\t"
+
+lower :: Char -> Char
+lower c = if c >= 'A' && c <= 'Z' then toEnum (ord c + 32) else c
+
+name :: String -> String
+name s = case first (reverse (dropWhile (== '_') (takeWhile (/= '.') (reverse s)))) of { "some" -> "just"; "none" -> "nothing"; n -> n }
+ where
+  -- makes the same name as `word` and `lower` of codes.py do for AnTT, and
+  -- leaves a name that is already in AnTT's form as it is: the capitals at the
+  -- start become small, except the last of several if a small letter follows
+  first w = case span (`elem` ['A' .. 'Z']) w of
+    (big@(_ : _ : _), r@(c : _)) | c `elem` ['a' .. 'z'] -> map lower (take (length big - 1) big) ++ drop (length big - 1) big ++ r
+    (big, r) -> map lower big ++ r
+
+one :: String -> V
+one s = case list (lexer s ++ [")"]) of { (v : _, _) -> v; _ -> Tup [] }
+
+-- | The data types, from the lines that `start.sh` prints: the code, the type,
+-- and each constructor with the codes of its fields.
+types :: String -> [(String, String, [(String, [String])])]
+types s = [(c, t, [(k, args (unwords fs)) | k : fs <- map words (cut "|" (drop 1 (dropWhile (/= "AnTT:") more)))]) | "own" : "type" : c : t : more <- map (words . filter (/= ',')) (lines s)]
+ where cut b ws = case break (== b) ws of { (a, _ : r) -> unwords a : cut b r; (a, []) -> [unwords a] }
+
+-- | splits a sequence of codes
+args :: String -> [String]
+args = go (0 :: Int) "" where
+  go _ a [] = [reverse a | not (null a)]
+  go 0 a (c : r) | space c = [reverse a | not (null a)] ++ go 0 "" r
+  go k a (c : r) = go (if c == '(' then k + 1 else if c == ')' then k - 1 else k) (c : a) r
+
+bare :: String -> String
+bare ('(' : r) | (s, ")") <- splitAt (length r - 1) r = s
+bare s = s
+
+-- | The AnTT text of a value, by the code of its type.
+term :: [(String, String, [(String, [String])])] -> String -> V -> String
+term ts code v = case (args (bare code), v) of
+  (["box", c], _) -> term ts c v
+  (["any", _], Num n) -> show n
+  ([c], Num n) | c `elem` ["whole", "int"] -> if n < 0 then "(negsuc " ++ show (negate n - 1) ++ ")" else "(pos " ++ show n ++ ")"
+               | otherwise -> show n
+  (["list", c], Many xs) -> if null xs then "[]" else "[ " ++ intercalate ", " (map (term ts c) xs) ++ " ]"
+  (["maybe", c], Con "just" [x]) -> "(some " ++ term ts c x ++ ")"
+  (["maybe", _], _) -> "none"
+  (["both", a, b], Tup [x, y]) -> "(" ++ term ts a x ++ ", " ++ term ts b y ++ ")"
+  ([c], _) | [(k, fs)] <- [(k, fs) | (c', _, ks) <- ts, c == c', (k, fs) <- ks, name k == con] -> "(" ++ unwords (k : zipWith (term ts) fs xs) ++ ")"
+   where (con, xs) = case v of { Con k ys -> (k, ys); Tup ys -> ("tuple" ++ show (length ys), ys); _ -> ("", []) }
+  _ -> case v of { Con k [] -> k; _ -> "?no-value-of-this-code" }
+
+inputs :: String -> [String]
+inputs = filter (\l -> not (null l) && not ("--" `isPrefixOf` l)) . lines
+
+-- | The module Main, which applies the function to each input. The third
+-- argument lists the types that have no `Show` instance yet, each as its
+-- name, a slash and the number of its variables.
+haskell :: String -> [String] -> [String] -> String -> String
+haskell f modules shown given = unlines (["{-# LANGUAGE StandaloneDeriving, ExtendedDefaultRules #-}", "module Main (main) where", "import Control.Exception"] ++ map ("import " ++) modules
+  ++ map derive shown ++ ["main :: IO ()", "main = do"]
+  ++ ["  say (" ++ f ++ " " ++ i ++ ")" | i <- inputs given] ++ [" where", "  say :: Show a => a -> IO ()"
+  , "  say x = putStrLn . either (\\e -> \"throws \" ++ takeWhile (/= '\\n') (show (e :: SomeException))) id =<< try (evaluate (let s = show x in length s `seq` s))"])
+ where
+  derive s = case break (== '/') s of
+    (t, r) -> let vs = ["a" ++ show i | i <- [1 .. number (drop 1 r)]]
+              in "deriving instance (" ++ intercalate ", " (map ("Show " ++) vs) ++ ") => Show (" ++ unwords (t : vs) ++ ")"
+
+-- | The module Try, with `ok` and the result of the plain function for each
+-- input; a type variable stands for the numbers. EQ is the text of the Eq
+-- file, X the name of the plain function.
+antt :: String -> String -> String -> String -> String -> String
+antt eqName x eqFile shapes given = unlines
+  ["mod Try where"
+  , if open then "from Deep.Mono use As, Rs, names, shape\nfrom Deep.Program use program\nfrom Deep.Related program names As shape Rs use rel\nfrom Deep.Types use nat" else ""
+  , "from Deep." ++ eqName ++ (if open then " (λ _. ℕ) (λ _. rel nat)" else "") ++ " use " ++ x ++ ", " ++ x ++ "_ok"
+  , "from Prim.Native.Nat use suc, zero, ℕ", "from RattleIntegers.Integer use ℤ, negsuc, pos", "from std.Bool use Bool, false, true"
+  , "from std.List use List, [], ◌∷◌", "from std.Option use Option, none, some"
+  , if null ts then "" else "from Deep.Own use " ++ intercalate ", " (nub (concat [t : map fst ks | (_, t, ks) <- ts])), ""
+  , "tried : List (Bool × (" ++ gives ++ "))"
+  , "tried = [ " ++ intercalate ",\n    " ["(" ++ x ++ "_ok " ++ foldr (\a b -> "(" ++ a ++ ", " ++ b ++ ")") "_" as ++ ", " ++ unwords (x : as) ++ ")" | i <- inputs given, let as = zipWith (term ts) codes (fst (values (lexer i)))] ++ " ]"]
+ where
+  open = any (\l -> any (\v -> ("mod " ++ eqName ++ " (" ++ v ++ " :") `isPrefixOf` l) ["Vars", "As"]) (lines eqFile)
+  ts = types shapes
+  statement k = unwords (concat (take 1 [words (unwords (l : takeWhile ((== " ") . take 1) r)) | l : r <- tails (lines eqFile), (k ++ " =") `isPrefixOf` l]))
+  codes = let cs = arrows "⇒" (drop 2 (words (statement (x ++ "_type")))) in map unwords (take (length cs - 1) cs)
+  gives = unwords (numbers (concat (take 1 (reverse (arrows "→" (words signature))))))
+  numbers ws = case ws of  -- a type variable is written `Vars 0` or `As 0`
+    w : n : r | (a, v) <- span (== '(') w, v `elem` ["Vars", "As"] -> (a ++ "ℕ" ++ dropWhile isDigit n) : numbers r
+    w : r -> w : numbers r
+    [] -> []
+  signature = concat (take 1 [unwords (l : takeWhile ((== " ") . take 1) r) | l : r <- tails (lines eqFile), ("pub " ++ x ++ " :") `isInfixOf` l])
+  arrows a = go (0 :: Int) [] where
+    go _ b [] = [reverse b]
+    go 0 b (w : r) | w == a = reverse b : go 0 [] r
+    go k b (w : r) = go (k + length (filter (== '(') w) - length (filter (== ')') w)) (w : b) r
+
+-- | For each input on which the two differ, what each of them gives. Also the
+-- number of inputs, and the number of inputs for which `ok` is false.
+differences :: String -> String -> String -> ([String], Int, Int)
+differences given ghcSaid anttSaid = (concat (zipWith3 differ is gs as) ++ ["the number of answers differs from the number of inputs" | length gs /= length is || length as /= length is] ++ ["there are no inputs" | null is], length is, length [() | Tup [Con "false" _, _] <- as])
+ where
+  (is, gs) = (inputs given, lines ghcSaid)
+  as = case one anttSaid of { Many xs -> xs; _ -> [] }
+  differ i g a = case a of
+    Tup [Con "true" _, v] | "throws" `isPrefixOf` g || one g /= v -> ["DIFFERENT for " ++ i ++ ": GHC gives " ++ g ++ ", the plain function " ++ say v]
+                          | otherwise -> []
+    Tup [Con "false" _, _] -> []
+    _ -> ["DIFFERENT for " ++ i ++ ": GHC gives " ++ g ++ ", and the answer does not say whether `ok` holds: " ++ say a]
+  say v = case v of { Num n -> show n; Con c vs -> unwords (c : map inner vs); Many vs -> "[" ++ intercalate "," (map say vs) ++ "]"; Tup vs -> "(" ++ intercalate "," (map say vs) ++ ")" }
+  inner v = case v of { Con _ (_ : _) -> "(" ++ say v ++ ")"; _ -> say v }

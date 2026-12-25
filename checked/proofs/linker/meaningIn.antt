@@ -1,0 +1,16 @@
+-- by hand: meaningIn
+from std.Path use sym
+
+unfoldable pub read_meaning : Option (List ℕ) → Either Reason (List ℕ)
+read_meaning none = left_ missing
+read_meaning (some text) = elim (stripPrefix eqChar_dict [ 114, 101, 102, 117, 115, 101, 100, 32 ] text) [ none ↦ right_ text | some why ↦ left_ (refused why) ]
+
+meaningIn n defs = read_meaning (lookup eq_list_char_dict n defs)
+
+meaningIn-is : (G : Fn As meaningIn_type) (x1 : List ℕ) (x2 : List ((List ℕ) × (List ℕ))) → meaningIn_body G x1 x2
+    ≡ elim (lookup eq_list_char_dict x1 x2) [ none ↦ gives (left_ missing) | some text ↦
+        elim (stripPrefix eqChar_dict [ 114, 101, 102, 117, 115, 101, 100, 32 ] text) [ none ↦ gives (right_ text) | some why ↦ gives (left_ (refused why)) ] ]
+meaningIn-is G x1 x2 = sym refl
+
+unfolding read_meaning
+meaningIn-solves G (n, (defs, _)) calls good = meaningIn-is G n defs ∙ grind_qf

@@ -1,0 +1,5 @@
+-- by hand: held
+
+held x l = elem eqCard_dict x l
+
+held-solves G (x, (l, _)) calls good = held-is G x l

@@ -1,0 +1,12 @@
+-- by hand: List`lookup
+
+lookup d x [] = none
+lookup d x (p ∷ rest) = cond (d.0 x p.0) (some p.1) (lookup d x rest)
+
+lookup_size (_, (_, (l, _))) = length l
+
+unfolding fine fits fits_with
+lookup-solves G (d, (x, ([], _))) calls good = lookup-is G d x []
+lookup-solves G (d, (x, (p ∷ rest, _))) calls good =
+    let call : G d x rest ≡ gives (lookup d x rest) = calls (d, (x, (rest, tt))) omega grind in
+    lookup-is G d x (p ∷ rest) ∙ rw call grind

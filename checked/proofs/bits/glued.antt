@@ -1,0 +1,14 @@
+-- by hand: glued
+
+glued x y = bit_or (x % 16 * 16) y
+
+unfolding glued on fine fits fits_with
+glued-solves G (x, (y, _)) calls good =
+    let cut : x * 16 % 18446744073709551616 % 256 ≡ x % 16 * 16 = grind in
+    let low : bit_or (x % 16 * 16) y < 256 = bit_or-lt-two-pow 8 (x % 16 * 16) y omega grind in
+    glued-is G x y ∙ rw cut grind
+
+-- where the right argument has at most 4 binary digits, `glued` is a sum
+glued-sum : (x y : ℕ) → y < 16 → glued x y ≡ x % 16 * 16 + y
+unfolding glued
+glued-sum x y low = mul-two-pow-bit_or 4 (x % 16) y low

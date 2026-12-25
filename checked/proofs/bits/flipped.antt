@@ -1,0 +1,8 @@
+-- by hand: flipped
+
+flipped x = bit_xor x 18446744073709551615
+
+unfolding flipped on fine fits fits_with
+flipped-solves G (x, _) calls good =
+    let low : bit_xor x 18446744073709551615 < 18446744073709551616 = bit_xor-lt-two-pow 64 x 18446744073709551615 grind omega in
+    flipped-is G x ∙ grind

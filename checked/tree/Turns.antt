@@ -1,0 +1,204 @@
+-- Loops that go round until something is found, where only running them shows
+-- when they end.
+--
+-- For such a loop, a person writes one turn as a plain function of all its
+-- arguments. This file has, once for all programs, what the loop returns, how
+-- many turns it takes, and the proof that this solves its clause.
+--
+-- The form: each turn ends the loop, or goes round once with other arguments,
+-- and may do something with the result of that (`then_`). It does not fit a
+-- loop that calls itself twice in a turn, and is not needed where the loop
+-- recurs on a part of an argument.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌, ◌≤◌
+from std.Bool use Bool, cond, false, true
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, ◌≡◌
+
+pub data Turn (S R : Type 0) : Type 0 where
+  done : R → Turn S R                    -- the loop ends and returns this
+  again : S → Turn S R                   -- it continues with these arguments
+  -- it continues with these arguments, and applies this to the result
+  then_ : S → (R → R) → Turn S R
+
+unsome : {A : Type 0} {x y : A} → some x ≡ some y → x ≡ y
+unsome is = cc
+
+-- the arguments of the next turn, if there is one
+unfoldable pub goes : {S R : Type 0} → Turn S R → Option S
+goes (done r) = none
+goes (again t) = some t
+goes (then_ t k) = some t
+
+mod _ {S R : Type 0} (turn : S → Turn S R) where
+  -- n turns are enough
+  unfoldable pub ends : ℕ → S → Bool
+  ends zero s = false
+  ends (suc n) s = elim (turn s) [ done r ↦ true | again t ↦ ends n t | then_ t k ↦ ends n t ]
+
+  -- how many turns are taken, not counting the last one
+  unfoldable pub left : ℕ → S → ℕ
+  left zero s = 0
+  left (suc n) s = elim (turn s) [ done r ↦ 0 | again t ↦ suc (left n t) | then_ t k ↦ suc (left n t) ]
+
+  mod _ (stop : S → R) where
+    -- the loop, for at most n turns; what `stop` returns after them does not
+    -- matter where `ends` holds
+    unfoldable pub loop : ℕ → S → R
+    loop zero s = stop s
+    loop (suc n) s = elim (turn s) [ done r ↦ r | again t ↦ loop n t | then_ t k ↦ k (loop n t) ]
+
+    -- more turns than enough change nothing
+    pub loop-same : (n m : ℕ) (s : S) → ends n s ≡ true → ends m s ≡ true → (loop n s ≡ loop m s) × (left n s ≡ left m s)
+    unfolding ends left loop
+    loop-same zero m s e d = absurd cc
+    loop-same (suc n) zero s e d = absurd cc
+    loop-same (suc n) (suc m) s e d = by (loop-same n m) (turn s) e d
+      where
+        by : ((t : S) → ends n t ≡ true → ends m t ≡ true → (loop n t ≡ loop m t) × (left n t ≡ left m t))
+            → (o : Turn S R)
+            → elim o [ done r ↦ true | again t ↦ ends n t | then_ t k ↦ ends n t ] ≡ true
+            → elim o [ done r ↦ true | again t ↦ ends m t | then_ t k ↦ ends m t ] ≡ true
+            → (elim o [ done r ↦ r | again t ↦ loop n t | then_ t k ↦ k (loop n t) ]
+                ≡ elim o [ done r ↦ r | again t ↦ loop m t | then_ t k ↦ k (loop m t) ])
+              × (elim o [ done r ↦ 0 | again t ↦ suc (left n t) | then_ t k ↦ suc (left n t) ]
+                ≡ elim o [ done r ↦ 0 | again t ↦ suc (left m t) | then_ t k ↦ suc (left m t) ])
+        by ih (done r) e d = (refl, refl)
+        by ih (again t) e d = let it = ih t e d in (it.0, ap (λ i. suc i) it.1)
+        by ih (then_ t k) e d = let it = ih t e d in (ap k it.0, ap (λ i. suc i) it.1)
+
+    -- a fact about results: Q holds of the result if P holds of the arguments
+    -- before each turn. P has to pass on to the next turn, Q has to hold where
+    -- the loop ends, and what is done with a returned result has to preserve Q
+    pub loop-keeps : (P : S → Type 0) (Q : R → Type 0)
+        → ((s t : S) → P s → goes (turn s) ≡ some t → P t)
+        → ((s : S) (r : R) → P s → turn s ≡ done r → Q r)
+        → ((s t : S) (k : R → R) (r : R) → P s → turn s ≡ then_ t k → Q r → Q (k r))
+        → ((s : S) → P s → Q (stop s))
+        → (n : ℕ) (s : S) → P s → Q (loop n s)
+    unfolding loop goes
+    loop-keeps P Q on_ end back last zero s p = last s p
+    loop-keeps P Q on_ end back last (suc n) s p = by (loop-keeps P Q on_ end back last n) (turn s) refl
+      where
+        by : ((t : S) → P t → Q (loop n t)) → (o : Turn S R) → turn s ≡ o → Q (elim o [ done r ↦ r | again t ↦ loop n t | then_ t k ↦ k (loop n t) ])
+        by ih (done r) is = end s r p is
+        by ih (again t) is = ih t (on_ s t p (rw is refl))
+        by ih (then_ t k) is = back s t k _ p is (ih t (on_ s t p (rw is refl)))
+
+    -- the same, given that the turns are enough, so nothing is required of
+    -- `stop`: one premise says what a turn does with P. `after-cond` splits
+    -- a turn at its test, so that no equation about the turn has to be taken
+    -- apart
+    abbrev pub After : (P : S → Type 0) (Q : R → Type 0) → Turn S R → Type 0
+    After P Q (done r) = Q r
+    After P Q (again t) = P t
+    After P Q (then_ t k) = P t × ((r : R) → Q r → Q (k r))
+
+    pub loop-gives : (P : S → Type 0) (Q : R → Type 0) → ((s : S) → P s → After P Q (turn s)) → (n : ℕ) (s : S) → ends n s ≡ true → P s → Q (loop n s)
+    unfolding loop ends
+    loop-gives P Q each zero s e p = absurd cc
+    loop-gives P Q each (suc n) s e p = by (loop-gives P Q each n) (turn s) e (each s p)
+      where
+        by : ((t : S) → ends n t ≡ true → P t → Q (loop n t)) → (o : Turn S R) → elim o [ done r ↦ true | again t ↦ ends n t | then_ t k ↦ ends n t ] ≡ true
+            → After P Q o → Q (elim o [ done r ↦ r | again t ↦ loop n t | then_ t k ↦ k (loop n t) ])
+        by ih (done r) e it = it
+        by ih (again t) e it = ih t e it
+        by ih (then_ t k) e it = it.1 _ (ih t e it.0)
+
+    pub after-cond : {P : S → Type 0} {Q : R → Type 0} {x y : Turn S R} (b : Bool) → (b ≡ true → After P Q x) → (b ≡ false → After P Q y) → After P Q (cond b x y)
+    after-cond true yes_ no_ = yes_ refl
+    after-cond false yes_ no_ = no_ refl
+
+  -- ---- ways to prove that n turns are enough
+
+  -- a number that decreases: `good` is what holds of the arguments before each
+  -- turn
+  pub ends-by : (measure : S → ℕ) (good : S → Bool)
+      → ((s t : S) → good s ≡ true → goes (turn s) ≡ some t → (good t ≡ true) × (measure t < measure s))
+      → (n : ℕ) (s : S) → good s ≡ true → measure s < n → ends n s ≡ true
+  unfolding ends goes
+  ends-by measure good falls zero s g less = absurd omega
+  ends-by measure good falls (suc n) s g less = by (ends-by measure good falls n) (turn s) (falls s)
+    where
+      by : ((t : S) → good t ≡ true → measure t < n → ends n t ≡ true) → (o : Turn S R) → ((t : S) → good s ≡ true → goes o ≡ some t → (good t ≡ true) × (measure t < measure s))
+          → elim o [ done r ↦ true | again t ↦ ends n t | then_ t k ↦ ends n t ] ≡ true
+      by ih (done r) f = refl
+      by ih (again t) f = let it = f t g refl in ih t it.0 (omega (it.1, less))
+      by ih (then_ t k) f = let it = f t g refl in ih t it.0 (omega (it.1, less))
+
+  -- one turn more than enough is enough
+  pub ends-more : (n : ℕ) (s : S) → ends n s ≡ true → ends (suc n) s ≡ true
+  unfolding ends
+  ends-more zero s e = absurd cc
+  ends-more (suc n) s e = by (ends-more n) (turn s) e
+    where
+      by : ((t : S) → ends n t ≡ true → ends (suc n) t ≡ true)
+          → (o : Turn S R)
+          → elim o [ done r ↦ true | again t ↦ ends n t | then_ t k ↦ ends n t ] ≡ true
+          → elim o [ done r ↦ true | again t ↦ ends (suc n) t | then_ t k ↦ ends (suc n) t ] ≡ true
+      by ih (done r) e = refl
+      by ih (again t) e = ih t e
+      by ih (then_ t k) e = ih t e
+
+  pub ends-next : (n : ℕ) (s t : S) → ends n s ≡ true → goes (turn s) ≡ some t → ends n t ≡ true
+  unfolding ends goes
+  ends-next zero s t e is = absurd cc
+  ends-next (suc n) s t e is = ends-more n t (by (turn s) e is)
+    where
+      by : (o : Turn S R) → elim o [ done r ↦ true | again t ↦ ends n t | then_ t k ↦ ends n t ] ≡ true → goes o ≡ some t → ends n t ≡ true
+      by (done r) e is = absurd cc
+      by (again u) e is = subst (λ v. ends n v ≡ true) (unsome is) e
+      by (then_ u k) e is = subst (λ v. ends n v ≡ true) (unsome is) e
+
+-- ---- a path: the part of the arguments that decides when the loop ends, with a function that gives the next one, or `none` at the end
+
+unfoldable pub to_next : {A : Type 0} → Option A → Turn A (Unit {0})
+to_next none = done tt
+to_next (some b) = again b
+
+abbrev pub along : {A : Type 0} → (A → Option A) → A → Turn A (Unit {0})
+along next a = to_next (next a)
+
+-- the path from `a` ends within n turns; usually the `ok` of the loop
+abbrev pub short : {A : Type 0} → (A → Option A) → ℕ → A → Bool
+short next n a = ends (along next) n a
+
+-- a loop whose turns follow the path ends where the path does
+pub along-path : {S R A : Type 0} (turn : S → Turn S R) (at_ : S → A) (next : A → Option A)
+    → ((s t : S) → goes (turn s) ≡ some t → next (at_ s) ≡ some (at_ t))
+    → (n : ℕ) (s : S) → short next n (at_ s) ≡ true → ends turn n s ≡ true
+unfolding ends goes to_next
+along-path turn at_ next follows zero s e = absurd cc
+along-path {S} {R} turn at_ next follows (suc n) s e = by (along-path turn at_ next follows n) (turn s) (follows s)
+  where
+    by : ((t : S) → short next n (at_ t) ≡ true → ends turn n t ≡ true) → (o : Turn S R) → ((t : S) → goes o ≡ some t → next (at_ s) ≡ some (at_ t))
+        → elim o [ done r ↦ true | again t ↦ ends turn n t | then_ t k ↦ ends turn n t ] ≡ true
+    by ih (done r) f = refl
+    by ih (again t) f = ih t (rw (f t refl) at e)
+    by ih (then_ t k) f = ih t (rw (f t refl) at e)
+
+pub short-next : {A : Type 0} (next : A → Option A) (n : ℕ) (a b : A) → short next n a ≡ true → next a ≡ some b → short next n b ≡ true
+unfolding goes to_next
+short-next next n a b e is = ends-next (along next) n a b e (rw is refl)
+
+-- a path on which a number decreases from the second place on, and is below n
+-- there: so nothing has to be known about the first place
+pub short-by : {A : Type 0} (next : A → Option A) (measure : A → ℕ) (n : ℕ)
+    → ((a b : A) → next a ≡ some b → measure b < n)
+    → ((a b c : A) → next a ≡ some b → next b ≡ some c → measure c < measure b)
+    → (a : A) → short next (suc n) a ≡ true
+unfolding ends to_next
+short-by {A} next measure n low falls a = by (next a) refl
+  where
+    down : (m : ℕ) (a b : A) → next a ≡ some b → measure b < m → short next m b ≡ true
+    down zero a b is less = absurd omega
+    down (suc m) a b is less = inner (down m) (next b) refl
+      where
+        inner : ((a c : A) → next a ≡ some c → measure c < m → short next m c ≡ true) → (o : Option A) → next b ≡ o → elim (to_next o)
+            [ done r ↦ true | again t ↦ ends (along next) m t | then_ t k ↦ ends (along next) m t ] ≡ true
+        inner ih none is2 = refl
+        inner ih (some c) is2 = ih b c is2 (omega (falls a b c is is2, less))
+    by : (o : Option A) → next a ≡ o → elim (to_next o)
+        [ done r ↦ true | again t ↦ ends (along next) n t | then_ t k ↦ ends (along next) n t ] ≡ true
+    by none is = refl
+    by (some b) is = down n a b is (low a b is)

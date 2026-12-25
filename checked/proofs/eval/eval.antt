@@ -1,0 +1,45 @@
+-- by hand: eval
+
+two_of : (ℤ → ℤ → ℤ) → List ℤ → ℤ
+two_of o (a ∷ (b ∷ [])) = o a b
+two_of o _ = pos 0
+
+apply : ℕ → List ℤ → ℤ
+apply f vs = cond (eqb f 0) (two_of (λ a b. a -ℤ b) vs) (cond (eqb f 1) (two_of (λ a b. a *ℤ b) vs) (pos 0))
+
+mutual
+  pub eval : (ℕ → ℤ) → Expr_ → ℤ
+  eval env (lit n) = n
+  eval env (var x) = env x
+  eval env (add a b) = eval env a +ℤ eval env b
+  eval env (call f ts) = apply f (evals env ts)
+  pub evals : (ℕ → ℤ) → ExprList → List ℤ
+  evals env exprList_nil = []
+  evals env (exprList_cons t ts) = eval env t ∷ evals env ts
+
+eval_size (x1, (x2, _)) = expr__nodes x2
+
+call_is : (G : Fn As eval_type) (env : ℕ → ℤ) (f : ℕ) (ts : ExprList) (vs : List ℤ) → map (λ t. G env t) (of_exprList ts) ≡ gives vs
+    → eval_body G env (call f ts) ≡ gives (apply f vs)
+unfolding apply two_of on
+call_is G env f ts [] is = eval-is G env (call f ts) ∙ rw is grind_qf
+call_is G env f ts (a ∷ []) is = eval-is G env (call f ts) ∙ rw is grind_qf
+call_is G env f ts (a ∷ (b ∷ [])) is = eval-is G env (call f ts) ∙ rw is grind_qf
+call_is G env f ts (a ∷ (b ∷ (c ∷ ds))) is = eval-is G env (call f ts) ∙ rw is grind_qf
+
+-- the calls that `map` makes
+all_values : (G : Fn As eval_type) (env : ℕ → ℤ) (ts : ExprList) → ((t : Expr_) → expr__nodes t < exprList_nodes ts → G env t ≡ gives (eval env t))
+    → map (λ t. G env t) (of_exprList ts) ≡ gives (evals env ts)
+unfolding map evals on exprList_nodes
+all_values G env exprList_nil each = refl
+all_values G env (exprList_cons t ts) each = rw (each t omega, all_values G env ts λ u less. each u omega) refl
+
+unfolding evals expr__nodes
+eval-solves G (env, (lit n, _)) calls good = eval-is G env (lit n)
+eval-solves G (env, (var x, _)) calls good = eval-is G env (var x)
+eval-solves G (env, (add a b, _)) calls good =
+    let left_ : G env a ≡ gives (eval env a) = calls (env, (a, tt)) omega refl in
+    let right_ : G env b ≡ gives (eval env b) = calls (env, (b, tt)) omega refl in
+    eval-is G env (add a b) ∙ rw (left_, right_) refl
+eval-solves G (env, (call f ts, _)) calls good =
+    call_is G env f ts (evals env ts) (all_values G env ts λ t less. calls (env, (t, tt)) omega refl)

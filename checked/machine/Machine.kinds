@@ -1,0 +1,10 @@
+Op Deep.Core
+Expr Deep.Core
+Defs Deep.Core
+Alts Deep.Core
+Value Deep.Machine
+Thunk Deep.Machine
+Env Deep.Machine Empty=∅ :>=◌▹◌
+Stack Deep.Machine
+State Deep.Machine At=◌at◌
+Found{Name} Deep.Machine

@@ -1,0 +1,5 @@
+-- by hand: aboveSuit
+
+aboveSuit x l = above pricedSuit_dict x l
+
+aboveSuit-solves G (x, (l, _)) calls good = aboveSuit-is G x l

@@ -1,0 +1,5 @@
+-- by hand: best
+
+best x y = largest ordCard_dict x y
+
+best-solves G (x, (y, _)) calls good = best-is G x y

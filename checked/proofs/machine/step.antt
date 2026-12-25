@@ -1,0 +1,8 @@
+-- by hand: step
+
+step p s = Deep.Machine.step p s
+
+unfolding Deep.Machine.step enter give
+step-solves G (p, (delayed env e at rest, _)) calls good = step-is G p (delayed env e at rest)
+step-solves G (p, (ready v at rest, _)) calls good = step-is G p (ready v at rest)
+step-solves G (p, (broken at rest, _)) calls good = step-is G p (broken at rest)

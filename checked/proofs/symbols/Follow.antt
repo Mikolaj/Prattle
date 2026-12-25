@@ -1,0 +1,37 @@
+-- For proofs of `Solves` about parsers, once for all: the computed clause is on
+-- the left, a plain parser with `and_then` on the right.
+
+from Deep.Outcome use Outcome, gives
+from Rattle.format.specs.Parser use Parser, and_then, if◌then◌else◌
+from std.Bool use Bool, cond, false, true
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+from Prim.Native.Nat use ℕ
+
+-- both sides continue after the same parser
+pub both_go : {A B X : Type 0} (o : Option (A × List ℕ)) (k : A × List ℕ → Outcome (Option X)) (K : A → Parser B)
+    (after : B → List ℕ → Option X)
+    → ((x : A) (rest : List ℕ) → o ≡ some (x, rest) → k (x, rest) ≡ gives (and_then (K x rest) after))
+    → elim o [ none ↦ gives none | some x ↦ k x ] ≡ gives (and_then (and_then o K) after)
+unfolding and_then
+both_go none k K after next = refl
+both_go (some (x, rest)) k K after next = next x rest refl
+
+-- the same, where on the right the parser is the first half of another one
+pub both_two : {A B C X : Type 0} (o : Option (A × List ℕ)) (k : A × List ℕ → Outcome (Option X)) (K : A → Parser B) (L : B → Parser C)
+    (after : C → List ℕ → Option X)
+    → ((x : A) (rest : List ℕ) → o ≡ some (x, rest) → k (x, rest) ≡ gives (and_then (and_then (K x rest) L) after))
+    → elim o [ none ↦ gives none | some x ↦ k x ] ≡ gives (and_then (and_then (and_then o K) L) after)
+unfolding and_then
+both_two none k K L after next = refl
+both_two (some (x, rest)) k K L after next = next x rest refl
+
+-- both sides branch on the same test
+pub if_go : {B X : Type 0} (c : Bool) (a b : Outcome (Option X)) (p q : Parser B) (after : B → List ℕ → Option X) (s : List ℕ)
+    → (c ≡ true → a ≡ gives (and_then (p s) after))
+    → (c ≡ false → b ≡ gives (and_then (q s) after))
+    → cond c a b ≡ gives (and_then ((if c then p else q) s) after)
+unfolding if◌then◌else◌
+if_go true a b p q after s yes_ no_ = yes_ refl
+if_go false a b p q after s yes_ no_ = no_ refl

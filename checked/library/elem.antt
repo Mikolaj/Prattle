@@ -1,0 +1,12 @@
+-- by hand: List`elem
+
+elem d x [] = false
+elem d x (y ∷ ys) = cond (d.0 x y) true (elem d x ys)
+
+elem_size (_, (_, (ys, _))) = length ys
+
+unfolding fine fits fits_with
+elem-solves G (d, (x, ([], _))) calls good = elem-is G d x []
+elem-solves G (d, (x, (y ∷ ys, _))) calls good =
+    let call : G d x ys ≡ gives (elem d x ys) = calls (d, (x, (ys, tt))) omega grind in
+    elem-is G d x (y ∷ ys) ∙ rw call grind

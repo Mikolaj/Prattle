@@ -1,0 +1,11 @@
+-- by hand: after
+
+after none_ ds = ds
+after (decl x t es) ds = decl x t (after es ds)
+
+after_size (x1, (x2, _)) = decls_nodes Vars x1
+
+unfolding decls_nodes
+after-solves G (none_, (ds, _)) calls good = after-is G none_ ds
+after-solves G (decl x t es, (ds, _)) calls good =
+    let rest : G es ds ≡ gives (after es ds) = calls (es, (ds, tt)) omega refl in after-is G (decl x t es) ds ∙ rw rest refl

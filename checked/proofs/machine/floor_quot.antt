@@ -1,0 +1,10 @@
+-- by hand: Int64`floor_quot
+
+floor_quot_ x1 x2 = floor_quot x1 x2
+
+floor_quot__ok (x1, (x2, _)) = not (eqb_ℤ x2 (pos 0))
+
+unfolding floor_quot not
+floor_quot_-solves G (x1, (pos zero, _)) calls good = floor_quot_-is G x1 (pos zero) ∙ grind
+floor_quot_-solves G (x1, (pos (suc n), _)) calls good = floor_quot_-is G x1 (pos (suc n)) ∙ grind
+floor_quot_-solves G (x1, (negsuc n, _)) calls good = floor_quot_-is G x1 (negsuc n) ∙ grind

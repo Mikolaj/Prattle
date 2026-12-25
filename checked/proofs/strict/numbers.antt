@@ -1,0 +1,16 @@
+-- by hand: numbers
+
+numbers (name_ _) = 0
+numbers (number _) = 1
+numbers (let_ _ t) = numbers t
+numbers (both_ s t) = numbers s + numbers t
+
+numbers_size (x1, _) = term_nodes Vars x1
+
+unfolding term_nodes
+numbers-solves G (name_ x, _) calls good = numbers-is G (name_ x)
+numbers-solves G (number n, _) calls good = numbers-is G (number n)
+numbers-solves G (let_ ds t, _) calls good = numbers-is G (let_ ds t) ∙ calls (t, tt) omega refl
+numbers-solves G (both_ s t, _) calls good =
+    let left_ : G s ≡ gives (numbers s) = calls (s, tt) omega refl in
+    let right_ : G t ≡ gives (numbers t) = calls (t, tt) omega refl in numbers-is G (both_ s t) ∙ rw (left_, right_) refl

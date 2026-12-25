@@ -1,0 +1,5 @@
+-- by hand: bestPair
+
+bestPair x y = largest ordPair_dict x y
+
+bestPair-solves G (x, (y, _)) calls good = bestPair-is G x y

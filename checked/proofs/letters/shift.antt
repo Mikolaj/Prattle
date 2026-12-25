@@ -1,0 +1,5 @@
+-- by hand: shift
+
+shift c = cond (eqb c 122) 97 (cond (leb 65 c && leb c 90) 42 c)
+
+shift-solves G (c, _) calls good = shift-is G c ∙ grind

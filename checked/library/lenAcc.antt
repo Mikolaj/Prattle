@@ -1,0 +1,10 @@
+-- by hand: List`lenAcc
+
+lenAcc [] n = n
+lenAcc (x ∷ xs) n = lenAcc xs (wrap_int (n +ℤ pos 1))
+
+lenAcc_size (xs, _) = length xs
+
+unfolding fine fits fits_with fits_int wrap_int
+lenAcc-solves G ([], (n, _)) calls good = lenAcc-is G [] n
+lenAcc-solves G (x ∷ xs, (n, _)) calls good = lenAcc-is G (x ∷ xs) n ∙ calls (xs, (wrap_int (n +ℤ pos 1), tt)) omega grind

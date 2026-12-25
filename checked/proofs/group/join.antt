@@ -1,0 +1,11 @@
+-- by hand: join
+
+join end b = b
+join (then c a) b = then c (join a b)
+
+join_size (x1, (x2, _)) = block_nodes x1
+
+unfolding block_nodes
+join-solves G (end, (b, _)) calls good = join-is G end b
+join-solves G (then c a, (b, _)) calls good =
+    let rest : G a b ≡ gives (join a b) = calls (a, (b, tt)) omega refl in join-is G (then c a) b ∙ rw rest refl

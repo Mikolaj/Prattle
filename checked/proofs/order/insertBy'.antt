@@ -1,0 +1,11 @@
+-- by hand: insertBy'
+
+insertBy' d x [] = [ x ]
+insertBy' d x (y ∷ ys) = cond (d.3 x y) (x ∷ y ∷ ys) (y ∷ insertBy' d x ys)
+
+insertBy'_size (_, (_, (l, _))) = length l
+
+insertBy'-solves G (d, (x, ([], _))) calls good = insertBy'-is G d x []
+insertBy'-solves G (d, (x, (y ∷ ys, _))) calls good =
+    let call : G d x ys ≡ gives (insertBy' d x ys) = calls (d, (x, (ys, tt))) omega grind in
+    insertBy'-is G d x (y ∷ ys) ∙ rw call grind

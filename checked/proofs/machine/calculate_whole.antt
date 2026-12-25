@@ -1,0 +1,18 @@
+-- by hand: calculate_whole
+
+calculate_whole o x y = Deep.Machine.calculate_whole o x y
+
+unfolding Deep.Machine.calculate_whole truth floor_quot_ floor_rem_ eqb_ℤ not
+calculate_whole-solves G (add, (x, (y, _))) calls good = calculate_whole-is G add x y
+calculate_whole-solves G (monus, (x, (y, _))) calls good = calculate_whole-is G monus x y
+calculate_whole-solves G (times, (x, (y, _))) calls good = calculate_whole-is G times x y
+calculate_whole-solves G (quot, (x, (y, _))) calls good = calculate_whole-is G quot x y ∙ grind
+calculate_whole-solves G (rem, (x, (y, _))) calls good = calculate_whole-is G rem x y ∙ grind
+calculate_whole-solves G (fdiv, (x, (y, _))) calls good = calculate_whole-is G fdiv x y ∙ grind
+calculate_whole-solves G (fmod, (x, (y, _))) calls good = calculate_whole-is G fmod x y ∙ grind
+calculate_whole-solves G (band, (x, (y, _))) calls good = calculate_whole-is G band x y
+calculate_whole-solves G (bor, (x, (y, _))) calls good = calculate_whole-is G bor x y
+calculate_whole-solves G (bxor, (x, (y, _))) calls good = calculate_whole-is G bxor x y
+calculate_whole-solves G (power, (x, (y, _))) calls good = calculate_whole-is G power x y
+calculate_whole-solves G (eq, (x, (y, _))) calls good = calculate_whole-is G eq x y ∙ grind
+calculate_whole-solves G (lt, (x, (y, _))) calls good = calculate_whole-is G lt x y ∙ grind

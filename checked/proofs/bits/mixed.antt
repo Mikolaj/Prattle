@@ -1,0 +1,5 @@
+-- by hand: mixed
+
+mixed x y = bit_xor x y % 256
+
+mixed-solves G (x, (y, _)) calls good = mixed-is G x y ∙ rw (bit_and-two-pow-sub-one 8 (bit_xor x y)) grind

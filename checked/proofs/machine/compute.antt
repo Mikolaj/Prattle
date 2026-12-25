@@ -1,0 +1,55 @@
+-- by hand: compute
+
+compute o v w = Deep.Machine.compute o v w
+
+-- the clause of this function is too long to show, so it is stated with the
+-- plain function and computed for each pair of kinds of value
+abbrev Same_ : Fn (OwnAs Vars) compute_type → Value (Vars 0) → Value (Vars 0) → Op → Type 0
+Same_ G v w o = compute_body G o v w ≡ compute_F o v w
+
+each : {P : Op → Type 0} → P add → P monus → P times → P quot → P rem → P fdiv → P fmod → P band → P bor → P bxor → P power → P eq → P lt → (o : Op) → P o
+each p _ _ _ _ _ _ _ _ _ _ _ _ add = p
+each _ p _ _ _ _ _ _ _ _ _ _ _ monus = p
+each _ _ p _ _ _ _ _ _ _ _ _ _ times = p
+each _ _ _ p _ _ _ _ _ _ _ _ _ quot = p
+each _ _ _ _ p _ _ _ _ _ _ _ _ rem = p
+each _ _ _ _ _ p _ _ _ _ _ _ _ fdiv = p
+each _ _ _ _ _ _ p _ _ _ _ _ _ fmod = p
+each _ _ _ _ _ _ _ p _ _ _ _ _ band = p
+each _ _ _ _ _ _ _ _ p _ _ _ _ bor = p
+each _ _ _ _ _ _ _ _ _ p _ _ _ bxor = p
+each _ _ _ _ _ _ _ _ _ _ p _ _ power = p
+each _ _ _ _ _ _ _ _ _ _ _ p _ eq = p
+each _ _ _ _ _ _ _ _ _ _ _ _ p lt = p
+
+compute-is : (G : Fn (OwnAs Vars) compute_type) (o : Op) (v w : Value (Vars 0)) → compute_body G o v w ≡ compute_F o v w
+unfolding compute Deep.Machine.compute calculate calculate_int calculate_whole wrap_int_ word_of_ magnitude
+compute-is G o (closure env e) (closure env2 b) = each {P = Same_ G (closure env e) (closure env2 b)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (closure env e) (built j others) = each {P = Same_ G (closure env e) (built j others)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (closure env e) (number n) = each {P = Same_ G (closure env e) (number n)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (closure env e) (integer y) = each {P = Same_ G (closure env e) (integer y)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (closure env e) (exact w) = each {P = Same_ G (closure env e) (exact w)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (built k fields) (closure env2 b) = each {P = Same_ G (built k fields) (closure env2 b)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (built k fields) (built j others) = each {P = Same_ G (built k fields) (built j others)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (built k fields) (number n) = each {P = Same_ G (built k fields) (number n)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (built k fields) (integer y) = each {P = Same_ G (built k fields) (integer y)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (built k fields) (exact w) = each {P = Same_ G (built k fields) (exact w)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (closure env2 b) = each {P = Same_ G (number m) (closure env2 b)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (built j others) = each {P = Same_ G (number m) (built j others)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (number n) = each {P = Same_ G (number m) (number n)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (integer y) = each {P = Same_ G (number m) (integer y)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (exact (pos zero)) = each {P = Same_ G (number m) (exact (pos zero))} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (exact (pos (suc n))) = each {P = Same_ G (number m) (exact (pos (suc n)))} (let no_ : ltb (suc n + 0) 0 ≡ false = grind in rw no_ refl) refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (number m) (exact (negsuc n)) = each {P = Same_ G (number m) (exact (negsuc n))} (let below : ltb 0 (0 + suc n) ≡ true = grind in rw below refl) refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (integer z) (closure env2 b) = each {P = Same_ G (integer z) (closure env2 b)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (integer z) (built j others) = each {P = Same_ G (integer z) (built j others)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (integer z) (number n) = each {P = Same_ G (integer z) (number n)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (integer z) (integer y) = each {P = Same_ G (integer z) (integer y)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (integer z) (exact w) = each {P = Same_ G (integer z) (exact w)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (exact x) (closure env2 b) = each {P = Same_ G (exact x) (closure env2 b)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (exact x) (built j others) = each {P = Same_ G (exact x) (built j others)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (exact x) (number n) = each {P = Same_ G (exact x) (number n)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (exact x) (integer y) = each {P = Same_ G (exact x) (integer y)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+compute-is G o (exact x) (exact w) = each {P = Same_ G (exact x) (exact w)} refl refl refl refl refl refl refl refl refl refl refl refl refl o
+
+compute-solves G (o, (v, (w, _))) calls good = compute-is G o v w

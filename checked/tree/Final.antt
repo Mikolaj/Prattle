@@ -1,0 +1,152 @@
+-- The final theorem, for any `prototype` that is linked. Rattle is a language
+-- like Rust, with proofs in AnTT: what `main` ensures is proved for each of its
+-- runs that finishes.
+--
+-- - `Calls` stands for Rattle's `List Exchange`.
+-- - `NoneFailed` and `ReadAll` stand for these names in `cli/specs/Filter.antt`
+-- of Rattle's zlib example, and `input_of` and `output_of` for `bytes_in` and
+-- `bytes_out` there.
+-- - `OnlyTransfers`: each system call reads standard input or writes standard
+-- output, so a message on standard error is not allowed.
+-- - `NoneFailed`: no call returned a number below 0. A write that takes only a
+-- part of the bytes is not a failure.
+-- - `ReadAll`: the last read found the end of the input.
+-- - `input_of` and `output_of`: the bytes that the calls moved, in order.
+-- - `Ends` and `OnCourse` are adapted from that file (Copyright 2026 Anthropic
+-- PBC, Apache-2.0), for any `prototype`.
+-- - `prototype_name` is the name of the prototype in `program`, which `Link.hs`
+-- printed: GHC's Core, before its optimiser, of the prototype and of what it
+-- reaches of GHC's library.
+--
+-- But the functions in `trusted/cuts.core` that are not marked `original`, and
+-- the primitive operations, have a handwritten definition, which is trusted and
+-- not proved. The same is true of `trusted/Machine.antt`, which evaluates Core,
+-- of `PrintCore.hs` and `Link.hs`, which write the program down, and of the
+-- rest of `trusted/`: they are tested against GHC.
+--
+-- A byte is a number below 256 by its type (`box byte`), so what is said of
+-- the Core holds for inputs of bytes, and `main` says that its input is one
+-- (`AreBytes`).
+mod Final {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs : (i : ℕ) → Rel program (As i)) (prototype_name : Name)
+    (Calls : Type 0) (OnlyTransfers NoneFailed ReadAll : Calls → Type 0) (input_of output_of : Calls → List ℕ) (prototype : List ℕ → List ℕ × ℕ) where
+
+from Deep.Core use Expr, top
+from Deep.Machine use State, Thunk, Value, argument, built, delayed, enter, halt, number, ready, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Outcome use Outcome, gives
+from Deep.Plain program names As shape Rs use down_top, plain, plain_fun
+from Deep.Related program names As shape Rs use rel_fun
+from Deep.Rules use Rel
+from Deep.Rules program use Arrives, ListV, after, arrive, data_, of
+from Deep.Texts use Names
+from Deep.Types use El, Fun, Shape, Ty, both, box, byte, list, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option
+from std.Path use refl, subst, ◌≡◌
+
+abbrev pub bytes : Ty
+bytes = list (box byte)
+
+-- [Word8] -> ([Word8], Word8)
+abbrev pub type : Fun
+type = bytes ⇒ to (both bytes (box byte))
+
+-- ---- what an observer sees of a value
+
+-- a list of bytes as the machine has it after evaluation: `W8#` is a
+-- constructor with a number
+abbrev pub list_of : List ℕ → Thunk Name
+list_of [] = ready (built 0 ∅)
+list_of (x ∷ xs) = ready (built 1 (∅ ▹ ready (built 0 (∅ ▹ ready (number x))) ▹ list_of xs))
+
+-- When this thunk is evaluated on an empty stack, the machine stops with a
+-- value that is `Good`.
+abbrev pub Comes : (Value Name → Type 0) → Thunk Name → Type 0
+Comes Good t = Arrives (t at halt) halt Good
+
+-- the value of a `Word8`: `W8#` around something that evaluates to the number
+abbrev pub IsByte : ℕ → Value Name → Type 0
+IsByte n v = (t : Thunk Name) × (v ≡ built 0 (∅ ▹ t)) × Comes (λ w. w ≡ number n) t
+
+-- the value of a list of bytes: head and tail are evaluated, up to the end of
+-- the list
+abbrev pub IsBytes : List ℕ → Value Name → Type 0
+IsBytes [] v = v ≡ built 0 ∅
+IsBytes (x ∷ xs) v = (t : Thunk Name) × (ts : Thunk Name) × (v ≡ built 1 (∅ ▹ t ▹ ts)) × Comes (IsByte x) t × Comes (IsBytes xs) ts
+
+-- GHC's Core of `prototype_name`, applied to this input, evaluates to a pair of
+-- this output and this status. A step is a function, so the Core evaluates to
+-- one result only.
+abbrev pub Says : (input output : List ℕ) (status : ℕ) → Type 0
+Says input output status = Arrives (delayed ∅ (top prototype_name) at argument (list_of input) halt) halt λ v.
+    (s : Thunk Name) × (t : Thunk Name) × (v ≡ built 0 (∅ ▹ s ▹ t)) × Comes (IsBytes output) s × Comes (IsByte status) t
+
+abbrev pub AreBytes : List ℕ → Type 0
+AreBytes [] = Unit {0}
+AreBytes (x ∷ xs) = (x < 256) × AreBytes xs
+
+-- What `main` ensures for a run that ended with this status: `Exits` of that
+-- file for `prototype`, and that no other system call was made.
+abbrev pub Ends : (status : ℕ) → Calls → Type 0
+Ends status calls =
+    OnlyTransfers calls
+    × (NoneFailed calls → ReadAll calls × AreBytes (input_of calls) × (prototype (input_of calls) ≡ (output_of calls, status)))
+    × ((NoneFailed calls → ⊥) → status ≡ 1)
+
+-- What `main` guarantees at any time (`always`), so also for a run that never
+-- ends or that crashes: `OnCourse` of that file for `prototype`.
+abbrev pub OnCourse : Calls → Type 0
+OnCourse calls = OnlyTransfers calls
+    × ((output_of calls ≡ []) ⊎ (ReadAll calls × AreBytes (input_of calls) × (rest : List ℕ) × ((prototype (input_of calls)).0 ≡ output_of calls ++ rest)))
+
+-- ---- the proof
+
+abbrev Holds : (t : Ty) → El As t → Thunk Name → Type 0
+Holds t x u = (plain t).is x (of u)
+
+list-of-is : (xs : List ℕ) → AreBytes xs → Holds bytes xs (list_of xs)
+list-of-is [] are = λ rest. arrive refl
+list-of-is (x ∷ xs) are = λ rest. arrive (_, _, refl, (λ r. arrive (_, refl, λ q. arrive (refl, are.0))), list-of-is xs are.1)
+
+improve : {s : State Name} {Good Better : Value Name → Type 0} → ((v : Value Name) → Good v → Better v)
+    → Arrives s halt Good → Arrives s halt Better
+improve better it = record { turns = it.turns; value = it.value; there = it.there; good = better it.value it.good }
+
+one_byte : (n : ℕ) (t : Thunk Name) → Holds (box byte) n t → Comes (IsByte n) t
+one_byte n t it = improve (λ v good. (good.0, good.1, improve (λ w is. is.0) (good.2 halt))) (it halt)
+
+bytes-value : (xs : List ℕ) (v : Value Name) → ListV (plain (box byte)) xs v → IsBytes xs v
+bytes-value [] v is = is
+bytes-value (x ∷ xs) v (t, ts, is, of_x, of_xs) = (t, ts, is, one_byte x t of_x, improve (bytes-value xs) (of_xs halt))
+
+-- for any function that is right for the name, at an input where its value is
+-- that of `prototype`
+pub says-from : (f : List ℕ → Outcome (List ℕ × ℕ)) → (rel_fun type).is f (of (delayed ∅ (program prototype_name)))
+    → (input : List ℕ) → AreBytes input → f input ≡ gives (prototype input) → Says input (prototype input).0 (prototype input).1
+unfolding steps step enter
+says-from f linked input are value = improve
+    (λ v good. (good.0, good.1, good.2, improve (bytes-value (prototype input).0) (good.3 halt), one_byte (prototype input).1 good.1 good.4))
+    ((after 1 (plain_fun type) {c = of (delayed ∅ (top prototype_name))} (down_top type f (delayed ∅ (program prototype_name)) linked)).on
+        input (list_of input) (list-of-is input are) (prototype input) value halt)
+
+mod _ (linked : (rel_fun type).is (λ input. gives (prototype input)) (of (delayed ∅ (program prototype_name)))) where
+  pub says : (input : List ℕ) → AreBytes input → Says input (prototype input).0 (prototype input).1
+  says input are = says-from (λ xs. gives (prototype xs)) linked input are refl
+
+  pub final : (calls : Calls) (status : ℕ) → Ends status calls → NoneFailed calls
+      → OnlyTransfers calls × ReadAll calls × Says (input_of calls) (output_of calls) status
+  final calls status ends well =
+      let it = ends.1 well in
+      (ends.0, it.0, subst (λ p. Says (input_of calls) p.0 p.1) it.2 (says (input_of calls) it.1))
+
+  -- A run that is stopped at any point has written nothing, or the beginning of
+  -- what the Core computes, and has touched nothing else.
+  pub final-always : (calls : Calls) → OnCourse calls
+      → OnlyTransfers calls × ((output_of calls ≡ [])
+          ⊎ (ReadAll calls × (rest : List ℕ) × (status : ℕ) × Says (input_of calls) (output_of calls ++ rest) status))
+  final-always calls (only_these, inl silent) = (only_these, inl silent)
+  final-always calls (only_these, inr (all_read, are, rest, is)) =
+      (only_these, inr (all_read, rest, (prototype (input_of calls)).1,
+        subst (λ out. Says (input_of calls) out (prototype (input_of calls)).1) is (says (input_of calls) are)))

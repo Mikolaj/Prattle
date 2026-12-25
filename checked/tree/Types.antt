@@ -1,0 +1,127 @@
+-- Codes for the Haskell types that occur in a run, and the AnTT types for them.
+
+from Prim.Native.Nat use suc, zero, ℕ
+from Deep.Outcome use Outcome, gives, on, unfinished
+from RattleIntegers.Integer use ℤ
+from std.Bool use Bool
+from std.List use List, [], ◌∷◌
+from std.Option use Option
+
+infixr 5 ◌⇒◌
+
+mutual
+  pub data Ty : Type 0 where       -- of values
+    nat : Ty
+    -- a number below 256, as its relation requires
+    byte : Ty
+    -- the number of a character, from 0 to 0x10FFFF inclusive, as its relation
+    -- requires; `Char` is `box char`
+    char : Ty
+    word16 : Ty                    -- below 2^16: of a `Word16`
+    word32 : Ty                    -- below 2^32: of a `Word32`
+    word64 : Ty                    -- below 2^64: of a `Word64` and of a `Word`
+    bool : Ty
+    -- `Int#`, from -2^63 to 2^63 - 1, as its relation requires; `Int` is `box
+    -- int`
+    int : Ty
+    whole : Ty                     -- `Integer`
+    unit : Ty
+    list : Ty → Ty
+    maybe : Ty → Ty
+    -- one constructor with one field: `Word8` is `box byte`, `Int` is `box int`
+    box : Ty → Ty
+    both : Ty → Ty → Ty
+    -- a function, or an argument that is not evaluated; either may have no
+    -- value
+    later : Fun → Ty
+    -- a function that has a value at each argument; of two arguments: `pure a
+    -- (pure b c)`
+    pure : Ty → Ty → Ty
+    -- a type variable, or a type of the program, which has a `Shape`
+    any : ℕ → Ty
+  -- the types of computations: an outcome comes only after the last argument
+  pub data Fun : Type 0 where
+    to : Ty → Fun
+    ◌⇒◌ : Ty → Fun → Fun
+
+-- `As` says what the type variables stand for.
+mod _ (As : ℕ → Type 0) where
+  abbrev mutual
+    pub El : Ty → Type 0
+    El nat = ℕ
+    El byte = ℕ
+    El char = ℕ
+    El word16 = ℕ
+    El word32 = ℕ
+    El word64 = ℕ
+    El bool = Bool
+    El int = ℤ
+    El whole = ℤ
+    El unit = Unit
+    El (list a) = List (El a)
+    El (maybe a) = Option (El a)
+    El (box a) = El a
+    El (both a b) = El a × El b
+    El (later c) = Fn c
+    El (pure a b) = El a → El b
+    El (any i) = As i
+    pub Fn : Fun → Type 0
+    Fn (to a) = Outcome (El a)
+    Fn (a ⇒ c) = El a → Fn c
+
+  -- the fields of a constructor, the last one first
+  abbrev pub Fields : List Ty → Type 0
+  Fields [] = Unit {0}
+  Fields (a ∷ ts) = El a × Fields ts
+
+  -- How a value of a type of the program is taken apart and built. `cases`
+  -- continues with the constructor's place and fields.
+  pub record Shape (A : Type 0) : Type 1 where
+    pub fields : ℕ → List Ty
+    pub cases : {R : Type 0} → A → ((k : ℕ) → Fields (fields k) → R) → R
+    pub make : (k : ℕ) → Fields (fields k) → Option A
+    -- for a type that contains itself: whether all bounds in it hold, at any
+    -- depth; see Bounded.antt
+    pub test : Option (A → Bool)
+
+unfoldable pub move_any : (i j : ℕ) (P : ℕ → Type 0) → P i → Outcome (P j)
+move_any zero zero P x = gives x
+move_any (suc i) (suc j) P x = move_any i j (λ k. P (suc k)) x
+move_any zero (suc j) P x = unfinished
+move_any (suc i) zero P x = unfinished
+
+-- moves a term between equal codes; at closed equal codes it computes to `gives
+-- x`
+unfoldable mutual
+  pub move : (a b : Ty) (P : Ty → Type 0) → P a → Outcome (P b)
+  move nat nat P x = gives x
+  move byte byte P x = gives x
+  move char char P x = gives x
+  move word16 word16 P x = gives x
+  move word32 word32 P x = gives x
+  move word64 word64 P x = gives x
+  move bool bool P x = gives x
+  move int int P x = gives x
+  move whole whole P x = gives x
+  move unit unit P x = gives x
+  move (list a) (list b) P x = move a b (λ c. P (list c)) x
+  move (maybe a) (maybe b) P x = move a b (λ c. P (maybe c)) x
+  move (box a) (box b) P x = move a b (λ c. P (box c)) x
+  move (both a c) (both b d) P x = on (move a b (λ e. P (both e c)) x) λ y. move c d (λ e. P (both b e)) y
+  move (later c) (later d) P x = move_fun c d (λ e. P (later e)) x
+  move (pure a c) (pure b d) P x = on (move a b (λ e. P (pure e c)) x) λ y. move c d (λ e. P (pure b e)) y
+  move (any i) (any j) P x = move_any i j (λ k. P (any k)) x
+  move _ _ P x = unfinished
+  pub move_fun : (a b : Fun) (P : Fun → Type 0) → P a → Outcome (P b)
+  move_fun (to a) (to b) P x = move a b (λ c. P (to c)) x
+  move_fun (a ⇒ c) (b ⇒ d) P x = on (move a b (λ e. P (e ⇒ c)) x) λ y. move_fun c d (λ e. P (b ⇒ e)) y
+  move_fun _ _ P x = unfinished
+
+-- What the type variables of a callee stand for, one after the other; after the
+-- last one, a type that is never used.
+abbrev pub no_vars : ℕ → Type 0
+no_vars _ = Unit {0}
+
+abbrev pub with_var : Type 0 → (ℕ → Type 0) → ℕ → Type 0
+with_var A As zero = A
+with_var A As (suc i) = As i

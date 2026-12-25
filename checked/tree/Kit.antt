@@ -1,0 +1,85 @@
+-- What the files that the kit prints are made of: the loops of a Core
+-- expression, and the law of a printed shape. Not trusted.
+
+from Deep.Core use
+    Alts, Defs, Expr, alt, alt_lit, app, bind, case, def, lam, letrec, no_alt, no_def, other, raise
+from Deep.Machine use Env, Stack, State, Value
+from Deep.Related use FieldsR, Law, ShapeV
+from Deep.Rules use Rel, Settles
+from Deep.Texts use Names
+from Deep.Types use Fields, Shape
+from Prim.Native.Nat use suc, zero, ℕ
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Bool use Bool, true, ◌&&◌
+from std.Option use Option, none, some
+from std.Path use sym, ◌∙◌, ◌≡◌
+
+-- ---- the loops of a text: each `letrec` of one function, before the loops inside it; the plugin counts them in the same order
+
+unfoldable mutual
+  pub loops : {Name : Type 0} → Expr Name → List (Expr Name)
+  loops (lam e) = loops e
+  loops (app a b) = loops a ++ loops b
+  loops (bind a b) = loops a ++ loops b
+  loops (letrec (def s no_def) e) = s ∷ (loops s ++ loops e)
+  loops (letrec defs e) = loops_defs defs ++ loops e
+  loops (case e alts) = loops e ++ loops_alts alts
+  loops _ = []
+  pub loops_defs : {Name : Type 0} → Defs Name → List (Expr Name)
+  loops_defs no_def = []
+  loops_defs (def e defs) = loops e ++ loops_defs defs
+  pub loops_alts : {Name : Type 0} → Alts Name → List (Expr Name)
+  loops_alts no_alt = []
+  loops_alts (alt k e alts) = loops e ++ loops_alts alts
+  loops_alts (alt_lit k e alts) = loops e ++ loops_alts alts
+  loops_alts (other e alts) = loops e ++ loops_alts alts
+
+-- what an expression passes on: the argument of each `app`, and what each
+-- `bind` names; codes.py lists them in the same way
+unfoldable mutual
+  pub passed : {Name : Type 0} → Expr Name → List (Expr Name)
+  passed (lam e) = passed e
+  passed (app a b) = passed a ++ (b ∷ passed b)
+  passed (bind a b) = a ∷ (passed a ++ passed b)
+  passed (letrec defs e) = passed_defs defs ++ passed e
+  passed (case e alts) = passed e ++ passed_alts alts
+  passed _ = []
+  pub passed_defs : {Name : Type 0} → Defs Name → List (Expr Name)
+  passed_defs no_def = []
+  passed_defs (def e defs) = passed e ++ passed_defs defs
+  pub passed_alts : {Name : Type 0} → Alts Name → List (Expr Name)
+  passed_alts no_alt = []
+  passed_alts (alt k e alts) = passed e ++ passed_alts alts
+  passed_alts (alt_lit k e alts) = passed e ++ passed_alts alts
+  passed_alts (other e alts) = passed e ++ passed_alts alts
+
+unfoldable pub at_place : {Name : Type 0} → List (Expr Name) → ℕ → Expr Name
+at_place [] n = raise
+at_place (e ∷ es) zero = e
+at_place (e ∷ es) (suc n) = at_place es n
+
+-- ---- the law of a shape whose relation is built from other relations of the fields, the same ones for each constructor
+
+some-none : {A : Type 0} {x : A} → some x ≡ none → ⊥
+some-none is = cc
+
+pub both_true : {a b : Bool} → a ≡ true → b ≡ true → (a && b) ≡ true
+both_true p q = grind
+
+pub improve : {Name : Type 0} {program : Name → Expr Name} {c : Stack Name → State Name} {Good Better : Value Name → Type 0}
+    → ((v : Value Name) → Good v → Better v) → Settles program c Good → Settles program c Better
+improve better it = record { turns = it.turns; value = it.value; there = it.there; good = better it.value it.good }
+
+pub shape-law : {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
+    (Rs below : (i : ℕ) → Rel program (As i)) (i : ℕ) (s : Shape As (As i))
+    → ((k : ℕ) (xs : Fields As (s.fields k)) (x : As i) → s.make k xs ≡ some x → (R : Type 0) (go : (k : ℕ) → Fields As (s.fields k) → R) → s.cases x go ≡ go k xs)
+    → ((k : ℕ) (xs : Fields As (s.fields k)) (env : Env Name) → FieldsR program names As shape below (s.fields k) xs env → FieldsR program names As shape Rs (s.fields k) xs env)
+    → ((k : ℕ) (xs : Fields As (s.fields k)) (env : Env Name) → FieldsR program names As shape Rs (s.fields k) xs env → FieldsR program names As shape below (s.fields k) xs env)
+    → ((x : As i) (c : Stack Name → State Name) → (Rs i).is x c → Settles program c (ShapeV program names As shape below s x))
+    → ((x : As i) (c : Stack Name → State Name) → Settles program c (ShapeV program names As shape below s x) → (Rs i).is x c)
+    → s.test ≡ none → Law program names As shape Rs i s
+shape-law program names As shape Rs below i s undo up down out into no_test = record {
+  tested = λ t is. absurd (some-none (sym is ∙ no_test));
+  undo = λ k xs x made go. undo k xs x made _ go;
+  out = λ x c it. improve (λ v (k, xs, made, env, is, those). (k, xs, made, env, is, up k xs env those)) (out x c it);
+  into = λ x c it. into x c (improve (λ v (k, xs, made, env, is, those). (k, xs, made, env, is, down k xs env those)) it) }

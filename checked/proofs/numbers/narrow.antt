@@ -1,0 +1,5 @@
+-- by hand: narrow
+
+narrow x = wrap_int x
+
+narrow-solves G (x, _) calls good = narrow-is G x

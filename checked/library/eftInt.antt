@@ -1,0 +1,26 @@
+-- by hand: Enum`eftInt
+
+unfoldable pub so_many : ℕ → ℤ → List ℤ
+so_many zero x = []
+so_many (suc n) x = x ∷ so_many n (x +ℤ pos 1)
+
+mod eftInt_go (y_ : ℤ) where
+  eftInt_go x = so_many (suc (positive_part (y_ -ℤ x))) x
+
+  eftInt_go_size (x, _) = positive_part (y_ -ℤ x)
+
+  eftInt_go_ok (x, _) = leb_ℤ x y_
+
+  unfolding so_many fine fits fits_with fits_int
+  eftInt_go-solves G (x, _) calls good = decide (eqb_ℤ x y_)
+      (λ last. let none_ : positive_part (y_ -ℤ x) ≡ 0 = grind integers in eftInt_go-is G x ∙ rw (last, none_) refl)
+      (λ more. let one : positive_part (y_ -ℤ x) ≡ suc (positive_part (y_ -ℤ (x +ℤ pos 1))) = grind integers in
+        let next : G (x +ℤ pos 1) ≡ gives (eftInt_go (x +ℤ pos 1)) = calls (x +ℤ pos 1, tt) (grind integers) (grind integers) in
+        eftInt_go-is G x ∙ rw (more, wrap_int-same (x +ℤ pos 1) (grind integers), next, one) refl)
+
+eftInt x y = cond (ltb_ℤ y x) [] (eftInt_go y x)
+
+eftInt_size _ = 0
+
+unfolding fine fits fits_with
+eftInt-solves G (x, (y, _)) calls good = eftInt-is G x y ∙ grind integers

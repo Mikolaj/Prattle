@@ -1,0 +1,12 @@
+-- by hand: Base`map
+
+map f [] = []
+map f (x ∷ xs) = f x ∷ map f xs
+
+map_size (f, (xs, _)) = length xs
+
+unfolding fine fits fits_with
+map-solves G (f, ([], _)) calls good = map-is G f []
+map-solves G (f, (x ∷ xs, _)) calls good =
+    let call : G f xs ≡ gives (map f xs) = calls (f, (xs, tt)) omega grind in
+    map-is G f (x ∷ xs) ∙ rw call grind

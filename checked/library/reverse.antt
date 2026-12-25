@@ -1,0 +1,17 @@
+-- by hand: List`reverse
+
+mod reverse_rev where
+  reverse_rev [] ys = ys
+  reverse_rev (x ∷ xs) ys = reverse_rev xs (x ∷ ys)
+
+  reverse_rev_size (xs, _) = length xs
+
+  unfolding fine fits fits_with
+  reverse_rev-solves G ([], (ys, _)) calls good = reverse_rev-is G [] ys
+  reverse_rev-solves G (x ∷ xs, (ys, _)) calls good =
+      let call : G xs (x ∷ ys) ≡ gives (reverse_rev xs (x ∷ ys)) = calls (xs, (x ∷ ys, tt)) omega grind in
+      reverse_rev-is G (x ∷ xs) ys ∙ rw call refl
+
+reverse xs = reverse_rev xs []
+
+reverse-solves G (xs, _) calls good = reverse-is G xs

@@ -1,0 +1,23 @@
+-- by hand: pushes
+
+pushes end = 0
+pushes (then (push _) b) = 1 + pushes b
+pushes (then (twice a) b) = pushes a + (pushes a + pushes b)
+pushes (then (choose _ (arm _ a _)) b) = pushes a + pushes b
+pushes (then (choose _ none_) b) = pushes b
+pushes (then skip b) = pushes b
+
+pushes_size (x1, _) = block_nodes x1
+
+given : (G : Fn As pushes_type) (b : Block) → G b ≡ pushes_F b → G b ≡ gives (pushes b)
+given G b is = is
+
+unfolding block_nodes cmd_nodes arms_nodes
+pushes-solves G (end, _) calls good = pushes-is G end
+pushes-solves G (then (push n) b, _) calls good = pushes-is G (then (push n) b) ∙ rw (given G b (calls (b, tt) omega refl)) refl
+pushes-solves G (then (twice a) b, _) calls good =
+    pushes-is G (then (twice a) b) ∙ rw (given G a (calls (a, tt) omega refl), given G b (calls (b, tt) omega refl)) refl
+pushes-solves G (then (choose n none_) b, _) calls good = pushes-is G (then (choose n none_) b) ∙ given G b (calls (b, tt) omega refl)
+pushes-solves G (then (choose n (arm m a rest)) b, _) calls good =
+    pushes-is G (then (choose n (arm m a rest)) b) ∙ rw (given G a (calls (a, tt) omega refl), given G b (calls (b, tt) omega refl)) refl
+pushes-solves G (then skip b, _) calls good = pushes-is G (then skip b) ∙ given G b (calls (b, tt) omega refl)

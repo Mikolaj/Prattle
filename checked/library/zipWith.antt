@@ -1,0 +1,19 @@
+-- by hand: List`zipWith
+
+mod zipWith_go (f_ : _) where
+  zipWith_go [] ys = []
+  zipWith_go (x ∷ xs) [] = []
+  zipWith_go (x ∷ xs) (y ∷ ys) = f_ x y ∷ zipWith_go xs ys
+
+  zipWith_go_size (xs, _) = length xs
+
+  unfolding fine fits fits_with
+  zipWith_go-solves G ([], (ys, _)) calls good = zipWith_go-is G [] ys
+  zipWith_go-solves G (x ∷ xs, ([], _)) calls good = zipWith_go-is G (x ∷ xs) []
+  zipWith_go-solves G (x ∷ xs, (y ∷ ys, _)) calls good =
+      let call : G xs ys ≡ gives (zipWith_go xs ys) = calls (xs, (ys, tt)) omega grind in
+      zipWith_go-is G (x ∷ xs) (y ∷ ys) ∙ rw call refl
+
+zipWith f_ xs ys = zipWith_go f_ xs ys
+
+zipWith-solves G (f_, (xs, (ys, _))) calls good = zipWith-is G f_ xs ys

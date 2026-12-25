@@ -1,0 +1,6 @@
+-- by hand: closedBest
+
+closedBest = card hearts 3
+
+unfolding largest card_compare by_number below rank
+closedBest-solves G _ calls good = closedBest-is G

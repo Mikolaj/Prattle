@@ -1,0 +1,13 @@
+-- by hand: size
+
+size_ leaf = 0
+size_ (node l x r) = size_ l + 1 + size_ r
+
+size__size (x1, _) = tree_nodes x1
+
+unfolding tree_nodes
+size_-solves G (leaf, _) calls good = size_-is G leaf
+size_-solves G (node l x r, _) calls good =
+    let left_ : G l ≡ gives (size_ l) = calls (l, tt) omega refl in
+    let right_ : G r ≡ gives (size_ r) = calls (r, tt) omega refl in
+    size_-is G (node l x r) ∙ rw (left_, right_) refl

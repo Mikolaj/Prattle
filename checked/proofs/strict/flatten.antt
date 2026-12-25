@@ -1,0 +1,17 @@
+-- by hand: flatten
+
+flatten (let_ ds (let_ es t)) = let_ (after ds es) t
+flatten (let_ ds (name_ x)) = let_ ds (name_ x)
+flatten (let_ ds (number n)) = let_ ds (number n)
+flatten (let_ ds (both_ s t)) = let_ ds (both_ s t)
+flatten (name_ x) = name_ x
+flatten (number n) = number n
+flatten (both_ s t) = both_ s t
+
+flatten-solves G (name_ x, _) calls good = flatten-is G (name_ x)
+flatten-solves G (number n, _) calls good = flatten-is G (number n)
+flatten-solves G (both_ s t, _) calls good = flatten-is G (both_ s t)
+flatten-solves G (let_ ds (name_ x), _) calls good = flatten-is G (let_ ds (name_ x))
+flatten-solves G (let_ ds (number n), _) calls good = flatten-is G (let_ ds (number n))
+flatten-solves G (let_ ds (both_ s t), _) calls good = flatten-is G (let_ ds (both_ s t))
+flatten-solves G (let_ ds (let_ es t), _) calls good = flatten-is G (let_ ds (let_ es t))
