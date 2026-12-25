@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""The standing test: the loop without proofs over the programs of
+programs/programs.py, to run after Prattle was made again, for example with a
+new GHC.
+
+usage: standing.py [WORD ...]
+       standing.py accept
+
+The first form runs only the programs whose file name has one of the WORDs,
+by default all. EFFORT in the environment, by default 3000, limits the
+arguments that are tried, to 1600 for each function. `accept` makes the last
+results of each program the record, standing.json beside this file.
+
+It prints for each function: closed, weaker, different, or refused and by
+what; then the number of refusals for each reason, what differs from the
+record, and the time. The exit status is 1 if a function is different, or
+if one that closes in the record does not close now. The work is split
+over CPUS, by default those of `checked/on`. The last results of each
+program are in LOOP/standing.json, and the project of each program is in
+LOOP/standing/PROGRAM.
+"""
+import json, multiprocessing, os, re, shutil, sys, time
+from place import LOOP, cpus, here
+from noproof import loop, short
+sys.path.insert(0, f'{here}/programs')
+from programs import STANDING
+
+RECORD = f'{here}/standing.json'
+
+def reason(text):
+    """a refusal without the names that occur in it"""
+    by, _, why = text.partition(': '); why = re.sub(r'^\S+-is: |^\S*\.(antt|hs|core):[\d:]+ ', '', why)
+    return f'{by}: {re.sub(r"`[^`]*`|\S*`\S+", "..", why)[:110]}' if by != 'printer' else f'{by}: {re.sub(r"\d+", "n", why)[:110]}'
+
+def closed(file, n):
+    """whether it is `closed` in the record"""
+    return os.path.exists(RECORD) and json.load(open(RECORD)).get(file, {}).get('res', {}).get(n, [''])[0] == 'closed'
+
+def called(base, n, names):
+    """the function, and those of the requested functions that it calls: a
+    callee that is requested has a file and appears in the clause as a call
+    """
+    calls = json.load(open(f'{base}/build/linked.json'))['calls']; todo, seen = ['z`' + n], []
+    while todo:
+        if (x := todo.pop()) not in seen: seen.append(x); todo += calls.get(x, [])
+    return [n] + [m for m in names if m != n and 'z`' + m in seen]
+
+def on_one(cpu): os.environ['CPUS'] = cpu.get()
+
+def part(job):
+    k, file, names, opts, effort, where = job; t = time.time(); to = f'{LOOP}/{where}/{os.path.basename(file)[:-3]}{f"-{k}" if k else ""}'
+    try:
+        res = loop(to, f'{here}/{file}', '2', effort, names, opts)
+        # with more than one CPU a callee may be in another part, and is then
+        # not run beside its caller. Also, a function that is linked beside
+        # another one can remove its clause: a library function that is then
+        # used at two types has no entry in the table
+        for n in names:
+            if len(names) > 1 and (res[n][0] in ('refused', 'weaker') and closed(file, n) or res[n][0] == 'refused' and 'shows no clause' in res[n][1]):
+                again = loop(f'{to}-{n}', f'{here}/{file}', '2', effort, called(to, n, next((ns for f, ns, _ in STANDING if f == file), names)), opts)[n]
+                res[n] = ('closed', f'alone: beside the others {res[n][0]}, ' + res[n][1]) if again[0] == 'closed' else again if res[n][0] == 'refused' else res[n]
+    # a fault of these scripts is reported as one
+    except Exception as e: res = {n: ('refused', f'the loop: {type(e).__name__}: {short(str(e))}') for n in names}
+    return file, res, time.time() - t
+
+def standing(rows=STANDING, effort=3000, where='standing', log=print, size=8):
+    """with one CPU a program is one part; with more, it is split into parts of
+    at most `size` functions
+    """
+    cs = cpus(); size = size if len(cs) > 1 else 10 ** 6; order = [f for f, *_ in rows]; out = {f: dict(res={}, seconds=0) for f in order}; names = {f: ns for f, ns, _ in rows}
+    jobs = [(i // size, f, ns[i:i + size], opts, effort, where) for f, ns, opts in rows for i in range(0, len(ns), size)]
+    q = multiprocessing.Queue(); [q.put(c) for c in cs]
+    with multiprocessing.Pool(len(cs), on_one, (q,)) as pool:
+        for f, res, s in pool.imap_unordered(part, sorted(jobs, key=lambda j: -len(j[2])), chunksize=1):
+            out[f]['res'].update(res); out[f]['seconds'] += round(s)
+            if len(out[f]['res']) < len(names[f]): continue
+            out[f]['res'] = {n: out[f]['res'][n] for n in names[f]}; log(f'{f}  [{out[f]["seconds"]} s]')
+            for n, (v, why) in out[f]['res'].items(): log(f'  {n}: {v}' + (f': {why}' if v != 'closed' or why.startswith('alone') else ''))
+            sys.stdout.flush()
+    return out
+
+def changed(now, before):
+    """the functions whose verdict is not the one in the record, and those of
+    them that were `closed` there
+    """
+    of = lambda o: {(f, n): v[0] for f, p in o.items() for n, v in p['res'].items()}; a, b = of(now), of(before)
+    ks = [k for k in a if k in b and a[k] != b[k]]; new = [k for k in a if k not in b]; gone = [k for k in b if k not in a and k[0] in now]
+    say = [f'{f} {n}: {b[f, n]} in the record, now {a[f, n]}' for f, n in ks] + ([f'{len(new)} functions are not in the record'] if new else []) + [f'{f} {n}: in the record, not run' for f, n in gone]
+    return say, [k for k in ks if b[k] == 'closed'] + gone
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['accept']: sys.exit(shutil.copy(f'{LOOP}/standing.json', RECORD) and 0)
+    began = time.time(); rows = [r for r in STANDING if not sys.argv[1:] or any(w in r[0] for w in sys.argv[1:])]
+    if not rows: sys.exit('no program of this name in programs/programs.py')
+    out = standing(rows, int(os.environ.get('EFFORT', 3000))); count = {}; kinds = {}
+    for p in out.values():
+        for v, why in p['res'].values():
+            kinds[v] = kinds.get(v, 0) + 1; r = f'{v}: {reason(why) if v == "refused" else ""}'
+            if v != 'closed': count[r] = count.get(r, 0) + 1
+    print('\n' + ', '.join(f'{k} {n}' for k, n in sorted(kinds.items())), 'of', sum(kinds.values()), 'functions in', len(out), 'programs')
+    for k, n in sorted(count.items(), key=lambda x: -x[1]): print(f'{n:4} {k}')
+    say, lost = changed(out, json.load(open(RECORD)) if os.path.exists(RECORD) else {}); print('\n'.join(['against the record: ' + ('the same verdicts' if not say else '')] + say))
+    kept = f'{LOOP}/standing.json'; last = json.load(open(kept)) if os.path.exists(kept) else {}; last.update(out); json.dump({f: last[f] for f, *_ in STANDING if f in last}, open(kept, 'w'), indent=1)
+    print(f'{time.time() - began:.0f} s on CPUs {",".join(cpus())}'); sys.exit(kinds.get('different', 0) > 0 or bool(lost))

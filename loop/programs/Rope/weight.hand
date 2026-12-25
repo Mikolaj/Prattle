@@ -1,0 +1,10 @@
+@@ function
+weight end = pos 0
+weight (hang w r) = wrap_int (w +ℤ weight r)
+@@ size
+rope_nodes x1
+@@ unfolding
+rope_nodes Deep.Bounded.fine Deep.Bounded.fits Deep.Bounded.fits_with Deep.Bounded.level Deep.Bounded.level_at Deep.Own.rope_within
+@@ solves
+weight-solves G (end, _) calls good = weight-is G end
+weight-solves G (hang w r, _) calls good = weight-is G (hang w r) ∙ rw (calls (r, tt) omega grind_qf) refl

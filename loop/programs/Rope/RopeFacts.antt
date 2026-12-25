@@ -1,0 +1,16 @@
+-- What the functions of Rope are for, proved from the plain functions.
+from Deep.EqAbove use above
+from Deep.Own use Rope, end, hang
+from RattleIntegers.Integer use ltb_ℤ, ℤ
+from std.Bool use Bool, cond, false, true
+from std.Path use refl, ◌≡◌
+
+pub above-twice : (n : ℤ) (r : Rope) → above n (above n r) ≡ above n r
+unfolding above
+above-twice n end = refl
+above-twice n (hang w r) = split (ltb_ℤ n w) refl (above-twice n r)
+  where
+    split : (b : Bool) → ltb_ℤ n w ≡ b → above n (above n r) ≡ above n r
+        → above n (cond b (hang w (above n r)) (above n r)) ≡ cond b (hang w (above n r)) (above n r)
+    split true more ih = rw (more, ih) refl
+    split false more ih = ih

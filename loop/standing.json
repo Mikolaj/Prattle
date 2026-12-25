@@ -1,0 +1,796 @@
+{
+ "programs/Small.hs": {
+  "res": {
+   "less": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atMost": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "equal": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "minus": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "order": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "quotient": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "remainder": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "literal": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "bare": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "choose": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "no": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "two": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "one": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "orZero": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "swapped": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "largest": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "distance": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "divided": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "modulo": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "rest": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "below": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "next": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "times": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "byte": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "forced": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "unused": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 219
+ },
+ "../checked/programs/Fill.hs": {
+  "res": {
+   "takeLine": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "fill": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 9
+ },
+ "programs/Pay/Pay.hs": {
+  "res": {
+   "change": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "pay": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "paid": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 49
+ },
+ "../checked/programs/Board.hs": {
+  "res": {
+   "pieceAt": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "emptyAtAll": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "kingSquare": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "colourOf": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "kindOf": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "onboard": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 75
+ },
+ "../checked/programs/Move.hs": {
+  "res": {
+   "tryMove": [
+    "refused",
+    "clause: tryMove-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "rawmoves": [
+    "refused",
+    "clause: rawmoves-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "bishopmoves": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "rookmoves": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "moveLine": [
+    "refused",
+    "GHC: standing/Move/gen/One.hs:141:25: error: [GHC-39999]"
+   ],
+   "kingmoves": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "knightmoves": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "sift": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "pawnmoves": [
+    "refused",
+    "clause: pawnmoves-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "queenmoves": [
+    "closed",
+    "alone: beside the others refused, printer: standing/Move/antt/src/EqPlusPlus.antt:66: no form for the type `Vars`"
+   ],
+   "kingincheck": [
+    "refused",
+    "clause: kingincheck_arg1-is: too long to show: AnTT prints only the first 4096 bytes"
+   ],
+   "moveDetailsFor": [
+    "refused",
+    "clause: moveDetailsFor_arg1-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ]
+  },
+  "seconds": 516
+ },
+ "../checked/programs/Zlib.hs": {
+  "res": {
+   "isHeader": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "adler32": [
+    "refused",
+    "clause: note: Real`gcd has a loop and no file: its text will be in the clause, or the run ends at a limit"
+   ],
+   "bigEndian": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "littleEndian": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "lsb": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "msb": [
+    "refused",
+    "clause: msb-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "next": [
+    "refused",
+    "GHC: standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]"
+   ],
+   "count": [
+    "refused",
+    "GHC: standing/Zlib/gen/One.hs:32:13: error: [GHC-83865]"
+   ],
+   "number": [
+    "refused",
+    "clause: number-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "expect": [
+    "refused",
+    "printer: standing/Zlib/antt/src/EqExpect.antt:127: no form for `expect` without a lemma `expect-is`"
+   ],
+   "howMany": [
+    "refused",
+    "clause: howMany-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "nextCode": [
+    "weaker",
+    "throws, or says nothing, where GHC has a value: No at 1"
+   ],
+   "word": [
+    "refused",
+    "clause: word-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "symbol": [
+    "refused",
+    "clause: symbol_arg1-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "used": [
+    "refused",
+    "clause: used_ds-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "isComplete": [
+    "refused",
+    "clause: isComplete-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "isLone": [
+    "refused",
+    "clause: isLone-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "isEmpty": [
+    "refused",
+    "clause: isEmpty-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "matchLength": [
+    "refused",
+    "clause: matchLength_arg2-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "matchDistance": [
+    "refused",
+    "clause: matchDistance_arg2-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "copyBack": [
+    "refused",
+    "clause: copyBack-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "run": [
+    "refused",
+    "clause: note: Data_OldList`genericTake has a loop and no file: its text will be in the clause, or the run ends at a limit"
+   ],
+   "fixedLengths": [
+    "refused",
+    "clause: fixedLengths-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ],
+   "fixedDistances": [
+    "refused",
+    "clause: fixedDistances-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
+   ]
+  },
+  "seconds": 462
+ },
+ "programs/Count.hs": {
+  "res": {
+   "count": [
+    "refused",
+    "printer: standing/Count/antt/src/EqCount.antt:54: no form for the type `As`"
+   ]
+  },
+  "seconds": 5
+ },
+ "programs/Kinds.hs": {
+  "res": {
+   "make": [
+    "refused",
+    "printer: standing/Kinds-make/antt/src/EqMake.antt:74: no form for the type `Vars`"
+   ],
+   "leaf": [
+    "closed",
+    "alone: beside the others refused, clause: leaf-is: AnTT shows no clause"
+   ],
+   "tight": [
+    "closed",
+    "alone: beside the others refused, clause: tight-is: AnTT shows no clause"
+   ]
+  },
+  "seconds": 21
+ },
+ "programs/Rope/Rope.hs": {
+  "res": {
+   "weight": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "above": [
+    "refused",
+    "printer: standing/Rope/antt/src/EqAbove.antt:49: no form for `above` without a lemma `above-is`"
+   ]
+  },
+  "seconds": 32
+ },
+ "../checked/programs/Lift.hs": {
+  "res": {
+   "ride": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 23
+ },
+ "programs/Two.hs": {
+  "res": {
+   "twice": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "outer": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 33
+ },
+ "../checked/programs/Total.hs": {
+  "res": {
+   "total": [
+    "refused",
+    "printer: standing/Total/antt/src/EqTotal.antt:148: no form for the field `foldr`"
+   ]
+  },
+  "seconds": 26
+ },
+ "../checked/programs/Walk.hs": {
+  "res": {
+   "sevens": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 27
+ },
+ "programs/Edge.hs": {
+  "res": {
+   "down": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "next": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 28
+ },
+ "programs/Nats.hs": {
+  "res": {
+   "down": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "next": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "before": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 10
+ },
+ "programs/Whole.hs": {
+  "res": {
+   "down": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "next": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "digits": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "mixed": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "toNat": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "toInt": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "fromInt": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 122
+ },
+ "programs/Forms.hs": {
+  "res": {
+   "hue": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "shade": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "missing": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "spelled": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "letter": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "plain": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "vowel": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "word": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "alphabetic": [
+    "weaker",
+    "throws, or says nothing, where GHC has a value: No at 1"
+   ],
+   "metres": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "coerced": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "point": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "typed": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "evaluated": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "loaded": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "negative": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "wide": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "huge": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "signs": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "compared": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "tested": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "both": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "floored": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "parted": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "ordered": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "product2": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "signed": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "halves": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "floors": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "tests": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "negated": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "word8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "word16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "word32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "word64": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "word0": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "int8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "int16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "int32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "int64": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "sums8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "sums16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "sums32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "sums64": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "sums0": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "ints8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "ints16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "ints32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "ints64": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "parts8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "parts16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "parts32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "parts64": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "parts0": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "cuts8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "cuts16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "cuts32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "cuts64": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "overflowed": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "carried": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "doubled": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "floored8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "floored16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "floored32": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "divided8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "divided16": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "divided32": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 1011
+ },
+ "programs/Literals.hs": {
+  "res": {
+   "atNatural": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "bigNatural": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atWord": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atWord8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atChar": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atInteger": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "bigInteger": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atInt8": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "atInt": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "belowInt": [
+    "refused",
+    "start: Literals:belowInt: refused by the plugin: \"PrintCore: no form for the pattern -3#\" (lam (case (var 0) (alt 0 (case (var 0) ((refused \"PrintCore: no form for the pattern -3#\") (app (con 0) (lit_int (pos ; called by the co"
+   ],
+   "twoAt": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "listAt": [
+    "closed",
+    "Unknown at 3000"
+   ],
+   "countDown": [
+    "closed",
+    "Unknown at 3000"
+   ]
+  },
+  "seconds": 173
+ }
+}

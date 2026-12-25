@@ -1,0 +1,10 @@
+@@ function
+above n end = end
+above n (hang w r) = cond (ltb_ℤ n w) (hang w (above n r)) (above n r)
+@@ size
+rope_nodes x2
+@@ unfolding
+rope_nodes Deep.Bounded.fine Deep.Bounded.fits Deep.Bounded.fits_with Deep.Bounded.level Deep.Bounded.level_at Deep.Own.rope_within
+@@ solves
+above-solves G (n, (end, _)) calls good = above-is G n end
+above-solves G (n, (hang w r, _)) calls good = above-is G n (hang w r) ∙ rw (calls (n, (r, tt)) omega grind_qf) grind_qf

@@ -1,0 +1,14 @@
+@@ function
+takeLine width used [] = ([], [])
+takeLine width used (w ∷ ws) =
+    cond (leb (used + 1 + w) width)
+      (let next = takeLine width (used + 1 + w) ws in (w ∷ next.0, next.1))
+      ([], w ∷ ws)
+@@ size
+length x3
+@@ solves
+takeLine-solves G (width, (used, ([], _))) calls good = takeLine-is G width used []
+takeLine-solves G (width, (used, (w ∷ ws, _))) calls good =
+    let call : G width (used + 1 + w) ws ≡ gives (takeLine width (used + 1 + w) ws) =
+      calls (width, (used + 1 + w, (ws, tt))) omega refl in
+    takeLine-is G width used (w ∷ ws) ∙ rw call grind

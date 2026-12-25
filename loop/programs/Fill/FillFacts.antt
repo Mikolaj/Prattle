@@ -1,0 +1,78 @@
+-- What a reader expects of `fill`: the lines joined together are the words, and
+-- a line fits into the width or has only one word.
+-- Both are about `fill`; the last theorems say that the machine computes that
+-- function.
+
+from Deep.EqFill use fill, lines
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from native.Decide use dec_le
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], flatten, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, ◌≡◌
+
+-- ---- joining the lines gives the words back
+
+lines-joined : (width used : ℕ) (ws : List ℕ) → (lines width used ws).0 ++ flatten (lines width used ws).1 ≡ ws
+unfolding lines flatten
+lines-joined width used [] = refl
+lines-joined width used (w ∷ ws) = grind_qf (lines-joined width (used + 1 + w) ws, lines-joined width w ws)
+
+pub fill-joined : (width : ℕ) (ws : List ℕ) → flatten (fill width ws) ≡ ws
+unfolding fill flatten
+fill-joined width [] = refl
+fill-joined width (w ∷ ws) = ap (λ r. w ∷ r) (lines-joined width w ws)
+
+-- ---- the lines fit
+
+-- the columns of words that follow another word: a blank before each
+abbrev pub further : List ℕ → ℕ
+further [] = 0
+further (w ∷ ws) = 1 + w + further ws
+
+abbrev pub columns : List ℕ → ℕ
+columns [] = 0
+columns (w ∷ ws) = w + further ws
+
+abbrev pub Fits : ℕ → List ℕ → Type 0
+Fits width line = (columns line ≤ width) ⊎ ((w : ℕ) × (line ≡ w ∷ []))
+
+abbrev pub Each : {A : Type 0} → (A → Type 0) → List A → Type 0
+Each P [] = Unit {0}
+Each P (x ∷ xs) = P x × Each P xs
+
+-- for the rest of a line of which `used` columns are taken, and for the lines
+-- after it
+abbrev Good : (width used : ℕ) → List ℕ × List (List ℕ) → Type 0
+Good width used next =
+    (used ≤ width → used + further next.0 ≤ width) × (width < used → next.0 ≡ []) × Each (Fits width) next.1
+
+line-fits : (width w : ℕ) (rest : List ℕ) → (w ≤ width → w + further rest ≤ width) → (width < w → rest ≡ []) → Fits width (w ∷ rest)
+line-fits width w rest inside alone = elim (dec_le w width) [
+    yes h ↦ inl (inside h)
+  | no n ↦ inr (w, ap (λ r. w ∷ r) (alone (omega n))) ]
+
+one-word : (width used w : ℕ) (fits : Bool) (same later : List ℕ × List (List ℕ))
+    → leb (used + 1 + w) width ≡ fits
+    → Good width (used + 1 + w) same
+    → Good width w later
+    → Good width used (cond fits (w ∷ same.0, same.1) ([], (w ∷ later.0) ∷ later.1))
+one-word width used w true same later test good_same good_later =
+    let less : used + 1 + w ≤ width = grind in
+    (λ h. omega (good_same.0 less), λ h. absurd omega, good_same.2)
+one-word width used w false same later test good_same good_later =
+    (λ h. omega, λ h. refl, (line-fits width w later.0 good_later.0 good_later.1, good_later.2))
+
+lines-fit : (width used : ℕ) (ws : List ℕ) → Good width used (lines width used ws)
+unfolding lines
+lines-fit width used [] = (λ h. omega, λ h. refl, tt)
+lines-fit width used (w ∷ ws) = one-word width used w (leb (used + 1 + w) width) (lines width (used + 1 + w) ws) (lines width w ws) refl
+    (lines-fit width (used + 1 + w) ws) (lines-fit width w ws)
+
+pub fill-fits : (width : ℕ) (ws : List ℕ) → Each (Fits width) (fill width ws)
+unfolding fill
+fill-fits width [] = tt
+fill-fits width (w ∷ ws) = let good = lines-fit width w ws in
+    (line-fits width w (lines width w ws).0 good.0 good.1, good.2)
+
