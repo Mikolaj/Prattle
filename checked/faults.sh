@@ -30,6 +30,7 @@ plant "patError by its spelling" 's/^throws v = /throws v = occNameString (occNa
 plant "an equality counted as a strict field" 's/, not (isCoVarType (scaledThing t))\]/, const True (isCoVarType (scaledThing t))]/'
 plant "names made up by GHC numbered with the others" 's/alike (sayable ++ made)/alike (map fst tops)/'
 plant "two things with the same spelling, of which the first keeps the name" 's/number alike (/number [] (/' PrintCore.hs Alike '^DIFFERENT'
+plant "a variable of the printer that GHC uses too" 's/^unused = .*/unused = mkWildValBinder ManyTy unitTy/' PrintCore.hs Wild '^DIFFERENT'
 # see `afterSimpleOptimiser` in PrintCore.hs
 case $("$GHC_TREE/_build/stage1/bin/ghc" --numeric-version) in
   9.*) echo "printed before the simple optimiser: not planted, since this GHC runs it before any plugin";;
