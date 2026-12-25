@@ -1,91 +1,111 @@
-# * is the last run of all these tests: 2026-12-24 21:58:09 5f5c7e3
+# * is the last run of all these tests: -
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Alike	*	-
-Cuts	*	-
-Fields	-	*		something is wrong: Fields: 1 tests, 0 the same, 0 refused, 0 given up, 2 elements one by one; 44 de
-Linking	*	-
-Lists	*	-
-Literals	*	-
-Optimised	*	-
-Packages	*	-
-Prims	*	-
-Reached	*	-
-Repairs	*	-
-Spelled	*	-
-Tools	*	-
-Weaker	*	-
-aboveCard	*	-
-aboveSuit	*	-
-added	*	-
-around	*	-
-before	*	-
-best	*	-
-bestInt	*	-
-bestPair	*	-
-bounds	*	-
-butLast	*	-
-bytes	*	-
-chess	*	-
-counted	*	-
-cut	*	-
-deal	*	-
-digits	*	-
-down	*	-
-fill	*	-
-firsts	*	-
-flatten	*	-
-flipped	*	-
-gap	*	-
-glued	*	-
-held	*	-
-high	*	-
-initial	*	-
-insert	*	-
-isEven	*	-
-isYes	*	-
-joined	*	-
-late	*	-
-lazy	*	-
-lessInt	*	-
-lessNatural	*	-
-linktest	*	-
-loop	*	-
-loopFill	*	-
-loopPay	*	-
-low	*	-
-mixed	*	-
-names	*	-
-narrow	*	-
-negated	*	-
-numbers	*	-
-order	*	-
-pairOrder	*	-
-paired	*	-
-part	*	-
-partners	*	-
-pushes	*	-
-quote	*	-
-raised	*	-
-rest	*	-
-ride	*	-
-share	*	-
-shift	*	-
-size	*	-
-split	*	-
-splitOn	*	-
-stated	*	-
-statedOrd	*	-
-summed	*	-
-sums	*	-
-totalInt	*	-
-totalNatural	*	-
-under	*	-
-unroll	*	-
-upto	*	-
-value	*	-
-vowel	*	-
-wide	*	-
-widened	*	-
-without	*	-
-wordsIn	*	-
-zlib	*	-
+Alike	2026-12-25 00:57:33 42c660e	-
+Cuts	2026-12-25 00:57:33 42c660e	-
+Fields	-	2026-12-25 00:57:33 42c660e		something is wrong: Fields: 1 tests, 0 the same, 0 refused, 0 given up, 2 elements one by one; 44 de
+Linking	2026-12-25 00:57:33 42c660e	-
+Lists	2026-12-25 00:57:33 42c660e	-
+Literals	2026-12-25 00:57:33 42c660e	-
+Optimised	2026-12-25 00:57:33 42c660e	-
+Packages	2026-12-25 00:57:33 42c660e	-
+Prims	2026-12-25 00:57:33 42c660e	-
+Reached	2026-12-25 00:57:33 42c660e	-
+Repairs	2026-12-25 00:57:33 42c660e	-
+Spelled	2026-12-25 00:57:33 42c660e	-
+Tools	2026-12-25 00:57:33 42c660e	-
+Weaker	2026-12-25 00:57:33 42c660e	-
+aboveCard	2026-12-25 00:57:33 42c660e	-
+aboveSuit	2026-12-25 00:57:33 42c660e	-
+added	2026-12-25 00:57:33 42c660e	-
+addedUp	2026-12-25 00:57:33 42c660e	-
+alike	2026-12-25 00:57:33 42c660e	-
+allTrue	2026-12-25 00:57:33 42c660e	-
+all_	2026-12-25 00:57:33 42c660e	-
+around	2026-12-25 00:57:33 42c660e	-
+before	2026-12-25 00:57:33 42c660e	-
+best	2026-12-25 00:57:33 42c660e	-
+bestInt	2026-12-25 00:57:33 42c660e	-
+bestPair	2026-12-25 00:57:33 42c660e	-
+bounds	2026-12-25 00:57:33 42c660e	-
+butLast	2026-12-25 00:57:33 42c660e	-
+bytes	2026-12-25 00:57:33 42c660e	-
+chess	2026-12-25 00:57:33 42c660e	-
+counted	2026-12-25 00:57:33 42c660e	-
+cut	2026-12-25 00:57:33 42c660e	-
+deal	2026-12-25 00:57:33 42c660e	-
+digits	2026-12-25 00:57:33 42c660e	-
+digitsLoose	2026-12-25 00:57:33 42c660e	-
+digitsTyped	2026-12-25 00:57:33 42c660e	-
+down	2026-12-25 00:57:33 42c660e	-
+everything	2026-12-25 00:57:33 42c660e	-
+fill	2026-12-25 00:57:33 42c660e	-
+first_	2026-12-25 00:57:33 42c660e	-
+firsts	2026-12-25 00:57:33 42c660e	-
+flatten	2026-12-25 00:57:33 42c660e	-
+flipped	2026-12-25 00:57:33 42c660e	-
+gap	2026-12-25 00:57:33 42c660e	-
+glued	2026-12-25 00:57:33 42c660e	-
+held	2026-12-25 00:57:33 42c660e	-
+high	2026-12-25 00:57:33 42c660e	-
+initial	2026-12-25 00:57:33 42c660e	-
+insert	2026-12-25 00:57:33 42c660e	-
+isEven	2026-12-25 00:57:33 42c660e	-
+isYes	2026-12-25 00:57:33 42c660e	-
+joined	2026-12-25 00:57:33 42c660e	-
+joinedLists	2026-12-25 00:57:33 42c660e	-
+largest	2026-12-25 00:57:33 42c660e	-
+late	2026-12-25 00:57:33 42c660e	-
+lazy	2026-12-25 00:57:33 42c660e	-
+lengths	2026-12-25 00:57:33 42c660e	-
+lessAny	2026-12-25 00:57:33 42c660e	-
+lessInt	2026-12-25 00:57:33 42c660e	-
+lessNatural	2026-12-25 00:57:33 42c660e	-
+linktest	2026-12-25 00:57:33 42c660e	-
+loop	2026-12-25 02:08:55 9b555d1	-
+loopFill	2026-12-25 02:08:55 9b555d1	-
+loopPay	2026-12-25 02:08:55 9b555d1	-
+low	2026-12-25 00:57:33 42c660e	-
+mixed	2026-12-25 00:57:33 42c660e	-
+multiplied	2026-12-25 00:57:33 42c660e	-
+names	2026-12-25 00:57:33 42c660e	-
+narrow	2026-12-25 00:57:33 42c660e	-
+negated	2026-12-25 00:57:33 42c660e	-
+numbers	2026-12-25 00:57:33 42c660e	-
+order	2026-12-25 00:57:33 42c660e	-
+pairOrder	2026-12-25 00:57:33 42c660e	-
+paired	2026-12-25 00:57:33 42c660e	-
+part	2026-12-25 00:57:33 42c660e	-
+partners	2026-12-25 02:08:55 9b555d1	-
+pushes	2026-12-25 00:57:33 42c660e	-
+quote	2026-12-25 00:57:33 42c660e	-
+raised	2026-12-25 00:57:33 42c660e	-
+rest	2026-12-25 00:57:33 42c660e	-
+ride	2026-12-25 00:57:33 42c660e	-
+sevenFirst	2026-12-25 00:57:33 42c660e	-
+sevens	2026-12-25 00:57:33 42c660e	-
+share	2026-12-25 00:57:33 42c660e	-
+shift	2026-12-25 00:57:33 42c660e	-
+size	2026-12-25 00:57:33 42c660e	-
+split	2026-12-25 00:57:33 42c660e	-
+splitOn	2026-12-25 00:57:33 42c660e	-
+stated	2026-12-25 00:57:33 42c660e	-
+statedOrd	2026-12-25 00:57:33 42c660e	-
+sumAndCount	2026-12-25 00:57:33 42c660e	-
+summed	2026-12-25 00:57:33 42c660e	-
+sums	2026-12-25 00:57:33 42c660e	-
+thereAll	2026-12-25 00:57:33 42c660e	-
+thinned	2026-12-25 00:57:33 42c660e	-
+times	2026-12-25 00:57:33 42c660e	-
+totalAny	2026-12-25 00:57:33 42c660e	-
+totalInt	2026-12-25 00:57:33 42c660e	-
+totalNatural	2026-12-25 00:57:33 42c660e	-
+under	2026-12-25 00:57:33 42c660e	-
+unroll	2026-12-25 00:57:33 42c660e	-
+upto	2026-12-25 00:57:33 42c660e	-
+value	2026-12-25 00:57:33 42c660e	-
+vowel	2026-12-25 00:57:33 42c660e	-
+wide	2026-12-25 00:57:33 42c660e	-
+widened	2026-12-25 00:57:33 42c660e	-
+without	2026-12-25 00:57:33 42c660e	-
+wordsIn	2026-12-25 00:57:33 42c660e	-
+zlib	2026-12-25 00:57:33 42c660e	-

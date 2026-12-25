@@ -1,0 +1,52 @@
+-- by hand: total
+
+pub added : List ℕ → ℕ
+added [] = 0
+added (n ∷ ns) = n + added ns
+
+-- for a list of parts: the value of each part, if each of them has one
+mutual
+  pub total : Tree → Option ℕ
+  total (leaf n) = cond (eqb n 0) none (some n)
+  total (node ts) = elim (totals ts) [ none ↦ none | some ns ↦ some (added ns) ]
+  pub totals : TreeList → Option (List ℕ)
+  totals treeList_nil = some []
+  totals (treeList_cons t ts) = elim (total t) [ none ↦ none | some n ↦ elim (totals ts) [ none ↦ none | some ns ↦ some (n ∷ ns) ] ]
+
+total_size (t, _) = tree_nodes t
+
+abbrev one_part : Option ℕ → Option (List ℕ) → Outcome (Option (List ℕ))
+one_part o r = elim o [ none ↦ gives none | some n ↦ elim r [ none ↦ gives none | some ns ↦ gives (some (n ∷ ns)) ] ]
+
+abbrev at_end : Option (List ℕ) → Outcome (Option ℕ)
+at_end o = elim o [ none ↦ gives none | some ns ↦ on (foldr (λ x y. gives (x + y)) 0 ns) λ n. gives (some n) ]
+
+total-is : (G : Fn As total_type) (x1 : Tree) → total_body G x1 ≡ elim x1 [ leaf n ↦ cond (eqb n 0) (gives none) (gives (some n))
+    | node ts ↦ on (foldr2 (λ t r. on (G t) λ o. one_part o r) (some []) (of_treeList ts)) at_end ]
+total-is G (leaf n) = sym refl
+total-is G (node ts) = sym refl
+
+one_value : (o : Option ℕ) (r : Option (List ℕ)) → one_part o r ≡ gives (elim o [ none ↦ none | some n ↦ elim r [ none ↦ none | some ns ↦ some (n ∷ ns) ] ])
+one_value none r = refl
+one_value (some n) none = refl
+one_value (some n) (some ns) = refl
+
+all_parts : (G : Fn As total_type) (ts : TreeList) → ((t : Tree) → tree_nodes t < treeList_nodes ts → G t ≡ gives (total t))
+    → foldr2 (λ t r. on (G t) λ o. one_part o r) (some []) (of_treeList ts) ≡ gives (totals ts)
+unfolding foldr2 Deep.EqFoldrOf.foldr_go on totals treeList_nodes
+all_parts G treeList_nil each = refl
+all_parts G (treeList_cons t ts) each = rw (all_parts G ts λ u less. each u omega, each t omega) (one_value (total t) (totals ts))
+
+folded : (ns : List ℕ) → foldr (λ x y. gives (x + y)) 0 ns ≡ gives (added ns)
+unfolding foldr Deep.EqFoldrOf.foldr_go on added
+folded [] = refl
+folded (n ∷ ns) = rw (folded ns) refl
+
+ended : (o : Option (List ℕ)) → at_end o ≡ gives (elim o [ none ↦ none | some ns ↦ some (added ns) ])
+unfolding on
+ended none = refl
+ended (some ns) = rw (folded ns) refl
+
+unfolding tree_nodes
+total-solves G (leaf n, _) calls good = total-is G (leaf n) ∙ grind
+total-solves G (node ts, _) calls good = total-is G (node ts) ∙ rw (all_parts G ts λ t less. calls (t, tt) omega refl) (ended (totals ts))

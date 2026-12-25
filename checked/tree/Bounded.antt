@@ -16,7 +16,7 @@ from Deep.Related program names As shape Rs use FieldsR, ListV', rel, rel_fun
 from Deep.Rules use Rel
 from Deep.Rules program use Comp, of, with
 from Deep.Texts use Names
-from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
+from Deep.Types use choice, El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, nat, pure, to, unit, whole, ◌⇒◌
 from Prim.Native.Nat use suc, zero, ℕ
 from native.Bool use ltb
 from std.Bool use Bool, false, true, ◌&&◌
@@ -73,6 +73,7 @@ mod _ (below : (i : ℕ) → As i → Bool) where
     with-of (both a b) p c it = two _ _ (with-of a p.0 (of it.good.0) it.good.3) (with-of b p.1 (of it.good.1) it.good.4)
     with-of (later d) f c it = refl
     with-of (pure a b) f c it = refl
+    with-of (choice a b) f c it = refl
     with-of (any i) x c it = below-of i x c it
 
     all-of : (ts : List Ty) (xs : Fields As ts) (env : Env Name) → FieldsR ts xs env → fits_all ts xs ≡ true

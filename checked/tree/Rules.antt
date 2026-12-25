@@ -125,6 +125,13 @@ PureR R S = record {
   is = Pure R S;
   back = λ n f c it. record { on = λ x t of_x. S.back n (f x) (with c t) (it.on x t of_x) } }
 
+-- two values that one computation stands for: a library function used at two
+-- types
+abbrev pub TwiceR : {A B : Type 0} → Rel A → Rel B → Rel (A × B)
+TwiceR R S = record {
+  is = λ p c. R.is p.0 c × S.is p.1 c;
+  back = λ n p c it. (R.back n p.0 c it.0, S.back n p.1 c it.1) }
+
 -- For the last argument: where the AnTT function has a value, the computation
 -- has the same.
 pub record Fun {A B : Type 0} (R : Rel A) (S : Rel B) (f : A → Outcome B) (c : Comp) : Type 0 where

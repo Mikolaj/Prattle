@@ -6,18 +6,27 @@
 # start.sh that has the Eq file of NAME. This needs MADE/tools/hand.
 #
 # Each line of INPUTS has the arguments of one call, in Haskell: 12 (-18). A
-# type variable stands for numbers. A difference is an error, except where `ok`
-# is false. It is also an error if `ok` is false everywhere.
-[ $# = 4 ] || { sed -n 2,10p "$0"; exit 2; }
+# difference is an error, except where `ok` is false or where both throw, which
+# counts as outside `ok`. It is also an error if no input is inside.
+#
+# A type variable stands for `Natural`, with its instance of `Eq`, `Ord` or
+# `Num`. A function over a class of the program is compared at an instance. An
+# argument that is a function is given by a name, for which INPUTS has two
+# lines, one for each side: `haskell half = \x -> div x 2` and `antt half = λ
+# x. x / 2`. The first one can use the names of the program. If the type of
+# NAME ends in a newtype of the program around a function, such as `Step a` for
+# `[Natural] -> ..`, the arguments of that function follow those of NAME.
+[ $# = 4 ] || { sed -n 2,18p "$0"; exit 2; }
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd); hs=$(realpath "$2"); name=$3; given=$(realpath "$4"); made=$(cd "${MADE:-$kit/../made}" && pwd); t=$dir/try/$3; m=$(basename "$hs" .hs)
 rm -rf "$t"; mkdir -p "$t/hs"; touch "$dir/out/types"
 eq=$(python3 "$kit/skeleton.py" "$dir" module "$name"); x=$(sed -n 's/^abbrev pub \([^ ]*\)_F : .*/\1/p' "$dir/antt/src/$eq.antt" | tail -1)
 # the modules of the program without their export lists, so that their types can
 # be shown
-modules=$(cd "$dir/build" && ls *.types | sed 's/\.types$//'); shown=
+modules=$(cd "$dir/build" && ls *.types | sed 's/\.types$//')
 for i in $modules; do python3 -c 'import re, sys; s = open(sys.argv[1]).read(); print(re.sub(r"(?m)^module\s+(\S+?)\s*\([\s\S]*?\)\s*where\b", r"module \1 where", s, count=1))' "$(dirname "$hs")/$i.hs" > "$t/hs/$i.hs"; done
-shown=$(python3 "$kit/shown.py" "$dir" "$eq" "$x" "$t/hs" "$t/types") || exit 1
-tool=$made/tools/hand; "$kit/on" "$tool" haskell "$m.$name" "$modules" "$shown" "$given" "$t/hs/Main.hs" && "$kit/on" "$tool" antt "$eq" "$x" "$dir/antt/src/$eq.antt" "$t/types" "$given" "$t/Try.antt" || exit 1
+python3 "$kit/shown.py" "$dir" "$eq" "$x" "$t/hs" "$t/types" "$m.$name" > "$t/shown" || exit 1
+f=$(head -1 "$t/shown"); shown=$(sed 1d "$t/shown")
+tool=$made/tools/hand; "$kit/on" "$tool" haskell "$f" "$modules" "$shown" "$given" "$t/hs/Main.hs" && "$kit/on" "$tool" antt "$eq" "$x" "$dir/antt/src/$eq.antt" "$t/types" "$given" "$t/Try.antt" || exit 1
 (cd "$t/hs" && "$kit/on" "${GHC_TREE:-$kit/../../ghc}/_build/stage1/bin/ghc" -XGHC2024 -XMultiWayIf -package-env - -v0 -w -O0 -outputdir "$t/o" -o "$t/main" Main.hs && "$kit/on" "$t/main" > "$t/ghc.out") || exit 1
 # in a copy of the project: several functions of one tree may be compared at the
 # same time

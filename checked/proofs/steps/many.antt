@@ -1,0 +1,56 @@
+-- by hand: z`$cmany
+
+-- the results of the step, repeated until it fails but at most n times, and the
+-- input that is left
+unfoldable pub repeated : {A : Type 0} → (List ℕ → Option (A × List ℕ)) → ℕ → List ℕ → List A × List ℕ
+repeated step zero xs = ([], xs)
+repeated step (suc n) xs = elim (step xs) [ none ↦ ([], xs) | some r ↦ (r.0 ∷ (repeated step n r.1).0, (repeated step n r.1).1) ]
+
+-- one of the first n steps fails, and each step before it leaves less input
+-- than it was given
+unfoldable pub shortens : {A : Type 0} → (List ℕ → Option (A × List ℕ)) → ℕ → List ℕ → Bool
+shortens step zero xs = false
+shortens step (suc n) xs = elim (step xs) [ none ↦ true | some r ↦ ltb (length r.1) (length xs) && shortens step n r.1 ]
+
+-- so any number of steps above the length of the input is enough, and all of
+-- them give the same result
+pub enough : {A : Type 0} (step : List ℕ → Option (A × List ℕ)) (n m : ℕ) (xs : List ℕ) → shortens step n xs ≡ true → length xs < m
+    → (shortens step m xs ≡ true) × (repeated step n xs ≡ repeated step m xs)
+unfolding shortens repeated
+enough step zero m xs s less = absurd cc
+enough step (suc n) zero xs s less = absurd omega
+enough {A} step (suc n) (suc m) xs s less = by (enough step n m) (step xs) refl
+  where
+    by : ((ys : List ℕ) → shortens step n ys ≡ true → length ys < m → (shortens step m ys ≡ true) × (repeated step n ys ≡ repeated step m ys))
+        → (o : Option (A × List ℕ)) → step xs ≡ o → (shortens step (suc m) xs ≡ true) × (repeated step (suc n) xs ≡ repeated step (suc m) xs)
+    by ih none is = (rw is refl, rw is refl)
+    by ih (some r) is = let it = ih r.1 grind grind in (grind, rw (is, it.1) refl)
+
+mod alternativeStep_many_many_v (step : _) where
+  alternativeStep_many_many_v xs = some (repeated step (suc (length xs)) xs)
+
+  alternativeStep_many_many_v_size (xs, _) = length xs
+
+  alternativeStep_many_many_v_ok (xs, _) = shortens step (suc (length xs)) xs
+
+  no-bounds : (xs : List ℕ) → fits (list nat) xs ≡ true
+  unfolding fits fits_with
+  no-bounds [] = refl
+  no-bounds (x ∷ xs) = no-bounds xs
+
+  unfolding repeated shortens fine
+  alternativeStep_many_many_v-solves G (xs, _) calls good = by (step xs) refl
+    where
+      by : (o : Option (As 0 × List ℕ)) → step xs ≡ o → alternativeStep_many_many_v_body G xs ≡ gives (some (repeated step (suc (length xs)) xs))
+      by none is = alternativeStep_many_many_v-is G xs ∙ rw is refl
+      by (some r) is =
+          let it = enough step (length xs) (suc (length r.1)) r.1 grind omega in
+          let call : G r.1 ≡ gives (some (repeated step (suc (length r.1)) r.1)) = calls (r.1, tt) grind (rw (no-bounds r.1, it.0) refl) in
+          alternativeStep_many_many_v-is G xs ∙ rw (is, call, it.1) refl
+
+alternativeStep_many step xs = some (repeated step (suc (length xs)) xs)
+
+alternativeStep_many_ok (step, (xs, _)) = shortens step (suc (length xs)) xs
+
+unfolding alternativeStep_many_many_v
+alternativeStep_many-solves G (step, (xs, _)) calls good = alternativeStep_many-is G step xs ∙ rw good refl

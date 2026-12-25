@@ -1,9 +1,10 @@
 # * is the last run of all these tests: -
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-linker	2026-12-24 22:42:35 9eeac1d	-
-loop	2026-12-24 23:24:01 9eeac1d	-
-machine	2026-12-24 22:42:35 9eeac1d	-
-printer	2026-12-24 23:24:05 9eeac1d	-
-steps	2026-12-24 22:42:35 9eeac1d	-
-tests	2026-12-24 22:42:35 9eeac1d	2026-12-24 17:10:02 5846da7+		exit 1: faults of the tests: done
-updates	2026-12-24 22:42:35 9eeac1d	-
+linker	2026-12-25 00:57:33 42c660e	-
+loop	2026-12-25 03:07:41 9b555d1	-
+machine	2026-12-25 00:57:33 42c660e	-
+printer	2026-12-25 00:57:33 42c660e	-
+steps	2026-12-25 02:08:48 9b555d1	-
+tests	2026-12-25 00:57:33 42c660e	2026-12-24 17:10:02 5846da7+		exit 1: faults of the tests: done a check without words: as it should be two at once: as it should b
+trees	2026-12-25 00:34:30 fef88dd	-
+updates	2026-12-25 00:57:33 42c660e	-

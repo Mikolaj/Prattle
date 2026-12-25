@@ -9,12 +9,12 @@ from Deep.Core use
 from Deep.Machine use Found, beyond, find, here
 from Deep.Int64 use fits_int, floor_quot, floor_rem, word_of, wrap_int
 from Deep.Texts use Names
-from Deep.Types use El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, move, nat, pure, to, unit, whole, ◌⇒◌
+from Deep.Types use same_ty, choice, El, Fields, Fn, Fun, Shape, Ty, any, bool, both, box, byte, char, word16, word32, word64, int, later, list, maybe, move, nat, pure, to, unit, whole, ◌⇒◌
 from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
 from Deep.Outcome use Outcome, gives, on, throws, unfinished
 from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, magnitude, pos, ℤ, ◌%ℤ◌, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌/ℤ◌
 from native.Bool use eqb, ltb
-from std.Bool use Bool, cond, false, not, true
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
 from std.List use List, [], ◌∷◌
 from std.Option use Option, none, some
 
@@ -219,6 +219,30 @@ take r (built' zero (∅' ▹' x ▹' y)) (both a b) = on (read r x a) λ v. on 
 take r (built' k env) (any i) = take_any r k env i (shape i)
 take r _ _ = unfinished
 
+-- For a function that is used at two types: whether one of these types fits the
+-- arguments on the stack. An argument of unknown type fits every type.
+unfoldable pub agrees : Thunk' → Ty → Bool
+agrees (known (later (to a)) x) (later (to b)) = same_ty a b
+agrees (known a x) (later (to b)) = same_ty a b
+agrees (known (later (to a)) x) b = same_ty a b
+agrees (known (later (a ⇒ c)) x) b = true
+agrees (known a x) b = same_ty a b
+agrees _ b = true
+
+unfoldable pub all_agree : Ty → Stack' → Bool
+all_agree (later (a ⇒ c)) (argument' u rest) = agrees u a && all_agree (later c) rest
+all_agree _ rest = true
+
+unfoldable pub some_value : {A : Type 0} → Outcome A → Bool
+some_value unfinished = false
+some_value _ = true
+
+-- the first argument, if its type is not known, is read at the type in question
+unfoldable pub chosen : Runner → Ty → Stack' → Bool
+chosen r (later (a ⇒ c)) (argument' (known b x) rest) = agrees (known b x) a && all_agree (later c) rest
+chosen r (later (a ⇒ c)) (argument' u rest) = some_value (read r u a) && all_agree (later c) rest
+chosen r _ rest = true
+
 -- a known term is evaluated
 unfoldable pub meet : Runner → (a : Ty) → El As a → Stack' → (t : Ty) → Outcome (El As t)
 meet r (later (to byte)) o halt' t = on o λ y. r (known byte y at' halt') t
@@ -231,6 +255,7 @@ meet r (pure a b) f (argument' u rest) t = on (read r u a) λ x. r (known b (f x
 meet r byte m halt' nat = gives m
 meet r a x halt' t = move a t (El As) x
 meet r (pure a b) f _ t = unfinished
+meet r (choice a b) p rest t = cond (chosen r a rest) (r (known a p.0 at' rest) t) (r (known b p.1 at' rest) t)
 meet r bool x (select' env (other e alts) rest) t = r (delayed' (env ▹' known bool x) e at' rest) t
 meet r (list a) x (select' env (other e alts) rest) t = r (delayed' (env ▹' known (list a) x) e at' rest) t
 meet r (maybe a) x (select' env (other e alts) rest) t = r (delayed' (env ▹' known (maybe a) x) e at' rest) t

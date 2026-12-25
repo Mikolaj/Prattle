@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-24 22:31:38 5f5c7e3
+# * is the last run of all these tests: 2026-12-25 00:57:33 42c660e
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 imaginary/bernouilli.Main:bernoulli	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; end|has no 
 imaginary/bernouilli.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
@@ -200,7 +200,7 @@ real/anna.BarakiMeet:bmNorm_frel	-	*	ring|functions in a ring|3; library|library
 real/anna.BarakiMeet:bmNorm_rep	-	*	ring|functions in a ring|3; library|library loop at two types|Base`map; library|library loop without	ring|functions in a ring|4; library|library loop at two types|Base`map; library|library loop without
 real/anna.BaseDefs:bdDefaultSettings	*	-
 real/anna.BaseDefs:bdDryRunSettings	*	-
-real/anna.Constructors:coCGen_aux	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; library|library loop at two 	ring|functions in a ring|2; library|library loop at two types|Base`++; library|library loop at two t
+real/anna.Constructors:coCGen_aux	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; library|library loop at two 
 real/anna.Constructors:coCGen_aux_cross	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; end|has no end|List`iterate;
 real/anna.Constructors:coMakeConstructorInstance	-	*	library|library loop at two types|Base`map; end|has no end|List`iterate; library|library loop at two
 real/anna.Dependancy:deBindersOf	*	-
@@ -274,7 +274,7 @@ real/anna.LambdaLift5:llName	-	*	ring|local loop that calls the function around 
 real/anna.LambdaLift5:llPretty	-	*	type|class|c; type|class over a type constructor|Foldable; library|library loop without a hand file|
 real/anna.LambdaLift5:llSolveIteratively	-	*	type|class|c; library|library loop at two types|Base`map
 real/anna.LambdaLift5:llSplitSet	*	-
-real/anna.LambdaLift5:llUnique	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m	ring|function passed on that calls the function around it|; library|library loop at two types|Base`+
+real/anna.LambdaLift5:llUnique	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m
 real/anna.LambdaLift5:llZapBuiltins	*	-
 real/anna.Main:maBaseAnns	*	-
 real/anna.Main:maBaseTypes	*	-
@@ -433,7 +433,7 @@ real/anna.StrictAn6:saGetRes	*	-
 real/anna.StrictAn6:saGetResult	*	-
 real/anna.StrictAn6:saGetSeqTail	*	-
 real/anna.StrictAn6:saGivenUpEarly	-	*	type|class over a type constructor|Foldable
-real/anna.StrictAn6:saGroups	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; end|has no en
+real/anna.StrictAn6:saGroups	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; end|has no en	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en
 real/anna.StrictAn6:saHSubst	-	*	ring|function passed on that calls the function around it|
 real/anna.StrictAn6:saIsResult	*	-
 real/anna.StrictAn6:saMain	-	*	library|library loop without a hand file|DomainExpr`dxApplyDSubst_2; end|has no end|List`iterate; en	end|has no end|List`iterate; end|has no end|a local value that contains itself; library|library loop
@@ -479,7 +479,7 @@ real/anna.TypeCheck5:tcApply_sub	-	*	ring|functions in a ring|2; type|method tha
 real/anna.TypeCheck5:tcBar	*	-
 real/anna.TypeCheck5:tcBool	*	-
 real/anna.TypeCheck5:tcCharVal	*	-
-real/anna.TypeCheck5:tcCheck	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en	library|library loop at two types|Base`++; library|library loop at two types|Base`map; end|has no en
+real/anna.TypeCheck5:tcCheck	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en
 real/anna.TypeCheck5:tcCheckUnifier	*	-
 real/anna.TypeCheck5:tcConstrTypeSchemes	-	*	type|class|c; library|library loop without a hand file|Data_OldList`elem_by; library|library loop wi
 real/anna.TypeCheck5:tcDeOksel	*	-
@@ -535,7 +535,7 @@ real/anna.TypeCheck5:tcap2	-	*	library|library loop without a hand file|BaseDefs
 real/anna.TypeCheck5:tccase	-	*	ring|functions in a ring|14; library|library loop without a hand file|Data_OldList`elem_by; library|
 real/anna.TypeCheck5:tccase1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop
 real/anna.TypeCheck5:tccase2	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; end|has no end|each way thr
-real/anna.TypeCheck5:tccase3	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; library|library loop at two	ring|functions in a ring|14; library|library loop at two types|List`zip; library|library loop at two
+real/anna.TypeCheck5:tccase3	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; library|library loop at two
 real/anna.TypeCheck5:tcl	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop
 real/anna.TypeCheck5:tcl1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop
 real/anna.TypeCheck5:tcl2	-	*	library|library loop without a hand file|BaseDefs`$c==_10; ring|function passed on that calls the fu

@@ -1,12 +1,10 @@
 #!/bin/sh
-# usage: checked/project.sh DIR..
-#
-# Writes for each DIR the project file of AnTT that start.sh uses, unless the
-# one that is there is right for the current location of the kit. start.sh,
-# make.sh and loop/clauses.py run this script each time: a folder that was made
-# by a kit in another location, such as a worktree, refers to that location, and
-# AnTT refuses the whole folder once the location is gone.
-#
+# usage: checked/project.sh DIR.. ; writes AnTT's project file for each DIR, a
+# folder of start.sh, unless it already has the right one for the current place
+# of the kit.
+# start.sh, make.sh, prove.sh and loop/clauses.py run this script each time: a
+# folder made by a kit in another place, such as a worktree, names that place,
+# and AnTT refuses all of it once the place is gone.
 # The definitions of Rattle's example for zlib, which one proof is about, are
 # copied from Rattle's tree into MADE, with the tables that Rattle's compiler
 # would generate, zlib/types.antt.

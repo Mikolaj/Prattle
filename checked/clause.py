@@ -178,7 +178,7 @@ def pulled(s):
     while s[:1] == '(' and closing(s, 0) == len(s): s = s[1:-1].strip()
     if s.startswith('gives '): return s[6:].strip(), 'refl'
     # the value of a callee; AnTT checks it
-    if re.match(r"[\w']+_F ", s): return re.sub(r'_F ', ' ', s, count=1), 'refl'
+    if re.match(r"[\w']+_F\d* ", s): return re.sub(r'_F(\d*) ', r'\1 ', s, count=1), 'refl'
     xs = atoms(s)
     motive = ''
     # an arm returns the scrutinee, as in `max`
@@ -247,8 +247,12 @@ if wanted:
         s = nice(full if full else g[m.end():closing(g, m.start()) - 1] if m else g.split('\n    (')[0]).strip()
         s = closed_tests(left_side(s)); bits = re.search(r'\bbit_|2 \^|\bword\d\d\b', s + re.sub(r'(?m)^from .*$|^    [^=]*, .*$', '', text))
         if bits: s = computed_bits(s)
+        # `cond (ltb e 256) (gives e) unfinished` is the test that a word is in
+        # range: a bound in the proof excludes the `unfinished` branch, mostly
+        # by `grind`
+        s_ = re.sub(r'cond (?:\{[^{}]*\} )?\(ltb (.+?) \d+\) \(gives (?:\1|\(\1\))\) unfinished', 'in_range', ' '.join(s.split()))
         for word, what in (('unfinished', 'a wrong type code, or a loop that is missing from the table; do not go on until it is gone, except at a strict field that a test fills, see METHOD.md'), ('throws', 'an exception: find the test before it')):
-            if re.search(rf'\b{word}\b', s): print(f'{w}: `{word}` is in the clause: {what}')
+            if re.search(rf'\b{word}\b', s_): print(f'{w}: `{word}` is in the clause: {what}')
         here = lemma.search(text, text.index(f'{w} :'))
         text = text[:here.start()] + '≡ ' + s + text[here.start() + len('≡ ?clause'):]
         if bits: at = here.start() + 2 + len(s); text = text[:at] + text[at:].replace('unfolding program', f'unfolding {BITS} program', 1)

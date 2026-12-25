@@ -1,0 +1,16 @@
+-- a step that takes two numbers, one that takes a small one, the program's that takes any; and one that leaves more than it was given, where `ok` is false
+haskell two = Step (\xs -> case xs of { x : y : r -> Just (x + y, r); _ -> Nothing })
+antt two = λ xs. elim xs [ [] ↦ none | x ∷ ys ↦ elim ys [ [] ↦ none | y ∷ r ↦ some (x + y, r) ] ]
+haskell small = Step (\xs -> case xs of { x : r | x < 10 -> Just (x, r); _ -> Nothing })
+antt small = λ xs. elim xs [ [] ↦ none | x ∷ r ↦ cond (ltb x 10) (some (x, r)) none ]
+antt next = λ xs. elim xs [ [] ↦ none | x ∷ r ↦ some (x, r) ]
+two []
+two [1,2,3]
+two [1,2,3,4]
+small [1,2,30,4]
+small [30]
+small []
+next [5,6]
+haskell longer = Step (\xs -> case xs of { [x] -> Just (x, [x, x]); _ -> Nothing })
+antt longer = λ xs. elim xs [ [] ↦ none | x ∷ ys ↦ elim ys [ [] ↦ some (x, [ x, x ]) | _ ∷ _ ↦ none ] ]
+longer [1]

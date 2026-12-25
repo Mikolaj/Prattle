@@ -1,12 +1,17 @@
-# * is the last run of all these tests: 2026-12-24 22:26:09 5f5c7e3
+# * is the last run of all these tests: 2026-12-25 00:34:30 fef88dd
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 again	*	-
 bits	*	-
+compared	*	-
 eval	*	-
 fill	*	-
+folds	*	-
+found	*	-
 group	*	-
 groupof	*	-
+handed	*	-
 keys	*	-
+lefts	*	-
 letters	*	-
 linker	*	-
 lists	*	-
@@ -25,3 +30,4 @@ tree	*	-
 twice	*	-
 usual	*	-
 walk	*	-
+walked	*	-

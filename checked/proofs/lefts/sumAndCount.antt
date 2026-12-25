@@ -1,0 +1,24 @@
+-- by hand: sumAndCount
+
+mod sumAndCount_arg1 where
+  sumAndCount_arg1 p x = (p.0 + x, p.1 + 1)
+
+  unfolding on
+  sumAndCount_arg1-same good (p, (x, u)) in_ = sumAndCount_arg1-is p x
+
+pub added : List ℕ → ℕ
+added [] = 0
+added (x ∷ xs) = x + added xs
+
+sumAndCount xs = (added xs, length xs)
+
+sumAndCount-grows : (xs : List ℕ) (a n : ℕ) → foldl sumAndCount_arg1 (a, n) xs ≡ (a + added xs, n + length xs)
+unfolding foldl added sumAndCount_arg1
+sumAndCount-grows [] a n = grind
+sumAndCount-grows (x ∷ xs) a n = sumAndCount-grows xs (a + x) (n + 1) ∙ grind
+
+sumAndCount-folded : (xs : List ℕ) → foldr (sumAndCount_arg3 sumAndCount_arg1) sumAndCount_arg2 xs (0, 0) ≡ (added xs, length xs)
+unfolding foldr Deep.EqFoldrOf.foldr_go sumAndCount_arg2 sumAndCount_arg3
+sumAndCount-folded xs = from-left sumAndCount_arg1 (foldr (sumAndCount_arg3 sumAndCount_arg1) sumAndCount_arg2) (λ z. refl) (λ x xs z. refl) xs (0, 0) ∙ sumAndCount-grows xs 0 0 ∙ grind
+
+sumAndCount-solves G (xs, _) calls good = sumAndCount-is G xs ∙ ap gives (sumAndCount-folded xs)

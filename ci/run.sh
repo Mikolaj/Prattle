@@ -6,8 +6,8 @@
 # machine: smoke, ci or full, as in TESTING.md.
 #
 # `fetch` only gets what comes from elsewhere, at the versions below: GHC's
-# sources, nofib, Rattle, and AnTT, which is built. What is already there is
-# left as it is.
+# sources, nofib, Rattle, and AnTT with antt-core, its second kernel. AnTT and
+# antt-core are built. What is already there is left as it is.
 #
 # HC and CABAL name a GHC of one of the versions below and a cabal that has an
 # index of Hackage. Without them both are installed too, GHC in the version that
@@ -62,12 +62,12 @@ sources() { grep -q "^$from .* $(cksum < checked/release.sh | cut -d' ' -f1)\$" 
   GHC_REPO=$w checked/release.sh "$(dirname "$(dirname "$(readlink -f "$HC")")")" $from "$GHC_TREE" && rm -rf "$w"; }; }
 nofib() { [ "$(git -C "$GHC_TREE/nofib" rev-parse HEAD 2> /dev/null)" = $nofib ] || { step "nofib"; clone $gitlab/nofib.git $nofib "$GHC_TREE/nofib"; }; }
 rattle() { [ "$(git -C "$T/rattle" rev-parse HEAD 2> /dev/null)" = "$rattle" ] || { step "Rattle $rattle"; clone https://github.com/anthropics/rattle.git "$rattle" "$T/rattle"; }; }
-antt() { [ "$(cat "$T/antt.from" 2> /dev/null)" = "$rattle" ] || { step "AnTT"; b=$work/build; mkdir -p "$b"
+antt() { [ "$(cat "$T/antt.from" 2> /dev/null)" = "$rattle" ] && [ -x "$ANTT-core" ] || { step "AnTT and its second kernel"; b=$work/build; mkdir -p "$b"
   day=$(sed -n 's/^channel = "nightly-\(.*\)"$/\1/p' "$T/rattle/antt/rust-toolchain.toml"); r=rust-nightly-x86_64-unknown-linux-gnu
   rust=$b/rust-$day; { [ -x "$rust/bin/cargo" ] || { download "https://static.rust-lang.org/dist/$day/$r.tar.xz" "$b/$r.tar.xz" $rust_hash && tar xJf "$b/$r.tar.xz" -C "$b" &&
     "$b/$r/install.sh" --prefix="$rust" --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig > "$b/rust.log" && rm -rf "${b:?}/$r" "$b/$r.tar.xz"; }; } &&
-  (cd "$T/rattle/antt" && PATH="$rust/bin:$PATH" CARGO_HOME=$b/cargo cargo build --locked --release -j "$(echo "$CPUS" | tr , '\n' | wc -l)" -p antt --target-dir "$b/antt") &&
-  cp "$b/antt/release/antt" "$ANTT" && echo "$rattle" > "$T/antt.from" && rm -rf "$b"; }; }
+  (cd "$T/rattle/antt" && PATH="$rust/bin:$PATH" CARGO_HOME=$b/cargo cargo build --locked --release -j "$(echo "$CPUS" | tr , '\n' | wc -l)" -p antt -p antt-core --target-dir "$b/antt") &&
+  cp "$b/antt/release/antt" "$b/antt/release/antt-core" "$T/" && echo "$rattle" > "$T/antt.from" && rm -rf "$b"; }; }
 fetch() { installed && sources && nofib && rattle && antt || { echo "STOP: not everything could be fetched and built"; return 1; }; }
 
 case $1 in

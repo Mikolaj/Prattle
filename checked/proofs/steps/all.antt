@@ -1,0 +1,9 @@
+-- by hand: all_
+from Deep.EqAlternativeStepMany As Rs use repeated, shortens
+
+all step xs = some (repeated step (suc (length xs)) xs)
+
+all_ok (step, (xs, _)) = shortens step (suc (length xs)) xs
+
+unfolding alternativeStep_many
+all-solves G (step, (xs, _)) calls good = all-is G step xs ∙ rw good refl

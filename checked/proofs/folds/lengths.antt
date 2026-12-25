@@ -1,0 +1,7 @@
+-- by hand: lengths
+
+lengths xs ys = magnitude (lenAcc xs (pos 0)) + magnitude (lenAcc2 ys (pos 0))
+
+lengths_ok (xs, (ys, _)) = not (ltb_ℤ (lenAcc xs (pos 0)) (pos 0)) && not (ltb_ℤ (lenAcc2 ys (pos 0)) (pos 0))
+
+lengths-solves G (x1, (x2, _)) calls good = lengths-is G x1 x2 ∙ grind

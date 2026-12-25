@@ -1,0 +1,21 @@
+-- by hand: times partial
+
+times zero f x = gives (some x)
+times (suc n) f x = on (f x) λ o. elim o [ none ↦ gives none | some y ↦ times n f y ]
+
+times_size (n, _) = n
+
+one_turn : (G : Fn As times_type) (n : ℕ) (f : ℕ → Outcome (Option ℕ)) → ((y : ℕ) → G n f y ≡ times n f y) → (o : Outcome (Option ℕ))
+    → on o (λ y. elim y [ none ↦ gives none | some x ↦ on (cond (ltb (suc n) 1) throws (gives (suc n - 1))) λ m. G m f x ])
+      ≡ on o λ y. elim y [ none ↦ gives none | some x ↦ times n f x ]
+unfolding on
+one_turn G n f call (gives none) = refl
+one_turn G n f call (gives (some x)) = grind (call x)
+one_turn G n f call throws = refl
+one_turn G n f call unfinished = refl
+
+not_zero : (n : ℕ) → eqb (suc n) 0 ≡ false
+not_zero n = grind
+
+times-solves G (zero, (f, (x, _))) calls good = times-is G zero f x
+times-solves G (suc n, (f, (x, _))) calls good = times-is G (suc n) f x ∙ rw (not_zero n) (one_turn G n f (λ y. calls (n, (f, (y, tt))) omega refl) (f x))

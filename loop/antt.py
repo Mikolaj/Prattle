@@ -203,6 +203,7 @@ class File:
                 while not os.path.exists(f'{root}/antt-project.json') and root != '/': root = os.path.dirname(root)
                 r = subprocess.run([ON, ANTT, 'tokens', self.path], cwd=root, env=dict(os.environ, ANTT_CACHE_DIR=f'{CACHE}/cache'), capture_output=True, text=True)
                 if not r.stdout.startswith('{'): raise Refused(f'antt tokens {self.path}: {r.stderr[:300]}')
+                if any(d['kind'] in ('ResourceLimit', 'Internal') for d in json.loads(r.stdout)['diagnostics']): raise Refused(f'antt tokens {self.path}: it met a limit or stopped early, so its output is incomplete: run it with more MEMORY (checked/on)')
                 open(kept, 'w').write(r.stdout)
             for t in json.load(open(kept))['tokens']: self.sem[t['line'], t['column']] = t
         return self.sem.get(at[1:])

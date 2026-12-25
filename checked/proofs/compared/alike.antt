@@ -1,0 +1,5 @@
+-- by hand: alike
+
+alike d x y z = d.0 x y && d.0 y z
+
+alike-solves G (d, (x, (y, (z, _)))) calls good = alike-is G d x y z ∙ grind

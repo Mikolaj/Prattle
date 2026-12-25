@@ -1,0 +1,7 @@
+-- by hand: next
+
+next [] = none
+next (x ∷ xs) = some (x, xs)
+
+next-solves G ([], _) calls good = next-is G []
+next-solves G (x ∷ xs, _) calls good = next-is G (x ∷ xs)

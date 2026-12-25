@@ -1,0 +1,7 @@
+-- by hand: first_
+
+first [] = none
+first (x ∷ xs) = some (x, xs)
+
+first-solves G ([], _) calls good = first-is G []
+first-solves G (x ∷ xs, _) calls good = first-is G (x ∷ xs)

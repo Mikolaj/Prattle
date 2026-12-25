@@ -1,0 +1,14 @@
+-- What the type variables of a theorem stand for in the cases that said.py
+-- writes: the numbers, each with the thunks that the machine evaluates to it.
+
+from Deep.Machine use number
+from Deep.Program use program
+from Deep.Rules use Rel, data'
+from Prim.Native.Nat use ℕ
+from std.Path use ◌≡◌
+
+abbrev pub Numbers : ℕ → Type 0
+Numbers _ = ℕ
+
+abbrev pub NumbersR : (i : ℕ) → Rel program (Numbers i)
+NumbersR _ = data' program λ n v. v ≡ number n

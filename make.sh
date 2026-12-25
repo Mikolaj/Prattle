@@ -17,7 +17,7 @@
 # one of these steps is out of date.
 #
 # Environment: GHC_TREE and RATTLE_TREE, by default ../ghc and ../rattle; ANTT,
-# by default antt-target/release/antt; and MADE.
+# by default antt-target/release/antt, with antt-core beside it; and MADE.
 kit=$(cd "$(dirname "$0")" && pwd); cd "$kit" || exit 2
 export GHC_TREE=$(realpath "${GHC_TREE:-$kit/../ghc}") RATTLE_TREE=$(realpath "${RATTLE_TREE:-$kit/../rattle}") MADE="${MADE:-$kit/made}"; mkdir -p "$MADE/stamps"; MADE=$(cd "$MADE" && pwd)
 g() { git --no-optional-locks -C "$1" "$2" $3 $4 $5; }
@@ -32,7 +32,7 @@ revision() {
 lists() { grep -v '^#' "$1" | cut -d'#' -f1; }
 # four programs of others, which are not in this repository
 [ "$1" = -1 ] || checked/nofib.sh || exit 1
-antt=${ANTT:-antt-target/release/antt}; [ -x "$antt" ] || { echo "STOP: AnTT is not at $antt; ANTT names its place, and 'ci/run.sh fetch' builds it"; exit 1; }
+antt=${ANTT:-antt-target/release/antt}; [ -x "$antt" ] && [ -x "${ANTT_CORE:-$(dirname "$antt")/antt-core}" ] || { echo "STOP: AnTT is not at $antt with antt-core, its second kernel, beside it; set ANTT to its place, or build both with 'ci/run.sh fetch'"; exit 1; }
 
 tools() { checked/tool.sh "$MADE/tools"; }
 plugin() { checked/plugin.sh "$MADE/plugin"; }
@@ -71,7 +71,7 @@ $(lists checked/proofs.list | grep "^$1 ")
 EOF
   # what an earlier run made is removed first, so that a tree that cannot be
   # made again has no old theorems
-  t=$MADE/trees/$d; [ ! -f "$t/modules" ] || (cd "$t/antt/src" && xargs rm -f < "$t/modules")
+  t=$MADE/trees/$d; [ ! -f "$t/modules" ] || (cd "$t/antt/src" && xargs rm -f < "$t/modules"; rm -f Said*.antt Case*.antt)
   checked/start.sh "$t" "checked/programs/$m.hs" $names > "$MADE/trees.$d.out" 2>&1 || { echo "$d: $(head -c 1500 "$MADE/trees.$d.out")"; return 1; }
   checked/put.sh "$t" "checked/proofs/$d" >> "$MADE/trees.$d.out" 2>&1 || { echo "$d:"; grep -A9 '^STOP' "$MADE/trees.$d.out" | cut -c1-600; return 1; }; grep '^note: .*in the hand file\|^note: the instance' "$MADE/trees.$d.out"
   touch "$t/finished"; echo "tree $d: $(grep -c '^program ' "$t/antt/src/Program.antt") definitions"

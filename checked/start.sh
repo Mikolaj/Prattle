@@ -13,6 +13,7 @@ kit=$(cd "$(dirname "$0")" && pwd); file=$(realpath "$2"); mkdir -p "$1/build" "
 rm -f "$dir/antt/src/Program.antt"
 FLAGS="-ddump-ds -dsuppress-all -dsuppress-uniques -ddump-to-file -dumpdir $dir/build/" "$kit/core.sh" "$dir" "$file" || exit 1
 "$kit/project.sh" "$dir" || exit 1
+"$kit/from.sh" "$dir" "$file" > "$dir/from.program"
 # the types of the program that AnTT already has
 rm -f "$dir/kinds"; [ ! -f "${file%.hs}.kinds" ] || cp "${file%.hs}.kinds" "$dir/kinds"
 cp "$kit"/../trusted/*.antt "$kit"/tree/*.antt "$dir/antt/src/"
