@@ -1,0 +1,27 @@
+-- OLD NEW: a module of GHC up to some version, and the one that has its definitions in later versions, whose name the handwritten files use.
+-- `Link.hs` and the check of the originals take the first for the second; what the printer writes keeps GHC's names. A line for a module,
+-- none for a single definition. A module with a definition that the new one lacks, or has in another form, is found by the hashes and by the linker.
+-- up to 9.14
+GHC.Internal.CString GHC.Internal.Types
+-- up to 9.12, in the packages ghc-prim and ghc-bignum
+GHC.CString GHC.Internal.Types
+GHC.Types GHC.Internal.Types
+GHC.Classes GHC.Internal.Classes
+GHC.Debug GHC.Internal.Debug
+GHC.Magic GHC.Internal.Magic
+GHC.Magic.Dict GHC.Internal.Magic.Dict
+GHC.Prim GHC.Internal.Prim
+GHC.Prim.Exception GHC.Internal.Prim.Exception
+GHC.Prim.Ext GHC.Internal.Prim.Ext
+GHC.Prim.Panic GHC.Internal.Prim.Panic
+GHC.Prim.PtrEq GHC.Internal.Prim.PtrEq
+GHC.Tuple GHC.Internal.Tuple
+GHC.Num.Backend GHC.Internal.Bignum.Backend
+GHC.Num.Backend.GMP GHC.Internal.Bignum.Backend.GMP
+GHC.Num.Backend.Native GHC.Internal.Bignum.Backend.Native
+GHC.Num.Backend.Selected GHC.Internal.Bignum.Backend.Selected
+GHC.Num.BigNat GHC.Internal.Bignum.BigNat
+GHC.Num.Integer GHC.Internal.Bignum.Integer
+GHC.Num.Natural GHC.Internal.Bignum.Natural
+GHC.Num.Primitives GHC.Internal.Bignum.Primitives
+GHC.Num.WordArray GHC.Internal.Bignum.WordArray

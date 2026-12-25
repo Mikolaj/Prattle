@@ -1,0 +1,45 @@
+-- GHC's `Int#`: an integer from -2^63 to 2^63 - 1.
+
+from Prim.Native.Nat use suc, ℕ, ◌%◌
+from RattleIntegers.Integer use difference, floor_div, leb_ℤ, modulo, neg_ℤ, negsuc, pos, ℤ
+from native.Bool use ltb
+from std.Bool use Bool, cond, true, ◌&&◌
+from std.Path use refl, ◌≡◌
+
+-- trusted: the low 64 bits, read as two's complement
+unfoldable pub wrap_int : ℤ → ℤ
+wrap_int z = let bits = modulo z 18446744073709551616 in
+    cond (ltb bits 9223372036854775808) (pos bits) (difference bits 18446744073709551616)
+
+-- trusted: GHC's `int2Word#`
+unfoldable pub word_of : ℤ → ℕ
+word_of z = modulo z 18446744073709551616
+
+-- trusted: division that rounds down, for a divisor of either sign, and its
+-- remainder, which has the sign of the divisor
+unfoldable pub floor_quot : ℤ → ℤ → ℤ
+floor_quot x (pos n) = floor_div x n
+floor_quot x (negsuc n) = floor_div (neg_ℤ x) (suc n)
+
+unfoldable pub floor_rem : ℤ → ℤ → ℤ
+floor_rem x (pos n) = pos (modulo x n)
+floor_rem x (negsuc n) = neg_ℤ (pos (modulo (neg_ℤ x) (suc n)))
+
+unfoldable pub fits_int : ℤ → Bool
+fits_int z = leb_ℤ (negsuc 9223372036854775807) z && leb_ℤ z (pos 9223372036854775807)
+
+pub wrap_int-fits : (z : ℤ) → fits_int (wrap_int z) ≡ true
+unfolding wrap_int fits_int
+wrap_int-fits (pos n) = grind_qf
+wrap_int-fits (negsuc n) = grind_qf
+
+pub wrap_int-same : (z : ℤ) → fits_int z ≡ true → wrap_int z ≡ z
+unfolding wrap_int fits_int
+wrap_int-same (pos n) fits = grind_qf
+wrap_int-same (negsuc n) fits = grind_qf
+
+-- the last byte of an `Integer`, by way of an `Int#` and a `Word#`
+pub last_byte : (z : ℤ) → word_of (wrap_int z) % 256 ≡ modulo z 256
+unfolding word_of wrap_int
+last_byte (pos n) = grind
+last_byte (negsuc n) = grind

@@ -1,0 +1,107 @@
+-- Names of GHC's library with a meaning by hand: `NAME = MEANING -- HASH of the original`. The meaning `original` is GHC's own text; such a name is
+-- here since the printer or the linker rests on it, or since GHC has it built in and somebody has read that its source is what GHC runs.
+-- Each line that is not `original` replaces GHC's function, and should equal it at every argument, also at an undefined one; where one does not, the comment above it says so.
+-- After an update of GHC make.sh stops at a line whose original has changed; `make.sh accept NAME` writes the new hash, once the change is read.
+-- An `Integer` and a `Natural` are one number each: GHC's source works on arrays of words, which the machine does not have.
+-- `var 0` is the variable that was bound last, `var 1` the one before it. A `lam` binds its argument, an alternative of a `case` the value and then its fields.
+-- A `case` evaluates its scrutinee, also where it has only `other`. `con n` is the constructor number n of its type, from 0.
+-- A number is of one of three kinds: `lit`, never below 0, is a `Natural`, a `Char#`, or a `Word#` of any width; `lit_int` an `Int#` of any width; `lit_whole` an `Integer`.
+-- `op` evaluates its left argument, then its right one, always both. An argument of a function is evaluated only where it is used.
+-- `op add` on two kinds gives the right number in the kind of the left one, which is 0 here. An `Int#` as `lit`, and any number as `lit_int`, keeps its lowest 64 bits;
+-- an `Integer` below 0 has no value as `lit`. Every other `op` on two kinds has no value.
+-- On two numbers that are `lit` the result is exact, also where they stand for a `Word#`: it is not cut to 64 bits.
+-- Every exception counts as having no value. `monus` is subtraction, but on `lit` it has no value below 0: it does not stop at 0. A division by 0 has no value.
+-- `quot` and `rem` round towards 0, `fdiv` and `fmod` round down.
+-- `checked/tests/Cuts.hs` runs each at the values where one could differ: undefined arguments, the order of evaluation, 0, below 0, the edges of 64 bits.
+`GHC.Internal.Bignum.Natural:naturalAdd = (lam (lam (op add (var 1) (var 0)))) -- 439e01a879c7
+`GHC.Internal.Bignum.Natural:naturalSubThrow = (lam (lam (op monus (var 1) (var 0)))) -- 96956caee6f8
+`GHC.Internal.Bignum.Natural:naturalMul = (lam (lam (case (var 1) (alt_lit 0 (lit 0) (other (op times (var 0) (var 1)) no_alt))))) -- aa55bc1bf0af
+`GHC.Internal.Bignum.Natural:naturalEq = (lam (lam (op eq (var 1) (var 0)))) -- 528b3479ac8e
+`GHC.Internal.Bignum.Natural:naturalNe = (lam (lam (case (op eq (var 1) (var 0)) (alt 0 (con 1) (alt 1 (con 0) no_alt))))) -- 075d5de3c768
+`GHC.Internal.Bignum.Natural:naturalNegate = (lam (op monus (lit 0) (var 0))) -- efb2e058c088
+`GHC.Internal.Bignum.Natural:naturalSignum = (lam (case (var 0) (alt_lit 0 (lit 0) (other (lit 1) no_alt)))) -- d282286bd852
+`GHC.Internal.Bignum.Integer:integerToNaturalThrow = (lam (op add (lit 0) (var 0))) -- 917a74cad45b
+`GHC.Internal.Bignum.Natural:naturalQuot = (lam (lam (op quot (var 1) (var 0)))) -- 30e50ce8abd1
+`GHC.Internal.Bignum.Natural:naturalRem = (lam (lam (op rem (var 1) (var 0)))) -- 27f304b4e0c4
+`GHC.Internal.Bignum.Natural:naturalLt = (lam (lam (op lt (var 1) (var 0)))) -- 76ed13234a83
+`GHC.Internal.Bignum.Natural:naturalGt = (lam (lam (case (var 1) (other (op lt (var 1) (var 0)) no_alt)))) -- 1a646bab6e0b
+`GHC.Internal.Bignum.Integer:integerFromNatural = (lam (op add (lit_whole (pos 0)) (var 0))) -- 11b5a41e0e84
+`GHC.Internal.Bignum.Integer:integerToWord# = (lam (op add (lit 0) (op add (lit_int (pos 0)) (var 0)))) -- ef6ee3136e3d
+`GHC.Internal.Bignum.Integer:integerToInt# = (lam (op add (lit_int (pos 0)) (var 0))) -- e7f29f3f6fa5
+`GHC.Internal.Bignum.Integer:integerEq = (lam (lam (case (op eq (var 1) (var 0)) (alt 0 (con 0) (alt 1 (con 1) no_alt))))) -- 7844cb83da5e
+`GHC.Internal.Bignum.Integer:integerNe = (lam (lam (case (op eq (var 1) (var 0)) (alt 0 (con 1) (alt 1 (con 0) no_alt))))) -- 2d16f4edf537
+`GHC.Internal.Bignum.Integer:integerLt = (lam (lam (case (op lt (var 1) (var 0)) (alt 0 (con 0) (alt 1 (con 1) no_alt))))) -- 9ca6aa2d7852
+`GHC.Internal.Bignum.Integer:integerGt = (lam (lam (case (case (var 1) (other (op lt (var 1) (var 0)) no_alt)) (alt 0 (con 0) (alt 1 (con 1) no_alt))))) -- 401e02b59bda
+`GHC.Internal.Bignum.Integer:integerLe = (lam (lam (case (case (var 1) (other (op lt (var 1) (var 0)) no_alt)) (alt 0 (con 1) (alt 1 (con 0) no_alt))))) -- 6e79e52469d4
+`GHC.Internal.Bignum.Integer:integerGe = (lam (lam (case (op lt (var 1) (var 0)) (alt 0 (con 1) (alt 1 (con 0) no_alt))))) -- 11f13dac8d5c
+`GHC.Internal.Bignum.Integer:integerAdd = (lam (lam (op add (var 1) (var 0)))) -- 0ad49504c639
+`GHC.Internal.Bignum.Integer:integerSub = (lam (lam (op monus (var 1) (var 0)))) -- 170882ae3e57
+`GHC.Internal.Bignum.Integer:integerMul = (lam (lam (op times (var 1) (var 0)))) -- 4d3efd94c601
+`GHC.Internal.Bignum.Integer:integerQuot = (lam (lam (op quot (var 1) (var 0)))) -- ffd5696c623b
+`GHC.Internal.Bignum.Integer:integerRem = (lam (lam (op rem (var 1) (var 0)))) -- 5c1e71799d4a
+`GHC.Internal.Bignum.Integer:integerDiv = (lam (lam (op fdiv (var 1) (var 0)))) -- 00f252ec2390
+`GHC.Internal.Bignum.Integer:integerMod = (lam (lam (op fmod (var 1) (var 0)))) -- 78d4308a290b
+`GHC.Internal.Bignum.Integer:integerQuotRem = (lam (lam (case (op quot (var 1) (var 0)) (other (case (op rem (var 2) (var 1)) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- 3c23283b925d
+`GHC.Internal.Bignum.Integer:integerDivMod = (lam (lam (case (op fdiv (var 1) (var 0)) (other (case (op fmod (var 2) (var 1)) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- f6198ef49e0f
+`GHC.Internal.Bignum.Integer:integerCompare = (lam (lam (case (op lt (var 1) (var 0)) (alt 0 (case (op eq (var 2) (var 1)) (alt 0 (con 2) (alt 1 (con 1) no_alt))) (alt 1 (con 0) no_alt))))) -- 3a1891e26ab8
+`GHC.Internal.Bignum.Integer:integerNegate = (lam (op monus (lit_whole (pos 0)) (var 0))) -- 19984e029e6a
+`GHC.Internal.Bignum.Integer:integerAbs = (lam (case (op lt (var 0) (lit_whole (pos 0))) (alt 0 (var 1) (alt 1 (op monus (lit_whole (pos 0)) (var 1)) no_alt)))) -- 687b06366320
+`GHC.Internal.Bignum.Integer:integerSignum = (lam (case (op lt (var 0) (lit_whole (pos 0))) (alt 0 (case (op eq (var 1) (lit_whole (pos 0))) (alt 0 (lit_whole (pos 1)) (alt 1 (lit_whole (pos 0)) no_alt))) (alt 1 (lit_whole (negsuc 0)) no_alt)))) -- ef7c3963023d
+`GHC.Internal.Bignum.Natural:naturalLe = (lam (lam (case (case (var 1) (other (op lt (var 1) (var 0)) no_alt)) (alt 0 (con 1) (alt 1 (con 0) no_alt))))) -- 48c04e1a3c04
+`GHC.Internal.Bignum.Natural:naturalGe = (lam (lam (case (op lt (var 1) (var 0)) (alt 0 (con 1) (alt 1 (con 0) no_alt))))) -- ec37a6a25f8c
+`GHC.Internal.Bignum.Natural:naturalCompare = (lam (lam (case (op lt (var 1) (var 0)) (alt 0 (case (op eq (var 2) (var 1)) (alt 0 (con 2) (alt 1 (con 1) no_alt))) (alt 1 (con 0) no_alt))))) -- 4d2de642d714
+`GHC.Internal.Bignum.Natural:naturalQuotRem = (lam (lam (case (op quot (var 1) (var 0)) (other (case (op rem (var 2) (var 1)) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- ac52a80b399e
+-- A function that builds an exception has no value here: the machine has no exceptions, and GHC's constructor has three fields, which a pattern can extract.
+`GHC.Internal.Exception:errorCallException = (lam raise) -- c2b9f20b475b
+`GHC.Internal.Exception:errorCallWithCallStackException = (lam (lam raise)) -- ee66628db046 fe6f1d5b62af
+`GHC.Internal.Exception:toExceptionWithBacktrace = (lam (lam raise)) -- af02a581a716 261a92783948
+-- Floor division; GHC's text does it by `quotInt#` and operations on bits, which the machine does not have.
+-- At the least number by -1 the processor stops GHC's program, where these give a value.
+`GHC.Internal.Classes:divInt# = (lam (lam (op add (lit_int (pos 0)) (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))))) -- bc0ca769347e
+`GHC.Internal.Classes:modInt# = (lam (lam (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))))) -- 3c91e1979d9d
+`GHC.Internal.Magic:noinline = (lam (var 0)) -- 8da23aa9b08b
+`GHC.Internal.Classes:divModInt# = (lam (lam (case (op add (lit_int (pos 0)) (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))) (other (case (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- f82ce88f5b1c
+`GHC.Internal.Bignum.Integer:integerFromWord# = (lam (op add (lit_whole (pos 0)) (var 0))) -- 89fba1f5d0d3
+`GHC.Internal.Bignum.Integer:integerQuotRem# = (lam (lam (case (op quot (var 1) (var 0)) (other (case (op rem (var 2) (var 1)) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- 2c036a22dcff
+`GHC.Internal.Bignum.Integer:integerToWord = (lam (case (op add (lit 0) (op add (lit_int (pos 0)) (var 0))) (other (app (con 0) (var 0)) no_alt))) -- 1b24a5c1cd78
+-- `PrintCore.hs` prints a string literal as the list of its characters.
+`GHC.Internal.Types:unpackCString# = (lam (var 0)) -- 4b0a4991aeb1
+-- A shift by 64 or more gives 0. GHC's text shifts in any case and then takes the digits that a mask has, of a result that GHC leaves undefined.
+`GHC.Internal.Base:shiftL# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit 0) (alt 1 (app (app `GHC.Internal.Prim:uncheckedShiftL# (var 2)) (var 1)) no_alt))))) -- 89de03cd0fa4
+`GHC.Internal.Base:shiftRL# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit 0) (alt 1 (app (app `GHC.Internal.Prim:uncheckedShiftRL# (var 2)) (var 1)) no_alt))))) -- 6c4a1c225dad
+`GHC.Internal.Base:iShiftL# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit_int (pos 0)) (alt 1 (app (app `GHC.Internal.Prim:uncheckedIShiftL# (var 2)) (var 1)) no_alt))))) -- f4072c562bcf
+`GHC.Internal.Int:shiftLInt64# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit_int (pos 0)) (alt 1 (app (app `GHC.Internal.Prim:uncheckedIShiftL64# (var 2)) (var 1)) no_alt))))) -- a28d5e837785
+`GHC.Internal.Word:shiftLWord64# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit 0) (alt 1 (app (app `GHC.Internal.Prim:uncheckedShiftL64# (var 2)) (var 1)) no_alt))))) -- 956f6241c6e6
+`GHC.Internal.Word:shiftRLWord64# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit 0) (alt 1 (app (app `GHC.Internal.Prim:uncheckedShiftRL64# (var 2)) (var 1)) no_alt))))) -- a19e85434e3f
+-- `rotate` of an `Int`, GHC's source except for one thing: by a multiple of 64 it shifts to the right by 64, which GHC leaves undefined; here that gives 0.
+-- The number in the name is GHC's: the place of the instance `Bits Int` in its module. If another instance takes that place, its source has another hash.
+`GHC.Internal.Bits:$crotate_2 = (lam (lam (case (var 1) (alt 0 (case (var 2) (alt 0 (case (case (app (app `GHC.Internal.Prim:-# (lit_int (pos 64))) (lit_int (pos 1))) (other (app (app `GHC.Internal.Prim:andI# (var 1)) (var 0)) no_alt)) (other (case (case (case (app (app `GHC.Internal.Prim:-# (lit_int (pos 64))) (var 0)) (other (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit_int (pos 0)) (alt 1 (app (app `GHC.Internal.Prim:uncheckedIShiftRL# (var 5)) (var 1)) no_alt))) no_alt)) (other (app (case (app (app `GHC.Internal.Prim:uncheckedIShiftL# (var 4)) (var 1)) (other (app `GHC.Internal.Prim:orI# (var 0)) no_alt)) (var 0)) no_alt)) (other (app (con 0) (var 0)) no_alt)) no_alt)) no_alt)) no_alt)))) -- 00da820a7b67
+-- At 64 bits, for `Word64` and `Int64`: GHC's source reads the words of an array. An `Int64#` is the same number as an `Int#` for the machine, a `Word64#` as a `Word#`.
+`GHC.Internal.Bignum.Integer:integerToWord64# = (lam (op add (lit 0) (op add (lit_int (pos 0)) (var 0)))) -- c07a19ed2547
+`GHC.Internal.Bignum.Integer:integerToInt64# = (lam (op add (lit_int (pos 0)) (var 0))) -- 85c5e863a337
+`GHC.Internal.Bignum.Integer:integerFromWord64# = (lam (op add (lit_whole (pos 0)) (var 0))) -- 7a54617c8522
+`GHC.Internal.Bignum.Integer:integerFromInt64# = (lam (op add (lit_whole (pos 0)) (var 0))) -- ff89693088d8
+-- Floor division at 8, 16 and 32 bits, as for `divInt#`. The quotient of the least number by -1 does not fit: the lowest bits of it, as `quotInt8#` has.
+-- At 16 and 32 bits the processor stops GHC's program there, where these give a value.
+`GHC.Internal.Classes:divInt8# = (lam (lam (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 128))) (lit_whole (pos 256))) (lit_whole (pos 128)))))) -- 00f54c991442
+`GHC.Internal.Classes:modInt8# = (lam (lam (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))))) -- bbb2ed134146
+`GHC.Internal.Classes:divModInt8# = (lam (lam (case (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 128))) (lit_whole (pos 256))) (lit_whole (pos 128)))) (other (case (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- d97cc66efc59
+`GHC.Internal.Classes:divInt16# = (lam (lam (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 32768))) (lit_whole (pos 65536))) (lit_whole (pos 32768)))))) -- d243346a8bad
+`GHC.Internal.Classes:modInt16# = (lam (lam (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))))) -- cc2b68a33b46
+`GHC.Internal.Classes:divModInt16# = (lam (lam (case (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 32768))) (lit_whole (pos 65536))) (lit_whole (pos 32768)))) (other (case (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- d1b1e66cb690
+`GHC.Internal.Classes:divInt32# = (lam (lam (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 2147483648))) (lit_whole (pos 4294967296))) (lit_whole (pos 2147483648)))))) -- 349bb4f98a40
+`GHC.Internal.Classes:modInt32# = (lam (lam (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))))) -- 723c66212195
+`GHC.Internal.Classes:divModInt32# = (lam (lam (case (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 2147483648))) (lit_whole (pos 4294967296))) (lit_whole (pos 2147483648)))) (other (case (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- c42ac45d6c6b
+-- The table of Unicode is read from memory. `isSpace` asks it only above the character 0x377, `isAlpha`, `isUpper` and such at every character, so these throw.
+`GHC.Internal.Unicode.Char.UnicodeData.GeneralCategory:generalCategory = (lam raise) -- 8034eabc72cd
+-- Built in, and the source is what GHC runs. No use of `oneShot` and the two sections is left: GHC's simple optimiser inlines them.
+`GHC.Internal.Magic:lazy = original -- 403bdd84680f
+-- What PrintCore.hs relies on: that an `Integer` or a `Natural` that fits into 64 bits is `IS` or `NS`; what throws; the decoding of a literal.
+`GHC.Internal.Bignum.Integer:integerCheck# = original -- 1357b9a117a6
+`GHC.Internal.Bignum.Natural:naturalCheck# = original -- fce05365f74c
+`GHC.Internal.Control.Exception.Base:patError = original -- 76e26063824d 60871ec0e7b5
+`GHC.Internal.Control.Exception.Base:noMethodBindingError = original -- 868bc7dbeaae b5f1efa779a2
+`GHC.Internal.Control.Exception.Base:nonExhaustiveGuardsError = original -- a976a6b7a9b7 350dec7d6b29
+`GHC.Internal.Control.Exception.Base:recConError = original -- c56b007ca28c 23768d68705e
+`GHC.Internal.Control.Exception.Base:recSelError = original -- 02887a9ff5c5 1c0bc9b6b524
+`GHC.Internal.Types:unpackCStringUtf8# = original -- cb59373b61e2

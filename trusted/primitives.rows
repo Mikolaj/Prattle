@@ -1,0 +1,39 @@
+-- SCHEME | NAMES | HASH of the entries of the names in primops.txt.pp. The schemes are in Primitives.hs. After an update of GHC make.sh stops at a row
+-- whose entries have changed; `make.sh accept SCHEME` writes the new hash, once somebody has read the change.
+-- An unlifted argument is evaluated before the call. `is` is followed by the meaning; `printer` marks what PrintCore.hs prints where it is used.
+add | +# plusWord# plusWord8# plusWord16# plusWord32# plusWord64# plusInt8# plusInt16# plusInt32# plusInt64# | ad16626b9899
+sub | -# minusWord# subWord8# subWord16# subWord32# subWord64# subInt8# subInt16# subInt32# subInt64# | f24bfe1fc71f
+mul | *# timesWord# timesWord8# timesWord16# timesWord32# timesWord64# timesInt8# timesInt16# timesInt32# timesInt64# | f85113c7f8ec
+negate | negateInt# negateInt8# negateInt16# negateInt32# negateInt64# | efb3322c6385
+quot | quotInt# quotWord# quotWord8# quotWord16# quotWord32# quotWord64# quotInt8# quotInt16# quotInt32# quotInt64# | b246342f5495
+rem | remInt# remWord# remWord8# remWord16# remWord32# remWord64# remInt8# remInt16# remInt32# remInt64# | 4d554a31a355
+quotRem | quotRemInt# quotRemWord# quotRemWord8# quotRemWord16# quotRemWord32# quotRemInt8# quotRemInt16# quotRemInt32# | b13676ec4b80
+compare eq 0 1 | ==# eqWord# eqChar# eqWord8# eqWord16# eqWord32# eqWord64# eqInt8# eqInt16# eqInt32# eqInt64# | 65e0f61bf2a1
+compare eq 1 0 | /=# neWord# neChar# neWord8# neWord16# neWord32# neWord64# neInt8# neInt16# neInt32# neInt64# | fac59be97d5e
+compare lt 0 1 | <# ltWord# ltChar# ltWord8# ltWord16# ltWord32# ltWord64# ltInt8# ltInt16# ltInt32# ltInt64# | 75bc0595bf29
+compare gt 0 1 | ># gtWord# gtChar# gtWord8# gtWord16# gtWord32# gtWord64# gtInt8# gtInt16# gtInt32# gtInt64# | 7c4f09a29d49
+compare gt 1 0 | <=# leWord# leChar# leWord8# leWord16# leWord32# leWord64# leInt8# leInt16# leInt32# leInt64# | acc2f4c9a8ba
+compare lt 1 0 | >=# geWord# geChar# geWord8# geWord16# geWord32# geWord64# geInt8# geInt16# geInt32# geInt64# | cd75b8943241
+convert | int2Word# word2Int# ord# chr# wordToWord8# word8ToWord# wordToWord16# word16ToWord# wordToWord32# word32ToWord# wordToWord64# word64ToWord# intToInt8# int8ToInt# intToInt16# int16ToInt# intToInt32# int32ToInt# intToInt64# int64ToInt# int8ToWord8# word8ToInt8# int16ToWord16# word16ToInt16# int32ToWord32# word32ToInt32# int64ToWord64# word64ToInt64# | fff74a56737d
+narrow 8 | narrow8Int# narrow8Word# | 0cf88a7b8606
+narrow 16 | narrow16Int# narrow16Word# | 370293a017a6
+narrow 32 | narrow32Int# narrow32Word# | cc9f364b0f1b
+overflow add | addIntC# | dc221ec524a7
+overflow monus | subIntC# | 50469f6f7188
+carry add | addWordC# | 3d0d76a12db7
+carry sub | subWordC# | d9beb9a74cd3
+double add | plusWord2# | 159d67c08ddc
+double times | timesWord2# | 9cc2c55e7eac
+digits band | and# andI# andWord8# andWord16# andWord32# and64# | b7dad3cda24f
+digits bor | or# orI# orWord8# orWord16# orWord32# or64# | 050f52d79a70
+digits bxor | xor# xorI# xorWord8# xorWord16# xorWord32# xor64# | 87c45d4a1e6b
+flip | not# notI# notWord8# notWord16# notWord32# not64# | 7fc4ffc21f9f
+shift left | uncheckedShiftL# uncheckedIShiftL# uncheckedShiftLWord8# uncheckedShiftLWord16# uncheckedShiftLWord32# uncheckedShiftLInt8# uncheckedShiftLInt16# uncheckedShiftLInt32# uncheckedShiftL64# uncheckedIShiftL64# | 26970e640ebb
+shift right | uncheckedShiftRL# uncheckedIShiftRL# uncheckedShiftRLWord8# uncheckedShiftRLWord16# uncheckedShiftRLWord32# uncheckedShiftRLInt8# uncheckedShiftRLInt16# uncheckedShiftRLInt32# uncheckedShiftRL64# uncheckedIShiftRL64# | 03a6cd9498c3
+shift signed | uncheckedIShiftRA# uncheckedShiftRAInt8# uncheckedShiftRAInt16# uncheckedShiftRAInt32# uncheckedIShiftRA64# | 6104b4905eef
+ones N | popCnt# popCnt8# popCnt16# popCnt32# popCnt64# | 0e7db2e8e433
+leading N | clz# clz8# clz16# clz32# clz64# | d65026b1eb04
+trailing N | ctz# ctz8# ctz16# ctz32# ctz64# | e01142b479a6
+is (lam (lam (case (var 1) (other (var 1) no_alt)))) | seq | 7df745eb3d16
+is (lam (lam (var 0))) | coerce | 80f32d7e0c9f
+printer | raise# tagToEnum# dataToTagSmall# dataToTagLarge# | bede7152f5c0

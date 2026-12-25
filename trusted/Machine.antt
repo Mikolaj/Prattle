@@ -1,0 +1,205 @@
+-- An evaluator of erased Core: a machine that takes one step at a time, call by
+-- name.
+-- It is to be compared with GHC. The proofs about programs rest on `step` and
+-- on nothing else here.
+
+from Deep.Core use
+    Alts, Defs, Expr, Op, add, alt, alt_lit, app, band, bind, bor, bxor, case, con, def, eq, fdiv, fmod, lam, letrec, lit, lit_int, lit_whole, lt,
+    monus, no_alt, no_def, op, other, power, quot, raise, rem, times, top, var
+from Deep.Int64 use floor_quot, floor_rem, word_of, wrap_int
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, magnitude, pos, ℤ, ◌%ℤ◌, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌/ℤ◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+
+mutual
+  -- in weak head normal form
+  pub data Value (Name : Type 0) : Type 0 where
+    -- the expression is the body of a `lam`
+    closure : Env Name → Expr Name → Value Name
+    -- a constructor with its fields, the last one first
+    built : ℕ → Env Name → Value Name
+    number : ℕ → Value Name
+    integer : ℤ → Value Name                      -- an `Int#`
+    exact : ℤ → Value Name                        -- an `Integer`, evaluated
+
+  pub data Thunk (Name : Type 0) : Type 0 where
+    delayed : Env Name → Expr Name → Thunk Name
+    ready : Value Name → Thunk Name
+    -- an exception, or Core that is wrong
+    broken : Thunk Name
+
+  -- What the bound variables stand for, the innermost first.
+  pub data Env (Name : Type 0) : Type 0 where
+    ∅ : Env Name
+    ◌▹◌ : Env Name → Thunk Name → Env Name
+    knot : Env Name → Defs Name → Env Name        -- a `letrec`
+
+infixl 20 ◌▹◌
+
+pub data Stack (Name : Type 0) : Type 0 where
+  halt : Stack Name
+  argument : Thunk Name → Stack Name → Stack Name
+  select : Env Name → Alts Name → Stack Name → Stack Name
+  operand : Op → Env Name → Expr Name → Stack Name → Stack Name
+  operate : Op → Value Name → Stack Name → Stack Name
+
+pub data State (Name : Type 0) : Type 0 where
+  ◌at◌ : Thunk Name → Stack Name → State Name
+
+infix 10 ◌at◌
+
+mod _ {Name : Type 0} where
+  -- the definition at an index, or how much of the index is left if there are
+  -- fewer definitions
+  pub data Found : Type 0 where
+    here : Expr Name → Found
+    beyond : ℕ → Found
+
+  unfoldable pub find : Defs Name → ℕ → Found
+  find no_def i = beyond i
+  find (def e defs) zero = here e
+  find (def e defs) (suc i) = find defs i
+
+  unfoldable pub look : Env Name → ℕ → Thunk Name
+  look ∅ i = broken
+  look (env ▹ t) zero = t
+  look (env ▹ t) (suc i) = look env i
+  look (knot env defs) i = elim (find defs i) [ here e ↦ delayed (knot env defs) e | beyond j ↦ look env j ]
+
+  unfoldable pub append : Env Name → Env Name → Env Name
+  append env ∅ = env
+  append env (fields ▹ t) = append env fields ▹ t
+  append env (knot fields defs) = append env fields
+
+  unfoldable pub apply : Value Name → Thunk Name → Thunk Name
+  apply (closure env body) t = delayed (env ▹ t) body
+  apply (built k fields) t = ready (built k (fields ▹ t))
+  apply (number n) t = broken
+  apply (integer z) t = broken
+  apply (exact z) t = broken
+
+  unfoldable pub choose : Env Name → Value Name → Alts Name → Thunk Name
+  choose env v no_alt = broken
+  choose env v (other e alts) = delayed env e
+  choose env (built k fields) (alt j e alts) =
+      cond (eqb k j) (delayed (append env fields) e) (choose env (built k fields) alts)
+  choose env (closure _ _) (alt j e alts) = broken
+  choose env (number _) (alt j e alts) = broken
+  choose env (integer _) (alt j e alts) = broken
+  choose env (exact _) (alt j e alts) = broken
+  choose env (number n) (alt_lit m e alts) = cond (eqb n m) (delayed env e) (choose env (number n) alts)
+  choose env (integer z) (alt_lit m e alts) = cond (eqb_ℤ z (pos m)) (delayed env e) (choose env (integer z) alts)
+  choose env (closure _ _) (alt_lit m e alts) = broken
+  choose env (built _ _) (alt_lit m e alts) = broken
+  choose env (exact _) (alt_lit m e alts) = broken
+
+  -- `False` and `True` are the constructors 0 and 1.
+  unfoldable pub truth : Bool → Value Name
+  truth false = built 0 ∅
+  truth true = built 1 ∅
+
+  unfoldable pub calculate : Op → ℕ → ℕ → Thunk Name
+  calculate add m n = ready (number (m + n))
+  calculate monus m n = cond (ltb m n) broken (ready (number (m - n)))
+  calculate times m n = ready (number (m * n))
+  calculate quot m n = cond (eqb n 0) broken (ready (number (m / n)))
+  calculate rem m n = cond (eqb n 0) broken (ready (number (m % n)))
+  calculate fdiv m n = broken
+  calculate fmod m n = broken
+  calculate band m n = ready (number (bit_and m n))
+  calculate bor m n = ready (number (bit_or m n))
+  calculate bxor m n = ready (number (bit_xor m n))
+  calculate power m n = ready (number (m ^ n))
+  calculate eq m n = ready (truth (eqb m n))
+  calculate lt m n = ready (truth (ltb m n))
+
+  -- GHC's `+#`, `-#` and `*#` keep the low 64 bits, as two's complement
+  unfoldable pub calculate_int : Op → ℤ → ℤ → Thunk Name
+  calculate_int add x y = ready (integer (wrap_int (x +ℤ y)))
+  calculate_int monus x y = ready (integer (wrap_int (x -ℤ y)))
+  calculate_int times x y = ready (integer (wrap_int (x *ℤ y)))
+  calculate_int quot x y = broken
+  calculate_int rem x y = broken
+  calculate_int fdiv x y = broken
+  calculate_int fmod x y = broken
+  calculate_int eq x y = ready (truth (eqb_ℤ x y))
+  calculate_int lt x y = ready (truth (ltb_ℤ x y))
+  calculate_int o x y = broken
+
+  unfoldable pub calculate_whole : Op → ℤ → ℤ → Thunk Name
+  calculate_whole add x y = ready (exact (x +ℤ y))
+  calculate_whole monus x y = ready (exact (x -ℤ y))
+  calculate_whole times x y = ready (exact (x *ℤ y))
+  calculate_whole quot x y = cond (eqb_ℤ y (pos 0)) broken (ready (exact (x /ℤ y)))
+  calculate_whole rem x y = cond (eqb_ℤ y (pos 0)) broken (ready (exact (x %ℤ y)))
+  calculate_whole fdiv x y = cond (eqb_ℤ y (pos 0)) broken (ready (exact (floor_quot x y)))
+  calculate_whole fmod x y = cond (eqb_ℤ y (pos 0)) broken (ready (exact (floor_rem x y)))
+  calculate_whole eq x y = ready (truth (eqb_ℤ x y))
+  calculate_whole lt x y = ready (truth (ltb_ℤ x y))
+  calculate_whole o x y = broken
+
+  unfoldable pub compute : Op → Value Name → Value Name → Thunk Name
+  compute o (number m) (number n) = calculate o m n
+  compute o (number m) (built _ _) = broken
+  compute o (number m) (closure _ _) = broken
+  compute add (number m) (integer z) = ready (number (word_of z))
+  compute o (number m) (integer _) = broken
+  compute o (integer x) (integer y) = calculate_int o x y
+  compute add (integer x) (number n) = ready (integer (wrap_int (pos n)))
+  compute o (integer x) (number _) = broken
+  compute o (integer x) (built _ _) = broken
+  compute o (integer x) (closure _ _) = broken
+  compute add (number m) (exact z) = cond (ltb_ℤ z (pos 0)) broken (ready (number (magnitude z)))
+  compute add (integer x) (exact z) = ready (integer (wrap_int z))
+  compute add (exact x) (number n) = ready (exact (pos n))
+  compute add (exact x) (integer z) = ready (exact z)
+  compute o (exact x) (exact y) = calculate_whole o x y
+  compute o (number _) (exact _) = broken
+  compute o (integer _) (exact _) = broken
+  compute o (exact _) (number _) = broken
+  compute o (exact _) (integer _) = broken
+  compute o (exact _) (built _ _) = broken
+  compute o (exact _) (closure _ _) = broken
+  compute o (built _ _) w = broken
+  compute o (closure _ _) w = broken
+
+  unfoldable pub give : Value Name → Stack Name → State Name
+  give v halt = ready v at halt
+  give v (argument t rest) = apply v t at rest
+  give v (select env alts rest) = choose (env ▹ ready v) v alts at rest
+  give v (operand o env e rest) = delayed env e at operate o v rest
+  give v (operate o u rest) = compute o u v at rest
+
+  -- what is left to evaluate once a function has these arguments: this goes
+  -- into its λs and the `let`s between them
+  unfoldable pub call : Env Name → Expr Name → List (Thunk Name) → Thunk Name
+  call env (lam e) (t ∷ ts) = call (env ▹ t) e ts
+  call env (bind a e) (t ∷ ts) = call (env ▹ delayed env a) e (t ∷ ts)
+  call env e ts = delayed env e
+
+mod _ {Name : Type 0} (program : Name → Expr Name) where
+  unfoldable pub enter : Env Name → Expr Name → Stack Name → State Name
+  enter env (var i) rest = look env i at rest
+  enter env (top name) rest = delayed ∅ (program name) at rest
+  enter env (lit n) rest = ready (number n) at rest
+  enter env (lit_int z) rest = ready (integer z) at rest
+  enter env (lit_whole z) rest = ready (exact z) at rest
+  enter env (con k) rest = ready (built k ∅) at rest
+  enter env (lam e) rest = ready (closure env e) at rest
+  enter env (app f a) rest = delayed env f at argument (delayed env a) rest
+  enter env (bind a e) rest = delayed (env ▹ delayed env a) e at rest
+  enter env (letrec defs e) rest = delayed (knot env defs) e at rest
+  enter env (case e alts) rest = delayed env e at select env alts rest
+  enter env (op o a b) rest = delayed env a at operand o env b rest
+  enter env raise rest = broken at rest
+
+  unfoldable pub step : State Name → State Name
+  step (delayed env e at rest) = enter env e rest
+  step (ready v at rest) = give v rest
+  step (broken at rest) = broken at rest
+
+  unfoldable pub steps : ℕ → State Name → State Name
+  steps zero s = s
+  steps (suc n) s = steps n (step s)
