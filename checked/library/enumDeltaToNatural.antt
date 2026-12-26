@@ -31,8 +31,7 @@ mod enumDeltaToNatural_go (d_ : ℕ) (l_ : ℕ) where
 
 enumDeltaToNatural x d l = enumDeltaToNatural_go d l x
 
--- with a step of 0, or one away from the limit, the list is infinite, unless it
--- begins beyond the limit
+-- with a step of 0 the list is infinite, unless it begins above the limit
 enumDeltaToNatural_ok (x, (d, (l, _))) = ltb l x || ltb 0 d
 
 enumDeltaToNatural-solves G (x, (d, (l, _))) calls good = enumDeltaToNatural-is G x d l ∙ rw good refl

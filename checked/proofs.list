@@ -15,7 +15,8 @@ groupof GroupOf flatten numbers
 strict Strict flatten numbers share only
 machine ../machine/Machine Int64:wrap_int Int64:modulo Int64:word_of Int64:floor_quot Int64:floor_rem Int64:bit_and Int64:bit_or Int64:bit_xor Int64:to_the find look append apply choose truth calculate calculate_int calculate_whole compute give enter step steps run
 letters Letters shift quote digits
-twice Twice joined around raised negated
+alpha Alpha letter
+twice Twice joined around boxedIn raised negated
 usual Usual summed counted upto isYes
 keys Keys vowel value held under without above aboveCard aboveSuit
 linker ../../trusted/Link splitOn meaningIn
@@ -37,6 +38,7 @@ ranges Ranges stepped joinedBy distinct below rows text columns
 digits Digits shownInteger shownNatural
 powers Powers shared power sharedWith6
 plan Plan withCuts starts leftOvers title joinedWith line
+marked Marked only replaced above
 # properties: the names are those of the module that no line `-- not proved: REASON` stands above
 treeprops ../properties/TreeProps
 orderprops ../properties/OrderProps

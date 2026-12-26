@@ -20,9 +20,12 @@ here=$(cd "$(dirname "$0")" && pwd); export GHC_TREE=$(realpath "${GHC_TREE:-$he
 mkdir -p "$1"; o=$(cd "$1" && pwd) || exit 2; shift; so=$made/plugin/print-core.so; ghc=$B/bin/ghc; db=$(realpath "$B/lib/package.conf.d")
 units="ghc-internal:src ghc-prim:. ghc-bignum:src transformers:. containers/containers:src base:src array:."
 find_unit() { # MODULE: sets unit, src, dir, ext, f
-  f=$(echo "$1" | tr . /); unit=
+  unit=
   for u in $units; do
-    d=${u%%:*}; s=$L/$d/${u#*:}
+    d=${u%%:*}; s=$L/$d/${u#*:}; f=$(echo "$1" | tr . /)
+    # the inverse of the renaming that PrintNames.hs does for the modules of
+    # these two
+    case $d in ghc-prim) f=GHC/${f#GHC/Internal/};; ghc-bignum) f=GHC/Num/${f#GHC/Internal/Bignum/};; esac
     for e in hs hsc; do [ -f "$s/$f.$e" ] && { unit=$(basename "$d"); src=$s; dir=$d; ext=$e; return 0; }; done
   done
   return 1
@@ -31,7 +34,8 @@ settings() { # for the unit ; sets b, hi, id, flags
   b=$B/libraries/$dir/build; hi=$made/hi/$unit; conf=$(ls "$db/$unit"-[0-9]*.conf 2>/dev/null | head -1); id=$(basename "$conf" .conf)
   # the language is the one in the cabal file of the library
   lang=$(cat "$L/$dir"/*.cabal "$L/$dir"/*.cabal.in 2>/dev/null | grep -im1 'default-language:' | sed 's/.*: *//')
-  flags="-package-env - -X$lang"
+  # only the packages that come with GHC
+  flags="-package-env - -clear-package-db -global-package-db -X$lang"
   [ $unit = ghc-internal ] && flags="$flags -XNoImplicitPrelude $("$ghc" --show-options | grep -x -e -frebindable-known-names)"
   # GHC uses the plain names of these units
   case $unit in ghc-internal | ghc-prim | ghc-bignum)
@@ -49,7 +53,10 @@ if [ "$one" ]; then
   # wherever GHC's tree is
   settings; mkdir -p "$made/work/o/$unit"; if [ $ext = hsc ]; then from=$b; [ -f "$b/$f.hs" ] || { echo "$m: .hsc, not built"; exit 1; }; else from=$src; fi
   [ -f "$hi/$f.hi-boot" ] && cp "$hi/$f.hi-boot" "$made/work/o/$m.hi-boot"
-  compile "$from" "$made/work/o/$m.hi" "$made/work/o/$m.o" "$f.hs" "-fplugin-library=$so;print-core;PrintCore;[\"$o\"]" > "$o/$m.log" 2>&1 && exit
+  # a file of an earlier run would be mistaken for one of this run, if the
+  # plugin writes under another name
+  rm -f "$o/$m.core"
+  compile "$from" "$made/work/o/$m.hi" "$made/work/o/$m.o" "$f.hs" "-fplugin-library=$so;print-core;PrintCore;[\"$o\"]" > "$o/$m.log" 2>&1 && { [ -f "$o/$m.core" ] || ! echo "it is printed under another name" >> "$o/$m.log"; } && exit
   echo "$m failed: $(grep -v '^$' "$o/$m.log" | head -4 | cut -c1-220 | tr '\n' ' ')"; rm -f "$o/$m.core"; exit 1
 fi
 for m in "$@"; do

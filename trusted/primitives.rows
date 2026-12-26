@@ -1,5 +1,5 @@
--- SCHEME | NAMES | HASH of the entries of the names in primops.txt.pp. The schemes are in Primitives.hs. After an update of GHC make.sh stops at a row
--- whose entries have changed; `make.sh accept SCHEME` writes the new hash, once somebody has read the change.
+-- SCHEME | NAMES | HASH of the entries of the names in primops.txt.pp, or of those that Primitives.hs adds. The schemes are in Primitives.hs. After an update of GHC make.sh stops at a row
+-- whose entries have changed; `make.sh accept 'SCHEME'` writes the new hash, once the change has been read.
 -- An unlifted argument is evaluated before the call. `is` is followed by the meaning; `printer` marks what PrintCore.hs prints where it is used.
 add | +# plusWord# plusWord8# plusWord16# plusWord32# plusWord64# plusInt8# plusInt16# plusInt32# plusInt64# | ad16626b9899
 sub | -# minusWord# subWord8# subWord16# subWord32# subWord64# subInt8# subInt16# subInt32# subInt64# | f24bfe1fc71f
@@ -34,6 +34,12 @@ shift signed | uncheckedIShiftRA# uncheckedShiftRAInt8# uncheckedShiftRAInt16# u
 ones N | popCnt# popCnt8# popCnt16# popCnt32# popCnt64# | 0e7db2e8e433
 leading N | clz# clz8# clz16# clz32# clz64# | d65026b1eb04
 trailing N | ctz# ctz8# ctz16# ctz32# ctz64# | e01142b479a6
+swap | byteSwap# byteSwap64# | abac002f2106
+byte | indexCharOffAddr# indexWord8OffAddr# | dec8a5c70a7a
+word | indexWordOffAddr# | 8bb8e19ba524
+distance | plusAddr# | 4f0f7590b30a
 is (lam (lam (case (var 1) (other (var 1) no_alt)))) | seq | 7df745eb3d16
 is (lam (lam (var 0))) | coerce | 80f32d7e0c9f
+-- Whether two values are one object in memory: "no", an answer that GHC may always give, and not always the one that it gives.
+is (lam (lam (lit_int (pos 0)))) | reallyUnsafePtrEquality# | e5f0d2dbc2ef
 printer | raise# tagToEnum# dataToTagSmall# dataToTagLarge# | bede7152f5c0

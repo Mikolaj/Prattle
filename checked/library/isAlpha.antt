@@ -1,0 +1,11 @@
+-- by hand: Unicode`isAlpha chars
+
+from Deep.EqLookupBitmap use category_number, category_number-below
+
+-- the categories 0 to 4 are those of the letters
+isAlpha c = ltb c 1114110 && leb (category_number c) 4
+
+unfolding on fine fits fits_with fits_int lookup_bitmap Deep.EqLookupBitmap.lookup_bitmap_ok wrap_int word_of
+isAlpha-solves G (c, _) calls good =
+    let low : category_number c < 30 = category_number-below c in
+    isAlpha-is G c ∙ grind

@@ -1,21 +1,27 @@
-{-# LANGUAGE MagicHash, UnboxedTuples #-}
--- | Compares each cut with its original, in GHC. The elements of a list
--- `each_..` are compared one by one: a number, that it throws, or that it
--- does not terminate.
+{-# LANGUAGE CPP, MagicHash, UnboxedTuples #-}
+-- | Each cut against its original, in GHC. The elements of a list `each_..` are
+-- compared one by one: as a number, as an exception, or as not terminating.
 --
--- This leaves out a division by 0, or of the least `Int` by -1, by a function
--- whose definition in GHC has no exception for it. The machine gives no value
--- there. In GHC the processor mostly stops the program; but `integerRem` by
--- 0, and `integerMod` by 0 of a number that is not below 0, give 0, though
--- their definitions ask the processor for a remainder by 0. It also leaves out
--- `generalCategory` and the functions that make exceptions, whose cuts say less
--- than GHC by design.
+-- Left out is a division by 0, or of the least `Int` by -1, in a function whose
+-- source in GHC does not throw an exception for it. The machine gives no value
+-- there, which the lists `none_..` check. In GHC the processor usually stops
+-- the program; but `integerRem` by 0, and `integerMod` by 0 of a number that is
+-- not negative, give 0, although their source tells the processor to compute a
+-- remainder by 0.
+--
+-- The functions that build exceptions are left out too, since their cuts say
+-- less than GHC by design.
 module Cuts where
 
-import GHC.Base (divInt#, divModInt#, modInt#)
-import GHC.Exts (Int (..), Int#, Word (..), int8ToInt#, intToInt32#, intToInt8#, noinline, word2Int#, word64ToWord#, (*#), (+#))
+import GHC.Base (divInt#, divModInt#, iShiftL#, iShiftRL#, modInt#, shiftL#, shiftRL#)
+import GHC.Exts (Int (..), Int#, Word (..), int2Word#, int8ToInt#, intToInt16#, intToInt32#, intToInt8#, noinline, word2Int#, word64ToWord#, (*#), (+#))
 import GHC.Int (Int16 (..), Int32 (..), Int64 (..), Int8 (..))
+#if __GLASGOW_HASKELL__ >= 914
 import GHC.Internal.Classes (divInt16#, divInt32#, divInt8#, divModInt16#, divModInt32#, divModInt8#, modInt16#, modInt32#, modInt8#)
+#else
+import GHC.Classes (divInt16#, divInt32#, divInt8#, divModInt16#, divModInt32#, divModInt8#, modInt16#, modInt32#, modInt8#)
+#endif
+import GHC.Internal.Int (shiftRLInt16#, shiftRLInt32#, shiftRLInt8#)
 import Data.Bits (Bits, rotateL, shiftL, shiftR)
 import GHC.Word (Word8, Word32, Word64 (..))
 import GHC.Num.Integer
@@ -76,7 +82,7 @@ each_integerToNaturalThrow, each_integerToWord1, each_integerToWord2, each_integ
 each_integerToNaturalThrow = map (shortN . integerToNaturalThrow) ints
 -- GHC represents a large negative number by its magnitude
 each_integerToWord1 = [I# (word2Int# (integerToWord# x)) | x <- -18446744073709551617 : ints]
-each_integerToWord2 = [case integerToWord x of w -> fromEnum (w `rem` 1000003) | x <- ints] ++ [case integerToWord undefined of W# _ -> 1]
+each_integerToWord2 = [case integerToWord x of w -> fromEnum (w `rem` 1000003) | x <- -18446744073709551617 : -18446744073709551616 : 18446744073709551617 : ints] ++ [case integerToWord undefined of W# _ -> 1]
 each_integerToInt = [I# (integerToInt# x) | x <- ints]
 each_integerFromWord = [short (integerFromWord# w) | W# w <- [0, 1, 9223372036854775807, 9223372036854775808, 18446744073709551615]]
 each_integerNegate = map (short . integerNegate) ints
@@ -157,6 +163,17 @@ each_divModInt32 = [case divModInt32# x y of (# q, r #) -> 3 * fromEnum (I32# q)
 edges :: (Bounded a, Integral a) => [(a, a)]
 edges = [(x, y) | x <- xs, y <- xs, y /= 0, y /= -1 || x /= minBound] where xs = [0, 1, -1, 2, -2, 7, -7, 8, maxBound, maxBound - 1, minBound, minBound + 1]
 
+-- | Where the processor stops GHC's program: at a division by 0, and of the
+-- least number by -1 except at 8 bits. A division by 0 is here for 8 bits
+-- too.
+none_byZero, none_byZeroN, none_divInt, none_divInt8, none_divInt16, none_divInt32 :: [Int]
+none_byZero = concat [[short (integerRem x 0), short (integerMod x 0)] | x <- [5, 0, -1, 2 ^ (70 :: Int)]]
+none_byZeroN = concat [[shortN (naturalQuot x 0), shortN (naturalRem x 0), shortN (fst (naturalQuotRem x 0)), shortN (snd (naturalQuotRem x 0))] | x <- [5, 0, 2 ^ (70 :: Int)]]
+none_divInt = concat [[I# (divInt# x y), I# (modInt# x y), case divModInt# x y of (# q, _ #) -> I# q, case divModInt# x y of (# _, r #) -> I# r] | (I# x, I# y) <- (minBound, -1) : [(x, 0) | x <- [5, 0, -1, minBound]]]
+none_divInt8 = concat [[fromEnum (I8# (divInt8# x y)), fromEnum (I8# (modInt8# x y)), case divModInt8# x y of (# q, _ #) -> fromEnum (I8# q), case divModInt8# x y of (# _, r #) -> fromEnum (I8# r)] | (I8# x, I8# y) <- [(x, 0) | x <- [5, 0, -1, minBound]]]
+none_divInt16 = concat [[fromEnum (I16# (divInt16# x y)), fromEnum (I16# (modInt16# x y)), case divModInt16# x y of (# q, _ #) -> fromEnum (I16# q), case divModInt16# x y of (# _, r #) -> fromEnum (I16# r)] | (I16# x, I16# y) <- (minBound, -1) : [(x, 0) | x <- [5, 0, -1, minBound]]]
+none_divInt32 = concat [[fromEnum (I32# (divInt32# x y)), fromEnum (I32# (modInt32# x y)), case divModInt32# x y of (# q, _ #) -> fromEnum (I32# q), case divModInt32# x y of (# _, r #) -> fromEnum (I32# r)] | (I32# x, I32# y) <- (minBound, -1) : [(x, 0) | x <- [5, 0, -1, minBound]]]
+
 -- | Every pair at 8 bits: for each divisor one number, computed from the
 -- quotients, the remainders and both together for all 256 dividends.
 t_low8, t_below8, t_above8, t_high8 :: [Int]
@@ -193,3 +210,20 @@ shifted :: [Int]
 shifted = [0, 1, 5, 128, 255, -1, -40000, 81985529216486895, maxBound, minBound]
 shifts :: Bits a => (a -> Int) -> [a] -> [Int]
 shifts f xs = [ f (g x i) | x <- xs, i <- [0, 1, 7, 8, 9, 31, 32, 63, 64, 65, 200, maxBound], g <- [shiftL, shiftR] ] ++ [ f (rotateL x i) | x <- xs, i <- [0, 1, 7, 8, 13, 63, 64, 65] ]
+
+-- | The logical shifts to the right, which no method uses: at each distance up
+-- to 70, at the greatest one, and of a number that has no value.
+each_iShiftRL, each_shiftRLInt8, each_shiftRLInt16, each_shiftRLInt32 :: [Int]
+each_iShiftRL = [I# (iShiftRL# x i) | I# x <- moved, I# i <- maxBound : [0 .. 70]] ++ [I# (iShiftRL# (case undefined of I# x -> x) 64#)]
+each_shiftRLInt8 = [fromEnum (I8# (shiftRLInt8# (intToInt8# x) i)) | I# x <- moved, I# i <- maxBound : [0 .. 70]] ++ [fromEnum (I8# (shiftRLInt8# (case undefined of I8# x -> x) 8#))]
+each_shiftRLInt16 = [fromEnum (I16# (shiftRLInt16# (intToInt16# x) i)) | I# x <- moved, I# i <- maxBound : [0 .. 70]] ++ [fromEnum (I16# (shiftRLInt16# (case undefined of I16# x -> x) 16#))]
+each_shiftRLInt32 = [fromEnum (I32# (shiftRLInt32# (intToInt32# x) i)) | I# x <- moved, I# i <- maxBound : [0 .. 70]] ++ [fromEnum (I32# (shiftRLInt32# (case undefined of I32# x -> x) 32#))]
+moved :: [Int]
+moved = [-1, 1, 81985529216486895, -9223372034707259264]
+
+-- | Shifts by a negative distance, for which GHC leaves the result
+-- undefined. The other three of `cuts.core` are not exported to a test; the
+-- methods that use them require a distance of at least 0.
+none_shift, none_shiftRL :: [Int]
+none_shift = concat [[I# (iShiftL# x i), I# (word2Int# (shiftL# (int2Word# x) i)), I# (word2Int# (shiftRL# (int2Word# x) i))] | I# x <- [-1, 1], I# i <- [-1, -8, -64, minBound]]
+none_shiftRL = concat [[I# (iShiftRL# x i), fromEnum (I8# (shiftRLInt8# (intToInt8# x) i)), fromEnum (I16# (shiftRLInt16# (intToInt16# x) i)), fromEnum (I32# (shiftRLInt32# (intToInt32# x) i))] | I# x <- [-1, 1], I# i <- [-1, -8, -64, minBound]]

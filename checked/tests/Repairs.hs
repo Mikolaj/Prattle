@@ -33,6 +33,16 @@ t_small = map small (6 : edges)
 t_natural = map natural [0, 5, 2 ^ (63 :: Int) - 1, 2 ^ (64 :: Int), 10 ^ (30 :: Int)]
 t_remade = map (\n -> b (remade n == n)) edges
 t_under = [kind (toInteger (minBound :: Int) - 1), kind undefined]
+-- a constructor given a number that GHC's library never gives it: the result is
+-- not a valid `Integer` or `Natural`, and GHC's comparison gives `False` for it
+-- where the numbers are equal
+flipped :: Integer -> Integer
+flipped n = case n of { IP x -> IN x; IN x -> IP x; IS _ -> negate n }
+size :: Integer -> Natural
+size n = case n of { IP x -> NB x; IN x -> NB x; IS _ -> fromInteger (abs n) }
+t_rebuilt, none_rebuilt :: [Int]
+t_rebuilt = map (\n -> b (flipped n == negate n)) (filter (/= 2 ^ (63 :: Int)) edges ++ [2 ^ (63 :: Int) + 1]) ++ map (\n -> b (size n == fromInteger (abs n))) [5, 2 ^ (64 :: Int), -2 ^ (64 :: Int), 10 ^ (30 :: Int)]
+none_rebuilt = kind (flipped (2 ^ (63 :: Int))) : map (\n -> b (size n == fromInteger (abs n))) [2 ^ (63 :: Int), -2 ^ (63 :: Int) - 1, 2 ^ (64 :: Int) - 1, 1 - 2 ^ (64 :: Int)]
 -- 3. strict fields
 data S a = S !a a | L a !a !Int
 first, second :: S Int -> Int

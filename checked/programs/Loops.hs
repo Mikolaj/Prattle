@@ -1,5 +1,5 @@
--- | Callers of loops of GHC's library, one for each loop that no other program
--- calls.
+-- | Small callers of loops of GHC's library, so that a tree includes the hand
+-- file of each loop.
 module Loops where
 import Numeric.Natural (Natural)
 

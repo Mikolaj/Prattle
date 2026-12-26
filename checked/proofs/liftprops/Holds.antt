@@ -34,7 +34,8 @@ in-shaft top high floor above (up_ ∷ bs) is = grind (in-shaft top high (floor 
 in-shaft top high floor above (down_ ∷ bs) is = grind (in-shaft top high (floor -ℤ pos 1) above bs, in-shaft top high floor above bs)
 in-shaft top high floor above (stay ∷ bs) is = in-shaft top high floor above bs is
 
--- the lift is not above the number of buttons
+-- from a floor that is at most n, the lift ends at most as many floors above n
+-- as there are buttons
 low : (top floor : ℤ) (bs : List Button) (n : ℕ) → leb_ℤ floor (pos n) ≡ true → leb_ℤ (ride_go top floor bs) (pos (n + length bs)) ≡ true
 unfolding ride_go
 low top floor [] n is = grind

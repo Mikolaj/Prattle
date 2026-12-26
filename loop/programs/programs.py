@@ -3,7 +3,10 @@
 # with proofs: the handwritten parts are in programs/NAME/, one FUNCTION.hand
 # for each function and whole modules of facts
 PROVED = {
-    'Fill': dict(functions=['takeLine', 'fill'], facts=['FillFacts.fill-joined', 'FillFacts.fill-fits', 'EqFill.rest-shorter'],
+    # `weak`: the claims that can never say No, according to the printer.
+    # `fits2` is about the existence of a number, which a test finds or gives up
+    # on. So only AnTT checks this fact
+    'Fill': dict(functions=['takeLine', 'fill'], facts=['FillFacts.fill-joined', 'FillFacts.fill-fits', 'EqFill.rest-shorter'], weak='fill_fits2',
                  second=[('takeLine2', 'EqTakeLine.takeLine'), ('lines2', 'EqFill.lines'), ('fill2', 'EqFill.fill')]),
     'Pay': dict(functions=['change', 'pay', 'paid'], facts=['EqPay.pay-less'],
                 second=[('change2', 'EqChange.change'), ('pay2', 'EqPay.pay'), ('paid2', 'EqPaid.paid')]),
@@ -33,9 +36,10 @@ STANDING = [
     ('programs/Two.hs', ['twice', 'outer'], []),
     ('../checked/programs/Total.hs', ['total'], []),
     ('../checked/programs/Walk.hs', ['sevens'], []),
-    ('programs/Edge.hs', ['down', 'next'], ['--small']),
+    ('programs/Edge.hs', ['down', 'next'], ['--small', f'--also=next:{2 ** 63 - 1}']),
     ('programs/Nats.hs', ['down', 'next', 'before'], ['--small']),
     ('programs/Whole.hs', 'down next digits mixed toNat toInt fromInt'.split(), ['--small']),
-    ('programs/Forms.hs', FORMS, ['--integer']),
-    ('programs/Literals.hs', 'atNatural bigNatural atWord atWord8 atChar atInteger bigInteger atInt8 atInt belowInt twoAt listAt countDown'.split(), ['--integer', '--small=countDown']),
+    ('programs/Forms.hs', FORMS, ['--integer', f'--also=wide:{2 ** 65 - 1},{2 ** 65}', f'--also=huge:{2 ** 65 - 1},{2 ** 65}']),
+    ('programs/Literals.hs', 'atNatural bigNatural atWord atWord8 atChar atInteger bigInteger atInt8 atInt belowInt twoAt listAt countDown literal_eq plusLiteral'.split(), ['--integer', '--small=countDown', f'--also=bigNatural:{2 ** 64},{2 ** 64 - 1}', f'--also=bigInteger:{2 ** 64},{-2 ** 63 - 1},{-2 ** 63}',
+     '--also=atWord8:255,511', '--also=atInt8:-128,128']),
 ]

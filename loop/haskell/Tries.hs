@@ -42,6 +42,12 @@ among :: [a] -> Tries a
 among [] _ = Nothing
 among xs k = Just (xs !! fromIntegral (mix 3 k `mod` fromIntegral (length xs)))
 
+-- | These values before the others, for a function with a case at a value that
+-- the others seldom include.
+firstly :: [a] -> Tries a -> Tries a
+firstly xs more k = if k < n then Just (xs !! fromIntegral k) else more (k - n)
+  where n = fromIntegral (length xs)
+
 truths :: Tries Bool
 truths = among [False, True]
 

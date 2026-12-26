@@ -41,8 +41,8 @@ has-insert y x (node l z r) = grind (has-append y (keys (insert x l)) (z ∷ key
 pub p_hasKeys-holds : (y x : ℕ) (t : Tree) → p_hasKeys_says y x t
 p_hasKeys-holds y x t = grind (has-insert y x t)
 
--- a list with x in the middle is rising exactly if its two parts are, the
--- second with x in front, and everything before x is below it
+-- what follows for the two parts of a rising list with x in the middle;
+-- `together` is the converse
 apart : (xs : List ℕ) (x : ℕ) (ys : List ℕ) → rising (xs ++ x ∷ ys) ≡ true → (rising xs ≡ true) × (rising (x ∷ ys) ≡ true) × ((z : ℕ) → has z xs ≡ true → z < x)
 unfolding rising follows has
 apart [] x ys is = (refl, is, λ z e. absurd grind_qf)
@@ -58,7 +58,8 @@ together [] x ys a b c = b
 together (w ∷ []) x ys a b c = grind (c w, b)
 together (w ∷ v ∷ xs) x ys a b c = grind (together (v ∷ xs) x ys grind_qf b (λ z e. c z grind_qf))
 
--- the same for a list with x in front
+-- what follows for the rest of a rising list with x in front; `in-front` is the
+-- converse
 front-of : (x : ℕ) (ys : List ℕ) → rising (x ∷ ys) ≡ true → (rising ys ≡ true) × ((z : ℕ) → has z ys ≡ true → x < z)
 unfolding rising follows has
 front-of x [] is = (refl, λ z e. absurd grind_qf)

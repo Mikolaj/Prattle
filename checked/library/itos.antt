@@ -56,6 +56,8 @@ mod itos_itos' where
         let low : ltb (48 + magnitude (x %ℤ pos 10)) 1114112 ≡ true = grind integers in
         rw (large, wrap_int-same (x %ℤ pos 10) (grind integers), wrap_int-same (x /ℤ pos 10) (grind integers), digit (x %ℤ pos 10) above rest, low) refl)
 
+-- the decimal digits, after a minus sign for a number below 0: `itos-signed` in
+-- showInteger_showsPrec.antt proves this
 itos n cs =
     cond (ltb_ℤ n (pos 0))
       (cond (eqb_ℤ n (negsuc 9223372036854775807))

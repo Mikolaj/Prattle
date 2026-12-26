@@ -4,6 +4,9 @@ from native.Nat use div-le_self
 
 part x i = cond (ltb_ℤ i (pos 8)) (x / 2 ^ (8 * magnitude i)) 0
 
+-- the upper bound is lower than necessary, which is enough for the proof: 8 * i
+-- overflows only from 2^60 on, and until then `part` has the value of its plain
+-- function
 part_ok (_, (i, _)) = leb_ℤ (pos 0) i && ltb_ℤ i (pos 1000000000000)
 
 unfolding part on fine fits fits_with wrap_int word_of

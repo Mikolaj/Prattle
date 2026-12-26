@@ -1,8 +1,6 @@
--- | The types that 'PrintCore' erases, as text for `shapes.py` and
--- `skeleton.py`. This is not trusted.
---
--- Each item is in parentheses, on one line:
---
+-- | The types that 'PrintCore' erases, as text that `codes.py` reads for the
+-- other scripts. said.py makes the types in a theorem from it. Each item is
+-- one line, in parentheses:
 -- * @(sig NAME TYPE)@ for each top-level name;
 -- * @(loop NAME I OCC TYPE (FREE ..) DEPTH)@ for the I-th `letrec` of one
 --   function in the Core of NAME, in the order of `loops` in `Kit.antt`. Each
@@ -23,16 +21,19 @@
 -- * @(once NAME I)@ for a loop that does not call itself: GHC puts such a loop
 --   around one that it generalised;
 -- * @(data NAME (VAR ..) (CON FLAG (TYPE ..)) ..)@ for each data type in use,
--- and for each class. FLAG is @class@, or @unary@ where the dictionary is the
--- same as its only field. The fields are the superclasses and the methods.
+--     and for each class. For a class, FLAG is @unary@ if its dictionary has
+--     only one field, else @class@; the fields are the superclasses and the
+--     methods. For another constructor, FLAG is @existential@ if it has a type
+--     variable that the data type does not have, or an equality, and then its
+--     fields are left out; @strict@ if it evaluates a field; else @plain@.
 --
 -- A type is @(v NAME)@, @(-> A B)@, @(=> A B)@, @(all V A)@, @(c NAME A ..)@ or
--- @(no TEXT)@. Synonyms and newtypes are expanded.
+-- @(no TEXT)@; synonyms and newtypes are expanded.
 --
--- A type variable is its name and a number, which is the same for the same
--- unique of GHC in the file, since GHC's uniques differ from run to run. In
--- a local loop, a variable of the function has another unique than in the
--- signature.
+-- A type variable is printed as its name and a number. The number is the same
+-- within the file for the same unique of GHC; the uniques themselves differ
+-- from run to run. In a local loop, a variable of the function has another
+-- unique than in the signature.
 module PrintTypes (printTypes) where
 
 import Data.List (elemIndex)
@@ -43,6 +44,7 @@ import GHC.Core.Class (classAllSelIds)
 import GHC.Core.Predicate (isDictTy)
 import GHC.Core.TyCo.Rep (Type (..), scaledThing)
 import GHC.Plugins
+import PrintNames (printedAs)
 
 data Found
   = Loop Int Var CoreExpr [Var] [(Var, Var)]
@@ -177,7 +179,7 @@ var :: Var -> String
 var v = occNameString (occName v) ++ ".\1" ++ show (varUnique v) ++ "\1"
 
 nameOf :: TyCon -> String
-nameOf tc = maybe "" (\m -> moduleNameString (moduleName m) ++ ":") (nameModule_maybe (tyConName tc)) ++ occNameString (occName (tyConName tc))
+nameOf tc = maybe "" (\m -> printedAs m ++ ":") (nameModule_maybe (tyConName tc)) ++ occNameString (occName (tyConName tc))
 
 -- | The type constructors of a type, with synonyms and newtypes expanded.
 tyConsOf :: Type -> [TyCon]
@@ -189,12 +191,13 @@ tyConsOf = go []
     TyConApp tc args -> tc : concatMap (go s) args
     _ -> []
 
--- | The data types that are reached, except those that have a code (`codes` in
--- `shapes.py`).
+-- | The data types reached, except those that have a code in `codes.py`.
 closure :: [TyCon] -> [TyCon] -> [TyCon]
 closure done [] = reverse done
 closure done (tc : rest)
-  | tc `elem` done || not (isAlgTyCon tc) || isNewTyCon tc && not (isClassTyCon tc) || occNameString (occName (tyConName tc)) `elem` coded = closure done rest
+  -- through an import of a .hs-boot file a module has a type without its
+  -- constructors: the module that defines the type prints them
+  | tc `elem` done || not (isAlgTyCon tc) || isAbstractTyCon tc || isNewTyCon tc && not (isClassTyCon tc) || occNameString (occName (tyConName tc)) `elem` coded = closure done rest
   | otherwise = closure (tc : done) (rest ++ concat [tyConsOf (scaledThing a) | dc <- tyConDataCons tc, a <- dataConOrigArgTys dc])
  where coded = ["Natural", "Integer", "Int", "Word8", "Bool", "List", "Maybe", "Unit", "Tuple2", "Char", "Type"]
 
