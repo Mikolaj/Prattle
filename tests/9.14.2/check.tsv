@@ -1,6 +1,10 @@
-# * is the last run of all these tests: 2026-12-25 09:24:01 c597bcc
+# * is the last run of all these tests: 2026-12-26 10:59:14 c0062f7
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Addresses	*	-
 Alike	*	-
+Calls	*	-
+Categories	*	-
+Coerce	*	-
 Cuts	*	-
 Fields	-	*		something is wrong: DIFFERENT each_fieldOrder name 2 of 2 elements: 0: raise | GHC endless 1: endles
 Linking	*	-
@@ -18,13 +22,16 @@ Wild	*	-
 above	*	-
 aboveCard	*	-
 aboveSuit	*	-
+accept	*	-
 added	*	-
 addedUp	*	-
 alike	*	-
 allTrue	*	-
 all_	*	-
 around	*	-
+askedFor	*	-
 backwards	*	-
+bars	*	-
 before	*	-
 beforeLoops	*	-
 below	*	-
@@ -35,6 +42,8 @@ bite	*	-
 bounds	*	-
 butLast	*	-
 bytes	*	-
+categories	*	-
+characters	*	-
 chess	*	-
 columns	*	-
 counted	*	-
@@ -73,18 +82,21 @@ lengths	*	-
 lessAny	*	-
 lessInt	*	-
 lessNatural	*	-
+letter	*	-
 line	*	-
 linktest	*	-
 loop	*	-
 loopFill	*	-
 loopPay	*	-
 low	*	-
+marks	*	-
 mixed	*	-
 multiplied	*	-
 names	*	-
 narrow	*	-
 negated	*	-
 numbers	*	-
+oneFile	*	-
 order	*	-
 pairOrder	*	-
 paired	*	-
@@ -97,6 +109,8 @@ raised	*	-
 rest	*	-
 ride	*	-
 rows	*	-
+rules	*	-
+sameNames	*	-
 sevenFirst	*	-
 sevens	*	-
 share	*	-
@@ -109,12 +123,14 @@ shownInt	*	-
 shownInteger	*	-
 shownInts	*	-
 shownNatural	*	-
+shut	*	-
 size	*	-
 split	*	-
 splitOn	*	-
 stairs	*	-
 starts	*	-
 stated	*	-
+statedAny	*	-
 statedOrd	*	-
 stepped	*	-
 sumAndCount	*	-
@@ -132,6 +148,7 @@ under	*	-
 unroll	*	-
 upto	*	-
 value	*	-
+versions	*	-
 vowel	*	-
 wide	*	-
 widened	*	-

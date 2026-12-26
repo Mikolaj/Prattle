@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-25 05:57:35 2c5eaca
+# * is the last run of all these tests: 2026-12-26 08:21:28 ac88f2a
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Again.p_firstOfThem	*	-
 Again.p_leastHead	*	-
@@ -19,8 +19,10 @@ Bits.p_partNextAny	-	*		expected: nobody has tried; not proved: not attempted ye
 Bits.p_partOne	-	*		expected: nobody has tried; not proved: not attempted yet
 Bits.p_splitBack	*	-
 Bits.p_widened	*	-
+Digits.p_integer_digits	-	*		expected: nobody has tried; not proved: not attempted yet
 Digits.p_integer_no_zero_first	-	*		expected: nobody has tried; not proved: not attempted yet
 Digits.p_integer_read_back	-	*		expected: nobody has tried; not proved: not attempted yet
+Digits.p_integer_zero	-	*		expected: nobody has tried; not proved: not attempted yet
 Digits.p_natural_as_integer	-	*		expected: nobody has tried; not proved: not attempted yet
 Eval.p_adds	-	*		expected: nobody has tried; not proved: not attempted yet
 Eval.p_leaves	-	*		expected: nobody has tried; not proved: not attempted yet
@@ -41,20 +43,22 @@ Folds.p_lengthsBoth	-	*		expected: it is false; not proved: it is false
 Folds.p_lengthsShort	-	*		expected: nobody has tried; not proved: not attempted yet
 Folds.p_thereAllMissing	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
 Folds.p_thereAllThere	-	*		expected: AnTT rejected the first draft, and the next one has not been run; not proved: AnTT refused a first
-Group.p_joinRuns	2026-12-25 09:24:01 c597bcc	-
-Group.p_pickFirst	2026-12-25 09:24:01 c597bcc	-
-Group.p_pickNone	2026-12-25 09:24:01 c597bcc	-
-Group.p_pushesAny	-	2026-12-25 09:24:01 c597bcc		expected: nobody has tried; not proved: not attempted yet
-Group.p_pushesCount	2026-12-25 09:24:01 c597bcc	-
-Group.p_unrollFirst	-	2026-12-25 09:24:01 c597bcc		expected: nobody has tried; not proved: not attempted yet
-Group.p_unrollOpens	2026-12-25 09:24:01 c597bcc	-
-Group.p_unrollRuns	2026-12-25 09:24:01 c597bcc	-
+Group.p_joinRuns	*	-
+Group.p_pickFirst	*	-
+Group.p_pickNone	*	-
+Group.p_pushesAny	-	*		expected: nobody has tried; not proved: not attempted yet
+Group.p_pushesCount	*	-
+Group.p_unrollFirst	-	*		expected: nobody has tried; not proved: not attempted yet
+Group.p_unrollOpens	*	-
+Group.p_unrollRuns	*	-
 GroupOf.p_afterKeeps	*	-
 GroupOf.p_flattenFirst	-	*		expected: nobody has tried; not proved: not attempted yet
 GroupOf.p_flattenJoins	*	-
 GroupOf.p_flattenKeeps	*	-
 GroupOf.p_flattenOnce	-	*		expected: nobody has tried; not proved: not attempted yet
 GroupOf.p_numbersCount	*	-
+Handed.p_climb	-	*		expected: nobody has tried; not proved: not attempted yet
+Handed.p_stairs	-	*		expected: nobody has tried; not proved: not attempted yet
 Handed.p_thinnedLeast	-	*		expected: nobody has tried; not proved: not attempted yet
 Handed.p_thinnedOfNext	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
 Handed.p_thinnedOfThird	-	*		expected: nobody has finished a draft; not proved: no draft has been finished
@@ -135,10 +139,10 @@ Order.p_cardSame	-	*		expected: nobody has tried; not proved: not attempted yet
 Order.p_closedBest	-	*		expected: nobody has tried; not proved: not attempted yet
 Order.p_dealInOrder	-	*		expected: nobody has tried; not proved: not attempted yet
 Order.p_dealKeeps	-	*		expected: nobody has tried; not proved: not attempted yet
-Order.p_insertInOrder	*	-
+Order.p_insertInOrder	*	-	for an order that obeys the laws
 Order.p_insertKeeps	*	-
-Order.p_largestAbove	*	-
-Order.p_largestThere	*	-
+Order.p_largestAbove	*	-	for an order that obeys the laws
+Order.p_largestThere	*	-	for an order that obeys the laws
 Order.p_orderFirst	-	*		expected: nobody has tried; not proved: not attempted yet
 Order.p_orderTurned	-	*		expected: `Says.hs` cannot print a proposition without a type variable beside those with one, since 
 Order.p_pairOrder	-	*		expected: nobody has tried; not proved: not attempted yet
@@ -146,13 +150,16 @@ Order.p_wordsInOrder	-	*		expected: nobody has tried; not proved: not attempted 
 Order.p_wordsKeep	-	*		expected: nobody has tried; not proved: not attempted yet
 Powers.p_power_none	-	*		expected: nobody has tried; not proved: not attempted yet
 Powers.p_power_sum	-	*		expected: nobody has tried; not proved: not attempted yet
+Powers.p_sharedWith6	-	*		expected: nobody has tried; not proved: not attempted yet
 Powers.p_shared_divides_both	-	*		expected: nobody has tried; not proved: not attempted yet
 Powers.p_shared_greatest	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_below_parts	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_columns_first	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_columns_lengths	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_columns_next	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_columns_twice	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_distinct_once	-	*		expected: nobody has tried; not proved: not attempted yet
+Ranges.p_distinct_order	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_distinct_same_members	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_joinedBy_step	-	*		expected: nobody has tried; not proved: not attempted yet
 Ranges.p_rows_no_ends	-	*		expected: nobody has tried; not proved: not attempted yet
@@ -167,10 +174,13 @@ Rook.p_noMoveTwice	-	*		expected: the join of the plain function to the program 
 Rook.p_staysOnItsLines	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
 Rook.p_takesOnlyTheOtherSide	-	*		expected: the join of the plain function to the program is not made yet; not proved: the join of the
 Shown.p_bool_apart	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_int_digits	-	*		expected: nobody has tried; not proved: not attempted yet
 Shown.p_int_no_zero_first	-	*		expected: nobody has tried; not proved: not attempted yet
 Shown.p_int_read_back	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_int_zero	-	*		expected: nobody has tried; not proved: not attempted yet
 Shown.p_ints_apart	-	*		expected: nobody has tried; not proved: not attempted yet
 Shown.p_ints_commas	-	*		expected: nobody has tried; not proved: not attempted yet
+Shown.p_ints_read_back	-	*		expected: nobody has tried; not proved: not attempted yet
 Shown.p_mixed_parts	-	*		expected: nobody has tried; not proved: not attempted yet
 Steps.p_allInOrder	-	*		expected: nobody has tried; not proved: not attempted yet
 Steps.p_allOfNoneTakesNothing	-	*		expected: nobody has tried; not proved: not attempted yet

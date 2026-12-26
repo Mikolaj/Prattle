@@ -1,6 +1,11 @@
 # failures that are known beforehand: the test, KIND.NAME	the version of GHC, or * for all	why it fails
 check.Fields	9.14.2	GHC evaluates the last of two strict fields first at -O0, the machine and GHC at -O1 the first one; no theorem says that something throws
 loop.Count.count	*	the printer of Haskell has no form for the type variable of this function
+loop.Forms.cuts16	*	four divisions at this width in one function, each with a test for the least number divided by -1, where the processor stops GHC's program: the clause is too long to show
+loop.Forms.cuts32	*	four divisions at this width in one function, each with a test for the least number divided by -1, where the processor stops GHC's program: the clause is too long to show
+loop.Move.bishopmoves	*	it calls moveLine, which the run names too and which so keeps its type variable, for which the printer of Haskell has no form; without that name it closes
+loop.Move.queenmoves	*	it calls moveLine, which the run names too and which so keeps its type variable, for which the printer of Haskell has no form; without that name it closes
+loop.Move.rookmoves	*	it calls moveLine, which the run names too and which so keeps its type variable, for which the printer of Haskell has no form; without that name it closes
 nofib.imaginary/bernouilli.Main:main	*	it is an IO action
 nofib.imaginary/bernouilli.Main:pascal	*	an infinite list
 nofib.imaginary/bernouilli.Main:powers	*	an infinite list
