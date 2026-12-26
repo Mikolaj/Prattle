@@ -11,9 +11,12 @@
 kit=$(cd "$(dirname "$0")" && pwd); file=$(realpath "$2"); mkdir -p "$1/build" "$1/out"; dir=$(cd "$1" && pwd); shift 2; m=$(basename "$file" .hs)
 # so no old program is left if GHC or the linker stops
 rm -f "$dir/antt/src/Program.antt"
-FLAGS="-ddump-ds -dsuppress-all -dsuppress-uniques -ddump-to-file -dumpdir $dir/build/" "$kit/core.sh" "$dir" "$file" || exit 1
+# which printer and which core.sh, recorded before they run: GHC leaves no hash
+# of these
+tools() { grep ' plugin$\| core\.sh$'; }; old=$("$kit/from.sh" "$dir" "$file" 2> /dev/null | tools)
+FLAGS="-ddump-ds -ddump-hi -dsuppress-all -dsuppress-uniques -ddump-to-file -dumpdir $dir/build/" "$kit/core.sh" "$dir" "$file" || exit 1
 "$kit/project.sh" "$dir" || exit 1
-"$kit/from.sh" "$dir" "$file" > "$dir/from.program"
+"$kit/from.sh" "$dir" "$file" > "$dir/from.program" && [ "$(tools < "$dir/from.program")" = "$old" ] || { echo "STOP: the Core was not made from the current program by the current printer and core.sh; run this again"; exit 1; }
 # the types of the program that AnTT already has
 rm -f "$dir/kinds"; [ ! -f "${file%.hs}.kinds" ] || cp "${file%.hs}.kinds" "$dir/kinds"
 cp "$kit"/../trusted/*.antt "$kit"/tree/*.antt "$dir/antt/src/"

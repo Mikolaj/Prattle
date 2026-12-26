@@ -25,13 +25,19 @@ calculates with none of its arguments
 - open: the plain function is an abbreviation, for one that AnTT has under
 another name, such as `◌++◌`: the clauses of its callers then have that
 name
+- -argN: no entry for the N-th function that is passed on, for one whose
+clause cannot be computed and that no clause names; the later ones get the
+numbers from N on
 - hand FILE: the handwritten text for NAME (METHOD.md): the loops and their
 free variables get the words of its lines `mod WORD (x : T) .. where`; no
 clause is computed
 
 `plan` prints which functions need a file, callees first; start.sh prints
 this. `order` prints the hand files, each with its first line `-- by
-hand: NAME` and these words, callees first.
+hand: NAME` and these words, callees first. With `-` in place of FILE, it is
+a dictionary, whose text is made from the Core. With `+`, it is a function
+that is needed or has a loop, and has no file; there are none of these with
+WRITES=no in the environment.
 
 A callee with a finished file EqY.antt gets an entry; the others are entered,
 that is, their text is a part of the clause.
@@ -40,7 +46,7 @@ import os, re, shutil, subprocess, sys
 from infer import Infer
 from rec import Rec
 import codes
-from codes import LATER, SILENT, Refused, Types, core_of, head_of, imports, library_file, lower, passed, spine, word
+from codes import LATER, Refused, Types, core_of, head_of, imports, library_file, lower, passed, spine, word
 
 base, name, how = sys.argv[1].rstrip('/'), sys.argv[2], sys.argv[3:]; hand = how[how.index('hand') + 1] if 'hand' in how else None; how = how[:how.index('hand')] if hand else how; src = f'{base}/antt/src'; kit = os.path.dirname(os.path.abspath(__file__))
 T = Types(base); core, calls = T.linked['core'], T.near
@@ -91,7 +97,7 @@ def reaches(a, b):
         if x not in seen: seen.add(x); todo += calls[x]
     return False
 
-if name not in ('order', 'module') and set(how) - {'turns', 'partial', 'chars', 'open', 'unbounded', 'rounds'}: sys.exit(__doc__)
+if name not in ('order', 'module') and {x for x in how if not re.fullmatch(r'-arg\d+', x)} - {'turns', 'partial', 'chars', 'open', 'unbounded', 'rounds'}: sys.exit(__doc__)
 if name == 'plan':
     print('functions, callees first:')
     entered = []
@@ -121,7 +127,26 @@ def resolve(name):
     return found[0]
 if name == 'order':
     first = {f: open(f).readline() for f in how}
-    named = {f: l.split(':', 1)[1].split() for f, l in first.items() if l.startswith('-- by hand: ')}
+    named = {f: l.split(':', 1)[1].split() for f, l in first.items() if l.startswith(('-- by hand: ', '-- by tool: '))}; whose = {}
+    for f, w in named.items():
+        if (g := whose.setdefault(resolve(w[0]), f)) != f: sys.exit(f'STOP: {g} and {f} are both for {w[0]}')
+    def itself(n):
+        """whether a caller passes itself to n: the caller has no value yet
+        while it is being proved, so n has to give outcomes
+        """
+        given = lambda a: re.sub(r'(?<![^\s(])`([^\s()]+)', lambda x: '(top ' + T.linked['raw'].get(a[3] + ' ' + x[1], '?') + ')', a[0])
+        return any(f'(top {m})' in given(a) for m in core if n in calls[m] for a in T.args.get(m, []))
+    writes = os.environ.get('WRITES') != 'no'
+    # those that get no file: here those whose file is a handwritten module
+    files = {os.path.basename(f) for f in how}; without = {n for n in core if f'{module(n)}.antt' in files}
+    def add(n):
+        """Adds a function without a file as `+`: writes.py tries to write one."""
+        try: T.signature(n)
+        except Refused as e: return '$' in n or print(f'note: {n} has no file, and its type has no form for writes.py: {e}', file=sys.stderr)
+        i = instance_of(n); named['+ ' + n] = [f'{i[0]}.{i[1]}' if i else n] + ['partial'] * itself(n)
+    if writes:
+        for n in T.linked['roots']:
+            if n not in without | {resolve(w[0]) for w in named.values()}: add(n)
     # a function of the library that has a loop: library/ has its file, once for
     # all programs, unless the folder has one
     for f in sorted(os.listdir(f'{kit}/library')):
@@ -133,14 +158,42 @@ if name == 'order':
             try:
                 T.signature(n)
                 if any(t[0] == '->' for t in T.inst.get(n, {}).values()): raise Refused('it is used only at a type of functions, where it has more arguments than its file')
+                if writes and 'partial' not in words and itself(n): named['+ ' + n] = [n, 'partial']; continue
                 named[f'{kit}/library/{f}'] = words
-            except Refused as e: print(f'note: {n} gets no entry; a clause that reaches it contains its text: {e}', file=sys.stderr)
+            except Refused as e: without.add(n); print(f'note: {n} gets no entry; a clause that reaches it contains its text: {e}', file=sys.stderr)
     # a handwritten entry, for an argument that is a function and may have no value
-    if any('Deep.EqFoldr ' in open(f).read() for f in named): named.pop(f'{kit}/library/foldr.antt', None)
+    if any('Deep.EqFoldr ' in open(f).read() for f in named if f[0] != '+'): named.pop(f'{kit}/library/foldr.antt', None); without.add('Base`foldr')
     # a dictionary of a class whose dictionaries are data of the program gets an
     # Eq file with nothing handwritten in it
     for n in core:
         if T.dictionary_of(n) and n not in [resolve(w[0]) for w in named.values()] and any(n in reached(resolve(w[0])) for w in named.values()): named['- ' + n] = [n, 'open']
+    # a loop that is used and has no file
+    have, seen = {resolve(w[0]) for w in named.values()}, without
+    def by_instance(c):
+        """Whether a method selects itself from the instance that it is in, as
+        `==` on lists does for the rest of a list.
+        """
+        def top(e):
+            while e[0] == 'app': e = e[1]
+            return e[1] if e[0] == 'top' else None
+        i = instance_of(c); d = core_of(core[i[0]]) if i else None; fields = []
+        while i and d[0] == 'lam': d = d[-1]
+        while i and d[0] == 'app': fields.append(top(d[2])); d = d[1]
+        return bool(i) and (c in calls[c] or i[0] in calls[c] and any(fields[int(k):][:1] == [c] for k in re.findall(r'\(field (\d+)', core[c])))
+    def loops_of(n):
+        for c in calls[n]:
+            if c in have or c in seen: continue
+            seen.add(c); loops_of(c)
+            if reaches(c, c) or by_instance(c) or len(T.loops.get(c, [])) > len(T.once.get(c, ())): add(c)
+    if writes:
+        for n in list(have): loops_of(n)
+    # put.sh removes the file of a function before it makes it, whatever is
+    # there
+    mine, modules = {}, {os.path.basename(f) for f in how if f not in named}
+    for w in named.values():
+        n = resolve(w[0]); m = f'{module(n)}.antt'
+        if m in modules: sys.exit(f'STOP: {n} would have the file {m}, which is a module by hand: give that module another name')
+        if mine.setdefault(m, n) != n: sys.exit(f'STOP: {mine[m]} and {n} would both have the file {m}: ' + ('both are of the library, and there is no form for a program that needs a file for each' if {mine[m], n} <= set(T.linked['library']) else 'give one of the program another name'))
     at = {n: i for i, n in enumerate(order())}
     for f in sorted(named, key=lambda f: at.get(resolve(named[f][0]), -1)): print(f.split(' ')[0], resolve(named[f][0]), *named[f][1:])
     sys.exit()
@@ -188,7 +241,7 @@ def block(w, f, ind, first=None, turn=False, size='?size'):
     is about this number of arguments only; `turn`: written as one turn of a
     loop.
     """
-    xs = args(f); up = ' '.join(['G'] + xs)
+    xs = args(f)
     ok = [f'{ind}abbrev pub {w}_ok : Args {w}_type → Bool', f'{ind}{w}_ok {tup(xs, "_")} = true', '']
     if first is not None:
         ok = [f'{ind}-- `ok` of the first {first} arguments: the program calls {w} with only these and passes on the function that this gives',
@@ -250,7 +303,7 @@ def table(w, loops, rec):
     """its table and the proof that the table is right; `loops` are the loops
     with an entry; with `rec` the function itself is unknown in the table
     """
-    tops, right, extra = 'no_tops', 'no_tops-right', []
+    tops, right = 'no_tops', 'no_tops-right'
     for c in callees:
         y = plain(c); n = early(c)
         e = (f'{y}_at {y}_at_F', f'{y}-right' if len(at_types[c]) == 1 else f'{y}-at') if c in at_types else (f'{y}_type (if_ {y}_type {y}_ok {y}_F)', f'{y}-right') if n is None else \
@@ -404,7 +457,7 @@ rec = itself()
 
 # ---- the lambdas and the names that are passed on
 
-funs, seen_texts, texts_of = [], [], []
+funs, seen_texts, texts_of, met = [], [], [], []
 # a method of a class such as `Num` may throw: its plain function returns an
 # outcome, and the field of the instance for it has the same type
 throwing = '`$' in name and T.dictionary_of(name) and head_of(T.sigs[name])[1][1].split(':')[-1] in LATER
@@ -413,8 +466,10 @@ def funs_of(owner, at, e, f, vs, linked):
     AT in the Core of OWNER, with its type and its free variables.
     """
     global o
+    met.append(at)
+    if f'-arg{len(met)}' in how: return
     a = f'{w}_arg{len(funs) + 1}'; names, typed, ps, us, envs, sees, listed, given = scope(vs, f, a)
-    tops, right, recs, right2 = table(a, [], False); ind = '  ' if typed else ''; xs = args(f); R = T.el(f[1], V)
+    tops, right, recs, right2 = table(a, [], False); ind = '  ' if typed else ''; xs = args(f)
     o += [f'-- ---- a function that is passed on: {" ".join(re.sub(r"[{][-].*?[-][}]", "", linked).split())[:150]}', '',
           f'abbrev pub {a}_text : Expr Name', f'{a}_text = ' + (f'at_place (passed (program {owner})) {at}' if isinstance(at, int) else f'behind_lambdas {at[1]} (at_place (passed (program {owner})) {at[0]})') + f'', '', f'abbrev pub {a}_type : Fun', f'{a}_type = {T.show_fun(f)}', '',
           f'abbrev pub {a}_free : List Free', f'{a}_free = {listed}', '', f'abbrev {a}_table : Table', f'{a}_table = table_of {tops} {recs}', '',
@@ -458,6 +513,8 @@ def served(head, n):
     as when it is never called with so few in the Core of the program.
     """
     if head[0] != 'top' or head[1] not in callees: return False
+    # the first half of this condition: of 14 trees, `lists`, `handed` and
+    # `strict` among them, none needs it, and no test fails without it
     return early(head[1]) is not None and n >= early(head[1]) or 0 < n < len(T.signature(head[1])[0][0]) and ((k := T.early(head[1])) is None or n < k)
 # those of the function, and then those of the functions that are entered, as
 # `foldMap` for lists passes `mappend . f` to `foldr`: only the run determines

@@ -1,0 +1,45 @@
+# What checked/writes.py is tested on, for loop/written.py: SET TREE MODULE NAME.. | HANDFILE.. ; MODULE is in checked/programs/, or a path from there; the HANDFILEs are removed from a copy of the kit,
+# and the tool writes them again. A line `# SET: refuted under N` is the limit, set before the first run.
+# hands: refuted under 32 ; the hand files that a tool could write, as judged by reading them, and one of a function of nofib, which is no longer in the kit
+hands tree Tree size insert | proofs/tree/size proofs/tree/insert
+hands group Group unroll pushes | proofs/group/join proofs/group/pick proofs/group/pushes
+hands groupof GroupOf flatten numbers | proofs/groupof/after proofs/groupof/numbers
+hands eval Eval eval | proofs/eval/map
+hands fill Fill fill | proofs/fill/takeLine
+hands rests Rests times | proofs/rests/times
+hands strict Strict flatten numbers share only | proofs/strict/after proofs/strict/numbers
+hands letters Letters shift quote digits | proofs/letters/quote
+hands keys Keys above | proofs/keys/above
+hands numbers Numbers total | proofs/numbers/total
+hands order Order insertBy' largest | proofs/order/insertBy' proofs/order/largest
+hands linker ../../trusted/Link splitOn meaningIn | proofs/linker/splitOn
+hands found Found outside inBag called starts after alikeLists | library/elem library/filter library/lookup library/isPrefixOf library/stripPrefix library/eqList_eq
+hands loops Loops late paired above backwards before | library/dropWhile library/reverse library/zip
+hands usual Usual summed counted upto isYes | library/eqString library/foldr library/lenAcc
+hands lists Lists firsts rest cut initial added butLast | library/takeWhile library/zipWith
+hands ranges Ranges stepped joinedBy distinct below rows text columns | library/break library/elem_by library/nubBy library/span library/unlines library/foldr1
+hands twice Twice joined around raised negated | library/append library/map
+hands shown Shown shownInt shownBool shownInts shownColour | library/showList__
+# nofib: refuted under 20 ; the 28 functions and local loops, `MODULE:NAME` or `MODULE:NAME:LOOP`, that call themselves on a part of an argument; the program is given instead of the TREE.
+# The loop of fft2 is in `sieve` there, which GHC inlines into `primes`, an infinite list. Needs `loop/survey.py PROGRAM..` first: MADE/survey has their Core
+nofib real/fem - Database:stoi' Database:intparts
+nofib real/veritas - Sub_Core4:equiv Unparse:lookup_ctr Dcore:encode:enc
+nofib real/compress - PTTrees:insert Encode:code_string
+nofib real/lift - Utilities:sortNoDups:ds2 Utilities:sortNoDups:ds1
+nofib real/infer - FiniteMap:lookupElseFM Parse:thenP:ds2
+nofib real/prolog - Interact:lineOut Interact:noBackSpaces:delete
+nofib real/anna - Utils:utLookupDef Utils:sort:insert Utils:sort Utils:utSetFromList:rmdup
+nofib real/reptile - Auxprogfuns:remove1
+nofib spectral/cichelli - Auxil:histo:histins Auxil:member Auxil:union:ds Auxil:assoc Auxil:assocm Prog:first
+nofib spectral/expert - Table:find
+nofib spectral/knights - Sort:insertion
+nofib spectral/mate - Board:rPa
+nofib spectral/fft2 - Fourier:primes:ds
+# programs: the functions of checked/programs/ without a theorem
+programs again Again first
+programs eval Eval apply
+programs handed Handed after
+programs plan Plan left
+programs sums Sums decode
+programs lazy Lazy crossed crossedPrime fib fibs merge minus prime primes sieved
+programs zlib Zlib adler32 bigEndian block blocks copyBack count decode expect fixedLengths header howMany inflate isComplete isHeader littleEndian lsb matchDistance matchLength msb next nextCode number run runs size stored symbol used word

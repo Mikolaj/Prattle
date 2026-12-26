@@ -41,31 +41,51 @@ def shown(text):
         if not os.path.exists(p) or open(p).read() != s: open(p, 'w').write(s)
     for f in os.listdir(f'{base}/antt/src'): put(f'{to}/{f}', open(f'{base}/antt/src/{f}').read())
     run = open(f'{to}/Run.antt').read(); old = [l for l in run.split('\n') if l.startswith('from RattleIntegers.Integer use')]; assert len(old) == 1
-    run = re.sub(r"(?m)^(choose' .*)eqb_ℤ", r'\1literal_eq', run)
-    put(f'{to}/Run.antt', run.replace(old[0], f'from Deep.Shut use literal_eq, {", ".join(SHUT)}\nfrom RattleIntegers.Integer use pos, ℤ'))
+    run = re.sub(r"(?m)^(choose' .*)eqb_ℤ", r'\1literal-eq', run)
+    put(f'{to}/Run.antt', run.replace(old[0], f'from Deep.Shut use literal-eq, {", ".join(SHUT)}\nfrom RattleIntegers.Integer use pos, ℤ'))
     put(f'{to}/Shut.antt', open(f'{kit}/Shut.antt').read())
     if at_types: put(f'{to}/ShownAt.antt', at_types)
     put(f'{to}/Lib.antt', open(f'{to}/Lib.antt').read() + 'pub mod Shut\n' + ('pub mod ShownAt\n' if at_types else '')); put(f'{to}/{name}.antt', text)
     put(f'{base}/shown/antt-project.json', open(f'{base}/antt/antt-project.json').read())
-    out = check('shown', 'cache-shown')[1]
+    code, out = check('shown', 'cache-shown'); at_limit('check', code, out)
     # AnTT cuts a message at 4096 bytes and says so; its JSON report has the
     # full text
     if '[cut: the first ' in out or 'normal form not shown' in out: uncut.update(whole())
-    # this name exists only in the copy
-    return out.replace('literal_eq', 'eqb_ℤ')
+    # this name occurs only in the copy: no Haskell function has a hyphen in its
+    # name
+    return out.replace('literal-eq', 'eqb_ℤ')
 
-uncut = {}
+# `limits`: the runs over the copy that met a limit, with their messages;
+# `lost`: what is unknown because of that
+uncut, limits, lost = {}, {}, []
+# AnTT wraps long messages
+steps = lambda s: 'at the step limit' in ' '.join(s.split())
+# the messages about limits other than the step limit
+beside = lambda out: [m for m in re.split(r'\n(?=src/)', out) if ': ResourceLimit: ' in m.split('\n')[0] and not steps(m)]
+def at_limit(run, code, out):
+    """Notes a run over the copy that was killed or met a limit, even if AnTT
+    also refused something and so ended with 1: what such a run does not
+    show may exist all the same. The step limit is not noted, since it says
+    something about the clause, as in put.sh.
+    """
+    met = beside(out)
+    if met or code not in (0, 1, 3) or code == 3 and not steps(out):
+        limits[run] = f'no answer, AnTT ended with {code} over the copy that shows the clauses: ' + ' / '.join(' '.join(m.split())[:200] for m in met or out.split('\n') if m.strip() and not steps(m))[-500:]
+def lose(w, run):
+    if run in limits: lost.append(f'{w}: {limits[run]}')
+
 def whole():
     """The goals of the holes of the copy, by name and uncut, from `antt
     report`.
     """
     r = subprocess.run(antt + ['report', '--allow-holes', '--no-advice', f'src/{name}.antt'], cwd=f'{base}/shown', env=dict(env, ANTT_CACHE_DIR=os.path.realpath(f'{base}/cache-shown')), capture_output=True, text=True)
     if r.returncode == 124: print(f'{name}: a time limit was reached'); sys.exit(124)
+    at_limit('report', r.returncode, r.stdout + r.stderr)
     try: d = json.JSONDecoder().raw_decode(r.stdout[r.stdout.index('{'):])[0]
     except ValueError: return {}
     # the report calls `normal` what a printed goal calls `unfolded`
     of = lambda g: by_import(re.sub(r'\s+', ' ', g.get('computed') or (g.get('goal') or {}).get('normal') or ''))
-    return {g['name'].lstrip('?'): of(g).replace('literal_eq', 'eqb_ℤ') for x in d['declarations'] for g in x.get('goals', []) if of(g) and g.get('name')}
+    return {g['name'].lstrip('?'): of(g).replace('literal-eq', 'eqb_ℤ') for x in d['declarations'] for g in x.get('goals', []) if of(g) and g.get('name')}
 
 def canon(v):
     """The type variables in a callee's import in the form in which AnTT prints
@@ -98,9 +118,12 @@ def without_rels(text):
     return re.sub(r'(?m)^from (?=Deep\.Eq\w+\s+\(with_var )', f'from Deep.ShownAt use {", ".join(f"rels-{i}" for i in range(len(rels)))}\nfrom ', out, count=1), made
 
 def by_import(s):
-    """replaces a callee that has type variables by its name, where these
-    variables stand for what its `use` line says: AnTT prints it with its
-    module and the parameters of the module
+    """Replaces a callee that has type variables by its name, where these
+    variables stand for what its `use` line says: AnTT prints the name
+    with the module and its parameters. This has changed the text of
+    closedBest in the tree `order`, and its last line that of five clauses
+    in `groupofprops` and `strictprops`; no test is known to fail if it is
+    removed.
     """
     end = lambda i: closing(s, i) if s[i:i + 1] == '(' else re.compile(r'[ )\]]|$').search(s, i).start()
     for m in AT.finditer(text):
@@ -176,7 +199,7 @@ def nice(s):
 
 def closed_tests(s):
     """Decides each test between two literals; `refl` checks the result."""
-    while m := re.search(r'cond \(eqb_ℤ \(pos (\d+)\) \(pos (\d+)\)\) ', s):
+    while m := re.search(r'cond \(eqb_ℤ \(((?:pos|negsuc) \d+)\) \(((?:pos|negsuc) \d+)\)\) ', s):
         a = m.end(); b = closing(s, a) if s[a] == '(' else s.index(' ', a)
         c = b + 1; d = closing(s, c) if s[c] == '(' else re.compile(r'[ )\]]|$').search(s, c).start()
         s = s[:m.start()] + (s[a:b] if m[1] == m[2] else s[c:d]) + s[d:]
@@ -188,7 +211,7 @@ def computed_bits(s):
     only literals, such as the distance of a shift, and decides their tests;
     `refl`, with the names of BITS unfolded, checks the result.
     """
-    n = r'(\d+)'; z = r'\(pos (\d+)\)'; w = 1 << 64; o = r'(?<![\w.] )(?<![\w.])'
+    n = r'(\d+)'; z = r'\(pos (\d+)\)'; w = 1 << 64
     rules = [(rf'wrap_int {z}', lambda a: f'(pos {a})' if a < w // 2 else None), (rf'word_of {z}', lambda a: str(a % w)), (r'(?<=\()\((pos \d+)\)(?=\))', None),
              (rf'(?<![\w.^])(?<!\^ ){n} \^ {n}(?![\w.])', lambda a, b: str(a ** b) if b < 65 else None), (rf'\({n}\)', lambda a: str(a)),
              (rf'(?<=\(){n} % {n}(?=[ )])', lambda a, b: str(a % b) if b else None)]
@@ -307,7 +330,10 @@ if wanted:
         goal = re.search(rf'goal \?shown{i} in `{re.escape(w)}`.*?\n  ⊢ (.*?)(?=\nsrc/|\Z)', out, re.S)
         if not goal:
             wrong = [l for l in out.split('\n') if re.search(r': [A-Z][A-Za-z]+:', l) and 'DependsOn' not in l][:4]
-            print(f'{w}: AnTT shows no clause'); print('\n'.join('  ' + l[:600] for l in wrong)); continue
+            # if there was another limit too, the step limit is not mentioned,
+            # since writes.py and put.sh take it for a verdict
+            lose(w, 'check')
+            print(f'{w}: AnTT shows no clause'); print('\n'.join('  ' + l[:600] for l in wrong if not (lost and steps(l)))); continue
         g = goal.group(1); full = uncut.get(f'shown{i}', '') if '[cut: the first ' in g or 'normal form not shown' in g else ''
         full = full if full.rstrip().endswith('unfinished') and len(full) < 200000 else ''
         long = long_form(w) if 'normal form not shown' in g and not full else None
@@ -316,11 +342,11 @@ if wanted:
         if long:
             print(f'{w}: too long to show; out/{name}.long has it with every name unfolded, {"with" if "unfinished" in long[:-10] else "without"} `unfinished`: state {w} by hand, with the callees by their names, and prove it by `sym refl`'); continue
         if 'normal form not shown' in g and not full:
-            print(f'{w}: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table'); continue
+            print(f'{w}: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table'); lose(w, 'check'); continue
         m = re.search(r'\((?:unfolded|computed):\s', g)
         if '[cut: the first ' in g and not full and (m := re.search(rf'(?m)^-- the fields of {re.escape(w[:-3])}: (.*)$', text)): full = 'gives ' + m[1]
         m = re.search(r'\((?:unfolded|computed):\s', g)
-        if '[cut: the first ' in g and not full: print(f'{w}: too long to show: AnTT prints only the first 4096 bytes'); continue
+        if '[cut: the first ' in g and not full: print(f'{w}: too long to show: AnTT prints only the first 4096 bytes'); lose(w, 'report'); continue
         s = nice(by_import(full if full else re.sub(r'\s+', ' ', g[m.end():closing(g, m.start()) - 1] if m else g.split('\n    (')[0]))).strip()
         s = closed_tests(left_side(s))
         # AnTT does not accept a bare numeral there
@@ -363,6 +389,14 @@ for _ in range(5):
 bad = [l for l in out.split('\n') if re.search(r': [A-Z][A-Za-z]+:', l) and 'DependsOnUnadmitted' not in l]
 # AnTT could not decide: the last lines name the limit
 if code == 3: bad = bad[:9] + [l for l in out.split('\n') if l.strip() and l not in bad][-3:]
+# killed, such as by Linux when memory runs out
+if code not in (0, 1, 2, 3): lost.insert(0, f'{name}: no answer, AnTT ended with {code}')
+if code == 3 and steps(out) and (met := beside(out)): lost.insert(0, f'{name}: no answer, AnTT reached another limit besides that of steps: ' + ' / '.join(' '.join(m.split())[:200] for m in met)[:500])
+# then it is unknown what these clauses are, whatever AnTT says about the file
+# with the holes
+if lost: code = 3; bad = [l for l in bad if not steps(l)][:9] + lost[:3]
+# writes.py and put.sh search for these words
+elif code == 3 and steps(out) and not any(map(steps, bad[:12])): bad = bad[:11] + ['stopped at the step limit']
 print('\n'.join(l[:900] for l in bad[:12]))
 print(f'{name}: exit {code}, holes: ' + ', '.join(sorted(set(re.findall(r'goal \?\S+ in `[^`]+`', out)))).replace('goal ', ''))
 sys.exit(code)
