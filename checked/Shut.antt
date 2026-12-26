@@ -32,7 +32,7 @@ pub ◌%ℤ◌ : ℤ → ℤ → ℤ
 x %ℤ y = pos 0
 
 -- for a pattern that is a literal: this one computes
-abbrev pub literal_eq : ℤ → ℤ → Bool
-literal_eq (pos m) (pos n) = eqb m n
-literal_eq (negsuc m) y = false
-literal_eq (pos m) (negsuc n) = false
+abbrev pub literal-eq : ℤ → ℤ → Bool
+literal-eq (pos m) (pos n) = eqb m n
+literal-eq (negsuc m) y = false
+literal-eq (pos m) (negsuc n) = false

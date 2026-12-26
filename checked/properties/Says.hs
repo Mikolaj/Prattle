@@ -19,6 +19,7 @@
 -- not that of the run.
 module Main (main) where
 
+import Control.Monad (when)
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd, unsnoc, intercalate, isInfixOf, isPrefixOf, isSuffixOf, nub)
 import Data.Maybe (fromMaybe, isJust)
@@ -140,12 +141,7 @@ says env n t0 = case atoms t of
       _ -> Nothing
     known "is_" [b] = Right (par (bare b) ++ " ≡ true", "is_-means _", [])
     known "over_back" [a, b] = two a b (\p q -> "(" ++ p ++ ") × (" ++ q ++ ")") "over_back-means"
-    known "back_over" [a, b] = two a b (\p q -> "(" ++ p ++ ") ∨₁ (" ++ q ++ ")") "back_over-means"
     known "eq_eq_gt" [a, b] = two a b (\p q -> "(" ++ p ++ ") → (" ++ q ++ ")") "eq_eq_gt-means"
-    known "each" [xs, f] | Just (Def ps b) <- env (takeWhile (not . isSpace) (bare f)), g : given <- atoms (bare f), length ps == length given + 2 = do
-      let x = "a'" ; m = lastOf ps
-      (p, q, o) <- says env (Just m) (put (zip ps (given ++ [x])) b)
-      Right ("(" ++ x ++ " : _) → Member " ++ x ++ " " ++ xs ++ " → " ++ p, "each-means _ _ (λ " ++ x ++ ". " ++ q ++ ") _", g : o)
     known f as | Just (Def ps b) <- env f, length ps == length as + 1 = do
       (p, q, o) <- says env (Just (lastOf ps)) (put (zip ps as) b)
       Right (p, q, f : o)
@@ -185,7 +181,7 @@ main = do
       let good = apart [x | Right x <- made]
           bad = [n ++ ": " ++ e | (n, Left e) <- zip names made]
           proved = [x | x@(n, _, _, _, _) <- good, isJust (signature hs (n ++ "-holds"))]
-          front = ["from Prim.Native.Nat use ℕ", "from std.Bool use Bool, false, true", "from std.Logic use ◌∨₁◌", "from std.Path use ◌≡◌", "from Deep.Claim use Means"]
+          front = ["from Prim.Native.Nat use ℕ", "from std.Bool use Bool, false, true", "from std.Path use ◌≡◌", "from Deep.Claim use Means"]
       writeFile (src ++ "Says.antt") (unlines (nub ("-- printed by says from the Eq files: what each property says" : [named "Says" m | (_, _, m, _, _) <- good, not (null m)]
         ++ merged (front ++ concat [u | (_, u, _, _, _) <- good])) ++ concat [d | (_, _, _, d, _) <- good]))
       writeFile (src ++ "Proved.antt") (unlines (nub ("-- printed by says: the run of each property that holds never says No on the machine" : [named "Proved" m | (_, _, m, _, _) <- proved, not (null m)]
@@ -246,21 +242,21 @@ one src hs n = do
           -- whether the proof requires that the instance that is the first
           -- argument obeys the laws of its class
           lawful = maybe False ("Laws" `isInfixOf`) (signature hs (n ++ "-holds"))
-          law = if "ord_dict" `isInfixOf` mach then "OrdLaws " else "EqLaws "
           -- an argument whose code has a bound is followed by the proof that it
           -- is within the bound, `fits CODE x ≡ true`, which the machine's
           -- premise about the argument gives
           code x = take 1 [bare (drop (length "(rel ") (dropEnd (length ").is") r)) | r : y : _ <- map atoms machine, y == x, "(rel " `isPrefixOf` r, ").is" `isSuffixOf` r]
           within x = ["(fits-of " ++ par c ++ " " ++ x ++ " (of " ++ x ++ "_thunk) " ++ x ++ "_is)" | c <- code x, any (`elem` ["byte", "char", "word16", "word32", "word64", "int"]) (wordsOf c)]
           held = unwords ((n ++ "-holds") : concat [x : within x ++ ["laws" | lawful, i == (0 :: Int)] | (i, x) <- zip [0 ..] xs])
-          lemmas = [("is_-means", "EqIs"), ("over_back-means", "EqOverBack"), ("back_over-means", "EqBackOver"), ("eq_eq_gt-means", "EqEqEqGt"), ("each-means", "EqEach")]
+          lemmas = [("is_-means", "EqIs"), ("over_back-means", "EqOverBack"), ("eq_eq_gt-means", "EqEqEqGt")]
           theirs = ["from Deep." ++ m ++ " use " ++ l | (l, m) <- lemmas, l `isInfixOf` q]
           self = "from Deep.EqP" ++ camel (drop 2 n) ++ (if null pars then "" else " Vars VarRs") ++ " use " ++ intercalate ", " (nub (n : (n ++ "-machine") : (n ++ "_ok") : o))
+      when (lawful && not ("ord_dict" `isInfixOf` mach)) (Left "its proof asks for the laws of another class than `Ord`")
       Right (n, self : theirs ++ imports, if null pars then "" else pars,
         [ "", "abbrev pub " ++ n ++ "_says : " ++ quant ++ "Type 0", app (n ++ "_says") ++ " = " ++ p, ""
         , "pub " ++ n ++ "-means : " ++ quant ++ "Means (" ++ app n ++ ") (" ++ app (n ++ "_says") ++ ")"
         , "unfolding " ++ unwords (nub (n : o)), app (n ++ "-means") ++ " = " ++ q ],
-        [ "", "pub " ++ n ++ "-cannot-fail : " ++ before ++ (if lawful then " → " ++ law ++ concat (take 1 xs) else "") ++ " → (v : Verdict) × (rel verdict_ty).is v " ++ trim rest ++ " × ¬ (v ≡ no_)"
+        [ "", "pub " ++ n ++ "-cannot-fail : " ++ before ++ (if lawful then " → OrdLaws " ++ concat (take 1 xs) else "") ++ " → (v : Verdict) × (rel verdict_ty).is v " ++ trim rest ++ " × ¬ (v ≡ no_)"
         , unwords ((n ++ "-cannot-fail") : thunks ++ ["good"] ++ ["laws" | lawful]) ++ " = (" ++ unwords (n : ps) ++ ", " ++ unwords ((n ++ "-machine") : thunks ++ ["good"])
           ++ ", λ no'. (" ++ app (n ++ "-means") ++ ").refutes " ++ e ++ " no' (" ++ held ++ "))" ])
   where

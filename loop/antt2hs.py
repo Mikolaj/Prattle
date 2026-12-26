@@ -13,6 +13,8 @@ that the module can be used beside the prototype
 one M is allowed. Without it they are declared again.
 - `--small`: try only small numbers, for functions that count down from an
 argument; `--small=F,G`: only for these functions
+- `--also=F:N,M`: for F, a function of one number, try these numbers first,
+since Tries.hs reaches them seldom or never
 - `--int`, `--integer`: what `ℤ` is; without them the codes of the types in
 the file decide
 - `--same`: also print two claims for each NAME that is no fact. `same_..`:
@@ -35,7 +37,7 @@ sys.setrecursionlimit(10000)
 KEYWORDS = set('case class data default deriving do else foreign if import in infix infixl infixr instance let module newtype of then type where forall mdo rec proc'.split())
 # the names that the printed text takes from the Prelude or from Say: no local
 # name may hide them
-USED = set('not fst snd max abs toInteger fromInteger fromIntegral error is every some naturals integers bytes lists pairs options among throw min div mod quot rem signum map fmap'.split())
+USED = set('not fst snd max abs toInteger fromInteger fromIntegral error is every some naturals integers bytes lists pairs options among firstly throw min div mod quot rem signum map fmap'.split())
 # for each operator its precedence and its associativity
 OPS = {'^': (8, 'r'), '+': (6, 'l'), '-': (6, 'l'), '*': (7, 'l'), '++': (5, 'r'), ':': (5, 'r'), '==': (4, 'n'), '/=': (4, 'n'), '<=': (4, 'n'), '<': (4, 'n'), '&&': (3, 'r'), '||': (2, 'r'),
        '/\\': (3, 'r'), '\\/': (2, 'r'), '==>': (1, 'r')}
@@ -66,7 +68,10 @@ HELPERS = {
     'first': 'first :: (a, b) -> a\nfirst (x, _) = x',
     'second': 'second :: (a, b) -> b\nsecond (_, y) = y',
     'magnitude': 'magnitude :: Integer -> Natural\nmagnitude z = fromInteger (abs z)',
-    'positivePart': 'positivePart :: Integer -> Natural\npositivePart z = fromInteger (max 0 z)'}
+    'positivePart': 'positivePart :: Integer -> Natural\npositivePart z = fromInteger (max 0 z)',
+    # written by hand, since `Perm` is a data type: each element of one list is
+    # removed from the other once, and nothing is left
+    'perm': 'perm :: Eq a => [a] -> [a] -> Bool\nperm [] ys = null ys\nperm (x : xs) ys = case break (== x) ys of { (front, _ : back) -> perm xs (front ++ back); _ -> False }'}
 
 # ---- Haskell as trees: ('v', name) ('n', number) ('a', f, [arg..]) ('o', sign,
 # l, r) ('l', [pattern..], e) ('if', c, a, b) ('let', p, e, body) ('case', e or
@@ -130,11 +135,11 @@ def lay(e, at, p=0):
     return [s]
 
 class Printer:
-    def __init__(self, base, suffix='2', imports=(), whole=None, small=False, witness=()):
+    def __init__(self, base, suffix='2', imports=(), whole=None, small=False, witness=(), also=()):
         # `witness`: a value that exists by one of these names is an argument of
         # the claim; `given`: those of the current definition
         self.witness, self.given = witness, []
-        self.small = small
+        self.small = small; self.also = dict(also)
         self.base, self.suffix, self.imports, self.whole = base, suffix, imports, whole
         self.done, self.out, self.helpers, self.used, self.types = {}, [], [], set(), {}
         self.G = None      # in a clause: the function that `G` stands for
@@ -151,7 +156,7 @@ class Printer:
         self.where = None
         # functions that need `Eq` of their type variables; the current type
         # variables
-        self.needs = set(); self.eqs = set(); self.vs = {}; self.signs = []
+        self.needs = set(); self.eqs = {'perm'}; self.vs = {}; self.signs = []
         # the local names of a definition: what each Haskell name stands for
         self.low = {}
         if base != '-':
@@ -473,6 +478,7 @@ class Printer:
             if getattr(d, 'of', None): self.declare(d.of); return self.applied(self.con(d), [self.expr(x) for x in xs])
             local = [s for s in d.scope if s[0] == 'local']
             if local: return self.applied(self.local(name), [self.expr(x) for x in xs])
+            if name == 'Perm' and end == 'Permutation': return ('a', ('v', 'is'), [self.applied('perm', [self.expr(x) for x in xs])])
             self.function(d)
             if self.done[d.at] in self.needs: self.fail(at, f'a call of `{name}`, which needs a witness')
             # the current definition is in the same module, so its parameters
@@ -596,7 +602,6 @@ class Printer:
                 if h[1] == 'Option': return ('a', v('options'), [go(xs[0])])
                 m = self.meaning(h)
                 if h[1] in self.datas:
-                    from codes import Types
                     d = m[1]
                     con = lambda c: v(self.own(self.cons[c][1], self.cons[c][0])); ways = []; deep = []
                     if all(ty[0] == 'var' for _, ty in d.data): return ('a', v('among'), [('ls', [con(c) for c, _ in d.data])])
@@ -654,7 +659,6 @@ class Printer:
         out = []; pad = ' ' * indent
         for i, (pats, body, local, at) in enumerate(clauses):
             self.where = at; ps, lets = self.split_suc(pats, body); signs = self.signs; e = self.expr(body)
-            guard = [l for l in lets if l is not None]
             for v, x, named in reversed(lets):
                 if named and v in self.vars(e): e = ('let', v, x, e)
             earlier = [self.split_suc(q[0], None)[0] for q in clauses[:i]]
@@ -787,7 +791,7 @@ class Printer:
         weak = self.never(t); note = [] if not weak else [f'-- | This claim can never say No: {name} refutes nothing, whatever the functions do.' if weak == [t] else f'-- | {len(weak)} part(s) of this claim can never say No.']
         if weak: print(f'cannot refute: {name}{"" if weak == [t] else ", in part"}')
         body = lay(e, 2); self.out.append('\n'.join(note + [f'{name} :: Tries {tt if tt[0] in "([" or " " not in tt else "(" + tt + ")"} -> Say', f'{name} tries = every tries \\{flat(one, 10)} ->', '  ' + body[0]] + body[1:]))
-        self.used |= {'Say', 'pairs'}; h = lay(hint, 0); self.hints.append((name, hint))
+        self.used |= {'Say', 'pairs'}; self.hints.append((name, hint))
 
     def naturals_(self): self.used.add('naturals'); return ('v', 'naturals')
 
@@ -856,8 +860,9 @@ class Printer:
     def few(self, h): return ('v', {'naturals': 'fewNaturals', 'integers': 'fewIntegers', 'ints': 'fewInts', 'wideInts': 'fewIntegers'}.get(h[1], h[1])) if h[0] == 'v' else tuple([self.few(y) for y in x] if isinstance(x, list) else self.few(x) if isinstance(x, tuple) else x for x in h)
 
     def module(self, name):
-        few = lambda n: self.small is True or self.small and re.sub(r'^(full|same)_', '', n).removesuffix(self.suffix) in self.small
+        of = lambda n: re.sub(r'^(full|same)_', '', n).removesuffix(self.suffix); few = lambda n: self.small is True or self.small and of(n) in self.small
         self.hints = [(n, self.few(h) if few(n) else h) for n, h in self.hints]
+        self.hints = [(n, ('a', ('v', 'firstly'), [('ls', [('n', x) for x in self.also[of(n)]]), h]) if of(n) in self.also else h) for n, h in self.hints]
         if self.hints: self.out.append('-- | Each claim over the values that Tries.hs has for its types.\nclaims :: [(String, Say)]\nclaims =\n  [ ' + '\n  , '.join('\n'.join(lay(('t', [('v', f'"{n}"'), ('a', ('v', n), [h])]), 4)) for n, h in self.hints) + '\n  ]')
         text = '\n\n'.join(self.out + [HELPERS[h] for h in self.helpers]); has = lambda w: re.search(rf"(?<![\w']){re.escape(w)}(?![\w'])", text)
         lines = ['{-# LANGUAGE GHC2024, BlockArguments #-}', f'-- | Printed by antt2hs.py. Not trusted.', f'module {name} where', '']
@@ -877,6 +882,7 @@ def main(args):
         elif a == '--import': opts['imports'].append(args.pop(0))
         elif a in ('--int', '--integer'): opts['whole'] = a[2:].capitalize()
         elif a.partition('=')[0] == '--small': opts['small'] = set(a[8:].split(',')) if a[7:] else True
+        elif a.startswith('--also='): opts.setdefault('also', []).append((a[7:].split(':')[0], [int(x) for x in a.split(':')[1].split(',')]))
         elif a == '--witness': opts['witness'] = args.pop(0).split(',')
         elif a == '--clause': clause = True
         elif a == '--same': same = True

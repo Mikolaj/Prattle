@@ -18,12 +18,14 @@
 # without such a file has its reason in properties/wrong/without.list.
 #
 # `others` changes each function that the properties name at one to three small
-# inputs. It reports how many of the changed functions no property refuses, and
-# shows some of them. A line `-- free: FUNCTION: REASON` in the module says
-# that this is a free choice, and why. If none was tried, or some had no answer
-# in time, only a line `-- no answer: FUNCTION: REASON` excuses it, also where
-# no property refuses some others; then both lines are needed. If not all were
-# tried, either line excuses it. Nothing excuses a run that crashes.
+# inputs. It reports how many of the changed functions no property refuses,
+# and shows some of them. A line `-- free up to NUMBER: FUNCTION: REASON` in
+# the module says that this is a free choice, for at most NUMBER of them,
+# and why. If none was tried, or some had no answer in time, only a line `--
+# no answer: FUNCTION: REASON` excuses it, also where no property refuses
+# some others; then both lines are needed. If not all were tried, either line
+# excuses it. Nothing excuses a run that crashes, or a property that refuses the
+# original function.
 #
 # `bite` runs the harness, or the one in HARNESS, on claims that are false,
 # idle, silent or without an answer.
@@ -49,7 +51,12 @@ row() { # KIND NAME VERDICT WHAT REASON ; REASON is that of its mark, or empty
 # the lines of a log that say how the run ended
 why() { grep -m1 -A1 'rror\|^STOP\|memory' "$1" | tr '\n\t' '  ' | sed 's/ *$//' | cut -c1-400 | grep . || tail -1 "$1" | cut -c1-400; }
 ended() { echo "end: $what $m $n"; exit; }
-marks() { sed -n "s|^-- $1: $f: ||p" "$p/${m}Props.hs" | sed 's/$/;/' | tr '\n' ' ' | sed 's/; $//'; }
+marks() { sed -n "s|^-- $1: $g: ||p" "$p/${m}Props.hs" | sed 's/$/;/' | tr '\n' ' ' | sed 's/; $//'; }
+# WORDS ; sets `free` to the reasons for as many survivors as the WORDS say; if
+# the marks allow fewer, it is empty and `more` is set
+free() {
+  most=$(sed -n "s|^-- free up to \([0-9]*\): $g: .*|\1|p" "$p/${m}Props.hs" | sort -n | tail -1); n_=$(echo "$1" | sed -n 's/^[^:]*[ ,]\([0-9][0-9]*\) that no property refuses.*/\1/p'); free= more=
+  [ -z "$most" ] || if [ "${n_:-0}" -le "$most" ]; then free="${n_:-0} of up to $most: $(marks 'free up to [0-9]*')"; else more="more than the $most that its mark allows: "; fi; }
 # one module, or one wrong version of a program, on the CPU of this slot of
 # xargs; the last line is `end: ` and the arguments
 if [ "$1" = -1 ]; then
@@ -60,16 +67,16 @@ if [ "$1" = -1 ]; then
       if "$p/test.sh" "$out" "${m}Props" > "$out/$m.log" 2>&1; then MEMORY=1048576 "$kit/on" -t 600 "$out/${m}Props" "${SEED:-72}" "${COUNT:-500}" > "$out/$m.said" 2>&1; code=$?
       else code="GHC refuses the module: $(why "$out/$m.log")"; fi
       python3 "$p/verdicts.py" "$m" "$out/$m.said" "$code" || exit 1;;
-    others) o=$out/others; mkdir -p "$o"; rm -f "$o/$m.names" "$o/$m.functions"; "$p/others.sh" "$o" "$m" > "$o/$m.log" 2>&1; code=$?
-      fs=$(cat "$o/$m.names" "$o/$m.functions") || { why "$o/$m.log"; exit 1; }
-      for f in $fs; do l=$(grep "^$m\.$f[ :]" "$o/$m.log" | tail -1); w=${l#*: }
+    others) o=$out/others; mkdir -p "$o"; rm -f "$o/$m.names" "$o/$m.left"; "$p/others.sh" "$o" "$m" > "$o/$m.log" 2>&1; code=$?
+      fs=$(cat "$o/$m.names" && cut -f1 "$o/$m.left") || { why "$o/$m.log"; exit 1; }
+      set -f; for f in $fs; do g=$(printf %s "$f" | sed 's/[][\\.*^$|]/\\&/g'); l=$(grep "^$m\.$g[ :]" "$o/$m.log" | tail -1); w=${l#*: }; free "$w"
         case $l in *': FAILED, '*) row changed "$m.$f" failed "$w";;
           *': NOT TRIED'* | *', 0 that no property refuses, '*' without an answer in time') row changed "$m.$f" none "$w" "$(marks 'no answer')";;
           # functions that may survive may also not have been tried
-          *' in time, 0 that no property refuses') why=$(marks 'no answer'); row changed "$m.$f" none "$w" "${why:-$(marks free)}";;
+          *' in time, 0 that no property refuses') why=$(marks 'no answer'); row changed "$m.$f" none "$w" "${why:-$free}";;
           *', 0 that no property refuses') row changed "$m.$f" passed "$w";;
-          *' that no property refuses, '[0-9]*' without an answer in time: '*) free=$(marks free) late=$(marks 'no answer'); row changed "$m.$f" failed "$w" "${free:+${late:+$free; $late}}";;
-          *' that no property refuses'*) row changed "$m.$f" failed "$w" "$(marks free)";;
+          *' that no property refuses, '[0-9]*' without an answer in time: '*) late=$(marks 'no answer'); row changed "$m.$f" failed "$more$w" "${free:+${late:+$free; $late}}";;
+          *' that no property refuses'*) row changed "$m.$f" failed "$more$w" "$free";;
           *) row changed "$m.$f" failed "FAILED, others.sh ends with $code: $(why "$o/$m.log")";; esac; done;;
     wrong) d=$out/wrong/$m.$n; mkdir -p "$d"; w=$m.$(sed -n "${n}p" "$p/wrong/$m.txt" | cut -f1); mark=$(sed -n "${n}p" "$p/wrong/$m.txt" | cut -sf4)
       python3 "$p/wrong.py" "$m" "$n" "$d" > "$d/log" 2>&1 || { row wrong "$w" failed "no such place in the program: $(tail -1 "$d/log")"; ended; }
@@ -108,8 +115,11 @@ case $1 in
   wrong) shift; ms=${*:-$(all)}; for m in $ms; do [ ! -s "$p/wrong/$m.txt" ] || seq "$(grep -c '' "$p/wrong/$m.txt")" | sed "s/^/wrong $m /"; done | run > "$said"
     bare wrong wrong/without.list "no wrong versions" $(for m in $ms; do [ -s "$p/wrong/$m.txt" ] || echo "$m"; done) >> "$said"
     ends wrong "$(grep -vc '^note: \|^end: \|: no wrong versions' "$said") versions, $(c ': noticed') noticed, $(c ': PASSES ALL; as expected') pass and $(c ': no answer.*; as expected') have no answer as expected";;
-  *) with=$(for m in $(all); do "$p/of.sh" "$m"; done); none=" $(echo $(for f in "$kit"/programs/*.hs; do basename "$f" .hs; done | grep -vxF "$with")) "
+  # the files that the trees are linked with are from another printer or GHC
+  # than the current one, or have a cut or a row that `check` did not pass
+  *) said_=$("$kit/../make.sh" same tools plugin library primitives check 2>&1) && OLD= || OLD=$(echo "$said_" | grep . | tail -1 | grep .) || OLD="make.sh same ends with an error"; export OLD
+    with=$(for m in $(all); do "$p/of.sh" "$m"; done); none=" $(echo $(for f in "$kit"/programs/*.hs; do basename "$f" .hs; done | grep -vxF "$with")) "
     for m in ${*:-$(all)}; do case $none in *" $m "*) ;; *) echo "test $m";; esac; done | run > "$said"
     bare property without.list "no properties" $(for m in $none; do case " ${*:-$m} " in *" $m "*) echo "$m";; esac; done) >> "$said"
-    ends properties "$(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*/\1/p' "$said" | sort -u | wc -l) properties, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; proved\(, for .*\)\{0,1\}$/\1/p' "$said" | sort -u | wc -l) proved, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; not proved: .*/\1/p' "$said" | sort -u | wc -l) not proved, with the reason";;
+    ends properties "$(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*/\1/p' "$said" | sort -u | wc -l) properties, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; proved$/\1/p' "$said" | sort -u | wc -l) proved, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; proved, under a condition: .*/\1/p' "$said" | sort -u | wc -l) proved under a condition, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; not proved: .*/\1/p' "$said" | sort -u | wc -l) not proved, with the reason";;
 esac

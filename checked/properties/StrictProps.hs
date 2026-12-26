@@ -2,7 +2,7 @@
 -- `GroupOf`; `share` puts the quotient beside a term, for a divisor that is
 -- not 0; and `only` returns its first argument. That a constructor throws if
 -- a field does cannot be the answer of a property and is not stated here.
--- free: only: not free, only rare: `p_onlyFirst` refuses each at arguments that a test of small values seldom draws
+-- free up to 17: only: where a `Let` is, which `content` does not show; any other change is refused by `p_onlyFirst` or `p_letsStay`, but at arguments that are seldom drawn
 module StrictProps where
 
 import Numeric.Natural (Natural)

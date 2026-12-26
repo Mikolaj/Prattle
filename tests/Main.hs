@@ -25,6 +25,7 @@ import Control.Concurrent.MVar
 import Control.Concurrent.STM
 import Control.Exception
 import Control.Monad
+import Data.Char (isDigit)
 import Data.Functor ((<&>))
 import Data.IORef
 import Data.IntMap qualified as IntMap
@@ -45,7 +46,7 @@ import System.Environment
 import System.Exit
 import System.FilePath
 import System.IO
-import System.Posix.Resource (Resource (ResourceOpenFiles), ResourceLimit (..), ResourceLimits (..), getResourceLimit, setResourceLimit)
+import System.Posix.Resource (Resource (ResourceDataSize, ResourceOpenFiles), ResourceLimit (..), ResourceLimits (..), getResourceLimit, setResourceLimit)
 import System.Process hiding (shell)
 import System.Timeout (timeout)
 import Test.Tasty
@@ -159,13 +160,16 @@ has pattern' f = rawSystem "grep" ["-q", "--", pattern', f] >>= \case
   ExitFailure 1 -> pure False
   _ -> throwIO (NoVerdict ("grep rejects the pattern " ++ pattern'))
 
--- | Words, combined with the output of a command. The first line that says what
--- is wrong, or else the last line, goes into the list; then follow more such
--- lines and the last ones.
+-- | The given words with parts of the output of a command. First comes the
+-- line that goes into the list: the first one that reports what is wrong, or
+-- else the last one. Then come such lines and the last ones. A line in which
+-- a script reports that a planted fault was not noticed comes before the
+-- others, since the script may have provoked the others and expect them.
 failure :: FilePath -> String -> IO Verdict
 failure out why = do
   ls <- filter (any (/= ' ')) . lines <$> readFile' out
-  let end = drop (length ls - 5) ls; bad = take 3 (filter (\l -> any (`isInfixOf` l) ["NOT AS IT SHOULD BE", "DIFFERENT", "STOP:"]) ls)
+  let end = drop (length ls - 5) ls; bad = take 3 (concat [filter (\l -> any (`isInfixOf` l) ws) ls | ws <- [unnoticed, ["DIFFERENT", "STOP:"]]])
+      unnoticed = ["NOT AS IT SHOULD BE", "NOT NOTICED", "NOT TOLD", "NOT HEEDED", "NOT REFUSED", "NOT PLANTED", ": NOT PROVED", "TAKEN FOR "]
   pure (Failed (intercalate "\n" ((why ++ concatMap (": " ++) (take 1 (bad ++ reverse end))) : map (take 300) (filter (`notElem` end) bad ++ end))))
 
 -- | A check passes if its command ends well and in time, and its output has the
@@ -251,6 +255,12 @@ known env made' given ws = do
   line1 = takeWhile (/= '\n')
   make = if made' then "./make.sh same " else "./make.sh "
 
+-- | The variables that the scripts read for an inspection by hand: other tests
+-- than those of the lists, fewer of them, another harness or another kit. No
+-- table says with which of these a test passed, so a test never gets them.
+byHandOnly :: [String]
+byHandOnly = words "ALL CACHE COUNT EDIT EFFORT FLAGS GHC_WARN HANDS HARNESS KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY PLAIN PRINT PRINTER PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS WIDTH WRITES"
+
 wanted :: [String] -> String -> Name -> Bool
 wanted ws k n = null ws || any (`chosen` (k ++ "." ++ n)) ws
 
@@ -272,6 +282,7 @@ tests given = do
   list <- readFile' "tests/tiers.list"; began' <- getCurrentTime; let first = fromMaybe [] (tier list "first")
   let ws = if "full" `elem` given then [] else nub (concat [fromMaybe [w] (tier list w) | w <- given])
   when (null ws && not (null given) && "full" `notElem` given) (die ("tests/tiers.list has nothing for " ++ unwords given))
+  forM_ byHandOnly $ \v -> lookupEnv v >>= mapM_ (\x -> unsetEnv v >> hPutStrLn stderr (v ++ "=" ++ x ++ " is ignored: it is only for manual runs"))
   from <- fromMaybe "../ghc" <$> lookupEnv "GHC_TREE"; to <- fromMaybe "made" <$> lookupEnv "MADE"; cs <- maybe ["0"] numbers <$> lookupEnv "CPUS"
   createDirectoryIfMissing True to; to' <- canonicalizePath to; from' <- canonicalizePath from; setEnv "MADE" to'; setEnv "GHC_TREE" from'; setEnv "TESTS" =<< getExecutablePath
   lookupEnv "TASTY_NUM_THREADS" >>= maybe (setEnv "TASTY_NUM_THREADS" (show (length cs))) (const (pure ()))
@@ -279,6 +290,11 @@ tests given = do
   env <- Env to' g cs <$> newTVarIO cs <*> newIORef []
     <*> (lookupEnv "SLOW" >>= maybe (pure 1) (\s -> maybe (die ("SLOW is no number: " ++ s)) pure (readMaybe s)))
     <*> (do ps <- forM ["RATTLE_TREE", "HOME"] (\v -> (, v) . fromMaybe "" <$> lookupEnv v); here <- getCurrentDirectory; pure ([(to', "MADE"), (from', "GHC_TREE")] ++ take 1 ps ++ [(here, "KIT")] ++ drop 1 ps))
+  -- without AnTT every function of `loop` would be refused, and a first run
+  -- would take that as expected
+  memory <- fromMaybe "4194304" . mfilter (/= "") <$> lookupEnv "MEMORY"; room <- hardLimit <$> getResourceLimit ResourceDataSize
+  unless (all isDigit memory && read memory >= (3145728 :: Integer)) (die ("MEMORY is " ++ memory ++ ", and AnTT does not begin with less than 3145728 KiB"))
+  case room of { ResourceLimit n | n < 1024 * read memory -> die ("this shell allows a process " ++ show (n `div` 1024) ++ " KiB of memory, and MEMORY is " ++ memory); _ -> pure () }
   forM_ cs $ \c -> readProcessWithExitCode "taskset" ["-c", c, "true"] "" >>= \(code, _, _) -> unless (code == ExitSuccess) (die ("CPUS names the CPU " ++ c ++ ", which this machine does not have, or which this process may not use"))
   made' <- (== Just "no") <$> lookupEnv "MAKE"
   withFile (to' </> "tests.lock") AppendMode $ \h -> do

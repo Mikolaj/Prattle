@@ -54,9 +54,12 @@ under s x = case s 40 of Yes -> x; _ -> error "panics"
 -- that is wrong on purpose, which the same tries have to distinguish from the
 -- partner.
 data Row = forall a. Show a => Row { tries :: [a], inside :: a -> Bool, ghc, rattle, near :: a -> Seen }
+  -- each has to be distinguished from the partner
+  | forall a. Show a => Nears { tries :: [a], inside :: a -> Bool, ghc, rattle :: a -> Seen, nears :: [a -> Seen] }
 
 runRow :: Row -> IO ()
-runRow (Row xs ok f g h) = do
+runRow (Row xs ok f g h) = runRow (Nears xs ok f g [h])
+runRow (Nears xs ok f g hs) = do
   let see (Seen a) = a
       differ p q = concat <$> mapM (\x -> do { a <- see (p x); b <- see (q x); pure [(x, a, b) | a /= b] }) xs
       example ds = case ds of
@@ -64,9 +67,9 @@ runRow (Row xs ok f g h) = do
         _ -> let (x, a, b) = minimumBy (comparing \(x', _, _) -> length (show x')) ds in unwords [show x, "| GHC", a, "| Rattle", b]
   ds <- differ f g
   let (within, beyond) = (filter (\(x, _, _) -> ok x) ds, filter (\(x, _, _) -> not (ok x)) ds)
-  ns <- if null within then differ h g else pure []
+  ns <- if null within then mapM (`differ` g) hs else pure [[]]
   putStrLn (unlines ["tried " ++ show (length xs) ++ ", " ++ show (length (filter ok xs)) ++ " inside", "within " ++ show (length within), "example " ++ example within
-    , "beyond " ++ show (length beyond), "beyondexample " ++ example beyond, "near " ++ show (length (filter (\(x, _, _) -> ok x) ns))])
+    , "beyond " ++ show (length beyond), "beyondexample " ++ example beyond, "near " ++ show (minimum (map (length . filter (\(x, _, _) -> ok x)) ns))])
 
 -- ---- values to try
 

@@ -7,5 +7,5 @@
 # them together, and prove.sh checks with from.sh whether they are still the
 # same.
 here=$(cd "$(dirname "$0")" && pwd); kit=$(dirname "$here"); m=${1%Props}
-own=$(grep "^[a-z0-9]* $("$here/of.sh" "$m") " "$kit/proofs.list" | cut -d' ' -f1); [ -z "$own" ] || echo "$kit/proofs/$own"
+own=$(grep "^[^# ]* $("$here/of.sh" "$m") " "$kit/proofs.list" | cut -d' ' -f1); [ -z "$own" ] || echo "$kit/proofs/$own"
 echo "$here/tree"; echo "$kit/proofs/$(echo "$m" | tr '[:upper:]' '[:lower:]')props"

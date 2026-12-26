@@ -7,7 +7,7 @@ union-exchanged: holds, inside
 split: differs
 split-and-remove: holds
 lookupMin: holds
-take: holds, inside
+take: differs
 reverse: holds
 length: holds
 index: holds, inside

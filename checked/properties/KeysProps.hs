@@ -3,8 +3,9 @@
 -- the front of another one and `under` says whether it is there, `aboveSuit`
 -- counts the suits that are dearer by the three prices, and `aboveCard` the
 -- cards that have a higher number.
--- free: held: not free, only rare: `p_heldOccurs` refuses each change, but at arguments that a test of small values seldom draws
--- free: value: not free, only rare: `p_valueNone` refuses each at arguments that a test of small values seldom draws
+-- free up to 11: held: not free, only rare: `p_heldOccurs` refuses each change, but at arguments that a test of small values seldom draws
+-- free up to 6: value: not free, only rare: `p_valueFirst` and `p_valueNone` refuse each change, but at arguments that a test of small values seldom draws
+-- no answer: price: it is a method of a class, which this run cannot change
 module KeysProps where
 
 import Keys

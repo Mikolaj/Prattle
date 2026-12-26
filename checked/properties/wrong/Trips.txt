@@ -1,4 +1,4 @@
-lastFirst	@95:reverse	id	passes: the order of the trips in the answer is free, as the customer says
+lastFirst	@95:reverse	id	passes: the order of the trips in the answer is free, as the comment of the module says
 firstOnly	@101::	`seq`
 lastOnly	@101::	: const []
 keepsSlower	@102:history	h | h <- flip (:) mins history
@@ -6,14 +6,14 @@ longest	@99:compare	flip compare
 losesFirst	@95:[	[h | h <- [], h /= 
 oldTime	@102:total	minSoFar
 stopsAtSlower	@100:minAcc	(\_ m _ -> m)
-twoSlowest	@153:succ	id	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
-secondCounts	@162:i	j	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
-torchStays	@134:opposite	id	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
-oneAtATime	@131:++	`const`	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
-anyBank	@154:position	(\_ _ -> location)	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
-edgeIsFour	@115:5	4	passes: the customer asks for `minSolutions` alone, and this is in `u2times`
-seenNot	@48:/=	/= s || state ==	passes: the customer asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` calls
-oneOfBothLost	@129:history	history | let l = LeftBank, map snd (take 1 (drop 1 history)) /= [State l l l RightBank]	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
+twoSlowest	@153:succ	id	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
+secondCounts	@162:i	j	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
+torchStays	@134:opposite	id	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
+oneAtATime	@131:++	`const`	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
+anyBank	@154:position	(\_ _ -> location)	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
+edgeIsFour	@115:5	4	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `u2times`
+seenNot	@48:/=	/= s || state ==	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `notSeen`, which `transfer` calls
+oneOfBothLost	@129:history	history | let l = LeftBank, map snd (take 1 (drop 1 history)) /= [State l l l RightBank]	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
 addsOne	@95:[	[f h | f <- [id, \h -> (totalTime h, finalState) : h], let h = 
-bonoNeverAlone	@141:Bono	Edge	passes: the customer asks for `minSolutions` alone, and this is in `transfer`
-timesTurned	@86:-	* 0 +	passes: the customer asks for `minSolutions` alone, and this is in `writeHistory`
+bonoNeverAlone	@141:Bono	Edge	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`
+timesTurned	@86:-	* 0 +	passes: `TripsProps.hs` is only about `minSolutions`, and this is in `writeHistory`

@@ -6,21 +6,33 @@
 -- properties leave open, or that there are too few of them. If three runs on
 -- a changed function exceed the time limit, and none says No, there is no
 -- answer for it.
+--
+-- Each changed function is tried in a separate process. A property without
+-- arguments, or a constant beside it or in the program, is evaluated only once
+-- in a process, and would keep the value that it had for the first changed
+-- function. If a property refuses a changed function, it is also run at the
+-- same arguments on the original function. If it refuses that too, the property
+-- or the program is wrong there, and the line says FAILED.
 module Others (changes, others, Changed (..), change) where
 
 import Check
 import Control.Exception (AsyncException (..), SomeException, evaluate, fromException, try)
-import Data.Maybe (isJust)
+import Data.Maybe (catMaybes, isNothing)
 import Control.Monad (forM, forM_)
 import Data.IORef
 import Data.List (intercalate, nubBy, sortOn)
+import Data.Map.Strict qualified as Map
 import Data.Function (on)
 import Language.Haskell.TH
 import System.Environment (getArgs)
-import Said (Skipped (..), takeNoted)
 import Say (Verdict (..))
 import Some
+import System.Exit (ExitCode (..))
+import System.IO (hClose, hFlush, hGetContents', hPutStr, stdout)
 import System.IO.Unsafe (unsafePerformIO)
+import System.Posix.IO (closeFd, createPipe, fdToHandle)
+import System.Posix.Process (ProcessStatus (..), forkProcess, getProcessStatus)
+import System.Posix.Signals (sigKILL)
 import System.Timeout (timeout)
 import Test.QuickCheck (chooseInt, elements, oneof, resize, sublistOf)
 import Test.QuickCheck.Gen (Gen, unGen)
@@ -74,9 +86,28 @@ changes fs = concat <$> forM fs (\f -> do
   sequence [ sigD new (pure t), valD (varP new) (normalB (if null vs then [| change $s [] $g |] else [| if target == $s then unsafeCoerce (change $s [] $g) else $(varE f) |])) []
            , valD (varP (mkName ("changed_" ++ nameBase f))) (normalB [| Changed $s $(stringE (if null vs then "" else nameBase at_)) (entry [] $g) |]) [] ])
 
--- | What the properties say about a changed function: one of them refuses it,
--- none does, or the runs exceeded the limit of time or memory.
-data Heard = Refused | Open | Out
+-- | What the properties say about a changed function: one refuses it, none
+-- does, the runs were out of time or memory, or one refuses the unchanged
+-- function too.
+--
+-- `Refused` has the test and a text. The test is the place of the property,
+-- the seed, and whether its values are not only small ones. The text is the
+-- property with its arguments and what it said.
+data Heard = Refused (Int, Int, Bool) String | Open | Out | Wrong String deriving (Read, Show)
+
+-- | Runs this in a separate process, in which nothing has been evaluated that
+-- this process has not evaluated yet. If it is killed for its memory, or ends
+-- for lack of it, there is no answer.
+apart :: IO Heard -> IO Heard
+apart act = do
+  (from, to) <- createPipe; hFlush stdout
+  child <- forkProcess (closeFd from >> fdToHandle to >>= \h -> act >>= hPutStr h . show >> hClose h)
+  closeFd to; h <- fdToHandle from; said <- hGetContents' h
+  getProcessStatus True False child >>= \case
+    Just (Exited ExitSuccess) -> pure (read said)
+    Just (Exited (ExitFailure 251)) -> pure Out
+    Just (Terminated s _) | s == sigKILL -> pure Out
+    s -> fail ("the run of a changed function ended otherwise: " ++ show s)
 
 -- | Tries the changed versions of a function, and prints those that no property
 -- refuses.
@@ -84,39 +115,49 @@ others :: String -> [Changed] -> [One] -> IO ()
 others m fs ones = forM_ [c | c@(Changed f _ _) <- fs, f == target] $ \(Changed f at_ gen) -> do
   writeIORef now ("", [])
   start <- getMonotonicTime
-  drawn <- concat <$> forM [1 .. 3000] (\i -> getMonotonicTime >>= \t -> if t > start + 40 * slow then pure [] else do
+  drawings <- forM [1 .. 3000] (\i -> getMonotonicTime >>= \t -> if t > start + 40 * slow then pure Nothing else Just <$> do
     let Entry ks v a b = unGen (resize 4 gen) (mkQCGen i) 4
     -- a value that is long, or that does not terminate, is left out
     r <- timeout (round (50000 * slow)) (try (evaluate (all (\t -> length (take 401 t) <= 400) (a : b : ks)))) :: IO (Maybe (Either SomeException Bool))
     pure [Entry ks v a b | Just (Right True) <- [r], a /= b, "<a function>" `notElem` ks])
-  cut <- (> start + 40 * slow) <$> getMonotonicTime
-  let small = sortOn (\(Entry ks _ a _) -> length (concat ks) + length a) (nubBy (\(Entry k _ a _) (Entry l _ b _) -> k == l && a == b) drawn)
+  -- with more time, others would be the smallest ones
+  let cut = any isNothing drawings
+      small = sortOn (\(Entry ks _ a _) -> length (concat ks) + length a) (nubBy (\(Entry k _ a _) (Entry l _ b _) -> k == l && a == b) (concat (catMaybes drawings)))
       ones' = [[e] | e <- take 150 small]
       more = [es | i <- [1 .. 150], let es = take 3 (nubBy ((==) `on` (\(Entry k _ _ _) -> k)) (unGen (sublistOf (take 40 small) >>= \xs -> chooseInt (0, 40) >>= \n -> pure (drop n xs ++ take n xs)) (mkQCGen i) 30)), length es > 1]
-      refused count es = do
-        writeIORef now (f, [(ks, v) | Entry ks v _ _ <- es])
-        first (0 :: Int) [ no c | i <- [1 .. count], One _ ty wide g <- ones, c <- unGen g (mkQCGen i) 4 : [unGen wide (mkQCGen i) 30 | count > 300], if null at_ then ty `elem` ["", "Int"] else ty == at_ ]
-      no c = do
-        r <- timeout (round (1000000 * slow)) (try (evaluate (answer (claim c)))) :: IO (Maybe (Either SomeException Verdict))
-        _ <- takeNoted
+      refused count es = apart (writeIORef now (f, [(ks, v) | Entry ks v _ _ <- es]) >> first (0 :: Int)
+        [ no (k, i, w) | i <- [1 .. count], (k, One _ ty _ _) <- zip [0 ..] ones, w <- False : [True | count > 300], if null at_ then ty `elem` ["", "Int"] else ty == at_ ])
+      no at'@(k, i, w) = do
+        let One p ty wide g = ones !! k; c = if w then unGen wide (mkQCGen i) 30 else unGen g (mkQCGen i) 4
+            refusal why = Refused at' (p ++ (if null ty then "" else " at " ++ ty) ++ ": " ++ intercalate " | " (args c) ++ ": " ++ why)
+        r <- timeout (round (1000000 * slow)) (try (answer (claim c))) :: IO (Maybe (Either SomeException Verdict))
         pure (case r of
-          Just (Right No) -> Refused
-          Just (Left e) | isJust (fromException e :: Maybe Skipped) -> Open
-                        | show e == "<<timeout>>" || (fromException e :: Maybe AsyncException) `elem` map Just [HeapOverflow, StackOverflow] -> Out
-                        | otherwise -> Refused
+          Just (Right No) -> refusal "No"
+          Just (Left e) | show e == "<<timeout>>" || (fromException e :: Maybe AsyncException) `elem` map Just [HeapOverflow, StackOverflow] -> Out
+                        | otherwise -> refusal ("throws: " ++ takeWhile (/= '\n') (show e))
           Nothing -> Out
           _ -> Open)
       first late = \case
         [] -> pure (if late > 0 then Out else Open)
-        t : ts -> t >>= \case { Refused -> pure Refused; Out | late == 2 -> pure Out | otherwise -> first (late + 1) ts; Open -> first late ts }
+        t : ts -> t >>= \case { Out | late == 2 -> pure Out | otherwise -> first (late + 1) ts; Open -> first late ts; a -> pure a }
+  -- what the tests that refused a changed function say about the unchanged
+  -- program
+  asIs <- newIORef Map.empty
+  let heard es = refused 300 es >>= \case { Open -> refused 5000 es; a -> pure a } >>= \case
+        a@(Refused at' _) -> do
+          known <- Map.lookup at' <$> readIORef asIs
+          own <- maybe (apart (writeIORef now ("", []) >> no at')) pure known
+          modifyIORef' asIs (Map.insert at' own)
+          pure (case own of { Open -> a; Refused _ why -> Wrong why; _ -> own })
+        a -> pure a
   began <- getMonotonicTime
-  -- for two minutes, times SLOW. Those that are left then are not tried; nor
-  -- are those that were not drawn in time, if fewer were drawn than are taken.
+  -- for two minutes, times SLOW: those that are left then are not tried, and
+  -- neither are those that were not drawn in time
   tried <- concat <$> forM (ones' ++ more) (\es -> getMonotonicTime >>= \t -> if t > began + 120 * slow then pure [] else
-    refused 300 es >>= \case { Open -> refused 5000 es; a -> pure a } >>= \a -> pure [(a, es)])
-  let pass = [es | (Open, es) <- tried]; out = length [() | (Out, _) <- tried]
+    heard es >>= \a -> pure [(a, es)])
+  let pass = [es | (Open, es) <- tried]; out = length [() | (Out, _) <- tried]; wrong = [why | (Wrong why, _) <- tried]
       say (Entry ks _ a b) = unwords (f : reverse ks) ++ " = " ++ a ++ " and not " ++ b
-      singles = [e | [e] <- pass]; few = cut && length small < 150
-  putStrLn (m ++ "." ++ f ++ (if null at_ then "" else " at " ++ at_) ++ ": " ++ (if null tried then "NOT TRIED, no small input gave a short value in time; " else "") ++ show (length tried) ++ " changed functions, " ++ (if length tried < length ones' + length more || few then "of " ++ show (length ones' + length more) ++ (if few then " or more" else "") ++ " in time, " else "") ++ (if null tried then "none" else show (length pass)) ++ " that no property refuses"
+      singles = [e | [e] <- pass]
+  putStrLn (m ++ "." ++ f ++ (if null at_ then "" else " at " ++ at_) ++ ": " ++ if not (null wrong) then "FAILED, a property refuses the program as it is: " ++ concat (take 1 wrong) else (if null tried then "NOT TRIED, no small input gave a short value in time; " else "") ++ show (length tried) ++ " changed functions, " ++ (if length tried < length ones' + length more || cut then "of " ++ show (length ones' + length more) ++ (if cut then " or more" else "") ++ " in time, " else "") ++ (if null tried then "none" else show (length pass)) ++ " that no property refuses"
     ++ (if out == 0 then "" else ", " ++ show out ++ " without an answer in time")
     ++ (if null pass then "" else ": " ++ intercalate "; " (map say (take 4 singles)) ++ (if null singles then intercalate ", " (concatMap (map say) (take 1 pass)) else "")))

@@ -1,7 +1,7 @@
 -- | What the operations of `Bits` are for: the two halves of a byte give the
 -- byte again, five bits and the rest give the number again, `bytes` and
--- `part` are inverse to each other, applying `flipped` or `mixed` twice
--- changes nothing, `gap` is the distance, and `down` counts to 0.
+-- `part` are inverse to each other, `flipped` and `mixed` undo themselves,
+-- `gap` is the distance, and `down` counts down to 1.
 module BitsProps where
 
 import Bits

@@ -6,9 +6,7 @@
 -- `minSolutions` only picks. It does not check whether a trip makes sense: a
 -- trip with odd numbers, even below zero, or with odd states counts like any
 -- other. From no trips at all I want no trips back, and no crash.
--- free: minSolutions: the order of the trips in the answer
--- free: minSolutions: a quickest trip that is in my list several times may come back once, or as often as it is in the list, or anything between
--- free: minSolutions: what happens if some trip in the list has no stage at all, since such a trip has no time
+-- free up to 23: minSolutions: the order of the trips in the answer; a quickest trip that is in my list several times may come back once, or as often as it is in the list, or anything between; what happens if some trip in the list has no stage at all, since such a trip has no time
 module TripsProps where
 
 import Numeric.Natural (Natural)

@@ -27,7 +27,7 @@ for i in $modules; do python3 -c 'import re, sys; s = open(sys.argv[1]).read(); 
 python3 "$kit/shown.py" "$dir" "$eq" "$x" "$t/hs" "$t/types" "$m.$name" > "$t/shown" || exit 1
 f=$(head -1 "$t/shown"); shown=$(sed 1d "$t/shown")
 tool=$made/tools/hand; "$kit/on" "$tool" haskell "$f" "$modules" "$shown" "$given" "$t/hs/Main.hs" && "$kit/on" "$tool" antt "$eq" "$x" "$dir/antt/src/$eq.antt" "$t/types" "$given" "$t/Try.antt" || exit 1
-(cd "$t/hs" && "$kit/on" "${GHC_TREE:-$kit/../../ghc}/_build/stage1/bin/ghc" -XGHC2024 -XMultiWayIf -package-env - -v0 -w -O0 -outputdir "$t/o" -o "$t/main" Main.hs && "$kit/on" "$t/main" > "$t/ghc.out") || exit 1
+(cd "$t/hs" && "$kit/on" "${GHC_TREE:-$kit/../../ghc}/_build/stage1/bin/ghc" -XGHC2024 -XMultiWayIf -package-env - -clear-package-db -global-package-db -v0 -w -O0 -outputdir "$t/o" -o "$t/main" Main.hs && "$kit/on" "$t/main" > "$t/ghc.out") || exit 1
 # in a copy of the project: several functions of one tree may be compared at the
 # same time
 cp -r "$dir/antt" "$t/antt"; cp "$t/Try.antt" "$t/antt/src/"; echo "pub mod Try" >> "$t/antt/src/Lib.antt"

@@ -1,8 +1,8 @@
 -- | What holds for the functions of `Shown`: the text of a number gives the
 -- number back, and texts of different values differ.
--- free: shownBool: the property says only that the two texts are not the same
--- free: shownInts: the properties count the commas and say that other lists have other texts, but not what stands around the numbers
--- free: shownColour: the property is about `Mixed` only
+-- free up to 300: shownBool: the property says only that the two texts are not the same
+-- free up to 11: shownInts: the properties require the numbers in their order and count the commas, but do not say what else is around the numbers
+-- free up to 233: shownColour: the property is about `Mixed` only
 module ShownProps where
 
 import Say
@@ -28,6 +28,15 @@ p_int_no_zero_first n =
   is (n == 0) \/ is (take 1 (filter (/= '-') (shownInt n)) /= "0")
 
 -- not proved: not attempted yet
+p_int_zero :: Say
+p_int_zero = is (shownInt 0 == "0")
+
+-- | Written with the program in view.
+-- not proved: not attempted yet
+p_int_digits :: Int -> Say
+p_int_digits n = is (all (\c -> '0' <= c && c <= '9') (drop (if n < 0 then 1 else 0) (shownInt n)))
+
+-- not proved: not attempted yet
 p_bool_apart :: Bool -> Bool -> Say
 p_bool_apart a b = is ((shownBool a == shownBool b) == (a == b))
 
@@ -39,6 +48,12 @@ p_ints_apart ms ns = is ((shownInts ms == shownInts ns) == (ms == ns))
 p_ints_commas :: Int -> [Int] -> Say
 p_ints_commas n ns =
   is (length (filter (== ',') (shownInts (n : ns))) == length ns)
+
+-- | Written with the program in view.
+-- not proved: not attempted yet
+p_ints_read_back :: [Int] -> Say
+p_ints_read_back ns =
+  is (map number (words [if elem c "[]," then ' ' else c | c <- shownInts ns]) == map toInteger ns)
 
 -- not proved: not attempted yet
 p_mixed_parts :: Int -> Int -> Say

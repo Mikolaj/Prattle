@@ -3,7 +3,7 @@
 -- command and does not change the run, `pick` finds the first arm with a
 -- number, and `pushes` counts what is pushed if each choice takes its first
 -- arm.
--- free: pick: not free, only rare: `p_pickFirst` refuses each at arguments that a test of small values seldom draws
+-- free up to 4: pick: another block with the same run that opens as many commands; any other change is refused by `p_pickFirst`, at arguments that are seldom drawn
 -- no answer: pick: for a choice without an arm, some of the changed functions return a block with the same choice in it, and a run of that block does not terminate
 module GroupProps where
 
