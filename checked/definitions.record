@@ -1,0 +1,1451 @@
+# written by `prove.sh accept TREE`, for somebody who has read what changed: TREE; holds, theorem or definition; a name; the line of said.py or a hash. See stands.py
+again holds best where best_ok (x1, (x2, _)) = some_head x1 && heads x2, if arguments 1 and 2 are finite, with a value in each part
+again theorem SaidBest.best-said 5c2ade9a7beb6255
+again definition EqBest.best 73b97ffb46f0712a
+again definition EqBest.best_ok e4d7d692e64df8f8
+again definition EqBest.best_type b548fe418cd47c70
+again definition EqBest.first 84dcf05434d98f25
+again definition EqBest.heads a4af5fa03ccd9766
+again definition EqBest.some_head f2ce74b64c8007a4
+again definition Prim 9b999863b2141621
+again definition RattleIntegers e3cddb1ac001333b
+again definition native f41d90b299dcfda5
+again definition std 4ab49b9db63e188e
+againprops holds p_firstOfThem for all arguments, if arguments 1, 3 and 4 are finite, with a value in each part
+againprops holds p_leastHead for all arguments, if arguments 1 and 2 are finite, with a value in each part
+againprops holds p_oneOfThem for all arguments, if arguments 1 and 2 are finite, with a value in each part
+againprops theorem SaidPFirstOfThem.p_firstOfThem-said 3e16a4d0bf61b0f5
+againprops theorem SaidPLeastHead.p_leastHead-said cd5900e835bc758d
+againprops theorem SaidPOneOfThem.p_oneOfThem-said 72e3ee40d2855e3a
+againprops theorem Stated.p_firstOfThem-stated 96dc7a81b4d8b5cc
+againprops theorem Stated.p_leastHead-stated a96a16b3a3f76083
+againprops theorem Stated.p_oneOfThem-stated b77858d89bf9c002
+againprops definition EqAmong.among' db7b69ee7b0cd6cf
+againprops definition EqBest.best 73b97ffb46f0712a
+againprops definition EqBest.first 84dcf05434d98f25
+againprops definition EqEqListDict.eqList_dict 6845910f211a7905
+againprops definition EqEqListDict.eqList_dict_arg1 c20a66f38408efac
+againprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+againprops definition EqEqListNaturalDict.eqList_dict cb236e94bcee9aa2
+againprops definition EqEqListNaturalDict.eq_list_natural_dict 31bb391464a1f51f
+againprops definition EqEqNaturalDict.eqNatural_dict 19e9228021596f75
+againprops definition EqEqNaturalDict.eqNatural_dict_arg1 4fa6fdf8874c75d2
+againprops definition EqEqNaturalDict.eqNatural_dict_arg2 64ae532afac83478
+againprops definition EqIs.is_ 8034835344450ba8
+againprops definition EqLeast.least 22844e264f6d7254
+againprops definition EqLists.lists' dccd91f77e8e1a15
+againprops definition EqPFirstOfThem.p_firstOfThem 8ea8a65572adac0b
+againprops definition EqPLeastHead.p_leastHead 7307ad134dfe5869
+againprops definition EqPOneOfThem.p_oneOfThem 74f6ba1e06f2eb46
+againprops definition EqPicked.picked 9b33437de4003d24
+againprops definition EqPickedOf.pickedOf a2f1acbfe80df329
+againprops definition EqRaised.raised b1c67ce84e04e59e
+againprops definition Prim 9b999863b2141621
+againprops definition RattleIntegers e3cddb1ac001333b
+againprops definition native f41d90b299dcfda5
+againprops definition std a4e9149b9bb71120
+alpha holds letter for all arguments
+alpha theorem SaidLetter.letter-said aa3d4e9ff21b0d4e
+alpha definition EqIsAlpha.isAlpha 8a45e7b6a0455a3a
+alpha definition EqLetter.letter cfcd974ab95c7280
+alpha definition EqLookupBitmap.byte_of bf68913690a36c8a
+alpha definition EqLookupBitmap.category_number 176774028894cdbd
+alpha definition Prim 9b999863b2141621
+alpha definition RattleIntegers e3cddb1ac001333b
+alpha definition native f41d90b299dcfda5
+alpha definition std db6e0190b18d41da
+bits holds bytes for all arguments
+bits holds down for all arguments
+bits holds flipped for all arguments
+bits holds gap for all arguments
+bits holds glued for all arguments
+bits holds high for all arguments
+bits holds low for all arguments
+bits holds mixed for all arguments
+bits holds part where part_ok (_, (i, _)) = leb_ℤ (pos 0) i && ltb_ℤ i (pos 1000000000000)
+bits holds split for all arguments
+bits holds widened for all arguments
+bits theorem SaidBytes.bytes-said d35e86d7788c13e3
+bits theorem SaidDown.down_-said a2753649ac7f9619
+bits theorem SaidFlipped.flipped-said 74ba7eb709fdac59
+bits theorem SaidGap.gap-said de504329ae27eef0
+bits theorem SaidGlued.glued-said bfd5b01b3d770c07
+bits theorem SaidHigh.high-said 7e9ec5ca8c667f3e
+bits theorem SaidLow.low-said 1c071fd2ee267256
+bits theorem SaidMixed.mixed-said 15faa7aef69ad941
+bits theorem SaidPart.part-said e690955c89dd10a1
+bits theorem SaidSplit.split-said 68911b7304d64dc6
+bits theorem SaidWidened.widened-said 790461af29256f5a
+bits definition EqBytes.bytes 9809731ba5b414fc
+bits definition EqDown.down_ 1e1ed42e9426adbd
+bits definition EqFlipped.flipped 71923a7bcd0fb7d7
+bits definition EqGap.gap d8a175a3f807fb37
+bits definition EqGlued.glued 44635e62a583e732
+bits definition EqHigh.high 97f58bd975b90ff8
+bits definition EqLow.low 2c96e2bca44616b4
+bits definition EqMixed.mixed e892ccf3bb61c6c5
+bits definition EqPart.part 8191741536527905
+bits definition EqPart.part_ok 227fdc615c22745c
+bits definition EqPart.part_type 1b08dc222f1ddb49
+bits definition EqSplit.split 8486ab6890abda11
+bits definition EqWidened.widened 1291a000213a3232
+bits definition Prim 9b999863b2141621
+bits definition RattleIntegers e3cddb1ac001333b
+bits definition native f41d90b299dcfda5
+bits definition std 4ab49b9db63e188e
+bitsprops holds p_bytesBack for all arguments
+bitsprops holds p_flippedBack for all arguments
+bitsprops holds p_gapBack for all arguments
+bitsprops holds p_halves for all arguments
+bitsprops holds p_mixedBack for all arguments
+bitsprops holds p_partNext for all arguments
+bitsprops holds p_splitBack for all arguments
+bitsprops holds p_widened for all arguments
+bitsprops theorem SaidPBytesBack.p_bytesBack-said 67ea05ca674296e8
+bitsprops theorem SaidPFlippedBack.p_flippedBack-said 25459bcc6a835241
+bitsprops theorem SaidPGapBack.p_gapBack-said 76204fe2738b26bf
+bitsprops theorem SaidPHalves.p_halves-said f1dd9099de086ad8
+bitsprops theorem SaidPMixedBack.p_mixedBack-said 12c34bc00a1cf822
+bitsprops theorem SaidPPartNext.p_partNext-said ec22ac94d589e24a
+bitsprops theorem SaidPSplitBack.p_splitBack-said cfc496518d58427d
+bitsprops theorem SaidPWidened.p_widened-said 8431f1249c622eda
+bitsprops theorem Stated.p_bytesBack-stated ff81a6dc4cb6ea19
+bitsprops theorem Stated.p_flippedBack-stated a7469716ce25486f
+bitsprops theorem Stated.p_gapBack-stated 91d0c7ffa813b324
+bitsprops theorem Stated.p_halves-stated e6b7ec8ac997d83d
+bitsprops theorem Stated.p_mixedBack-stated 64a5a85c3a3f17c7
+bitsprops theorem Stated.p_partNext-stated f72673876b12e55c
+bitsprops theorem Stated.p_splitBack-stated ab08f6af97b94ad3
+bitsprops theorem Stated.p_widened-stated a8929d12d1164034
+bitsprops definition EqBytes.bytes 9809731ba5b414fc
+bitsprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+bitsprops definition EqFlipped.flipped 71923a7bcd0fb7d7
+bitsprops definition EqGap.gap d8a175a3f807fb37
+bitsprops definition EqGlued.glued 44635e62a583e732
+bitsprops definition EqHigh.high 97f58bd975b90ff8
+bitsprops definition EqIs.is_ 8034835344450ba8
+bitsprops definition EqLow.low 2c96e2bca44616b4
+bitsprops definition EqMixed.mixed e892ccf3bb61c6c5
+bitsprops definition EqOverBack.over_back ce41818845287432
+bitsprops definition EqPBytesBack.p_bytesBack 5eeb76431f18fd8a
+bitsprops definition EqPFlippedBack.p_flippedBack d081e5582bb8de39
+bitsprops definition EqPGapBack.p_gapBack 2d2f482fe37a3dd6
+bitsprops definition EqPHalves.p_halves eaf490c64d2dd9a0
+bitsprops definition EqPMixedBack.p_mixedBack 2d0e281229a4bac3
+bitsprops definition EqPPartNext.p_partNext 0b3144518e11385c
+bitsprops definition EqPSplitBack.p_splitBack 265123d41feb39c1
+bitsprops definition EqPWidened.p_widened deff74869948a519
+bitsprops definition EqPart.part 8191741536527905
+bitsprops definition EqSplit.split 8486ab6890abda11
+bitsprops definition EqWidened.widened 1291a000213a3232
+bitsprops definition Prim 9b999863b2141621
+bitsprops definition RattleIntegers e3cddb1ac001333b
+bitsprops definition native f41d90b299dcfda5
+bitsprops definition std 4ab49b9db63e188e
+compared holds alike for all arguments, if each method of argument 1 has a value at each argument
+compared holds first_ for all arguments, if its argument is finite, with a value in each part
+compared theorem SaidAlike.alike-said ea0d53aa84649ba7
+compared theorem SaidFirst.first-said eb360488fa340b3b
+compared definition EqAlike.alike da93ef465e070b23
+compared definition EqFirst.first 145738d49931621c
+compared definition Prim 9b999863b2141621
+compared definition RattleIntegers e3cddb1ac001333b
+compared definition native f41d90b299dcfda5
+compared definition std 4ab49b9db63e188e
+digits holds shownInteger for all arguments
+digits holds shownNatural for all arguments
+digits theorem SaidShownInteger.shownInteger-said 6a759132b4835d4c
+digits theorem SaidShownNatural.shownNatural-said 62924f7db276580a
+digits definition EqIntegerToString.decimal 0b9d749a4899393b
+digits definition EqIntegerToString.decimal_in bc33ca9000db772e
+digits definition EqIntegerToString.signed 25f166bc17b7f1fa
+digits definition EqShownInteger.shownInteger a07d77999e80f079
+digits definition EqShownNatural.shownNatural 9180410124b3d46f
+digits definition Prim 9b999863b2141621
+digits definition RattleIntegers e3cddb1ac001333b
+digits definition native f41d90b299dcfda5
+digits definition std 4ab49b9db63e188e
+eval holds eval for all arguments, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument
+eval theorem SaidEval.eval-said e897b1e1bab621fb
+eval definition EqEval.apply 2b747542e62ada8a
+eval definition EqEval.eval f904b15932eb91b5
+eval definition EqEval.two_of c1eb5195db44ba0f
+eval definition Prim 9b999863b2141621
+eval definition RattleIntegers e3cddb1ac001333b
+eval definition native f41d90b299dcfda5
+eval definition std 4ab49b9db63e188e
+fill holds fill for all arguments, if argument 2 is finite, with a value in each part
+fill theorem SaidFill.fill-said 9ff2a459d0a2c9e2
+fill definition EqFill.fill c02fc4bcf0d7cad2
+fill definition EqFill.lines af1ad1441b92336c
+fill definition Prim 9b999863b2141621
+fill definition RattleIntegers e3cddb1ac001333b
+fill definition native f41d90b299dcfda5
+fill definition std 4ab49b9db63e188e
+fillprops holds p_fewestLines for all arguments, if argument 2 is finite, with a value in each part
+fillprops holds p_keepsWords for all arguments, if argument 2 is finite, with a value in each part
+fillprops holds p_linesFit for all arguments, if argument 2 is finite, with a value in each part
+fillprops holds p_linesFull for all arguments, if argument 2 is finite, with a value in each part
+fillprops holds p_takesAll for all arguments, if argument 3 is finite, with a value in each part
+fillprops holds p_takesFront for all arguments, if argument 3 is finite, with a value in each part
+fillprops theorem SaidPFewestLines.p_fewestLines-said af7d421e0a384a95
+fillprops theorem SaidPKeepsWords.p_keepsWords-said 91672cd4a66d911a
+fillprops theorem SaidPLinesFit.p_linesFit-said 22226d56b18964ab
+fillprops theorem SaidPLinesFull.p_linesFull-said d5ebe4121f437d11
+fillprops theorem SaidPTakesAll.p_takesAll-said a6a4234df6f998bd
+fillprops theorem SaidPTakesFront.p_takesFront-said f04fb4814cc34c7e
+fillprops theorem Stated.p_fewestLines-stated 5719be3e36b92c65
+fillprops theorem Stated.p_keepsWords-stated 5dc110d16be4e33e
+fillprops theorem Stated.p_linesFit-stated f9b80ff32e3a7960
+fillprops theorem Stated.p_linesFull-stated c8f3c37b5851a5f1
+fillprops theorem Stated.p_takesAll-stated 9ae9f178044aed5b
+fillprops theorem Stated.p_takesFront-stated ba45f13102623bf8
+fillprops definition EqAllFit.allFit 84d4574a48bbb8c9
+fillprops definition EqColumns.columns f3616218d15228b5
+fillprops definition EqCount.count 0611d02f122f8692
+fillprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+fillprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+fillprops definition EqEqNaturalDict.eqNatural_dict 19e9228021596f75
+fillprops definition EqEqNaturalDict.eqNatural_dict_arg1 4fa6fdf8874c75d2
+fillprops definition EqEqNaturalDict.eqNatural_dict_arg2 64ae532afac83478
+fillprops definition EqFill.fill c02fc4bcf0d7cad2
+fillprops definition EqFill.lines af1ad1441b92336c
+fillprops definition EqFits.fits_ 9ff30adb46800ecf
+fillprops definition EqFull.full bb805d9cd18e090c
+fillprops definition EqIs.is_ 8034835344450ba8
+fillprops definition EqJoined.joined ef0f7544c06a4500
+fillprops definition EqNone.none_ 913f7dbd1e744608
+fillprops definition EqOverBack.over_back ce41818845287432
+fillprops definition EqPFewestLines.p_fewestLines 00689458738f12d4
+fillprops definition EqPKeepsWords.p_keepsWords 8e54327da049edd9
+fillprops definition EqPLinesFit.p_linesFit b5c85d0dfe17434c
+fillprops definition EqPLinesFull.p_linesFull 2a09b1caf6bb8b10
+fillprops definition EqPTakesAll.p_takesAll 6dd464d90dc9ca70
+fillprops definition EqPTakesFront.p_takesFront 2b698605f56fb45c
+fillprops definition EqPlusPlus.plus_plus cae50557672b6049
+fillprops definition EqStuck.stuck e25e4a5767750275
+fillprops definition EqTakeLine.takeLine 543c62dffba61d49
+fillprops definition EqTaken.taken 7f90ba9b52da7bc9
+fillprops definition Prim 9b999863b2141621
+fillprops definition RattleIntegers e3cddb1ac001333b
+fillprops definition native f41d90b299dcfda5
+fillprops definition std a4e9149b9bb71120
+folds holds allTrue for all arguments, if its argument is finite, with a value in each part
+folds holds joined for all arguments, if its argument is finite, with a value in each part
+folds holds lengths where lengths_ok (xs, (ys, _)) = not (ltb_ℤ (lenAcc xs (pos 0)) (pos 0)) && not (ltb_ℤ (lenAcc2 ys (pos 0)) (pos 0)), if arguments 1 and 2 are finite, with a value in each part
+folds holds thereAll for all arguments, if its argument is finite, with a value in each part
+folds theorem SaidAllTrue.allTrue-said ab9e9f7e4377b90a
+folds theorem SaidJoined.joined-said 41d40811e17e6655
+folds theorem SaidLengths.lengths-said acf391b8586fabfd
+folds theorem SaidThereAll.thereAll-said dde5f97c1e6a9aed
+folds definition EqAllTrue.allTrue 665b8599a636a8f3
+folds definition EqJoined.joined ef0f7544c06a4500
+folds definition EqLenAcc.lenAcc 9971c3823d48cddf
+folds definition EqLengths.lenAcc 95b0653164524638
+folds definition EqLengths.lenAcc2 856343f3a51f8edc
+folds definition EqLengths.lengths e8663ccaf7bb9b88
+folds definition EqLengths.lengths_ok 57b6a941e7f0bc7b
+folds definition EqLengths.lengths_type e045d967c4b50ebd
+folds definition EqThereAll.thereAll 8267b3e5c69b9cd7
+folds definition Prim 9b999863b2141621
+folds definition RattleIntegers e3cddb1ac001333b
+folds definition native f41d90b299dcfda5
+folds definition std ec8e1624a926b333
+found holds after for all arguments, if arguments 1 and 2 are finite, with a value in each part
+found holds alikeLists for all arguments, if arguments 1 and 2 are finite, with a value in each part
+found holds called for all arguments, if argument 2 is finite, with a value in each part
+found holds inBag for all arguments, if argument 1 is finite, with a value in each part
+found holds outside for all arguments, if arguments 1 and 2 are finite, with a value in each part
+found holds starts for all arguments, if arguments 1 and 2 are finite, with a value in each part
+found theorem SaidAfter.after-said c48fd6293edec7e0
+found theorem SaidAlikeLists.alikeLists-said 94ffaf72edbda9aa
+found theorem SaidCalled.called-said 7ef07500d099e32f
+found theorem SaidInBag.inBag-said d3eb1e2c36b2ece6
+found theorem SaidOutside.outside-said 3be9640a7bf28e83
+found theorem SaidStarts.starts-said eb5169f0aea8a792
+found definition EqAfter.after dd7d62de0519b5c1
+found definition EqAlikeLists.alikeLists 1d24fa011281e00c
+found definition EqCalled.called ad5d747dd461d3c6
+found definition EqElem.elem 2104a5bc07127ccf
+found definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+found definition EqEqNaturalDict.eqNatural_dict 19e9228021596f75
+found definition EqEqNaturalDict.eqNatural_dict_arg1 4fa6fdf8874c75d2
+found definition EqEqNaturalDict.eqNatural_dict_arg2 64ae532afac83478
+found definition EqFilter.filter 2b72ce812bc3ad52
+found definition EqInBag.inBag fcd645730fc1b599
+found definition EqIsPrefixOf.isPrefixOf 10835d6089932e72
+found definition EqLookup.lookup 83c249ee1a9fe284
+found definition EqOutside.outside 89f2523cae3d6110
+found definition EqOutside.outside_arg1 4faa1627e571ce4c
+found definition EqStarts.starts 366febe1f4a3bb58
+found definition EqStripPrefix.stripPrefix 737227f78176452f
+found definition Prim 9b999863b2141621
+found definition RattleIntegers e3cddb1ac001333b
+found definition native f41d90b299dcfda5
+found definition std 4ab49b9db63e188e
+group holds pushes for all arguments, if its argument is finite, with a value in each part
+group holds unroll for all arguments, if its argument is finite, with a value in each part
+group theorem SaidPushes.pushes-said cabce872a01de980
+group theorem SaidUnroll.unroll-said b3daba44e9a79f26
+group definition EqJoin.join 4296d3d00f123c8a
+group definition EqPick.pick d99487e145a7b2ab
+group definition EqPushes.pushes 5b62293b43856b5d
+group definition EqUnroll.unroll 030018c4a8bce88d
+group definition Prim 9b999863b2141621
+group definition RattleIntegers e3cddb1ac001333b
+group definition native f41d90b299dcfda5
+group definition std 4ab49b9db63e188e
+groupof holds flatten for all arguments, if its argument is finite, with a value in each part
+groupof holds numbers for all arguments, if its argument is finite, with a value in each part
+groupof theorem SaidFlatten.flatten-said 289c0cb82b4725ce
+groupof theorem SaidNumbers.numbers-said dbc5db042d029168
+groupof definition EqAfter.after 3c60da41477f3acc
+groupof definition EqFlatten.flatten 985a25b1a27c398b
+groupof definition EqNumbers.numbers 5b13bf3a2e0e262e
+groupof definition Prim 9b999863b2141621
+groupof definition RattleIntegers e3cddb1ac001333b
+groupof definition native f41d90b299dcfda5
+groupof definition std 4ab49b9db63e188e
+groupofprops holds p_afterKeeps for all arguments, if arguments 2 and 3 are finite, with a value in each part, and argument 1 has a value at each argument
+groupofprops holds p_flattenJoins for all arguments, if argument 1 is finite, with a value in each part
+groupofprops holds p_flattenKeeps for all arguments, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument
+groupofprops holds p_numbersCount for all arguments, if argument 1 is finite, with a value in each part
+groupofprops theorem SaidPAfterKeeps.p_afterKeeps-said 52d2c99aa75879f9
+groupofprops theorem SaidPFlattenJoins.p_flattenJoins-said ce6376e311097d5a
+groupofprops theorem SaidPFlattenKeeps.p_flattenKeeps-said dc2825aa33d37094
+groupofprops theorem SaidPNumbersCount.p_numbersCount-said 20c261742446c9cf
+groupofprops theorem Stated.p_afterKeeps-stated c9287632ceaa4cd7
+groupofprops theorem Stated.p_flattenJoins-stated a2ae1bd13c3d91d7
+groupofprops theorem Stated.p_flattenKeeps-stated d02ce16903160eab
+groupofprops theorem Stated.p_numbersCount-stated 1fd111af602f61ac
+groupofprops definition EqAfter.after 76a48de64b24f058
+groupofprops definition EqContent.content 71ca1695b581649c
+groupofprops definition EqContent.content_decls 644f5ae443768eaa
+groupofprops definition EqContent.content_term 7da2d55840cfc935
+groupofprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+groupofprops definition EqEqNaturalDict.eqNatural_dict 19e9228021596f75
+groupofprops definition EqEqNaturalDict.eqNatural_dict_arg1 4fa6fdf8874c75d2
+groupofprops definition EqEqNaturalDict.eqNatural_dict_arg2 64ae532afac83478
+groupofprops definition EqFlatten.flatten ec5d31c259e2fa46
+groupofprops definition EqIs.is_ 8034835344450ba8
+groupofprops definition EqLeaves.leaves 05f5674fe091231d
+groupofprops definition EqLets.lets 05ae4c6575dac17e
+groupofprops definition EqNumbers.numbers 46dc2b6d4406f695
+groupofprops definition EqPAfterKeeps.Given 04afb5f291d6948b
+groupofprops definition EqPAfterKeeps.p_afterKeeps b9af9070e8aed17a
+groupofprops definition EqPFlattenJoins.p_flattenJoins 6f66e9914cdcea16
+groupofprops definition EqPFlattenKeeps.Given 0c3e53b84b62ff24
+groupofprops definition EqPFlattenKeeps.p_flattenKeeps 018e097c5575cd48
+groupofprops definition EqPNumbersCount.p_numbersCount b46a3501a11cefb8
+groupofprops definition EqTrues.trues 6a43fecf87745a38
+groupofprops definition Prim 9b999863b2141621
+groupofprops definition RattleIntegers e3cddb1ac001333b
+groupofprops definition Stated.rel 3764ac5cdc4dbbb7
+groupofprops definition native f41d90b299dcfda5
+groupofprops definition std a4e9149b9bb71120
+groupprops holds p_joinRuns for all arguments, if arguments 1 and 2 are finite, with a value in each part
+groupprops holds p_pickFirst for all arguments, if arguments 2, 3 and 4 are finite, with a value in each part
+groupprops holds p_pickNone for all arguments, if argument 2 is finite, with a value in each part
+groupprops holds p_pushesCount for all arguments, if argument 1 is finite, with a value in each part
+groupprops holds p_unrollOpens for all arguments, if argument 1 is finite, with a value in each part
+groupprops holds p_unrollRuns for all arguments, if argument 1 is finite, with a value in each part
+groupprops theorem SaidPJoinRuns.p_joinRuns-said 35365af00d6479ff
+groupprops theorem SaidPPickFirst.p_pickFirst-said a13b06ac4da8b05b
+groupprops theorem SaidPPickNone.p_pickNone-said 283cfd3019f3f98f
+groupprops theorem SaidPPushesCount.p_pushesCount-said 58eaa79c3123da47
+groupprops theorem SaidPUnrollOpens.p_unrollOpens-said 4fd765b5413af137
+groupprops theorem SaidPUnrollRuns.p_unrollRuns-said bb728e8bf0e5489f
+groupprops theorem Stated.p_joinRuns-stated 44ea4e0a24037659
+groupprops theorem Stated.p_pickFirst-stated c3728041aac5416e
+groupprops theorem Stated.p_pickNone-stated dc419c3fb7995f50
+groupprops theorem Stated.p_pushesCount-stated fbe5f20e1f235869
+groupprops theorem Stated.p_unrollOpens-stated dc99393d58e75679
+groupprops theorem Stated.p_unrollRuns-stated 9eea3c36c705e137
+groupprops definition EqArmsAfter.armsAfter ed29ce8e31de2551
+groupprops definition EqCount.count 260eb37a2f98a4e6
+groupprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+groupprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+groupprops definition EqEqNaturalDict.eqNatural_dict 19e9228021596f75
+groupprops definition EqEqNaturalDict.eqNatural_dict_arg1 4fa6fdf8874c75d2
+groupprops definition EqEqNaturalDict.eqNatural_dict_arg2 64ae532afac83478
+groupprops definition EqHasArm.hasArm b181d3ead6f07bad
+groupprops definition EqIs.is_ 8034835344450ba8
+groupprops definition EqJoin.join 4296d3d00f123c8a
+groupprops definition EqOpened.opened_ 8432bb2646eb70d4
+groupprops definition EqOpened.opened_block 6908cd914e29b164
+groupprops definition EqOverBack.over_back ce41818845287432
+groupprops definition EqPJoinRuns.p_joinRuns deefc1f0c3cc6214
+groupprops definition EqPPickFirst.p_pickFirst 0078e9831fd6bbe9
+groupprops definition EqPPickNone.p_pickNone bf7c29909e639d0a
+groupprops definition EqPPushesCount.p_pushesCount 8b0b118325dcb93f
+groupprops definition EqPUnrollOpens.p_unrollOpens 4e4d84c9c311e694
+groupprops definition EqPUnrollRuns.p_unrollRuns 0e690c6cfd871690
+groupprops definition EqPick.pick d99487e145a7b2ab
+groupprops definition EqPushes.pushes 5b62293b43856b5d
+groupprops definition EqRan.ran 8291a3f584c8dcf1
+groupprops definition EqRan.ran_block 4dad2c311cf0284c
+groupprops definition EqTakesFirst.takesFirst fb6296942e71f752
+groupprops definition EqUnroll.unroll 030018c4a8bce88d
+groupprops definition Prim 9b999863b2141621
+groupprops definition RattleIntegers e3cddb1ac001333b
+groupprops definition native f41d90b299dcfda5
+groupprops definition std a4e9149b9bb71120
+handed holds climb for all arguments, if argument 4 is finite, with a value in each part, and argument 1 has a value at each argument
+handed holds stairs for all arguments, if argument 3 is finite, with a value in each part
+handed holds thinned for all arguments
+handed holds times for all arguments, at which its plain function has a value: it gives an Outcome (partial)
+handed theorem SaidClimb.climb-said 1652937e5d76e3ee
+handed theorem SaidStairs.stairs-said 92ddf6d3ea774b44
+handed theorem SaidThinned.thinned-said 384c09f09a2f5fbe
+handed theorem SaidTimes.times-said 3f264f2a642105e9
+handed definition EqClimb.climb 8641cc3f23aaca33
+handed definition EqStairs.stairs b866377123eb507f
+handed definition EqThinned.again_ f84d45d23cdb1753
+handed definition EqThinned.thin 05ce290743de451e
+handed definition EqThinned.thinned 210b2470992f5c77
+handed definition EqTimes.times a89ce20c1721b6cb
+handed definition Prim 9b999863b2141621
+handed definition RattleIntegers e3cddb1ac001333b
+handed definition native f41d90b299dcfda5
+handed definition std 4ab49b9db63e188e
+keys holds above for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+keys holds aboveCard for all arguments, if arguments 1 and 2 are finite, with a value in each part
+keys holds aboveSuit for all arguments, if argument 2 is finite, with a value in each part
+keys holds held for all arguments, if arguments 1 and 2 are finite, with a value in each part
+keys holds under for all arguments, if arguments 1 and 2 are finite, with a value in each part
+keys holds value for all arguments, if arguments 1 and 2 are finite, with a value in each part
+keys holds vowel for all arguments
+keys holds without for all arguments, if arguments 1 and 2 are finite, with a value in each part
+keys theorem SaidAbove.above-said 2fe5be7e058664ea
+keys theorem SaidAboveCard.aboveCard-said 1643087d9d09aeee
+keys theorem SaidAboveSuit.aboveSuit-said 6ea439d275ccd3e0
+keys theorem SaidHeld.held-said 3704e5d2c9734438
+keys theorem SaidUnder.under-said 032ed8dc3922cd69
+keys theorem SaidValue.value-said a0121c880aaa8412
+keys theorem SaidVowel.vowel-said 6555dc9c5ffc24df
+keys theorem SaidWithout.without-said 85cb28c0c15e283a
+keys definition EqAbove.above fccb1f886de9ae41
+keys definition EqAboveCard.above a2b46446f7af056f
+keys definition EqAboveCard.aboveCard adcabbfe74b237a3
+keys definition EqAboveSuit.above ece29d4599635529
+keys definition EqAboveSuit.aboveSuit 4827985745c8a2a5
+keys definition EqElem.elem 73e68f72e4ad158b
+keys definition EqEqCardDict.eqCard_dict 93a4bf6c0d52837e
+keys definition EqEqCardDict.eqCard_dict_arg1 d707bc645b1c968d
+keys definition EqEqCardDict.eqCard_dict_arg2 af7663c3b5c83761
+keys definition EqEqCharDict.eqChar_dict e6ee03a8cd8f76c0
+keys definition EqEqCharDict.eqChar_dict_arg1 2926361ec55f2ddb
+keys definition EqEqCharDict.eqChar_dict_arg2 8ea6c135f28d85f5
+keys definition EqEqListCharDict.eqList_dict 6d4227f2cd27c8b1
+keys definition EqEqListCharDict.eq_list_char_dict f78055c7cd3596af
+keys definition EqEqListDict.eqList_dict 6845910f211a7905
+keys definition EqEqListDict.eqList_dict_arg1 c20a66f38408efac
+keys definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+keys definition EqHeld.elem d41be12be23312a0
+keys definition EqHeld.held a9e6a31e8817cb5f
+keys definition EqIsPrefixOf.isPrefixOf 10835d6089932e72
+keys definition EqLookup.lookup 6481d7f88daba15f
+keys definition EqPricedCardDict.card_dearer 0bff721b74160cc6
+keys definition EqPricedCardDict.card_price e36e1d38f31a7b2a
+keys definition EqPricedCardDict.pricedCard_dict b74eac3f427816ca
+keys definition EqPricedCardDict.worth 03b1fa7b9751c232
+keys definition EqPricedSuitDict.pricedSuit_dict 3e689798f699235b
+keys definition EqPricedSuitDict.pricedSuit_dict_arg1 c32375f51103fa4a
+keys definition EqPricedSuitDict.pricedSuit_dict_arg2 bcfeb16b6d178083
+keys definition EqStripPrefix.stripPrefix 737227f78176452f
+keys definition EqUnder.under aa48a1c45f8675af
+keys definition EqValue.value 57701f85d1273168
+keys definition EqVowel.elem 60a1e821c84f31b1
+keys definition EqVowel.vowel 3d70e9ff06682785
+keys definition EqWithout.without e05be4e4c1f183cc
+keys definition Prim 9b999863b2141621
+keys definition RattleIntegers e3cddb1ac001333b
+keys definition native f41d90b299dcfda5
+keys definition std 4ab49b9db63e188e
+lefts holds addedUp for all arguments, if its argument is finite, with a value in each part
+lefts holds digitsLoose for all arguments, if argument 2 is finite, with a value in each part
+lefts holds digitsTyped for all arguments, if argument 2 is finite, with a value in each part
+lefts holds multiplied for all arguments, if its argument is finite, with a value in each part
+lefts holds sumAndCount for all arguments, if its argument is finite, with a value in each part
+lefts theorem SaidAddedUp.addedUp-said 923ed58a66651b00
+lefts theorem SaidDigitsLoose.digitsLoose-said d39e031cbefb8900
+lefts theorem SaidDigitsTyped.digitsTyped-said a2bfbe270dcbf061
+lefts theorem SaidMultiplied.multiplied-said 86bb3fa2d3c4c79f
+lefts theorem SaidSumAndCount.sumAndCount-said 7cec8d89e0aecb22
+lefts definition EqAddedUp.addedUp 330218d81c3df460
+lefts definition EqDigitsLoose.digitsLoose 26d4d154f4443e7e
+lefts definition EqDigitsLoose.digitsLoose_of 5ba4791d78126dfe
+lefts definition EqDigitsTyped.digitsTyped 8e7167c0b769a085
+lefts definition EqDigitsTyped.digitsTyped_of 4151972d65023295
+lefts definition EqDrop.drop 4accf0ccb529a03b
+lefts definition EqDrop.drop_unsafeDrop e096094bd9f41e36
+lefts definition EqMultiplied.multiplied e55aadc97b417eae
+lefts definition EqSumAndCount.added b92c6432b9fcfd23
+lefts definition EqSumAndCount.sumAndCount ecaa5689083a47dd
+lefts definition Prim 9b999863b2141621
+lefts definition RattleIntegers e3cddb1ac001333b
+lefts definition native 0c1e378449e559c2
+lefts definition std 4ab49b9db63e188e
+letters holds digits for all arguments, if its argument is finite, with a value in each part
+letters holds quote for all arguments, if its argument is finite, with a value in each part
+letters holds shift for all arguments
+letters theorem SaidDigits.digits-said 848a20811172d961
+letters theorem SaidQuote.quote-said ac5963caa6966ea6
+letters theorem SaidShift.shift-said 582a53a313221838
+letters definition EqDigits.digits aa62ffa838c034c9
+letters definition EqQuote.quote 72c822faf99accd5
+letters definition EqShift.shift 833d0cfbfb0c5247
+letters definition Prim 9b999863b2141621
+letters definition RattleIntegers e3cddb1ac001333b
+letters definition native f41d90b299dcfda5
+letters definition std 4ab49b9db63e188e
+liftprops holds p_inShaft for all arguments, if argument 2 is finite, with a value in each part
+liftprops holds p_lastButton for all arguments, if argument 2 is finite, with a value in each part
+liftprops holds p_stayNothing for all arguments, if arguments 2 and 3 are finite, with a value in each part
+liftprops holds p_toGround for all arguments, if argument 2 is finite, with a value in each part
+liftprops theorem SaidPInShaft.p_inShaft-said 6b3cce331ba71275
+liftprops theorem SaidPLastButton.p_lastButton-said 3077d48b168367ed
+liftprops theorem SaidPStayNothing.p_stayNothing-said 2d991570379360ba
+liftprops theorem SaidPToGround.p_toGround-said 965d230d9d5e05bc
+liftprops theorem Stated.p_inShaft-stated 2141ff9a20780aac
+liftprops theorem Stated.p_lastButton-stated c3b3f888c19a9388
+liftprops theorem Stated.p_stayNothing-stated 229ac73008876659
+liftprops theorem Stated.p_toGround-stated a4d80e7132333918
+liftprops definition EqDowns.downs 3d4cdd79c2fa3640
+liftprops definition EqIs.is_ 8034835344450ba8
+liftprops definition EqOverBack.over_back ce41818845287432
+liftprops definition EqPInShaft.p_inShaft 5d62dc2e56bc70f8
+liftprops definition EqPLastButton.p_lastButton 3a121830ccf25f70
+liftprops definition EqPStayNothing.p_stayNothing f8758b1dab0f02f5
+liftprops definition EqPToGround.p_toGround 77315d9835065995
+liftprops definition EqRide.ride 5b9332b3aa6b509d
+liftprops definition EqRide.ride_go 9ebcad098adb7df1
+liftprops definition Prim 9b999863b2141621
+liftprops definition RattleIntegers e3cddb1ac001333b
+liftprops definition native f41d90b299dcfda5
+liftprops definition std a4e9149b9bb71120
+linker holds meaningIn for all arguments, if arguments 1 and 2 are finite, with a value in each part
+linker holds splitOn for all arguments, if arguments 1 and 2 are finite, with a value in each part
+linker theorem SaidMeaningIn.meaningIn-said 7a6fd33120e5bb75
+linker theorem SaidSplitOn.splitOn-said 523d5421632d4740
+linker definition EqEqCharDict.eqChar_dict e6ee03a8cd8f76c0
+linker definition EqEqCharDict.eqChar_dict_arg1 2926361ec55f2ddb
+linker definition EqEqCharDict.eqChar_dict_arg2 8ea6c135f28d85f5
+linker definition EqEqListCharDict.eqList_dict 6d4227f2cd27c8b1
+linker definition EqEqListCharDict.eq_list_char_dict f78055c7cd3596af
+linker definition EqEqListDict.eqList_dict 6845910f211a7905
+linker definition EqEqListDict.eqList_dict_arg1 c20a66f38408efac
+linker definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+linker definition EqLookup.lookup 367b38ae1746570d
+linker definition EqMeaningIn.meaningIn 9c497bd9331d2073
+linker definition EqMeaningIn.read_meaning 24edd9d89c3401e5
+linker definition EqSplitOn.splitOn 97393ff35a3125bc
+linker definition EqSplitOn.split_at 62402698e8ea85d1
+linker definition EqStripPrefix.stripPrefix 737227f78176452f
+linker definition Prim 9b999863b2141621
+linker definition RattleIntegers e3cddb1ac001333b
+linker definition native f41d90b299dcfda5
+linker definition std 4ab49b9db63e188e
+lists holds added for all arguments, if arguments 1 and 2 are finite, with a value in each part
+lists holds butLast where butLast_ok (xs, _) = init_ok (unfinished, (xs, tt)), if its argument is finite, with a value in each part
+lists holds cut for all arguments, if argument 2 is finite, with a value in each part
+lists holds firsts for all arguments, if argument 2 is finite, with a value in each part
+lists holds initial for all arguments, if its argument is finite, with a value in each part
+lists holds rest for all arguments, if argument 2 is finite, with a value in each part
+lists theorem SaidAdded.added-said 23b7267fcf2e730a
+lists theorem SaidButLast.butLast-said a6b1bb1ed57e8bb9
+lists theorem SaidCut.cut-said 5906f9ea7be370c4
+lists theorem SaidFirsts.firsts-said 309e0344bf3cc67a
+lists theorem SaidInitial.initial-said b6fd55207e39add9
+lists theorem SaidRest.rest-said a0eed8e9616e3989
+lists definition EqAdded.added a6d02051ea5497a1
+lists definition EqAdded.added_plus 15bd7ce851a991c4
+lists definition EqButLast.butLast 8d9c485bcf90952e
+lists definition EqButLast.butLast_ok e421e5c2d016fa58
+lists definition EqButLast.butLast_type 53ec86804cf4d049
+lists definition EqCut.cut d8d88fec4e3acc53
+lists definition EqDrop.drop 4accf0ccb529a03b
+lists definition EqDrop.drop_unsafeDrop e096094bd9f41e36
+lists definition EqFirsts.firsts 2a6192ab8c2a1013
+lists definition EqInit.init 5140a7ad86e5f592
+lists definition EqInit.init_init' 2faae6afbd93e5a8
+lists definition EqInit.init_ok 5fcbde474f9c5f49
+lists definition EqInit.init_type d1d7c1cf570763e3
+lists definition EqInitial.initial 3a37b73d8d354f5a
+lists definition EqInitial.initial_low 71463362c63becf8
+lists definition EqRest.rest f8de14c5d17083e6
+lists definition EqSplitAt.splitAt 5afaaaaf926b053a
+lists definition EqSplitAt.splitAt_splitAt' 9b0141eeda064e13
+lists definition EqTakeWhile.takeWhile bc0fb59bdb73a611
+lists definition EqUnsafeTake.unsafeTake b6c0709ebc41bd10
+lists definition EqZipWith.zipWith 515801786ec830df
+lists definition EqZipWith.zipWith_go 7bc510560c25ed92
+lists definition Prim 9b999863b2141621
+lists definition RattleIntegers e3cddb1ac001333b
+lists definition native f41d90b299dcfda5
+lists definition std 4ab49b9db63e188e
+loops holds above for all arguments, if argument 2 is finite, with a value in each part
+loops holds backwards for all arguments, if its argument is finite, with a value in each part
+loops holds before for all arguments, if argument 2 is finite, with a value in each part
+loops holds late for all arguments, if argument 2 is finite, with a value in each part
+loops holds paired for all arguments, if arguments 1 and 2 are finite, with a value in each part
+loops theorem SaidAbove.above-said 64ad8f802e378110
+loops theorem SaidBackwards.backwards-said f8f362263b236afe
+loops theorem SaidBefore.before-said ac3e3041b78ecc8b
+loops theorem SaidLate.late-said f36403e1c3ba3c35
+loops theorem SaidPaired.paired-said a43d303220306e8e
+loops definition EqAbove.above d82cd6f5390ad6ae
+loops definition EqBackwards.backwards c536802fa374379b
+loops definition EqBefore.before d4be456049f713b5
+loops definition EqBreak.break 18856aacbdf41422
+loops definition EqDropWhile.dropWhile 1d1e1d34d3048f28
+loops definition EqFilter.filter 2b72ce812bc3ad52
+loops definition EqLate.late db4a93386e0749e1
+loops definition EqPaired.paired b7de2be27a42d401
+loops definition EqReverse.reverse 4e45f87fb6da22d2
+loops definition EqReverse.reverse_rev 39c6d2f9666f0457
+loops definition EqZip.zip 2ea0ed0f61aa3037
+loops definition Prim 9b999863b2141621
+loops definition RattleIntegers e3cddb1ac001333b
+loops definition native f41d90b299dcfda5
+loops definition std 4ab49b9db63e188e
+machine holds Int64:bit_and for all arguments
+machine holds Int64:bit_or for all arguments
+machine holds Int64:bit_xor for all arguments
+machine holds Int64:floor_quot where floor_quot__ok (x1, (x2, _)) = not (eqb_ℤ x2 (pos 0))
+machine holds Int64:floor_rem where floor_rem__ok (x1, (x2, _)) = not (eqb_ℤ x2 (pos 0))
+machine holds Int64:modulo where modulo__ok (x1, (x2, _)) = ltb 0 x2
+machine holds Int64:to_the for all arguments
+machine holds Int64:word_of for all arguments
+machine holds Int64:wrap_int for all arguments
+machine holds append for all arguments, if arguments 1 and 2 are finite, with a value in each part
+machine holds apply for all arguments, if arguments 1 and 2 are finite, with a value in each part
+machine holds calculate for all arguments
+machine holds calculate_int for all arguments
+machine holds calculate_whole for all arguments
+machine holds choose for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+machine holds compute for all arguments, if arguments 2 and 3 are finite, with a value in each part
+machine holds enter for all arguments, if arguments 2, 3 and 4 are finite, with a value in each part, and argument 1 has a value at each argument
+machine holds find for all arguments, if argument 1 is finite, with a value in each part
+machine holds give for all arguments, if arguments 1 and 2 are finite, with a value in each part
+machine holds look for all arguments, if argument 1 is finite, with a value in each part
+machine holds run for all arguments, if argument 3 is finite, with a value in each part, and argument 1 has a value at each argument
+machine holds step for all arguments, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument
+machine holds steps for all arguments, if argument 3 is finite, with a value in each part, and argument 1 has a value at each argument
+machine holds truth for all arguments
+machine theorem SaidAppend.append-said e2749936969fb46b
+machine theorem SaidApply.apply-said a0d1020246b0093e
+machine theorem SaidBitAnd.bit_and_-said 074656e3258dc965
+machine theorem SaidBitOr.bit_or_-said 4e42d02985cda523
+machine theorem SaidBitXor.bit_xor_-said 928dd2711eedcde3
+machine theorem SaidCalculate.calculate-said 2b50c1f0b45e5faf
+machine theorem SaidCalculateInt.calculate_int-said dab05a1ac7b0b741
+machine theorem SaidCalculateWhole.calculate_whole-said fcdef1b0fbf06e8e
+machine theorem SaidChoose.choose-said a58d6b19f344e327
+machine theorem SaidCompute.compute-said 3ac1241725d0b8db
+machine theorem SaidEnter.enter-said 05dd624331a80d9c
+machine theorem SaidFind.find_-said d7c184e5d55f52e7
+machine theorem SaidFloorQuot.floor_quot_-said f029eab819dcc0b4
+machine theorem SaidFloorRem.floor_rem_-said 95336428a9fbde65
+machine theorem SaidGive.give-said 503193d601d15dff
+machine theorem SaidLook.look_-said ca33423af9613aee
+machine theorem SaidModulo.modulo_-said 3f02dbac348a3c83
+machine theorem SaidRun.run_-said 8f17871777cbb89e
+machine theorem SaidStep.step-said 12c96be6f5e98194
+machine theorem SaidSteps.steps-said 19f51466295fd60f
+machine theorem SaidToThe.to_the-said 46558a1bff1cdb53
+machine theorem SaidTruth.truth-said e4078f565286a8cb
+machine theorem SaidWordOf.word_of_-said dcaf105c4b132151
+machine theorem SaidWrapInt.wrap_int_-said ac3902dedffbfbb1
+machine definition EqAppend.append c2113b08aff1b7ea
+machine definition EqApply.apply e29f2e78626df789
+machine definition EqBitAnd.bit_and_ 88aaeaafec5f09f1
+machine definition EqBitOr.bit_or_ 5a5fe7ab0c38ae56
+machine definition EqBitXor.bit_xor_ d4c9abb5a1563d01
+machine definition EqCalculate.calculate 757717e60542e928
+machine definition EqCalculateInt.calculate_int 3104ebbd14220788
+machine definition EqCalculateWhole.calculate_whole af82c2c684cd662c
+machine definition EqChoose.choose 22f119c9ae14b4f6
+machine definition EqCompute.compute 2da5029431f13d30
+machine definition EqEnter.enter 45966c66977ca1f3
+machine definition EqFind.find_ fce92eeff9d8a49b
+machine definition EqFloorQuot.floor_quot_ 045678ee3afbcaba
+machine definition EqFloorQuot.floor_quot__ok 1325eb25937dfd42
+machine definition EqFloorQuot.floor_quot__type 1d2d3c162e1ed500
+machine definition EqFloorRem.floor_rem_ 03e80cabd84313c9
+machine definition EqFloorRem.floor_rem__ok d3981f059d872ece
+machine definition EqFloorRem.floor_rem__type 1c61117a11487be8
+machine definition EqGive.give dde0f5b3538673d2
+machine definition EqLook.look_ 93bad02a363ffd88
+machine definition EqModulo.modulo_ bdff1127b6bb5d8c
+machine definition EqModulo.modulo__ok a02da4ae340d0a31
+machine definition EqModulo.modulo__type 960e816a0bba72d4
+machine definition EqRun.ending 024987fbc60180ee
+machine definition EqRun.run_ 2a6cf3d0eb4d48fc
+machine definition EqStep.step ee60bd76d8663177
+machine definition EqSteps.steps 26186e673797b306
+machine definition EqToThe.to_the 47ce47862ae84818
+machine definition EqTruth.truth 613993893c83a42d
+machine definition EqWordOf.word_of_ 4fcd1758c22f48c8
+machine definition EqWrapInt.wrap_int_ 72b74de6e7d3ef4e
+machine definition Prim 9b999863b2141621
+machine definition RattleIntegers e3cddb1ac001333b
+machine definition native f41d90b299dcfda5
+machine definition std 4cb4c73babf841f4
+marked holds above for all arguments, if no number below 0 or above 0x10FFFF is made a character
+marked holds only for all arguments
+marked holds replaced for all arguments, if GHC never finds two pointers equal
+marked theorem SaidAbove.above-said 6508d2232ecc939b
+marked theorem SaidOnly.only-said d464273911db9ac0
+marked theorem SaidReplaced.replaced-said c3ed2cd74bc96e09
+marked definition EqAbove.above aad28d1db5bb5f80
+marked definition EqOnly.only 4ae7a4b711dee930
+marked definition EqReplaced.replaced abc5e2954dc095ff
+marked definition Prim 9b999863b2141621
+marked definition RattleIntegers e3cddb1ac001333b
+marked definition native f41d90b299dcfda5
+marked definition std 4ab49b9db63e188e
+numbers holds closedLess for all arguments
+numbers holds isEven for all arguments
+numbers holds less for all arguments, at which its plain function has a value: it gives an Outcome (partial)
+numbers holds lessInt for all arguments
+numbers holds lessNatural where lessNatural_ok (x, (y, _)) = leb y x
+numbers holds narrow for all arguments
+numbers holds total for all arguments, if argument 2 is finite, with a value in each part, at which its plain function has a value: it gives an Outcome (partial)
+numbers holds totalInt for all arguments, if its argument is finite, with a value in each part
+numbers holds totalNatural for all arguments, if its argument is finite, with a value in each part
+numbers holds wide for all arguments
+numbers theorem SaidClosedLess.closedLess-said 5407a78d56d8474b
+numbers theorem SaidIsEven.isEven-said ea14d356c9889634
+numbers theorem SaidLess.less-said 8ef3937833954f84
+numbers theorem SaidLessInt.lessInt-said cbed5d589c4ae473
+numbers theorem SaidLessNatural.lessNatural-said ee229a34e77dcd5f
+numbers theorem SaidNarrow.narrow-said a58df018f7d723a2
+numbers theorem SaidTotal.total-said 32495491be816119
+numbers theorem SaidTotalInt.totalInt-said decfc8ea7ba7a93e
+numbers theorem SaidTotalNatural.totalNatural-said a4bf880341265cec
+numbers theorem SaidWide.wide-said a9803ac044dc883d
+numbers definition EqClosedLess.closedLess c35a58dcfbc9ffb5
+numbers definition EqIsEven.isEven 6089570023663e87
+numbers definition EqLess.less 1ad1cf538c570dfc
+numbers definition EqLessInt.lessInt ee632e98cd57acb1
+numbers definition EqLessNatural.lessNatural 213f97731159f489
+numbers definition EqLessNatural.lessNatural_ok c4748682507c4e27
+numbers definition EqLessNatural.lessNatural_type 98cd42895740e071
+numbers definition EqNarrow.narrow 282410b4b0c6489b
+numbers definition EqTotal.total bd79a984b8175401
+numbers definition EqTotalInt.totalInt 00b13d99bcb2bb07
+numbers definition EqTotalNatural.totalNatural 6c7c373dd86911df
+numbers definition EqWide.wide 90bff15c600a9276
+numbers definition Prim 9b999863b2141621
+numbers definition RattleIntegers e3cddb1ac001333b
+numbers definition native f41d90b299dcfda5
+numbers definition std 4ab49b9db63e188e
+numbersprops holds p_closedLess for all arguments
+numbersprops holds p_evenSteps for all arguments
+numbersprops holds p_lessIntBack for all arguments
+numbersprops holds p_lessNaturalBack for all arguments
+numbersprops holds p_narrowRest for all arguments
+numbersprops holds p_totalIntParts for all arguments, if arguments 2 and 3 are finite, with a value in each part
+numbersprops holds p_totalNaturalParts for all arguments, if arguments 2 and 3 are finite, with a value in each part
+numbersprops holds p_wideBack for all arguments
+numbersprops theorem SaidPClosedLess.p_closedLess-said f4bfa1f155a764c3
+numbersprops theorem SaidPEvenSteps.p_evenSteps-said f953b41fb34a0c7e
+numbersprops theorem SaidPLessIntBack.p_lessIntBack-said b5d0713185618394
+numbersprops theorem SaidPLessNaturalBack.p_lessNaturalBack-said e85af15c658736b5
+numbersprops theorem SaidPNarrowRest.p_narrowRest-said 3f3474e171ccc0cd
+numbersprops theorem SaidPTotalIntParts.p_totalIntParts-said 1242ddacd2c62297
+numbersprops theorem SaidPTotalNaturalParts.p_totalNaturalParts-said 01b740f78a1e4a78
+numbersprops theorem SaidPWideBack.p_wideBack-said ee1162fe9aa0edbf
+numbersprops theorem Stated.p_closedLess-stated 9f3bc169cb98be9b
+numbersprops theorem Stated.p_evenSteps-stated 76e3305c39ee762a
+numbersprops theorem Stated.p_lessIntBack-stated 240dcba53d0ab77f
+numbersprops theorem Stated.p_lessNaturalBack-stated 23a011c5d4426816
+numbersprops theorem Stated.p_narrowRest-stated 30864e352290b019
+numbersprops theorem Stated.p_totalIntParts-stated 5c43e1e6f1e0d3ea
+numbersprops theorem Stated.p_totalNaturalParts-stated 28b61f709cd31e1b
+numbersprops theorem Stated.p_wideBack-stated 366e4e1ec2a7abb0
+numbersprops definition EqClosedLess.closedLess c35a58dcfbc9ffb5
+numbersprops definition EqIs.is_ 8034835344450ba8
+numbersprops definition EqIsEven.isEven 6089570023663e87
+numbersprops definition EqLessInt.lessInt ee632e98cd57acb1
+numbersprops definition EqLessNatural.lessNatural 213f97731159f489
+numbersprops definition EqNarrow.narrow 282410b4b0c6489b
+numbersprops definition EqOverBack.over_back ce41818845287432
+numbersprops definition EqPClosedLess.p_closedLess 2dd895e01f9f954d
+numbersprops definition EqPEvenSteps.p_evenSteps 625a277e68e079e5
+numbersprops definition EqPLessIntBack.p_lessIntBack dc5972d829da0781
+numbersprops definition EqPLessNaturalBack.p_lessNaturalBack 2333c6b88e59e42f
+numbersprops definition EqPNarrowRest.p_narrowRest fb892d09800644d4
+numbersprops definition EqPTotalIntParts.p_totalIntParts 9fca9cd75ad89127
+numbersprops definition EqPTotalNaturalParts.p_totalNaturalParts 8480465ce1d7e045
+numbersprops definition EqPWideBack.p_wideBack 9a2cd0f05f7c266f
+numbersprops definition EqTotalInt.totalInt 00b13d99bcb2bb07
+numbersprops definition EqTotalNatural.totalNatural 6c7c373dd86911df
+numbersprops definition EqWide.wide 90bff15c600a9276
+numbersprops definition Prim 9b999863b2141621
+numbersprops definition RattleIntegers e3cddb1ac001333b
+numbersprops definition native f41d90b299dcfda5
+numbersprops definition std a4e9149b9bb71120
+order holds before for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order holds best for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order holds bestInt for all arguments, if argument 2 is finite, with a value in each part
+order holds bestPair for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order holds both' for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order holds closedBest for all arguments
+order holds deal for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order holds insertBy' for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+order holds largest for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+order holds order for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order holds words' for all arguments, if arguments 1 and 2 are finite, with a value in each part
+order theorem SaidBefore.before-said c9318073e6352370
+order theorem SaidBest.best-said fb6f436a2172e16b
+order theorem SaidBestInt.bestInt-said 7862191c039b4262
+order theorem SaidBestPair.bestPair-said ad315e7bc287b47c
+order theorem SaidBoth.both'-said 34d2993559880f6b
+order theorem SaidClosedBest.closedBest-said 101f4e203e70a63d
+order theorem SaidDeal.deal-said 9a76f368eabf12f4
+order theorem SaidInsertBy.insertBy'-said 8d77f57e25e2a39d
+order theorem SaidLargest.largest-said 56387e9ebeabddc6
+order theorem SaidOrder.order-said f56ee4a34726dab7
+order theorem SaidWords.words'-said b3c717d6f164eb60
+order definition EqBefore.before 6057a4e627df68db
+order definition EqBest.best 4f5f0866ef82e29a
+order definition EqBest.largest 737d3f952e45ceec
+order definition EqBestInt.bestInt 2d46b63a6c50d4cc
+order definition EqBestInt.largest 3d6cfe05ce74af5a
+order definition EqBestPair.bestPair 66468166fe02e620
+order definition EqBestPair.largest c6c35908e615185b
+order definition EqBoth.both' 8523bc5dee344887
+order definition EqBoth.by_number 04747b29e38e3114
+order definition EqBoth.by_whole c127994273a2ad17
+order definition EqClosedBest.closedBest 0cdf6299e0c0191b
+order definition EqDeal.deal efd4f5e66cd782a2
+order definition EqDeal.insertBy' 2293933eae482bf4
+order definition EqEqCardDict.eqCard_dict 93a4bf6c0d52837e
+order definition EqEqCardDict.eqCard_dict_arg1 d707bc645b1c968d
+order definition EqEqCardDict.eqCard_dict_arg2 af7663c3b5c83761
+order definition EqEqCharDict.eqChar_dict e6ee03a8cd8f76c0
+order definition EqEqCharDict.eqChar_dict_arg1 2926361ec55f2ddb
+order definition EqEqCharDict.eqChar_dict_arg2 8ea6c135f28d85f5
+order definition EqEqIntDict.eqInt_dict 8cb80605c75ecfc1
+order definition EqEqIntDict.eqInt_dict_arg1 8136b3bd7d406f2e
+order definition EqEqIntDict.eqInt_dict_arg2 73b9e55b8c386aca
+order definition EqEqListDict.eqList_dict 6845910f211a7905
+order definition EqEqListDict.eqList_dict_arg1 c20a66f38408efac
+order definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+order definition EqEqPairDict.eqPair_dict 860012a821b2d63a
+order definition EqEqPairDict.eqPair_dict_arg1 f3d740ec67985b48
+order definition EqEqPairDict.eqPair_dict_arg2 55ea8eece8bb20ca
+order definition EqInsertBy.insertBy' 772ad16af6a81177
+order definition EqLargest.largest d268df924020ecb4
+order definition EqOrdCardDict.below ed249f8216a4feb9
+order definition EqOrdCardDict.by_number c6da3ff5901a3bee
+order definition EqOrdCardDict.card_compare 0b18c91c2f4a711a
+order definition EqOrdCardDict.ordCard_dict a4f5a2363c03e651
+order definition EqOrdCardDict.rank 3f1535770bb51d2c
+order definition EqOrdCharDict.ordChar_dict 2a2b37ad3873fa47
+order definition EqOrdCharDict.ordChar_dict_arg1 8feeb1859748207e
+order definition EqOrdCharDict.ordChar_dict_arg2 ee38854c44e52e7b
+order definition EqOrdCharDict.ordChar_dict_arg3 7dc9d68160981020
+order definition EqOrdCharDict.ordChar_dict_arg4 45525efa6694bae9
+order definition EqOrdCharDict.ordChar_dict_arg5 54e7ee535f8bcdaf
+order definition EqOrdCharDict.ordChar_dict_arg6 6a7fb2ecb6c422eb
+order definition EqOrdCharDict.ordChar_dict_arg7 9a256412e3d31a56
+order definition EqOrdIntDict.ordInt_dict 606eb6c36333915d
+order definition EqOrdIntDict.ordInt_dict_arg1 150828b1124b025d
+order definition EqOrdIntDict.ordInt_dict_arg2 ad9c10d4fc01f95e
+order definition EqOrdIntDict.ordInt_dict_arg3 2daed11d057007c7
+order definition EqOrdIntDict.ordInt_dict_arg4 279c22d8ece9ee99
+order definition EqOrdIntDict.ordInt_dict_arg5 05a5555bf1789b21
+order definition EqOrdIntDict.ordInt_dict_arg6 882959e49b584401
+order definition EqOrdIntDict.ordInt_dict_arg7 ac444ed7b00920de
+order definition EqOrdListCharDict.ordList_dict 163ff4d127253e3f
+order definition EqOrdListCharDict.ord_list_char_dict 9412e894ab260b22
+order definition EqOrdListCompare.ordList_compare 9b460ed7837e8c9b
+order definition EqOrdListCompare.then_compare 6cb426fc1e87b15f
+order definition EqOrdListDict.ordList_dict 9614d3b1bd716262
+order definition EqOrdListDict.ordList_dict_arg1 9ccc3db510313101
+order definition EqOrdListDict.ordList_dict_arg2 6fe8d0e572574002
+order definition EqOrdListDict.ordList_dict_arg3 afcbd3671e6aee5f
+order definition EqOrdListDict.ordList_dict_arg4 7658417dece8f20b
+order definition EqOrdListDict.ordList_dict_arg5 b52eabf6970956ef
+order definition EqOrdListDict.ordList_dict_arg6 e11205f9b275e0a8
+order definition EqOrdListIntDict.ordList_dict 001764f2105b54d0
+order definition EqOrdListIntDict.ord_list_int_dict e6b003ea535bd3c0
+order definition EqOrdPairDict.ordPair_dict af43005f7ed0a64a
+order definition EqOrdPairDict.ordPair_dict_arg1 d2db466075d85373
+order definition EqOrdPairDict.ordPair_dict_arg2 bf8c691bbd2faf72
+order definition EqOrdPairDict.ordPair_dict_arg3 05be3390114362b1
+order definition EqOrdPairDict.ordPair_dict_arg4 82e12d8eae31048b
+order definition EqOrdPairDict.ordPair_dict_arg5 42fc3a7b26e9e148
+order definition EqOrdPairDict.ordPair_dict_arg6 ee8106255b44c71d
+order definition EqOrdPairDict.ordPair_dict_arg7 2ff4752bf9d44ea8
+order definition EqOrder.order b8cd15d59bad9eb2
+order definition EqWords.insertBy' 4d260e94119b9343
+order definition EqWords.words' dfe18e4842268fc7
+order definition Prim 9b999863b2141621
+order definition RattleIntegers e3cddb1ac001333b
+order definition native f41d90b299dcfda5
+order definition std 4cb4c73babf841f4
+orderprops holds p_insertInOrder for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+orderprops holds p_insertKeeps for all arguments, if argument 4 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+orderprops holds p_largestAbove for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+orderprops holds p_largestThere for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+orderprops theorem SaidPInsertInOrder.p_insertInOrder-said c4bb84f6b1244760
+orderprops theorem SaidPInsertKeeps.p_insertKeeps-said ae2d4dfbbe7f0d75
+orderprops theorem SaidPLargestAbove.p_largestAbove-said c83d5518b3a46967
+orderprops theorem SaidPLargestThere.p_largestThere-said 5eadd7e164e57f99
+orderprops theorem Stated.p_insertInOrder-stated eb5dd8fbe88dc9a9
+orderprops theorem Stated.p_insertKeeps-stated 6724bfd4cb6ca27c
+orderprops theorem Stated.p_largestAbove-stated 31f8011998d9bd67
+orderprops theorem Stated.p_largestThere-stated 00d07b2ebdbbc080
+orderprops definition EqAbove.above bb8f800f5ef22421
+orderprops definition EqBelow.below ec41f65f9b06b12c
+orderprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+orderprops definition EqInOrder.inOrder 97b329986575e61b
+orderprops definition EqInsertBy.insertBy' 772ad16af6a81177
+orderprops definition EqIs.is_ 8034835344450ba8
+orderprops definition EqLargest.largest d268df924020ecb4
+orderprops definition EqPInsertInOrder.p_insertInOrder 69f70c217095a34a
+orderprops definition EqPInsertKeeps.p_insertKeeps 274e85a104b2044f
+orderprops definition EqPLargestAbove.p_largestAbove 101484e5de554d0d
+orderprops definition EqPLargestThere.p_largestThere 9a36779ed8302c7d
+orderprops definition EqTimes.times 0124809b88e5b3ab
+orderprops definition Laws.OrdLaws a263565ed7e95734
+orderprops definition Laws.OrdOf 589e451f5ccae2c2
+orderprops definition Prim 9b999863b2141621
+orderprops definition RattleIntegers e3cddb1ac001333b
+orderprops definition Stated.rel 3764ac5cdc4dbbb7
+orderprops definition native f41d90b299dcfda5
+orderprops definition std db6e0190b18d41da
+plan holds joinedWith for all arguments, if arguments 1 and 2 are finite, with a value in each part
+plan holds leftOvers for all arguments, if argument 2 is finite, with a value in each part
+plan holds line for all arguments, if argument 2 is finite, with a value in each part
+plan holds starts for all arguments, if argument 2 is finite, with a value in each part
+plan holds title for all arguments, if its argument is finite, with a value in each part
+plan holds withCuts for all arguments, if argument 2 is finite, with a value in each part
+plan theorem SaidJoinedWith.joinedWith-said 2940e43f4db081f5
+plan theorem SaidLeftOvers.leftOvers-said 08ec40d972615a3b
+plan theorem SaidLine.line-said 229602150df0a5b7
+plan theorem SaidStarts.starts-said 2d32a861482d2630
+plan theorem SaidTitle.title-said abd93558f3fde527
+plan theorem SaidWithCuts.withCuts-said 8c7d55bd2323e87b
+plan definition EqIntercalate.each_after 5cddcb432bb67644
+plan definition EqIntercalate.intercalate b51885bbcad8faa2
+plan definition EqIntersperse.intersperse e79c7138b00b8bdd
+plan definition EqItos.itos f1437c143dd3e247
+plan definition EqItos.itos_itos' c20ea528caa0c971
+plan definition EqItos.itos_itos'_limit 08a3d6964a6fcd79
+plan definition EqItos.itos_itos'_stop 889555ef7140cad7
+plan definition EqItos.itos_itos'_turn 77e06e7e4d2e32e4
+plan definition EqItos.itos_itos'_type 1c382cda3347ce3c
+plan definition EqJoinedWith.joinedWith 311942e3990d2976
+plan definition EqLeftOvers.leftOvers 5095234206932cd2
+plan definition EqLeftOvers.left_ 3413c5b149ed4d21
+plan definition EqLine.line d276031ab6c6669c
+plan definition EqMap.map 89b2d3a334a45195
+plan definition EqMapMaybe.in_front_of 4ee4e5a7002f6bb9
+plan definition EqMapMaybe.mapMaybe bfea8c2e15df4b2e
+plan definition EqPrependToAll.prependToAll b15b2678ea3cb4bb
+plan definition EqScanl.scanl 18cdf173fd184ad8
+plan definition EqScanl.scanl_scanlGo 3dd7039fccf90a23
+plan definition EqStarts.starts 277ba43d177dceac
+plan definition EqTitle.title 72f0def6ea3071d6
+plan definition EqUnwords.unwords 0c01c10de044c2a6
+plan definition EqUnwords.unwords_go 565b06a9ba503e7e
+plan definition EqWithCuts.intersperse 5a7ca2c78a14c9e9
+plan definition EqWithCuts.withCuts f9bc532446379e49
+plan definition Prim 9b999863b2141621
+plan definition RattleIntegers e3cddb1ac001333b
+plan definition native f41d90b299dcfda5
+plan definition std a4e9149b9bb71120
+powers holds power for all arguments
+powers holds shared for all arguments
+powers holds sharedWith6 for all arguments, if its argument is finite, with a value in each part
+powers theorem SaidPower.power-said a0e0a0f4811a3455
+powers theorem SaidShared.shared-said 753c567e67bb459a
+powers theorem SaidSharedWith6.sharedWith6-said 62465b7fb9d78de1
+powers definition EqMap.map 07344b232c884bd3
+powers definition EqPower.power de97e356dee3d97b
+powers definition EqPower.raise 0d44c002478c2f2e
+powers definition EqShared.shared 3e9223b8de458362
+powers definition EqSharedWith6.sharedWith6 5ce9ccf93eb4a33d
+powers definition Prim 9b999863b2141621
+powers definition RattleIntegers e3cddb1ac001333b
+powers definition native f943d3da312c7c86
+powers definition std 4ab49b9db63e188e
+ranges holds below for all arguments, if argument 2 is finite, with a value in each part
+ranges holds columns for all arguments, if its argument is finite, with a value in each part
+ranges holds distinct for all arguments, if its argument is finite, with a value in each part
+ranges holds joinedBy for all arguments, if argument 2 is finite, with a value in each part
+ranges holds rows for all arguments, if its argument is finite, with a value in each part
+ranges holds stepped where stepped_ok (a, (b, (c, _))) = ltb_ℤ b a || (ltb_ℤ c b || ltb_ℤ a b)
+ranges holds text for all arguments, if its argument is finite, with a value in each part
+ranges theorem SaidBelow.below-said c47c5474e3619ec8
+ranges theorem SaidColumns.columns-said deaf8ec4e733088b
+ranges theorem SaidDistinct.distinct-said 2a0f5aa0a13ba6b0
+ranges theorem SaidJoinedBy.joinedBy-said 83e9ea3a1c6a1c2d
+ranges theorem SaidRows.rows-said dd7de9c6dc3bbc52
+ranges theorem SaidStepped.stepped-said 7faee147b89fbc5c
+ranges theorem SaidText.text-said 342a27487885f62c
+ranges definition EqBelow.below 2c1e2024da347022
+ranges definition EqColumns.columns a17fca0d9a723e33
+ranges definition EqDistinct.distinct d6d676bb979084b4
+ranges definition EqEfdtIntDn.efdtIntDn 2837d94365c62e64
+ranges definition EqEfdtIntDn.efdtIntDn_go_dn 36e6da75c069ab85
+ranges definition EqEfdtIntDn.efdtIntDn_go_dn_limit 0bd38d37051faade
+ranges definition EqEfdtIntDn.efdtIntDn_go_dn_stop 8e60112b830ab4f1
+ranges definition EqEfdtIntDn.efdtIntDn_go_dn_turn 85fd301b8db770a4
+ranges definition EqEfdtIntDn.efdtIntDn_go_dn_type c6721da25070f2d4
+ranges definition EqEfdtIntUp.efdtIntUp d1edaa767720f95d
+ranges definition EqEfdtIntUp.efdtIntUp_go_up f79c75b1e8660c08
+ranges definition EqEfdtIntUp.efdtIntUp_go_up_limit 8b3e1700bdf3db42
+ranges definition EqEfdtIntUp.efdtIntUp_go_up_stop a9d83f309ba91e73
+ranges definition EqEfdtIntUp.efdtIntUp_go_up_turn 903dff1c7472bbd7
+ranges definition EqEfdtIntUp.efdtIntUp_go_up_type 7c45b71d13831a98
+ranges definition EqElemBy.elem_by 9f75ee7f06a7a2af
+ranges definition EqEqIntDict.eqInt_dict 8cb80605c75ecfc1
+ranges definition EqEqIntDict.eqInt_dict_arg1 8136b3bd7d406f2e
+ranges definition EqEqIntDict.eqInt_dict_arg2 73b9e55b8c386aca
+ranges definition EqJoinedBy.joined 3b778d5f9f5d3cb7
+ranges definition EqJoinedBy.joinedBy 0677c505a082c18d
+ranges definition EqLines.in_front 99bd6c766f809c4d
+ranges definition EqLines.lines 8b42f9c811090607
+ranges definition EqNub.nub a2d48f49e39ea65c
+ranges definition EqNub.nub_arg1 0d4df241e6540da6
+ranges definition EqNubBy.nubBy b9fdbc833add59ce
+ranges definition EqNubBy.nubBy_nubBy' ed91845d9a0f4857
+ranges definition EqRows.rows aad5f5809d7d8dd0
+ranges definition EqSpan.span ab1246c14fc99703
+ranges definition EqStepped.stepped 5bbbc95c911d634d
+ranges definition EqStepped.stepped_ok ad6aa970fdd3dbd5
+ranges definition EqStepped.stepped_type fea082572f8a873a
+ranges definition EqText.text 81aca436eb1cbffd
+ranges definition EqTranspose.cells b58c09559934eb0a
+ranges definition EqTranspose.columns_in c1778d5e9f7ebd80
+ranges definition EqTranspose.transpose e6e37fb671abdf4f
+ranges definition EqTranspose.transpose_ds b54d6b27f8072b5d
+ranges definition EqUnlines.unlines dc01e30bdf89a6fa
+ranges definition EqUnzip.unzip ed230f5d9e74a953
+ranges definition Prim 9b999863b2141621
+ranges definition RattleIntegers e3cddb1ac001333b
+ranges definition native 0c1e378449e559c2
+ranges definition std 498aa4296a29406e
+rests holds times for all arguments, if argument 3 is finite, with a value in each part, and argument 2 has a value at each argument
+rests theorem SaidTimes.times-said 2017124dfbd4d536
+rests definition EqTimes.times 11e8792a096109e4
+rests definition Prim 9b999863b2141621
+rests definition RattleIntegers e3cddb1ac001333b
+rests definition native f41d90b299dcfda5
+rests definition std 4ab49b9db63e188e
+ride holds ride for all arguments, if argument 2 is finite, with a value in each part
+ride theorem SaidRide.ride-said d9c7e3fff30059a1
+ride definition EqRide.ride 5b9332b3aa6b509d
+ride definition EqRide.ride_go 9ebcad098adb7df1
+ride definition Prim 9b999863b2141621
+ride definition RattleIntegers e3cddb1ac001333b
+ride definition native f41d90b299dcfda5
+ride definition std 4ab49b9db63e188e
+shown holds shownBool for all arguments
+shown holds shownColour for all arguments, if its argument is finite, with a value in each part
+shown holds shownInt for all arguments
+shown holds shownInts for all arguments, if its argument is finite, with a value in each part
+shown theorem SaidShownBool.shownBool-said c270f83a7f3bcb92
+shown theorem SaidShownColour.shownColour-said e53ec382f20dae17
+shown theorem SaidShownInt.shownInt-said 0f7253d6bf4946d5
+shown theorem SaidShownInts.shownInts-said 3e7864420bc0222c
+shown definition EqItos.itos f1437c143dd3e247
+shown definition EqItos.itos_itos' c20ea528caa0c971
+shown definition EqItos.itos_itos'_limit 08a3d6964a6fcd79
+shown definition EqItos.itos_itos'_stop 889555ef7140cad7
+shown definition EqItos.itos_itos'_turn 77e06e7e4d2e32e4
+shown definition EqItos.itos_itos'_type 1c382cda3347ce3c
+shown definition EqShowIntDict.showInt_dict 80630daa1f1e4f43
+shown definition EqShowIntDict.showInt_dict_arg1 9650932ff6715cca
+shown definition EqShowIntDict.showInt_dict_arg2 d67f8bc8436407df
+shown definition EqShowIntDict.showInt_dict_arg3 205294cc0149853f
+shown definition EqShowIntDict.showInt_dict_arg4 30811fd91f2de260
+shown definition EqShowIntDict.showList 65c48fec5d12e027
+shown definition EqShowList.showList a61e3a3d67d0567e
+shown definition EqShowList.showList_showl 3e741d6d4e05b411
+shown definition EqShownBool.shownBool 96c7e9451f726b51
+shown definition EqShownColour.field_ a40d995ee0b95c0d
+shown definition EqShownColour.shownColour ccb9a609ff7f4702
+shown definition EqShownInt.shownInt 80ee7e5a8dc1e85e
+shown definition EqShownInts.shownInts 01bee9295026f203
+shown definition Prim 9b999863b2141621
+shown definition RattleIntegers e3cddb1ac001333b
+shown definition native f41d90b299dcfda5
+shown definition std 4ab49b9db63e188e
+steps holds all_ where all_ok (step, (xs, _)) = shortens step (suc (length xs)) xs, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument
+steps holds everything for all arguments, if its argument is finite, with a value in each part
+steps holds sevenFirst for all arguments, if its argument is finite, with a value in each part
+steps holds sevens for all arguments, if its argument is finite, with a value in each part
+steps theorem SaidAll.all-said f125fe204a6f8041
+steps theorem SaidEverything.everything-said a5030b765282448d
+steps theorem SaidSevenFirst.sevenFirst-said d5ede53807b8cc59
+steps theorem SaidSevens.sevens-said ddc299e51b6af4df
+steps definition EqAll.all 46a82d8bf320f094
+steps definition EqAll.all_ok f6d26c8ad5ac9780
+steps definition EqAll.all_type b181d5a3d70bd54c
+steps definition EqAlternativeStepMany.repeated 1b34b7ed119537e7
+steps definition EqAlternativeStepMany.shortens 09b5549d5912526a
+steps definition EqEverything.everything 17f7ece198ca83cb
+steps definition EqNext.next 177665af63994ee0
+steps definition EqSevenFirst.sevenFirst 9383fd3e6eeca275
+steps definition EqSevens.front 18b2a41210c2d04f
+steps definition EqSevens.sevens 2e60bd18bc3e2aed
+steps definition Prim 9b999863b2141621
+steps definition RattleIntegers e3cddb1ac001333b
+steps definition native 0c1e378449e559c2
+steps definition std 4ab49b9db63e188e
+strict holds flatten for all arguments, if its argument is finite, with a value in each part
+strict holds numbers for all arguments, if its argument is finite, with a value in each part
+strict holds only for all arguments, if arguments 1 and 2 are finite, with a value in each part
+strict holds share where share_ok (m, (n, (t, _))) = not (eqb n 0), if argument 3 is finite, with a value in each part
+strict theorem SaidFlatten.flatten-said 289c0cb82b4725ce
+strict theorem SaidNumbers.numbers-said dbc5db042d029168
+strict theorem SaidOnly.only-said b37f9be7b25a2bd7
+strict theorem SaidShare.share-said 797d05d01bd01202
+strict definition EqAfter.after 3c60da41477f3acc
+strict definition EqFlatten.flatten 985a25b1a27c398b
+strict definition EqNumbers.numbers 5b13bf3a2e0e262e
+strict definition EqOnly.only 69ca840046a55c02
+strict definition EqShare.Args 62afedfce63e8f68
+strict definition EqShare.share b8b19637d1a41517
+strict definition EqShare.share_ok 042921c7b9b7175f
+strict definition EqShare.share_type 89cd60f4cce1d35f
+strict definition Prim 9b999863b2141621
+strict definition RattleIntegers e3cddb1ac001333b
+strict definition native f41d90b299dcfda5
+strict definition std 4cb4c73babf841f4
+strictprops holds p_flattenJoins for all arguments, if argument 1 is finite, with a value in each part
+strictprops holds p_flattenKeeps for all arguments, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument
+strictprops holds p_numbersCount for all arguments, if argument 1 is finite, with a value in each part
+strictprops holds p_onlyFirst for all arguments, if arguments 2 and 3 are finite, with a value in each part, and argument 1 has a value at each argument
+strictprops holds p_shareCounts for all arguments, if argument 3 is finite, with a value in each part
+strictprops holds p_shareKeeps for all arguments, if argument 4 is finite, with a value in each part, and argument 1 has a value at each argument
+strictprops holds p_shareQuotient for all arguments, if argument 3 is finite, with a value in each part
+strictprops theorem SaidPFlattenJoins.p_flattenJoins-said ce6376e311097d5a
+strictprops theorem SaidPFlattenKeeps.p_flattenKeeps-said dc2825aa33d37094
+strictprops theorem SaidPNumbersCount.p_numbersCount-said 20c261742446c9cf
+strictprops theorem SaidPOnlyFirst.p_onlyFirst-said cc1d4340781294ff
+strictprops theorem SaidPShareCounts.p_shareCounts-said 5ee69a4a917330cc
+strictprops theorem SaidPShareKeeps.p_shareKeeps-said 52db7c745fd54015
+strictprops theorem SaidPShareQuotient.p_shareQuotient-said 7184e32d8da6d8b5
+strictprops theorem Stated.p_flattenJoins-stated a2ae1bd13c3d91d7
+strictprops theorem Stated.p_flattenKeeps-stated d02ce16903160eab
+strictprops theorem Stated.p_numbersCount-stated 1fd111af602f61ac
+strictprops theorem Stated.p_onlyFirst-stated 2aa60311e0e2834e
+strictprops theorem Stated.p_shareCounts-stated 4a2ef6f4f1f8cbcd
+strictprops theorem Stated.p_shareKeeps-stated a325abf1c75a69a7
+strictprops theorem Stated.p_shareQuotient-stated 04c6110c82ef3d7c
+strictprops definition EqAfter.after 3c60da41477f3acc
+strictprops definition EqBeside.beside b14c8245b4051ee3
+strictprops definition EqContent.content 71ca1695b581649c
+strictprops definition EqContent.content_decls 644f5ae443768eaa
+strictprops definition EqContent.content_term 9d8e5c200fe8c180
+strictprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+strictprops definition EqEqNaturalDict.eqNatural_dict 19e9228021596f75
+strictprops definition EqEqNaturalDict.eqNatural_dict_arg1 4fa6fdf8874c75d2
+strictprops definition EqEqNaturalDict.eqNatural_dict_arg2 64ae532afac83478
+strictprops definition EqFlatten.flatten 985a25b1a27c398b
+strictprops definition EqIs.is_ 8034835344450ba8
+strictprops definition EqIsQuotient.isQuotient c1df520e1cadf88f
+strictprops definition EqLeaves.leaves 78d7516be6aefa05
+strictprops definition EqLets.lets 0238a60601e5d6ed
+strictprops definition EqNumbers.numbers 5b13bf3a2e0e262e
+strictprops definition EqOnly.only 69ca840046a55c02
+strictprops definition EqPFlattenJoins.p_flattenJoins 6f66e9914cdcea16
+strictprops definition EqPFlattenKeeps.Given 0c3e53b84b62ff24
+strictprops definition EqPFlattenKeeps.p_flattenKeeps 018e097c5575cd48
+strictprops definition EqPNumbersCount.p_numbersCount b46a3501a11cefb8
+strictprops definition EqPOnlyFirst.Given 6876f83f4951368e
+strictprops definition EqPOnlyFirst.p_onlyFirst c1e262ac338ec7da
+strictprops definition EqPShareCounts.p_shareCounts 6dead0f474894400
+strictprops definition EqPShareKeeps.Given f567be274607fda9
+strictprops definition EqPShareKeeps.p_shareKeeps 8b6670210ac6f9e7
+strictprops definition EqPShareQuotient.p_shareQuotient 821900c912fff317
+strictprops definition EqShare.share b8b19637d1a41517
+strictprops definition EqTrues.trues 6a43fecf87745a38
+strictprops definition Prim 9b999863b2141621
+strictprops definition RattleIntegers e3cddb1ac001333b
+strictprops definition Stated.rel 3764ac5cdc4dbbb7
+strictprops definition native f41d90b299dcfda5
+strictprops definition std a4e9149b9bb71120
+sums holds prototype for all arguments, if its argument is finite, with a value in each part
+sums theorem SaidPrototype.prototype-said aad35741814415c1
+sums theorem SumsFinal.sums-always 3fe98692d719e93f
+sums theorem SumsFinal.sums-final b455ac54e68a9204
+sums definition EqPrototype.prototype 193e237329892f03
+sums definition EqSums.sums 286f46df39a73ab1
+sums definition EqTotal.total 2a260e421e359238
+sums definition Prim 9b999863b2141621
+sums definition RattleIntegers e3cddb1ac001333b
+sums definition SumsFinal.AreBytes 1b224b1b56fada81
+sums definition native f41d90b299dcfda5
+sums definition std a4e9149b9bb71120
+sumsprops holds p_onlyWritten for all arguments, if argument 1 is finite, with a value in each part
+sumsprops holds p_readsBack for all arguments, if argument 1 is finite, with a value in each part
+sumsprops holds p_refuses for all arguments, if argument 1 is finite, with a value in each part
+sumsprops theorem SaidPOnlyWritten.p_onlyWritten-said 4230d1d79467fb96
+sumsprops theorem SaidPReadsBack.p_readsBack-said 5943e71197c35226
+sumsprops theorem SaidPRefuses.p_refuses-said fd1ad59705c29016
+sumsprops theorem Stated.p_onlyWritten-stated 7298ff128ee2841a
+sumsprops theorem Stated.p_readsBack-stated e9c8093c455e2a37
+sumsprops theorem Stated.p_refuses-stated 542b1fb93007e37f
+sumsprops definition EqAdded.added 11650ed79c238dac
+sumsprops definition EqDifferences.differences 19fd9f5946c2d021
+sumsprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+sumsprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+sumsprops definition EqEqWord8Dict.eqWord8_dict 166aa36da45e4d21
+sumsprops definition EqEqWord8Dict.eqWord8_dict_arg1 6cca266fa25344fc
+sumsprops definition EqEqWord8Dict.eqWord8_dict_arg2 589cb0d94b514aa2
+sumsprops definition EqIs.is_ 8034835344450ba8
+sumsprops definition EqPOnlyWritten.p_onlyWritten 29afc2fe54a23d63
+sumsprops definition EqPReadsBack.p_readsBack 1878de600972a950
+sumsprops definition EqPRefuses.p_refuses ad3ccb6c066fb5df
+sumsprops definition EqPrototype.prototype 193e237329892f03
+sumsprops definition EqSums.sums 286f46df39a73ab1
+sumsprops definition EqTotal.total 2a260e421e359238
+sumsprops definition Prim 9b999863b2141621
+sumsprops definition RattleIntegers e3cddb1ac001333b
+sumsprops definition native f41d90b299dcfda5
+sumsprops definition std 4ab49b9db63e188e
+symbols theorem EqSymbols.symbols-whole bc86f76260b7a261
+symbols definition EqSymbols.Name_right fde4833a8cb1ba32
+symbols definition EqSymbols.bits adcd449ffab6bcc7
+symbols definition EqSymbols.bytes ada4b885c9f4f65a
+symbols definition EqSymbols.copy_type c8bc677911f2d275
+symbols definition EqSymbols.parser d6020acd7563eedd
+symbols definition EqSymbols.type 683d1785403502a9
+symbols definition Prim a25ad8856cfe58e4
+symbols definition Rattle.format.specs.Bits.BitParser 1d690323331674a7
+symbols definition Rattle.format.specs.Bits.from_lsb 5840a9a82e99e56b
+symbols definition Rattle.format.specs.Bits.msb 8a09a639d11b61c8
+symbols definition Rattle.format.specs.Bits.number 0a686331063ac86b
+symbols definition Rattle.format.specs.Deflate.copy_back cfccbc34dc45adde
+symbols definition Rattle.format.specs.Deflate.match_distance d32e440dc80dd9e9
+symbols definition Rattle.format.specs.Deflate.match_length e3ecd7364d374f3c
+symbols definition Rattle.format.specs.Deflate.next_symbol 4d37696ab8aaec27
+symbols definition Rattle.format.specs.Huffman.bl_count d5c93856d096bb07
+symbols definition Rattle.format.specs.Huffman.code_of 7641cd63d0ab719b
+symbols definition Rattle.format.specs.Huffman.count 990d112f735f72c4
+symbols definition Rattle.format.specs.Huffman.next_code 95255afd4fde0957
+symbols definition Rattle.format.specs.Huffman.symbol fa86131aa757a02c
+symbols definition Rattle.format.specs.Huffman.symbol_from 9702fc774098b01a
+symbols definition Rattle.format.specs.Huffman.word a8994353fc6950c0
+symbols definition Rattle.format.specs.Parser.Parser c338aa392c0ee55b
+symbols definition Rattle.format.specs.Parser.Turn 863b5aa09b62442a
+symbols definition Rattle.format.specs.Parser.and_then 35e07a0844cb3d0c
+symbols definition Rattle.format.specs.Parser.at_most e6a5db2711cfb2f5
+symbols definition Rattle.format.specs.Parser.expect b4d1a6207e679ece
+symbols definition Rattle.format.specs.Parser.fail e6040385fc773f7d
+symbols definition Rattle.format.specs.Parser.if◌then◌else◌ 88838ccc88ce9839
+symbols definition Rattle.format.specs.Parser.loop 8a3f30702dd6b4d2
+symbols definition Rattle.format.specs.Parser.next db065ca66b2a4f24
+symbols definition Rattle.format.specs.Parser.pure ed84532cf3df0282
+symbols definition Rattle.format.specs.Parser.require 2507c80b0d685c9f
+symbols definition Rattle.format.specs.Parser.times 3d845de2039aed38
+symbols definition Rattle.format.specs.Parser.◌<?◌ fa50e894bedd413a
+symbols definition Rattle.format.specs.Parser.◌<|>◌ 627fea27ab988c47
+symbols definition Rattle.format.specs.Parser.◌==◌ d2e791901eee438b
+symbols definition Rattle.format.specs.Parser.◌>>=◌ 619d91d4f2dd2c87
+symbols definition Rattle.format.specs.Parser.◌>>◌ 0444b4604fa5981e
+symbols definition Rattle.format.specs.Parser.◌≤?◌ fc78023c85c95940
+symbols definition Rattle.format.specs.Tables.distance_base eb6fc32a2e4cf87b
+symbols definition Rattle.format.specs.Tables.distance_bases 43de30a5b44bf3ad
+symbols definition Rattle.format.specs.Tables.distance_extra 572460095d3ad1d9
+symbols definition Rattle.format.specs.Tables.distance_extras c2a1ffd07cf5e229
+symbols definition Rattle.format.specs.Tables.length_base 0ec7e09b5da7b8cb
+symbols definition Rattle.format.specs.Tables.length_bases d82b2410d7127239
+symbols definition Rattle.format.specs.Tables.length_extra 9211c96d4c50ec43
+symbols definition Rattle.format.specs.Tables.length_extras 81036e8fded6e85c
+symbols definition Rattle.format.types.tables-DISTANCE_BASES 44dd88f4c2487037
+symbols definition Rattle.format.types.tables-DISTANCE_EXTRAS 51ad8526fb93cb8a
+symbols definition Rattle.format.types.tables-LENGTH_BASES f6fa8b3122fe54b3
+symbols definition Rattle.format.types.tables-LENGTH_EXTRAS 4d4bebfaeb1e9545
+symbols definition RattleIntegers e3cddb1ac001333b
+symbols definition native 2dbf45092067df8a
+symbols definition std a4e9149b9bb71120
+total holds total for all arguments, if its argument is finite, with a value in each part
+total theorem SaidTotal.total-said 94d196739589b468
+total definition EqTotal.total e7019ea8cc374d6b
+total definition Prim 9b999863b2141621
+total definition RattleIntegers e3cddb1ac001333b
+total definition native f41d90b299dcfda5
+total definition std 4ab49b9db63e188e
+totalprops holds p_anyOrder for all arguments, if arguments 2 and 3 are finite, with a value in each part
+totalprops holds p_noneAbove for all arguments, if argument 1 is finite, with a value in each part
+totalprops holds p_ofJoined for all arguments, if arguments 1 and 2 are finite, with a value in each part
+totalprops holds p_ofOne for all arguments
+totalprops theorem SaidPAnyOrder.p_anyOrder-said f6296be5a3b6d921
+totalprops theorem SaidPNoneAbove.p_noneAbove-said 246d7ae403939d50
+totalprops theorem SaidPOfJoined.p_ofJoined-said a5b81ec9198cde2e
+totalprops theorem SaidPOfOne.p_ofOne-said b1e66bfe108a8733
+totalprops theorem Stated.p_anyOrder-stated 1d8f9c7b82fd1cee
+totalprops theorem Stated.p_noneAbove-stated 8474ed2ce613a41f
+totalprops theorem Stated.p_ofJoined-stated aaa48d20d837baf8
+totalprops theorem Stated.p_ofOne-stated 35e7b5bc562e53b6
+totalprops definition EqIs.is_ 8034835344450ba8
+totalprops definition EqNoneAbove.noneAbove fd41038f87336f97
+totalprops definition EqPAnyOrder.p_anyOrder a3ec308b69e51ea7
+totalprops definition EqPNoneAbove.p_noneAbove 20a3feb9e32d3398
+totalprops definition EqPOfJoined.p_ofJoined 0faa69ab2fe5c50e
+totalprops definition EqPOfOne.p_ofOne a02cc87d37874cf6
+totalprops definition EqTotal.total e7019ea8cc374d6b
+totalprops definition Prim 9b999863b2141621
+totalprops definition RattleIntegers e3cddb1ac001333b
+totalprops definition native f41d90b299dcfda5
+totalprops definition std a4e9149b9bb71120
+tree holds insert for all arguments, if argument 2 is finite, with a value in each part
+tree holds size for all arguments, if its argument is finite, with a value in each part
+tree theorem SaidInsert.insert-said 360cf3e0342d1a0f
+tree theorem SaidSize.size_-said 54467a06b1b51c50
+tree definition EqInsert.insert ed85275f699e46e5
+tree definition EqSize.size_ 8c494db0ac07eff9
+tree definition Prim 9b999863b2141621
+tree definition RattleIntegers e3cddb1ac001333b
+tree definition native f41d90b299dcfda5
+tree definition std 4ab49b9db63e188e
+treeprops holds p_hasKeys for all arguments, if argument 3 is finite, with a value in each part
+treeprops holds p_sizeCounts for all arguments, if argument 1 is finite, with a value in each part
+treeprops holds p_staysOrdered for all arguments, if argument 2 is finite, with a value in each part
+treeprops theorem SaidPHasKeys.p_hasKeys-said 1d9d195dab7f0508
+treeprops theorem SaidPSizeCounts.p_sizeCounts-said 4c71ea3d831b189d
+treeprops theorem SaidPStaysOrdered.p_staysOrdered-said 708d48ebdf428622
+treeprops theorem Stated.p_hasKeys-stated 093b93730742266a
+treeprops theorem Stated.p_sizeCounts-stated a17bac040c5fe61b
+treeprops theorem Stated.p_staysOrdered-stated 359c90e57aae5610
+treeprops definition EqCount.count e5db61a429448f9a
+treeprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+treeprops definition EqFollows.follows 4e38a3f243175451
+treeprops definition EqHas.has ab8c57314c3f2879
+treeprops definition EqInsert.insert ed85275f699e46e5
+treeprops definition EqIs.is_ 8034835344450ba8
+treeprops definition EqKeys.keys db3957d7b4012d4c
+treeprops definition EqPHasKeys.p_hasKeys 3c43ced5b1291498
+treeprops definition EqPSizeCounts.p_sizeCounts fd2212f245e164d2
+treeprops definition EqPStaysOrdered.p_staysOrdered cbbc1c20f5409ddc
+treeprops definition EqRising.rising bc98806b8c8488cb
+treeprops definition EqSize.size_ 8c494db0ac07eff9
+treeprops definition Prim 9b999863b2141621
+treeprops definition RattleIntegers e3cddb1ac001333b
+treeprops definition native f41d90b299dcfda5
+treeprops definition std a4e9149b9bb71120
+twice holds around for all arguments, if argument 1 is finite, with a value in each part
+twice holds boxedIn for all arguments
+twice holds joined for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+twice holds negated for all arguments, if its argument is finite, with a value in each part
+twice holds raised for all arguments, if its argument is finite, with a value in each part
+twice theorem SaidAround.around-said c58398b3baa94c71
+twice theorem SaidBoxedIn.boxedIn-said 5a06a68c724cb2ed
+twice theorem SaidJoined.joined-said be121ac7c3e28eb5
+twice theorem SaidNegated.negated-said 6be43e5dee21e36c
+twice theorem SaidRaised.raised-said 5172655e00cd9392
+twice definition EqAround.around 462b3e85df2a6170
+twice definition EqBoxedIn.around 982bd01df6a83c6e
+twice definition EqBoxedIn.boxedIn da0ff9c1bb54324d
+twice definition EqJoined.joined a299a0e1d1d92e14
+twice definition EqMap.map f38e98f879d01ed4
+twice definition EqNegated.map 7d504e4221bec712
+twice definition EqNegated.negated 005b630bf5b46fd6
+twice definition EqNegated.negated_not 4e12bac508b0f09f
+twice definition EqRaised.map 3007b20dd164f2b1
+twice definition EqRaised.raised 33f7abb9f06bcb5c
+twice definition EqRaised.raised_up 34a7d42571bc7f92
+twice definition EqStart.start db27326d64a85515
+twice definition Prim 9b999863b2141621
+twice definition RattleIntegers e3cddb1ac001333b
+twice definition native f41d90b299dcfda5
+twice definition std a4e9149b9bb71120
+usual holds counted for all arguments, if its argument is finite, with a value in each part
+usual holds isYes for all arguments, if its argument is finite, with a value in each part
+usual holds summed for all arguments, if its argument is finite, with a value in each part
+usual holds upto for all arguments
+usual theorem SaidCounted.counted-said 33edbc0e2c996df3
+usual theorem SaidIsYes.isYes-said c5d12f5f32a4c60e
+usual theorem SaidSummed.summed-said 1da1fc57da48120e
+usual theorem SaidUpto.upto-said 1f13fecc25a9c52a
+usual definition EqCounted.counted ecd0e1a842434762
+usual definition EqEftInt.eftInt 5fd36b63c11d2f8d
+usual definition EqEftInt.eftInt_go 40ed19ba8ad57eb8
+usual definition EqEftInt.so_many 5a0a19f7f4b73504
+usual definition EqEqString.eqString c6d225e954d2b156
+usual definition EqFoldrOf.foldr c7e743b0092fbb6b
+usual definition EqFoldrOf.foldr_go 04bd2d0969e9121c
+usual definition EqIsYes.isYes 463d194c3d615e1f
+usual definition EqLenAcc.lenAcc 441106b8404c2a30
+usual definition EqSummed.foldr c8cb1197b8a05126
+usual definition EqSummed.summed a01812c58a968b89
+usual definition EqUpto.upto 2907e33dfc8778de
+usual definition Prim 9b999863b2141621
+usual definition RattleIntegers e3cddb1ac001333b
+usual definition native f41d90b299dcfda5
+usual definition std 4ab49b9db63e188e
+walk holds sevens for all arguments
+walk holds walk where walk_ok (next, (from, _)) = short (ahead next) 101 from, if argument 1 has a value at each argument
+walk theorem SaidSevens.sevens-said 9ffad2e05827e46c
+walk theorem SaidWalk.walk-said 251133abf594f040
+walk definition EqSevens.sevens d415ee2fad534029
+walk definition EqSevens.sevens_next 113155581832af6c
+walk definition EqWalk.ahead a4072e456421624f
+walk definition EqWalk.walk 0a2ab00d2622883d
+walk definition EqWalk.walk_go e3aadeb484061f57
+walk definition EqWalk.walk_go_limit 95cb7f7985e804a3
+walk definition EqWalk.walk_go_stop 0f29650d349514b1
+walk definition EqWalk.walk_go_turn 6be89bddff242281
+walk definition EqWalk.walk_go_type e62dad548dba01d3
+walk definition EqWalk.walk_ok 9bf6031f5cc59805
+walk definition EqWalk.walk_type fe44573440858d7e
+walk definition Prim 9b999863b2141621
+walk definition RattleIntegers e3cddb1ac001333b
+walk definition native f41d90b299dcfda5
+walk definition std 4ab49b9db63e188e
+walked holds total for all arguments, if its argument is finite, with a value in each part
+walked theorem SaidTotal.total-said 8f518fa720bfddca
+walked definition EqTotal.added cd9eee6e1a9eff8e
+walked definition EqTotal.total 7349782292586963
+walked definition Prim 9b999863b2141621
+walked definition RattleIntegers e3cddb1ac001333b
+walked definition native f41d90b299dcfda5
+walked definition std 4ab49b9db63e188e
+walkprops holds p_eachNext for all arguments
+walkprops holds p_endsLate for all arguments
+walkprops holds p_onRoad for all arguments
+walkprops holds p_sevens for all arguments
+walkprops theorem SaidPEachNext.p_eachNext-said c8194cd29c96f1e0
+walkprops theorem SaidPEndsLate.p_endsLate-said ad118475ac1ad618
+walkprops theorem SaidPOnRoad.p_onRoad-said 35d9cbbf9a641bee
+walkprops theorem SaidPSevens.p_sevens-said a55df462ed35d693
+walkprops theorem Stated.p_eachNext-stated 0ecd36eb2df27ffc
+walkprops theorem Stated.p_endsLate-stated ed14d1380fd42626
+walkprops theorem Stated.p_onRoad-stated c4a0fbc4aa14472f
+walkprops theorem Stated.p_sevens-stated 552c8f53b0e6afb7
+walkprops definition EqAllOn.allOn d0b3533d89967283
+walkprops definition EqEnd.end 2f3dace996dfce31
+walkprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+walkprops definition EqIs.is_ 8034835344450ba8
+walkprops definition EqLinked.linked 39cdc88ba0e1fc58
+walkprops definition EqOnRoad.onRoad 4487ac4c399940ba
+walkprops definition EqPEachNext.p_eachNext cab9cae8254ac179
+walkprops definition EqPEndsLate.p_endsLate a0a9af50847866e8
+walkprops definition EqPOnRoad.p_onRoad 12cfab7dc1b62d85
+walkprops definition EqPSevens.p_sevens bdc53f2a5f2531ca
+walkprops definition EqSevens.sevens d415ee2fad534029
+walkprops definition EqSevens.sevens_next 113155581832af6c
+walkprops definition EqStride.stride 5b9bd1f226ec6261
+walkprops definition EqStrides.strides ffcd8bceca606e54
+walkprops definition EqStrides.strides_next 590fcf632e207428
+walkprops definition EqWalk.ahead a4072e456421624f
+walkprops definition EqWalk.walk 0a2ab00d2622883d
+walkprops definition EqWalk.walk_go e3aadeb484061f57
+walkprops definition EqWalk.walk_go_limit 95cb7f7985e804a3
+walkprops definition EqWalk.walk_go_stop 0f29650d349514b1
+walkprops definition EqWalk.walk_go_turn 6be89bddff242281
+walkprops definition EqWalk.walk_go_type e62dad548dba01d3
+walkprops definition Prim 9b999863b2141621
+walkprops definition RattleIntegers e3cddb1ac001333b
+walkprops definition native f41d90b299dcfda5
+walkprops definition std 4ab49b9db63e188e

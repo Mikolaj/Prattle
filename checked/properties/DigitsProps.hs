@@ -27,5 +27,14 @@ p_integer_no_zero_first n =
   is (n == 0) \/ is (take 1 (filter (/= '-') (shownInteger n)) /= "0")
 
 -- not proved: not attempted yet
+p_integer_zero :: Say
+p_integer_zero = is (shownInteger 0 == "0")
+
+-- | Written with the program in view.
+-- not proved: not attempted yet
+p_integer_digits :: Integer -> Say
+p_integer_digits n = is (all (\c -> '0' <= c && c <= '9') (drop (if n < 0 then 1 else 0) (shownInteger n)))
+
+-- not proved: not attempted yet
 p_natural_as_integer :: Natural -> Say
 p_natural_as_integer n = is (shownNatural n == shownInteger (toInteger n))

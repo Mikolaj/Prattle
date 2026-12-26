@@ -1,6 +1,8 @@
 # the programs of checked/programs/ that have no properties, each with its reason; `properties.sh` reports an error for a program that is not listed here and has no module of properties
+Alpha | it only tests a mechanism of the tool, how it reads GHC's table of Unicode: `letter` is one line, and a property could only repeat that line
 Board | no proof is about any of its functions; the properties of Rook are about boards
 Compared | none has been written: a new program gets its properties first, from an author who has not seen it
 Found | none has been written: a new program gets its properties first, from an author who has not seen it
 Lazy | none has been written: its lists refer to themselves, for which the kit has no plain function; checked/runs.py compares it with GHC
+Marked | it only tests a mechanism of the tool, that `prove.sh` prints the conditions on GHC of a theorem: its functions were chosen for these conditions and have no other purpose
 Plan | none has been written: a new program gets its properties first, from an author who has not seen it

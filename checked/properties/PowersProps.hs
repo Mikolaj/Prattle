@@ -18,6 +18,11 @@ p_shared_divides_both a b =
 p_shared_greatest :: Integer -> Integer -> Integer -> Say
 p_shared_greatest d a b = is (divides d a && divides d b) ==> is (divides d (shared a b))
 
+-- | Written with the program in view.
+-- not proved: not attempted yet
+p_sharedWith6 :: [Integer] -> Say
+p_sharedWith6 ns = is (sharedWith6 ns == map (shared 6) ns)
+
 -- not proved: not attempted yet
 p_power_none :: Integer -> Say
 p_power_none b = is (power b 0 == 1) /\ is (power b 1 == b)

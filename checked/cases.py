@@ -109,10 +109,11 @@ def arguments(s):
         if x == '(': depth += 1
     return out
 
-def opened(src, module, names, at):
+def opened(src, module, names, at, all_=False):
     """the names to unfold so that NAMES of MODULE, which has the parameters AT,
     compute: NAMES and the names in their definitions, by the module that
-    each is imported from
+    each is imported from; or, with ALL_, also those that compute without
+    being unfolded
     """
     out, todo, seen = {}, [(module, n, n, at) for n in names], set()
     own = lambda w: rf"(?m)^( *)(?:(?:unfoldable|abbrev|pub) )*{re.escape(w)} (?:\{{[^}}]*\}} )?:(?: .*)?\n(?:\1.*\n)*?(?=\n|\Z)"
@@ -121,7 +122,7 @@ def opened(src, module, names, at):
         if (m, as_, at) in seen or not os.path.exists(f'{src}/{m}.antt'): continue
         seen.add((m, as_, at)); text = open(f'{src}/{m}.antt').read(); d = re.search(own(n), text)
         if not d: continue
-        if 'unfoldable' in d[0].split(':')[0]: out.setdefault(f'Deep.{m}{at}', []).append(n if n == as_ else f'{n} as {as_}')
+        if all_ or 'unfoldable' in d[0].split(':')[0]: out.setdefault(f'Deep.{m}{at}', []).append(n if n == as_ else f'{n} as {as_}')
         words = set(re.findall(r"[^\s()\[\],.;{}λ]+", d[0])) - {n}; todo += [(m, w, w, at) for w in words if re.search(own(w), text)]
         ps = re.findall(r'\((\w+) :', text.split(' where', 1)[0]) if f'mod {m} ' in text else []; to = dict(zip(ps, arguments(at)))
         for u in re.finditer(r'(?m)^from Deep\.(\w+)([^\n]*?) use\s+([^\n]*(?:\n +[^\n]*)*)', text):

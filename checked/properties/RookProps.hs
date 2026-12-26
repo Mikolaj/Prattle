@@ -8,7 +8,7 @@
 -- square: a rook, another man or nobody, the moves are the same.
 -- Whether a king is in check does not matter here, nor how many kings there
 -- are.
--- free: rookmoves: the order of the list; the answer for a start off the board; the answer for a board with a man off the board or with two men on one square
+-- free up to 300: rookmoves: the order of the list; the answer for a start off the board; the answer for a board with a man off the board or with two men on one square
 module RookProps where
 
 import Board

@@ -108,7 +108,15 @@ def full(d, name, effort=3000, log=print):
     r = run(sys.executable, f'{here}/same.py', two, *pairs); say('one theorem on both Cores', 'accepted' if r.returncode == 0 and re.search(r'\b0 with holes', r.stdout) else 'refused: ' + short(r.stdout + r.stderr, 'rror'))
     return out
 
+def passed(out, weak=''):
+    """whether no step was refused and the claims that can never say No are the
+    known ones. A program without handwritten facts has no entry for their
+    proofs
+    """
+    wants = {'GHC, same function': 'no difference', 'GHC, the facts': 'no difference', 'one theorem on both Cores': 'accepted'}
+    return all(out.get(k) == v for k, v in wants.items()) and out.get('the facts, proved', 'accepted') == 'accepted' and 'GHC' not in out and out.get('claims that can never say No', '') == weak
+
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
     out = full(sys.argv[1].rstrip('/'), sys.argv[2], *sys.argv[3:4]); n = by_hand(f'{here}/programs/{sys.argv[2]}'); print('lines by hand:', n, sum(n.values()))
-    sys.exit(not (out.get('one theorem on both Cores') == 'accepted' and out.get('GHC, same function') == out.get('GHC, the facts') == 'no difference'))
+    sys.exit(not passed(out, PROVED[sys.argv[2]].get('weak', '')))

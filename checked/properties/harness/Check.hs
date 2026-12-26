@@ -3,17 +3,19 @@
 -- runs their claims with increasing effort until there is an answer.
 --
 -- It prints one line for each property: `passed`; FAILED with the smallest
--- arguments; `idle` if the premise is rarely or never true; `silent` if every
--- answer is Unknown; and `no answer` if a run reached a limit of time or of
--- memory and no other run refuted the claim. The last one says nothing about
--- the property, so it is neither passed nor FAILED.
+-- arguments; `idle` if the premise is rarely or never true; `silent` if an
+-- answer is Unknown, since for a false claim with `some` no other answer is
+-- possible; and `no answer` if a run reached a limit of time or of memory and
+-- no other run refuted the claim. The last one says nothing about the property,
+-- so it is neither passed nor FAILED. Every result but `passed` makes the
+-- program end with an error.
 --
 -- The first line names all tests of the module, so that verdicts.py can tell
 -- which of them a run that was cut off did not reach.
 module Check (properties, checks, One (..), Case (..), Asks (..), answer, slow) where
 
 import Control.Exception (AsyncException (..), SomeException, evaluate, fromException, tryJust)
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (fromMaybe)
 import Control.Monad (forM)
 import Data.IORef
 import Data.List (intercalate)
@@ -76,9 +78,10 @@ properties ns = listE . concat =<< forM ns (\n -> do
   pure [ [| One $(stringE (nameBase n)) $(stringE (maybe "" nameBase w)) (drawn $(at_ w)) (asks Small $(at_ w)) |] | w <- ways, let at_ = maybe (varE n) (\c -> foldl appTypeE (varE n) (map (const (conT c)) vs)) ])
   where split = \case { ForallT vs c t -> let (a, b, d) = split t in (vs ++ a, c ++ b, d); t -> ([], [], t) }
 
--- | The answer, with an effort of at most 64.
-answer :: Say -> Verdict
-answer s = go [0, 4, 16, 64] where { go [] = Unknown; go (n : ns) = case s n of { Unknown -> go ns; v -> v } }
+-- | The answer, at an effort of 64 at most. What is noted afterwards comes from
+-- the effort that gave the answer.
+answer :: Say -> IO Verdict
+answer s = go [0, 4, 16, 64] where { go [] = pure Unknown; go (n : ns) = takeNoted >> evaluate (s n) >>= \case { Unknown | not (null ns) -> go ns; v -> pure v } }
 
 -- | The result of a run of a claim: its answer, or the reason why it is refuted
 -- without one. `Late` has the limit that it met; `NotRun` means that the
@@ -90,14 +93,12 @@ data Ran = NotRun | Said_ Verdict | Threw String | Late String
 -- neither do those of the runtime for a lack of memory.
 runCase :: Int -> Case -> IO (Ran, Noted)
 runCase limit c = do
-  _ <- takeNoted
   r <- tryJust (\e -> let t = takeWhile (/= '\n') (show (e :: SomeException)) in if
     | t == "<<timeout>>" -> Nothing
-    | isJust (fromException e :: Maybe Skipped) -> Just NotRun
     | Just a <- fromException e, a `elem` [HeapOverflow, StackOverflow] -> Just (Late "not within the memory")
-    | otherwise -> Just (Threw t)) (timeout limit (evaluate (answer (claim c))))
+    | otherwise -> Just (Threw t)) (timeout limit (answer (claim c)))
   w <- takeNoted
-  pure (case r of { Left t -> t; Right Nothing -> Late ("not within " ++ show (limit `div` 1000000) ++ " s"); Right (Just v) -> Said_ v }, w)
+  pure (case r of { Left t -> t; Right Nothing -> Late ("not within " ++ show (limit `div` 1000000) ++ " s"); Right (Just Unknown) | skips w -> NotRun; Right (Just v) -> Said_ v }, w)
 
 -- | Why this result refutes the claim, if it does.
 wrong :: (Ran, Noted) -> Maybe String
@@ -150,12 +151,18 @@ checks m ones = do
       _ | (c, why) : _ <- reverse lates -> pure ("no answer", why ++ ": " ++ intercalate " | " (args c))
       (Nothing, _) -> pure ("no answer", "no end of the tests within " ++ show (seconds 60 `div` 1000000) ++ " s")
       (Just x, _) -> do
-        let never = [i | (i, (a, b)) <- zip [1 :: Int ..] ps, a >= min 50 count, b * 100 < a]
+        -- a premise after another one is evaluated in only a part of the
+        -- tests. If only a handful of them evaluate it, nothing is reported,
+        -- since they may miss it by chance; but if 100 tests or more met none,
+        -- no conclusion was ever evaluated. verdicts.py allows no more than one
+        -- premise in the text of a property
+        let never = [i | (i, (a, b)) <- zip [1 :: Int ..] ps, a >= max 10 (min 50 (count `div` 10)), b * 100 < a]
             premises' = if null ps then "" else ", premise met in " ++ intercalate ", " [show b ++ " of " ++ show a | (a, b) <- ps]
         pure (if | numTests x < count -> ("idle", show (numTests x) ++ " tests met the premise, " ++ show (numDiscarded x) ++ " did not" ++ premises')
-                 | u == numTests x -> ("silent", "every answer of " ++ show u ++ " tests is Unknown")
+                 | not (null ps), all ((== 0) . snd) ps, count >= 100 -> ("idle", "no test met a premise" ++ premises')
                  | not (null never) -> ("idle", "premise " ++ show never ++ " is met in less than 1 of 100" ++ premises')
-                 | otherwise -> ("passed", show (numTests x) ++ " tests" ++ premises' ++ (if u > 0 then ", " ++ show u ++ " Unknown" else "")))
+                 | u > 0 -> ("silent", show u ++ " of " ++ show (numTests x) ++ " answers are Unknown" ++ premises')
+                 | otherwise -> ("passed", show (numTests x) ++ " tests" ++ premises'))
     putStrLn (m ++ "." ++ n ++ at_ ty ++ ": " ++ word ++ ", " ++ more)
     pure (word /= "passed")
   -- not 1, which is the status with which GHC's runtime ends a run that is out

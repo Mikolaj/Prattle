@@ -30,10 +30,11 @@ field f = unwords . fieldsOf f
 moduleOf :: Row -> String
 moduleOf r = unlines $ ["module Main where", "import Alike", "import qualified Tries as T", "import R", "import Say"] ++ ["import " ++ i | i <- fieldsOf "import" r] ++ ["main :: IO ()", "main = runRow row"] ++ r.code
 
--- | Whether the contract of this function in this text has these words. A name
--- may occur there more than once, for example in a macro for each width.
-says :: String -> String -> String -> Bool
-says fn quote text = any (isInfixOf (squeeze quote)) [squeeze (contract t) | t <- tails text, Just rest <- [stripPrefix ("fn " ++ fn) t], take 1 rest `elem` ["(", "<"]]
+-- | Whether one contract of this function in this text has all these quotes. A
+-- name may occur there more than once, for example in a macro for each width,
+-- or for another type.
+says :: String -> [String] -> String -> Bool
+says fn quotes text = not (null quotes) && any (\c -> all ((`isInfixOf` c) . squeeze) quotes) [squeeze (contract t) | t <- tails text, Just rest <- [stripPrefix ("fn " ++ fn) t], take 1 rest `elem` ["(", "<"]]
   where contract t = take 1 t ++ upTo (drop 1 t)
         upTo s = case s of [] -> []; '\n' : rest | "fn " `isPrefixOf` dropWhile isSpace (dropPub rest) -> []; c : rest -> c : upTo rest
         dropPub s = fromMaybe s (listToMaybe (mapMaybe (`stripPrefix` dropWhile isSpace s) ["pub const unsafe ", "pub const ", "pub unsafe ", "pub "]))

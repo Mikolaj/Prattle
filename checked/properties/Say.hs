@@ -36,7 +36,7 @@ infixr 0 .:
   Yes -> Yes
   No -> t n
   Unknown -> case t n of Yes -> Yes; _ -> Unknown
-(s ==> t) n = case premise isNo (s n) of
+(s ==> t) n = case premise saysYes (s n) of
   No -> Yes
   Yes -> t n
   Unknown -> case t n of Yes -> Yes; _ -> Unknown
@@ -76,15 +76,17 @@ oneOf (x : xs) f = f x \/ oneOf xs f
 (.:) :: String -> Say -> Say
 (english .: s) n = labelled isNo english (s n)
 
--- | A claim that is tested only where this condition is true, since a run takes
--- too long elsewhere. The claim is made for all arguments: Prattle drops the
--- condition, so a proof is about the claim without it. To limit the tests
--- with `==>` instead would make the claim weaker.
+-- | A claim that is tested only where this test holds, since a run takes too
+-- long elsewhere. It is still claimed for all values: Prattle drops the test,
+-- so a proof is of the claim without it. A limit that is only for the tests,
+-- but is written with `==>`, would make the claim weaker. A part beside it,
+-- such as `t` in `tested ok s /\ t`, is tested everywhere.
 tested :: Bool -> Say -> Say
-tested ok s n = skipped ok (s n)
+tested ok s n = skipped Unknown ok (s n)
 
-isNo :: Verdict -> Bool
+isNo, saysYes :: Verdict -> Bool
 isNo v = case v of No -> True; _ -> False
+saysYes v = case v of Yes -> True; _ -> False
 
 -- | Turns any function into one that meets a test; @spare@ has to meet it.
 meeting :: (a -> b -> Bool) -> (a -> b) -> (a -> b) -> (a -> b)

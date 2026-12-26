@@ -1,23 +1,38 @@
 # every check of the kit, for the test program (TESTING.md): a name, | a pattern that its output must match, | the command, run in the folder of the kit, with a finished MADE
 # Where a check has inputs, tests or programs, the pattern says how many, since otherwise a check that has lost some of them would pass.
-Spelled | ^Spelled: 8 tests, 8 the same, 0 refused, 0 given up | python3 checked/test.py Spelled
+Spelled | ^Spelled: 9 tests, 9 the same, 0 refused, 0 given up | python3 checked/test.py Spelled
 Lists | ^Lists: 33 tests, 33 the same, 0 refused, 0 given up | python3 checked/test.py Lists
-Repairs | ^Repairs: 20 tests, 19 the same, 1 refused, 0 given up | python3 checked/test.py Repairs
-Prims | ^Prims: 264 tests, 264 the same, 0 refused, 14 given up | python3 checked/test.py Prims
+Repairs | ^Repairs: 22 tests, 21 the same, 1 refused, 0 given up | python3 checked/test.py Repairs
+Prims | ^Prims: 319 tests, 319 the same, 0 refused, 14 given up | python3 checked/test.py Prims
 bounds | ^25 shifts, 0 with another bound | awk '/^`unchecked[A-Za-z]*Shift/ {n = $1; gsub(/[^0-9]/, "", n); if (n == "") n = 64; c++; if (!index($0, "(op lt (op add (lit 0) (var 0)) (lit " n ")) (alt 0 raise ")) b++} END {print c " shifts, " b + 0 " with another bound"}' $MADE/primitives.core
-Cuts | ^Cuts: 84 tests, 84 the same, 0 refused, 4 given up, 8908 elements | python3 checked/test.py Cuts
+Cuts | ^Cuts: 96 tests, 96 the same, 0 refused, 74 given up, 10219 elements | python3 checked/test.py Cuts
 Wild | ^Wild: 9 tests, 7 the same, 2 refused, 0 given up | python3 checked/test.py Wild
 Literals | ^Literals: 14 tests, 13 the same, 1 refused, 0 given up | python3 checked/test.py Literals
-Reached | ^Reached: 6 tests, 4 the same, 2 refused, 0 given up | python3 checked/test.py Reached
-Alike | ^Alike: 5 tests, 1 the same, 4 refused, 0 given up | python3 checked/test.py Alike
-Packages | ^Packages: 3 tests, 1 the same, 2 refused, 0 given up | python3 checked/test.py Packages
-Weaker | ^Weaker: 3 tests, 2 the same, 0 refused, 0 given up | python3 checked/test.py Weaker | sed '/^DIFFERENT t_taken [a-z]* raise | GHC \[4\]$/d'
-Fields | ^Fields: 1 tests, 1 the same, 0 refused, 0 given up | python3 checked/test.py Fields
+Addresses | ^Addresses: 13 tests, 13 the same, 0 refused, 0 given up | python3 checked/test.py Addresses
+marks | ^textUtf8 1 beforeUtf8 1 foldedUtf8 1 firstUtf8 1 text 0$ | d=$MADE/tmp/marks; n="textUtf8 beforeUtf8 foldedUtf8 firstUtf8 text"; checked/core.sh $d checked/tests/OfAddress.hs && trusted/link.sh --quiet $d OfAddress $n && PYTHONPATH=checked python3 -c 'import json, sys, codes; d = json.load(open(sys.argv[1])); print(*[x for n in sys.argv[2:] for x in (n, len(codes.marks(d, ["z`" + n])))])' $d/build/linked.json $n
+Categories | ^Categories: 13 tests, 13 the same, 0 refused, 10 given up | python3 checked/test.py Categories
+characters | ^characters: 1114112, 0 of 17408 blocks different | python3 checked/characters.py
+categories | ^the file in the library is the same | python3 checked/categories.py $MADE | cmp - checked/library/lookup_bitmap.antt && echo the file in the library is the same
+Reached | ^Reached: 13 tests, 4 the same, 9 refused, 2 given up | python3 checked/test.py Reached
+Alike | ^Alike: 6 tests, 1 the same, 5 refused, 0 given up | python3 checked/test.py Alike
+Packages | ^Packages: 5 tests, 1 the same, 4 refused, 0 given up | python3 checked/test.py Packages
+Weaker | ^Weaker: 5 tests, 2 the same, 0 refused, 0 given up | python3 checked/test.py Weaker | sed -e '/^DIFFERENT t_taken [a-z]* raise | GHC \[4\]$/d' -e '/^DIFFERENT t_last[UL][a-z]* [a-z]* raise | GHC \[1\]$/d'
+Calls | ^Calls: 2 tests, 1 the same, 1 refused, 0 given up | python3 checked/test.py Calls
+Coerce | ^Coerce: 9 tests, 3 the same, 6 refused, 0 given up | python3 checked/test.py Coerce
+Fields | ^Fields: 1 tests, 1 the same, 0 refused, 2 given up | python3 checked/test.py Fields
 Optimised | ^Optimised: 24 tests, 24 the same, 0 refused, 0 given up | python3 checked/test.py Optimised
 Tools | ^Tools: 10 tests, 10 the same, 0 refused, 10 given up | python3 checked/test.py Tools
-Linking | ^Linking: 18 tests, 18 the same, 0 refused, 13 given up | python3 checked/test.py Linking
-linktest | 19 tests, all as expected | checked/linktest.sh
+bars | ^2 lines that are no rows, 2 stops$ | k=$MADE/tmp/bars; rm -rf $k; mkdir -p $k/trusted; n=0; for l in 'negate | negateInt#' '-# | sub | 0'; do { cat trusted/primitives.rows; printf '%s\n' "$l"; } > $k/trusted/primitives.rows; $MADE/tools/tool primitives $GHC_TREE $k $k/out > $k/said || ! grep -qxF "neither a row nor a remark in primitives.rows: $l" $k/said || n=$((n + 1)); done; echo "2 lines that are no rows, $n stops"
+accept | ^no label: exit 1, 0 hashes written; without quotes: exit 1, 0 hashes written; with them: exit 0, 1 hashes written, as it says$ | k=$MADE/tmp/accept; rm -rf $k; mkdir -p $k/kit/checked; cp -r trusted $k/kit/; cp checked/originals.record $k/kit/checked/; sed -i '/^--/!s/| [0-9a-f ]*$/| 0/' $k/kit/trusted/primitives.rows; cp -r $k/kit $k/before; t() { $MADE/tools/tool accept $GHC_TREE $k/kit $MADE/library "$@" > $k/said; echo "exit $?, $(diff -r $k/before/trusted $k/kit/trusted | grep -c '^>') hashes written"; }; none=$(t); one=$(t carry add); two=$(t 'carry add'); echo "no label: $none; without quotes: $one; with them: $two$(sed -n 's/^\(carry add\) | .* | /\1: /p' $k/kit/trusted/primitives.rows | cmp -s - $k/said && echo ', as it says')"
+Linking | ^Linking: 19 tests, 19 the same, 0 refused, 14 given up | python3 checked/test.py Linking
+linktest | 20 tests, all as expected | checked/linktest.sh
+versions | ^3 ways to another containers, 0 taken$ | checked/versions.sh
 names | ^2 inputs, 2 different | n=$MADE/tmp/names; printf 'a\nb\n' > $n.in; printf 'Rule_1_11\nAbC\n' > $n.ghc; echo '(true, rule_11_1) ∷ (true, abc) ∷ []' > $n.antt; $MADE/tools/hand compare $n.in $n.ghc $n.antt | sed 's/^DIFFERENT/another constructor/'
+shut | ^T: Empty Full$ | d=$MADE/tmp/shut; rm -rf $d; checked/start.sh $d checked/tests/boot/Held.hs size > /dev/null && PYTHONPATH=checked python3 -c 'import sys, codes; print("T:", *[c[0] for c in codes.Types(sys.argv[1]).data["Held:T"][1:]])' $d
+rules | than the printed one: "imported" "lambda" "own"$ | checked/core.sh $MADE/tmp/ruled checked/tests/Ruled.hs | grep PrintCore:
+askedFor | NOT STATED: Data_Shapes`size has no .* size: NOT STATED: z`size has no hand file | checked/start.sh $MADE/tmp/asked checked/tests/names/Sizes.hs Data.Shapes:size size > /dev/null && { python3 checked/said.py $MADE/tmp/asked $MADE/tmp/asked Data.Shapes:size size | tr '\n' ' '; echo; }
+oneFile | ^STOP: Data_Shapes`size and z`size would both have the file EqSize.antt: .*STOP: z`size would have the file EqSize.antt, which is a module by hand | d=$MADE/tmp/oneFile; checked/start.sh $d checked/tests/names/Sizes.hs Data.Shapes:size size > /dev/null && mkdir -p $d/none $d/both && echo 'mod EqSize where' > $d/both/EqSize.antt && echo '-- by hand: z`size' > $d/both/size.antt && for h in none both; do checked/put.sh $d $d/$h 2>&1 | grep '^STOP'; done | tr '\n' ' '; echo
+sameNames | ^turned REFUSED ours type theirs REFUSED $ | checked/start.sh $MADE/tmp/names checked/tests/names/Names.hs turned ours theirs | sed -n 's/^  z`\([a-z]*\): asked for; \([A-Za-z]*\).*/\1 \2/p' | tr '\n' ' '; echo
 zlib | ^zlib: 43 of 57 runs end, 0 wrong$ | python3 checked/runs.py zlib
 fill | ^fill: 32 of 32 runs end, 0 wrong$ | python3 checked/runs.py fill
 lazy | ^lazy: 36 of 38 runs end, 0 wrong$ | python3 checked/runs.py lazy
@@ -34,6 +49,7 @@ share | ^share: 40 inputs, 0 different, 15 outside | checked/compare.sh $MADE/tr
 shift | ^shift: 31 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/letters checked/programs/Letters.hs shift checked/inputs/shift
 quote | ^quote: 41 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/letters checked/programs/Letters.hs quote checked/inputs/quote
 digits | ^digits: 43 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/letters checked/programs/Letters.hs digits checked/inputs/digits
+letter | ^letter: 39 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/alpha checked/programs/Alpha.hs letter checked/inputs/letter
 joined | ^joined: 30 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs joined checked/inputs/joined
 around | ^around: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs around checked/inputs/around
 raised | ^raised: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/twice checked/programs/Twice.hs raised checked/inputs/raised
@@ -77,6 +93,7 @@ wide | ^wide: 7 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/
 narrow | ^narrow: 12 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "narrow" "checked/inputs/narrow"
 isEven | ^isEven: 11 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/numbers checked/programs/Numbers.hs "isEven" "checked/inputs/isEven"
 leftOpen | ^sharedWith6_arg1 x1 = ?plain$ | grep '^sharedWith6_arg1 x1 = ' $MADE/trees/powers/out/EqSharedWith6.print
+statedAny | ^around_type = (list (any 0)) | grep '^around_type = ' $MADE/trees/twice/antt/src/EqAround.antt
 statedOrd | (eqCard_dict, card_compare, below, | grep "^ordCard_dict = " $MADE/trees/order/antt/src/EqOrdCardDict.antt
 late | ^late: 20 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs late checked/inputs/late
 paired | ^paired: 15 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/loops checked/programs/Loops.hs paired checked/inputs/paired
@@ -137,5 +154,5 @@ leftOvers | ^leftOvers: 9 inputs, 0 different, 0 outside | checked/compare.sh $M
 title | ^title: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs title checked/inputs/title
 joinedWith | ^joinedWith: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs joinedWith checked/inputs/joinedWith
 line | ^line: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs line checked/inputs/line
-bite | ^16 claims, 0 with another verdict than the one in the name$ | checked/properties.sh bite
+bite | ^21 claims, 0 with another verdict than the one in the name$ | checked/properties.sh bite
 hands | ^1 hand files, 0 put wrongly$ | checked/handtest.sh

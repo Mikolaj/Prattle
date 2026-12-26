@@ -1,4 +1,4 @@
-# the tiers of the tests: smoke, a minute after a finished make.sh; ci, what fits GitHub's limits; full, everything. A line for each word that stands for tests of a tier, as on the
+# the tiers of the tests: smoke, which finishes soon after a finished make.sh; ci, which fits GitHub's limits; full, everything. A line has a word that stands for tests of a tier, as on the
 # command line: a kind, a test, or a part of its name up to a dot. A tier has the tests of the one before it, and what is in no line is in `full` only.
 # The lines with `first` are not a tier: where the table of such a kind has no run of all its tests yet, failures are marked as expected at once, since nothing can be lost
 # there; but not a function that is `different`, nor a program about which the table has something. In every other kind a failure that was not marked beforehand is red from the first run on.

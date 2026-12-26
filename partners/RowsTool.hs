@@ -36,7 +36,7 @@ one out rattle r = do
   to "print" (unwords (words (field "print" r)))
   to "opts" (field "opts" r)
   mapM_ (to "Inline.antt") (inlineOf r)
-  if says (drop 1 fn) (field "quote" r) text then pure () else to "refused" "refused the contract in Rattle does not have the words that the table quotes\n"
+  if says (drop 1 fn) (fieldsOf "quote" r) text then pure () else to "refused" "refused the contract in Rattle does not have the words that the table quotes\n"
 
 file :: String -> IO String
 file p = do { h <- openFile p ReadMode; hSetEncoding h utf8; s <- hGetContents h; length s `seq` hClose h; pure s }

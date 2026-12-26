@@ -1,6 +1,7 @@
 -- | What 'Handed' should do, stated as equations that a wrong version does not
 -- satisfy.
 -- no answer: times: no small input gives a short value within the time limit, since one of its arguments is a function
+-- no answer: climb: no small input gives a short value within the time limit, since one of its arguments is a function
 module HandedProps where
 
 import Handed
@@ -42,3 +43,13 @@ p_thinnedTwice n = is (thinned (3 * n + 2) == (case thinned ((3 * n + 2) `div` 2
 -- not proved: not attempted yet
 p_timesDown :: Natural -> Natural -> Say
 p_timesDown n x = tested (n < 1000) $ is (times n (\y -> if y == 0 then Nothing else Just (y - 1)) x == (if n <= x then Just (x - n) else Nothing))
+
+-- | Written with the program in view.
+-- not proved: not attempted yet
+p_climb :: (Natural -> Natural) -> Natural -> Natural -> [Natural] -> Say
+p_climb next n x ns = tested (n < 1000) $ is (climb next n x ns == [y | (y, _) <- zip (iterate next x) [1 .. n]] ++ ns)
+
+-- | Written with the program in view.
+-- not proved: not attempted yet
+p_stairs :: Natural -> Natural -> [Natural] -> Say
+p_stairs high n ns = tested (n < 1000) $ is (stairs high n ns == [high * k | k <- [1 .. n]] ++ ns)

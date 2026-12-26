@@ -1,9 +1,9 @@
 sixToo	x == 7	x >= 6 && x <= 7
-looks	x : r -> Just (x, r)	x : r -> Just (x, x : r)	no answer: a step that takes nothing is done for ever by `all_`, until the memory is used up
+looks	x : r -> Just (x, r)	x : r -> Just (x, x : r)
 lastLost	x : r -> Just (x, r)	x : r -> Just (x, take 5 r)
-zeroAtEnd	[] -> Nothing	[] -> Just (7, [])	no answer: a step that takes nothing is done for ever by `all_`, until the memory is used up
+zeroAtEnd	[] -> Nothing	[] -> Just (7, [])
 notSeven	guard (x == 7)	guard (x /= 7)
 oneAtLeast	all_ = many	all_ = some
 twoFirst	run s i <|> run t i	run t i <|> run s i
-noRest	do { (x, r) <- run s i; run (f x) r }	do { (x, _) <- run s i; run (f x) i }	no answer: a step that takes nothing is done for ever by `all_`, until the memory is used up
+noRest	do { (x, r) <- run s i; run (f x) r }	do { (x, _) <- run s i; run (f x) i }
 allTurned	all_ = many	all_ s = go [] where { go acc = (s >>= \x -> go (x : acc)) <|> pure acc }

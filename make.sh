@@ -10,11 +10,11 @@
 # step whose inputs have not changed is left out. `check` stops if the original
 # of a cut or of a row has changed.
 #
-# `accept` writes the new hash of a cut (its name) or of a row (its scheme),
-# or of `all`. Use it after you have read the change. `also` does the same for
-# a version of GHC that the kit supports beside the main one: the new hash is
-# written beside the old one. `same` makes nothing, and ends with an error if
-# one of these steps is out of date.
+# `accept` writes the new hash of a cut (its name) or of a row (its scheme, in
+# quotes), or of `all`. Use it after you have read the change. `also` does the
+# same for a version of GHC that the kit supports beside the main one: the new
+# hash is written beside the old one. `same` makes nothing, and ends with an
+# error if one of these steps is out of date.
 #
 # Environment: GHC_TREE and RATTLE_TREE, by default ../ghc and ../rattle; ANTT,
 # by default antt-target/release/antt, with antt-core beside it; and MADE.
@@ -28,8 +28,14 @@ revision() {
   [ "$(g "$2" rev-parse --show-toplevel)" = "$2" ] || { echo "STOP: $2 is not a git tree and has no file 'revision'; for an installed release see checked/release.sh"; return 1; }
   echo "$1 $(g "$2" rev-parse HEAD) $(g "$2" describe --tags --always)"; [ -z "$(g "$2" diff HEAD --stat)" ] || echo "$1 has changes: $(g "$2" diff HEAD | cksum)"
 }
-[ "$1" = -1 ] || { revision GHC "$GHC_TREE" && "$GHC_TREE/_build/stage1/bin/ghc" --version && revision Rattle "$RATTLE_TREE"; } > "$MADE/revisions" 2>&1 || { cat "$MADE/revisions"; exit 1; }
+# `same` does not change this file, since another run may be reading it
+revisions=$MADE/revisions; [ "$1" != same ] || { revisions=$MADE/revisions.$$; trap 'rm -f "$revisions"' EXIT; }
+[ "$1" = -1 ] || { revision GHC "$GHC_TREE" && "$GHC_TREE/_build/stage1/bin/ghc" --version && revision Rattle "$RATTLE_TREE"; } > "$revisions" 2>&1 || { cat "$revisions"; exit 1; }
 lists() { grep -v '^#' "$1" | cut -d'#' -f1; }
+# a second line for a tree, or a line that begins with a blank, would be
+# ignored: here and in prove.sh, which calls this script first
+[ "$1" = -1 ] || awk '/^#/ || !NF {next} !/^[^ \t]+ [^ \t]/ {print "STOP: this line of checked/proofs.list is not TREE MODULE NAME..: " $0; bad = 1} seen[$1]++ {print "STOP: checked/proofs.list has two lines for the tree " $1; bad = 1} END {exit bad}' checked/proofs.list || exit 1
+blank=; [ "$1" = -1 ] || blank=$(find -L trusted checked -name '*[[:space:]]*' | head -3); [ ! "$blank" ] || { echo "STOP: a name with a blank in it, so changes of the file would be missed: $blank"; exit 1; }
 # four programs of others, which are not in this repository
 [ "$1" = -1 ] || checked/nofib.sh || exit 1
 antt=${ANTT:-antt-target/release/antt}; [ -x "$antt" ] && [ -x "${ANTT_CORE:-$(dirname "$antt")/antt-core}" ] || { echo "STOP: AnTT is not at $antt with antt-core, its second kernel, beside it; set ANTT to its place, or build both with 'ci/run.sh fetch'"; exit 1; }
@@ -39,9 +45,12 @@ plugin() { checked/plugin.sh "$MADE/plugin"; }
 library() {
   # hi: print.sh copies GHC's interface files if there are none
   L=$GHC_TREE/_build/stage1/libraries; rm -rf "$MADE"/library/* "$MADE/hi"
-  # up to 9.12 a part of the library is in ghc-prim and ghc-bignum; later these
-  # two have only a module Dummy
-  for u in ghc-internal ghc-prim ghc-bignum transformers; do [ ! -d "$L/$u/build" ] || (cd "$L/$u/build" && find . -name '*.hi' ! -name Dummy.hi); done | sed 's@^\./@@; s@\.hi$@@; s@/@.@g' | LC_ALL=C sort -u > "$MADE/library.list"
+  # up to 9.12 a part of the library is in ghc-prim and ghc-bignum, and gets the
+  # names of later versions here, as in trusted/PrintNames.hs; in later versions
+  # these two have only a module Dummy
+  of() { [ ! -d "$L/$1/build" ] || (cd "$L/$1/build" && find . -name '*.hi' ! -name Dummy.hi | sed "s@^\./$2@$3@; s@\.hi\$@@; s@/@.@g"); }
+  { of ghc-internal; of ghc-prim GHC/ GHC/Internal/; of ghc-bignum GHC/Num/ GHC/Internal/Bignum/; of transformers; of containers/containers; } | LC_ALL=C sort > "$MADE/library.list"
+  [ ! "$(uniq -d "$MADE/library.list")" ] || { echo "STOP: two modules of GHC's library would be printed under one name:"; uniq -d "$MADE/library.list" | head -5; return 1; }
   trusted/print.sh "$MADE/library" $(cat "$MADE/library.list") > "$MADE/library.out" 2>&1; code=$?
   # 1: some modules are not printed, see below
   [ $code -le 1 ] || { echo "STOP: print.sh did not finish, exit $code"; return 1; }
@@ -55,8 +64,10 @@ library() {
 }
 primitives() { checked/on "$MADE/tools/tool" primitives "$GHC_TREE" "$kit" "$MADE/primitives.core" && mkdir -p "$MADE/tests" && checked/on "$MADE/tools/tool" test "$GHC_TREE" "$kit" "$MADE/tests/Prims.hs" && echo "$(grep -vc ' = refused ' "$MADE/primitives.core") operations with a meaning, $(grep -c ' = refused ' "$MADE/primitives.core") stubs"; }
 check() {
-  cat "$MADE"/library/*.fields | LC_ALL=C sort -u | cut -d' ' -f2- | LC_ALL=C uniq -d > "$MADE/fields.out"
+  for f in "$MADE"/library/*.core; do [ -f "${f%.core}.fields" ] || { echo "STOP: print.sh left no ${f%.core}.fields, so the fields of the constructors in this module would be compared with nothing"; return 1; }; done
+  cat "$MADE"/library/*.fields | LC_ALL=C sort -u | cut -d' ' -f2- | LC_ALL=C sort | LC_ALL=C uniq -d > "$MADE/fields.out"
   [ ! -s "$MADE/fields.out" ] || { echo "STOP: print.sh gives these constructors other fields than GHC's build did:"; head -5 "$MADE/fields.out"; return 1; }
+  [ "$(cat "$MADE"/library/*.fields | LC_ALL=C sort | LC_ALL=C uniq -d | head -1)" ] || { echo "STOP: no constructor has its fields from two modules, so nothing was compared"; return 1; }
   checked/on "$MADE/tools/tool" check "$GHC_TREE" "$kit" "$MADE/library" > "$MADE/check.out"; code=$?; cut -c1-2000 "$MADE/check.out"; return $code
 }
 programs() {
@@ -69,14 +80,17 @@ one_tree() { # NAME, on the CPU of this slot of xargs
   read -r d m names <<EOF
 $(lists checked/proofs.list | grep "^$1 ")
 EOF
-  # what an earlier run made is removed first, so that a tree that cannot be
-  # made again has no old theorems
-  t=$MADE/trees/$d; [ ! -f "$t/modules" ] || (cd "$t/antt/src" && xargs rm -f < "$t/modules"; rm -f Said*.antt Case*.antt Says.antt Holds.antt Proved.antt)
+  # what an earlier run made is deleted first, so that a tree that cannot be
+  # made again has no old theorems. What was written there by hand is deleted
+  # too: the tree is made only from the handwritten texts of the kit
+  t=$MADE/trees/$d; checked/from.sh keep "$t" || return 1; rm -f "$t"/antt/src/*.antt
   case $m in ../properties/*)
     checked/properties/tree.sh "$t" "${m#../properties/}" > "$MADE/trees.$d.out" 2>&1 || { echo "$d:"; grep -A9 '^STOP\|: exit 1' "$MADE/trees.$d.out" | cut -c1-600 | head -20 | grep . || head -c 1500 "$MADE/trees.$d.out"; return 1; }
     touch "$t/finished"; echo "tree $d: $(grep '^Says: .* read' "$MADE/trees.$d.out")"; return;; esac
   checked/start.sh "$t" "checked/programs/$m.hs" $names > "$MADE/trees.$d.out" 2>&1 || { echo "$d: $(head -c 1500 "$MADE/trees.$d.out")"; return 1; }
-  checked/put.sh "$t" "checked/proofs/$d" >> "$MADE/trees.$d.out" 2>&1 || { echo "$d:"; grep -A9 '^STOP' "$MADE/trees.$d.out" | cut -c1-600; return 1; }; grep '^note: .*in the hand file\|^note: the instance' "$MADE/trees.$d.out"
+  # git keeps no empty folder
+  hands=checked/proofs/$d; [ -d "$hands" ] || { hands=$t/none; mkdir -p "$hands"; echo "tree $d: nothing is by hand"; }
+  checked/put.sh "$t" "$hands" >> "$MADE/trees.$d.out" 2>&1 || { echo "$d:"; { grep -A9 '^STOP' "$MADE/trees.$d.out" || tail -4 "$MADE/trees.$d.out"; } | cut -c1-600; return 1; }; grep '^note: .*in the hand file\|^note: the instance\|^note: the tool wrote\|^note: no file for' "$MADE/trees.$d.out"
   touch "$t/finished"; echo "tree $d: $(grep -c '^program ' "$t/antt/src/Program.antt") definitions"
 }
 trees() { # makes as many at a time as CPUS names, each on one of them
@@ -90,24 +104,29 @@ trees() { # makes as many at a time as CPUS names, each on one of them
   [ -z "$unused" ] || { echo "STOP: no tree of checked/proofs.list uses these files of checked/library/, so nothing proves them; each needs a program in checked/programs/ that uses it:" $unused; return 1; }
 }
 
-# a step runs again if what it is made from has changed: files, GHC's tree, or
-# an earlier step
-P="trusted/PrintCore.hs checked/PrintTypes.hs checked/PrintFields.hs checked/plugin.sh"
+# a step runs again if what it is made from has changed: files, GHC's tree,
+# or an earlier step; but not if a file elsewhere has changed that a program
+# includes by CPP, which prove.sh notices
+P="trusted/PrintCore.hs trusted/PrintNames.hs checked/PrintTypes.hs checked/PrintFields.hs checked/plugin.sh"
+# without the files that nofib.sh, perhaps in another run, or an editor leaves
+# there for a while
+haskell() { find -L checked/programs -type f ! -name '.*' ! -name '*~' ! -name '#*' | LC_ALL=C sort; }
 inputs() {
   case $1 in
     tools) echo trusted/Primitives.hs checked/Originals.hs checked/PrimTest.hs checked/Tool.hs checked/tool.sh trusted/Link.hs trusted/LinkFiles.hs checked/Linked.hs checked/machine/*.hs checked/HandTool.hs checked/Hand.hs checked/properties/Says.hs checked/Compare.hs;;
     plugin) echo $P;;
-    library) echo $P trusted/print.sh;;
+    library) echo "$MADE/stamps/plugin" trusted/print.sh;;
     primitives) echo trusted/primitives.rows "$MADE/stamps/tools" "$GHC_TREE/compiler/GHC/Builtin/primops.txt.pp";;
     check) echo trusted/primitives.rows trusted/cuts.core trusted/moved.modules checked/originals.record "$MADE/stamps/tools" "$MADE/stamps/library";;
-    programs) echo "$MADE/stamps/tools" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/core.sh checked/programs.list checked/programs/*.hs "$MADE/stamps/library" "$MADE/stamps/primitives";;
-    trees) echo "$MADE/rattle" trusted/*.antt "$MADE/stamps/tools" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/*.py checked/*.sh checked/tree/*.antt checked/library/*.antt checked/proofs.list checked/programs/*.hs $(ls checked/programs/*.kinds 2> /dev/null) checked/machine/Machine.hs checked/machine/Machine.kinds checked/proofs/*/*.antt checked/properties/*.hs checked/properties/tree.sh checked/properties/texts.sh checked/properties/of.sh checked/properties/wanted.sh checked/properties/tree/*.antt checked/zlib/types.antt "$MADE/stamps/library" "$MADE/stamps/primitives";;
+    programs) echo "$MADE/stamps/tools" "$MADE/stamps/plugin" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/core.sh checked/programs.list $(haskell) "$MADE/stamps/library" "$MADE/stamps/primitives";;
+    trees) echo "$MADE/rattle" trusted/*.antt "$MADE/stamps/tools" "$MADE/stamps/plugin" trusted/link.sh trusted/cuts.core trusted/moved.modules checked/*.py checked/*.sh checked/tree/*.antt checked/library/*.antt checked/proofs.list $(haskell) checked/machine/Machine.hs checked/machine/Machine.kinds checked/proofs/*/*.antt checked/properties/*.hs checked/properties/stated.py checked/properties/tree.sh checked/properties/texts.sh checked/properties/of.sh checked/properties/wanted.sh checked/properties/tree/*.antt checked/zlib/types.antt "$MADE/stamps/library" "$MADE/stamps/primitives";;
   esac
 }
-stamp() { { grep GHC "$MADE/revisions"; cat $(inputs "$1"); } | sha256sum; }
+# with the names, since the name of a handwritten text is the name of a module
+stamp() { { grep GHC "$revisions"; sha256sum $(inputs "$1") | sed "s@  $MADE/@  MADE/@; s@  $GHC_TREE/@  GHC_TREE/@"; } | sha256sum; }
 if [ "$1" = -1 ]; then export CPUS=$(echo "$CPUS" | cut -d, -f$((SLOT + 1))); taskset -cp "$CPUS" $$ > /dev/null; one_tree "$2"; exit; fi
 if [ "$1" = accept ] || [ "$1" = also ]; then how=$1; shift; checked/on "$MADE/tools/tool" $how "$GHC_TREE" "$kit" "$MADE/library" "$@"; exit; fi
-grep '^Rattle ' "$MADE/revisions" > "$MADE/rattle"; same=; [ "$1" != same ] || { same=1; shift; }
+same=; [ "$1" != same ] || { same=1; shift; }; grep '^Rattle ' "$revisions" | cmp -s - "$MADE/rattle" || grep '^Rattle ' "$revisions" > "$MADE/rattle"
 for s in ${*:-tools plugin library primitives check programs trees}; do
   case $s in tools | plugin | library | primitives | check | programs | trees) ;; *) echo "STOP: there is no step $s"; exit 2;; esac
   [ "$s" != trees ] || [ ! -d "$MADE/trees" ] || checked/project.sh "$MADE"/trees/*/

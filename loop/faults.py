@@ -48,7 +48,7 @@ FAULTS = [
     # faults of the reading: the plugin and the primitives
     ("GHC's patError known by its spelling", 'plugin', [(P, 'throws v = isPrimOpId_maybe v', 'throws v = occNameString (occName v) `elem` ["patError", "recSelError"] || isPrimOpId_maybe v')], []),
     ('a type equality counted as a strict field', 'plugin', [(P, 'not (isCoVarType (scaledThing t))]', 'const True (isCoVarType (scaledThing t))]')], []),
-    ('a literal of UTF-8 read as its bytes', 'plugin', [(P, 'string (utf8DecodeByteString s)', 'string (Bytes.unpack s)')], []),
+    ('a literal of UTF-8 read as its bytes', 'plugin', [(P, 'utf8EncodeByteString t == s -> string t', 'utf8EncodeByteString t == s -> string (Bytes.unpack s)')], []),
     ('dataToTag# off by one', 'plugin', [(P, '["alt", show i, node "lit_int" [node "pos" [show i]]]', '["alt", show i, node "lit_int" [node "pos" [show (i + 1)]]]')], []),
     ('quotRemInt# with its results exchanged', 'primitives', [(S, 'tuple [divide "quot" w, divide "rem" w]', 'tuple [divide "rem" w, divide "quot" w]')], []),
     ('an evaluation left out', 'plugin', [(P, STRICT, '  strict _ = False')], [(PF, 'leb x2 x1', 'true')]),
@@ -72,11 +72,13 @@ FAULTS = [
     ('the least number of `IP` one too high', 'plugin', [(P, 'whole (2 ^ (63 :: Int) - 1), n]', 'whole (2 ^ (63 :: Int)), n]')], []),
     ('the least number of `NB` one too low', 'plugin', [(P, 'show (2 ^ (64 :: Int) :: Integer)', 'show (2 ^ (64 :: Int) - 1 :: Integer)')], []),
     ('strict fields evaluated from the last to the first', 'plugin', [(P, 'go (zip [0 ..] marks)', 'go (reverse (zip [0 ..] marks))')], []),
-    ('the bytes of a literal with a 0 inside', 'plugin', [(P, "Lit (LitString s) | all (/= '\\0') (Bytes.unpack s) ->", 'Lit (LitString s) ->')], []),
+    ('a literal with a byte 0 where GHC joins literals', 'plugin', [(P, 'if ruled && any', 'if False && any')], []),
+    ('a literal without the 0 behind its end', 'plugin', [(P, 'show (length bytes + 1)', 'show (length bytes)')], []),
+    ('the last byte of a literal as the lowest digit', 'plugin', [(P, 'foldr (\\b n -> toInteger b + 256 * n) 0 bytes', 'foldl (\\n b -> toInteger b + 256 * n) 0 bytes')], []),
     ('the library in Haskell2010', 'language', [(G, '-X$lang"', '-XHaskell2010"')], []),
     # more cuts
     ('divInt8# without the lowest bits', 'cuts', [(U, ':divInt8# = (lam (lam (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 128))) (lit_whole (pos 256))) (lit_whole (pos 128))))))', ':divInt8# = (lam (lam (op add (lit_int (pos 0)) (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))))))')], []),
-    ('generalCategory gives a capital letter', 'cuts', [(U, ':generalCategory = (lam raise)', ':generalCategory = (lam (con 0))')], []),
+    ('divInt# gives a value at the least number by -1', 'cuts', [(U, ':divInt# = (lam (lam (case (case (op eq (var 0) (lit_int (negsuc 0))) (alt 0 (con 0) (alt 1 (op eq (var 2) (lit_int (negsuc 9223372036854775807))) no_alt)))', ':divInt# = (lam (lam (case (con 0)')], []),
     ('an exception of `error` that is a value', 'cuts', [(U, ':errorCallException = (lam raise)', ':errorCallException = (lam (con 0))')], []),
     # the linker
     ('what the printer refuses, linked as an exception', 'linker', [(L, 'Just text -> maybe (Right text) (Left . Refused) (stripPrefix "refused " text)', 'Just text -> Right (maybe text (const "raise") (stripPrefix "refused " text))')], []),
@@ -143,14 +145,20 @@ def hashes(kit):
     """what the step `check` of make.sh reports for the kit: the names at which
     it stops
     """
-    fields = subprocess.run(f"cat {kit}/made/library/*.fields | LC_ALL=C sort -u | cut -d' ' -f2- | LC_ALL=C uniq -d", shell=True, capture_output=True, text=True).stdout
+    fields = subprocess.run(f"cat {kit}/made/library/*.fields | LC_ALL=C sort -u | cut -d' ' -f2- | LC_ALL=C sort | LC_ALL=C uniq -d", shell=True, capture_output=True, text=True).stdout
     t = subprocess.run([f'{kit}/made/tools/tool', 'check', GHC_TREE, kit, f'{kit}/made/library'], capture_output=True, text=True); stops = re.findall(r'(?m)^STOP: (\S+?):? ', t.stdout + t.stderr)
     return f'{len(stops)} stops: {" ".join(x.split(":")[-1] for x in stops[:6])}' + (f'; {len(fields.splitlines())} constructors with other fields' if fields else '') if stops or fields else f'nothing, exit {t.returncode}'
 
 TRUST = P, S, U, L, G
-TESTS = 'Spelled', 'Lists', 'Repairs', 'Prims', 'Cuts', 'Optimised', 'Literals', 'Reached', 'Fields', 'Weaker'
+TESTS = 'Spelled', 'Lists', 'Repairs', 'Prims', 'Cuts', 'Optimised', 'Literals', 'Addresses', 'Categories', 'Reached', 'Calls', 'Coerce', 'Fields', 'Weaker'
 def run(env, *a):
     r = subprocess.run([f'{CHECKED}/on', '-T', '1200', sys.executable, *a], capture_output=True, text=True, cwd=here, env=dict(os.environ, **env)); return r.stdout + r.stderr
+def tested(env, kit, t):
+    """the last line of test.py, after the lines about what differs: a check
+    that expects differences, such as `Weaker`, does not count them in its
+    last line
+    """
+    ls = run(env, f'{kit}/checked/test.py', t).strip().split('\n'); return ' / '.join([*sorted(l[:80] for l in ls[:-1] if l.startswith('DIFFERENT')), ls[-1][:120]])
 
 def row(name, who, edits, follow):
     began = time.time(); F = f'{LOOP}/faults{SLOT}'; env, out = dict(LOOP=f'{F}/out', CACHE=CACHE, PYTHONPATH=here), {}; kit, printer, hands, w = f'{F}/kit', f'{F}/antt2hs_planted.py', f'{F}/hands', f'{F}/out'; os.makedirs(w, exist_ok=True)
@@ -180,7 +188,7 @@ def row(name, who, edits, follow):
                 run(env, 'noproof.py', f'{w}/{m}-2', g, 'Q', '3000', *[n + 'Q' for n in names])
                 out[f'second round, {m}'] = texts(g, f'{w}/{m}-2/gen/{m}QQ.hs', names)
         if of(*TRUST) or name == 'none':
-            K = env.get('KIT', f'{CHECKED}/..'); out['tests'] = {t: run(env, f'{K}/checked/test.py', t).strip().split('\n')[-1][:120] for t in TESTS if t != 'Prims' or of(S) or name == 'none'}
+            K = env.get('KIT', f'{CHECKED}/..'); out['tests'] = {t: tested(env, K, t) for t in TESTS if t != 'Prims' or of(S) or name == 'none'}
         if of(*TRUST): out['make.sh check'] = hashes(kit)
         if of(L): q = subprocess.run([f'{kit}/checked/linktest.sh'], capture_output=True, text=True, env=dict(os.environ, **env)); out['linktest'] = ((q.stdout + q.stderr).strip().split('\n')[-1][:150], q.returncode)
     finally:
@@ -278,7 +286,7 @@ if __name__ == '__main__':
             kit = f'{F}/kit'
             if name != 'none': planted_kit(kit, {f: [(a, b) for g, a, b in es if g == f] for f in TRUST})
             env = {} if name == 'none' else dict(KIT=kit, MADE=f'{kit}/made'); t = os.environ['ONLY']
-            got[name]['tests'][t] = run(env, f'{env.get("KIT", CHECKED + "/..")}/checked/test.py', t).strip().split('\n')[-1][:120]; shutil.rmtree(kit, ignore_errors=True)
+            got[name]['tests'][t] = tested(env, env.get('KIT', CHECKED + '/..'), t); shutil.rmtree(kit, ignore_errors=True)
             json.dump(got, open(path, 'w'), indent=1, ensure_ascii=False); print(name, got[name]['tests'][t], flush=True)
         sys.exit()
     for name, *rest in FAULTS:

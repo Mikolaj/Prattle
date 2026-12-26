@@ -24,12 +24,33 @@ p_idle_rarely x y = is (x == 77 && y == 78) ==> is False
 p_idle_part :: Natural -> Say
 p_idle_part x = is (x == x) /\ (is (x < 0) ==> is False)
 
+-- | Half of the tests reach its second premise, and none meets it.
+p_idle_behind :: Natural -> Say
+p_idle_behind x = is (x == x) /\ (is (even x) ==> (is (x < 0) ==> is False))
+
+-- | A handful of the tests reach its premise, and none meets it.
+p_idle_seldom :: Natural -> Natural -> Say
+p_idle_seldom x y = is (x == x) /\ (if y == 5 then is (x < 0) ==> is False else is True)
+
+-- | A premise that is never decided counts as not met; the claim is false from
+-- 4 on.
+p_idle_undecided :: Natural -> Say
+p_idle_undecided x = every naturals (\y -> is (x * y == y * x)) ==> is (x <= 3)
+
+-- | False, but no test can show it: for the odd numbers the answer is Unknown.
+p_silent_even :: Natural -> Say
+p_silent_even x = some naturals (\y -> is (2 * y == x))
+
 p_silent_every :: Natural -> Say
 p_silent_every x = every naturals (\y -> is (x + y >= x))
 
 -- | False, and never evaluated where it is false.
 p_idle_untested :: Natural -> Say
 p_idle_untested x = tested (x < 0) (is False)
+
+-- | What is beside a part that is not evaluated is still tested there.
+p_FAILED_beside :: Natural -> Say
+p_FAILED_beside x = tested (x < 1000) (is (x == x)) /\ is (x < 1000)
 
 p_passed_tested :: Natural -> Say
 p_passed_tested x = tested (x < 5) (is (x < 5))

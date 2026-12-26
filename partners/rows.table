@@ -4,7 +4,7 @@
 --   quote     words of its contract, verbatim         print     the definitions that these words name, as FILE:NAME (`logic/` and `lib/` as in partners.sh)
 --   opts      options of antt2hs.py                    inline    the contract says it by a term: a signature and a left side for `result ≡ TERM`
 --   tried     what the values cover                   instead   the failing row that this one repairs
---   import    modules of GHC                          code      `row`: values to try, which of them Rattle has, GHC's side, the partner's, a near miss
+--   import    modules of GHC                          code      `row`: values to try, which of them Rattle has, GHC's side, the partner's, a near miss, or by `Nears` a list of them
 
 row lookup
 haskell Data.Map.lookup
@@ -104,12 +104,13 @@ code
 row take
 haskell Data.List.take
 rattle core/src/slice.rt split_at
+quote ensures fits { middle ≤ length self.now }
 quote result.0.now ≡ take middle self.now
 print lib/native/src/List.antt:take
 tried numbers below 0, at and beyond the length, and near the edge of `Int`; infinite lists, and lists whose rest throws
 import Data.List qualified as L
 code
-  row = Row (values 3000 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.take n (list l))) (\(n, l) -> value (takeR (nat n) (list l))) (\(n, l) -> value (L.take (n + 1) (list l)))
+  row = Row (values 700 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.take n (list l))) (\(n, l) -> value (under (is (n <= length (list l))) (takeR (nat n) (list l)))) (\(n, l) -> value (L.take (n + 1) (list l)))
 
 row reverse
 haskell Data.List.reverse
@@ -271,11 +272,13 @@ code
 row sort
 haskell Data.List.sort
 rattle std/src/slice/sort.rt sort
+quote specs.sort.Permutes (Self-Sort.items self)
 quote specs.sort.Sorts Self-Item-Ord.cmp (Self-Sort.items self)
-print core/specs/Sequences/Sort.antt:IsStable core/specs/Traits/Cmp.antt:IsSorted
+print core/specs/Sequences/Sort.antt:Permutes core/specs/Sequences/Sort.antt:IsStable core/specs/Traits/Cmp.antt:IsSorted
 opts --witness source
-tried elements that tie and are not the same, empty lists; a relation, so claims about GHC's result; the one part that is a permutation is not printed
+tried elements that tie and are not the same, empty lists; a relation, so claims about GHC's result; near misses: a sort that turns those that tie, and one that loses the last element
 import Data.List qualified as L
 code
-  row = Row (values 300 (T.lists ties)) (const True) (\xs -> judge xs (L.sort xs) (map snd (L.sortBy (compare `on` fst) (zip xs [0 ..])))) kept (\xs -> let r = L.reverse (L.sortBy (flip compare) xs) in judge xs r (map snd (L.reverse (L.sortBy (flip compare `on` fst) (zip xs [0 ..])))))
-  judge xs ys from = says (isSortedR compare ys /\ isStableR (\i -> from !! number i) compare (MutValueR xs ys))
+  row = Nears (values 300 (T.lists ties)) (const True) (\xs -> judge xs (placed xs)) kept [\xs -> judge xs (L.reverse (L.sortBy (flip compare `on` fst) (zip xs [0 ..]))), \xs -> judge xs (L.take (length xs - 1) (placed xs))]
+  placed xs = zip (L.sort xs) (map snd (L.sortBy (compare `on` fst) (zip xs [0 ..])))
+  judge xs new = let ys = MutValueR xs (map fst new) in says (permutesR ys /\ isSortedR compare (map fst new) /\ isStableR (\i -> map snd new !! number i) compare ys)

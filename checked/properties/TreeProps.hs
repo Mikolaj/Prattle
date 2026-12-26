@@ -1,6 +1,6 @@
 -- | What `insert` is for: a search tree stays a search tree, and has the new
 -- key in addition to those that it had; and `size` counts the keys.
--- free: insert: in a tree that is not a search tree the key may go anywhere, and a tree with the same key twice may lose one
+-- free up to 3: insert: any shape of the tree with the same keys in the same order; in a tree that is not a search tree the key may go anywhere, and a tree with the same key twice may lose one
 module TreeProps where
 
 import Numeric.Natural (Natural)

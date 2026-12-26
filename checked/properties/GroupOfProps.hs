@@ -4,7 +4,7 @@
 -- order. `numbers` counts the numbers outside of declarations. A property
 -- distinguishes names by a function that gives a number for each; it may be
 -- any function.
--- free: after: not free, only rare: `p_afterKeeps` refuses each at arguments that a test of small values seldom draws
+-- free up to 51: after: what `content` does not show, such as whether a declared term is in a `Let` without declarations; any other change is refused by `p_afterKeeps`, but at arguments that are seldom drawn
 module GroupOfProps where
 
 import GroupOf

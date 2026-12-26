@@ -22,7 +22,7 @@ one line for each function.
 import functools, hashlib, json, os, random, re, shutil, subprocess, sys, time
 here = os.path.dirname(os.path.abspath(__file__)); kit = os.path.dirname(here); sys.path.insert(0, f'{kit}/checked'); sys.setrecursionlimit(100000)
 import codes
-from codes import Refused, Types, core_of, variables
+from codes import Refused, Types, variables
 # cached, since each program comes with the same lines of the library
 codes.parse = functools.lru_cache(None)(codes.parse)
 MADE = os.path.abspath(os.environ.get('MADE') or f'{kit}/made'); GHC_TREE = os.path.abspath(os.environ.get('GHC_TREE') or f'{kit}/../ghc')
@@ -30,6 +30,8 @@ OUT, NOFIB, ON = f'{MADE}/survey', f'{GHC_TREE}/nofib', f'{kit}/checked/on'
 # left out, each with the reason
 LEFT_OUT = {'spectral/hartel': 'translated by a program from another language', 'spectral/secretary': "not in nofib's list"}
 HARNESS = 'NofibUtils'
+# the linker puts the names of the first module under the second one
+MOVED = dict(l.split()[:2] for l in open(f'{kit}/trusted/moved.modules') if l.strip() and l[:2] != '--')
 
 def run(*cmd, **k): return subprocess.run(cmd, capture_output=True, text=True, errors='replace', **k)
 
@@ -338,8 +340,8 @@ def group_of(name, why):
     m = name.split('`')[0].split('@')[0]; t = (re.search(r'type (.*?)(; called by|$)', why) or ['', ''])[1]
     if re.search(r'no form for the literal -?\d+\.\d+|Double#|Float#', why) or m in ('Float', 'Float_RealFracMethods') or re.search('Double|Float', name): return 'Double and Float'
     if re.search(r'Text_Printf|Text_Read|^Read|ReadP|ReadPrec|Lex$', m): return '`read`: modules of base'
+    if 'PtrEquality' in name: return 'whether two values are one object'
     if 'the module' in why and 'not printed' in why:
-        if re.match('Data_(Map|Set|IntMap|IntSet|Sequence|Tree|Graph)', m): return 'package containers'
         if m.startswith(('Data_Array',)): return 'arrays'
         return 'another package or module of base: ' + m
     if re.search('Array#', t) or re.search('Array', name) or m == 'Arr': return 'arrays'
@@ -360,7 +362,7 @@ def analysed(p):
     reaches)
     """
     defs = linked(p); d = f'{OUT}/{p.replace("/", "_")}'; J = json.load(open(f'{d}/build/linked.json')); core, calls = J['core'], J['calls']
-    main = J['main']; spell = lambda m, n: ('z' if m == main else re.sub(r'^GHC\.Internal\.', '', m).replace('.', '_')) + '`' + n.replace('.', 'dot')
+    main = J['main']; spell = lambda m, n: ('z' if m == main else re.sub(r'^GHC\.Internal\.', '', MOVED.get(m, m)).replace('.', '_')) + '`' + n.replace('.', 'dot')
     # functions of `IO` were not given to the linker, so their own text is used
     io, home = set(), {k: tuple(v) for k, v in J['found'].items()}; ours = {}
     for (m, n), (text, t) in defs.items():
@@ -519,9 +521,9 @@ def analysed(p):
             if any(re.search(r, l) for r, _ in OWNERS): continue
             later += [r for r in (typed(l) if l not in ours and '$' not in l else [('type', 'method that is a loop: no type is printed', l)] if '$' in l else [('type', 'loop that GHC made of a function', '')]) if r[1].startswith(('class', 'call stack')) or 'method' in r[1]]
             later.append(('library', 'library loop without a hand file', l))
-        for m in hand & {k[0] for k in lib}:
+        for m in sorted(hand & {k[0] for k in lib}):
             try:
-                if len(T.used_at(n, m, tuple(('var', i) for i in range(9)))) > 1: later.append(('library', 'library loop at two types', m))
+                if None in T.used_at(n, m, tuple(('var', i) for i in range(9))): later.append(('library', 'library loop at a type that has no code', m))
             except Exception: pass
         ends = [('end', 'has no end', x) for x in sorted({k[0] for k in lib} & ENDLESS)]
         if always(parsed(core[n]), n, constant(n)) or always(parsed(core[n]), None, False): ends.append(('end', 'has no end', 'each path that does not fail calls it again or enters a local loop that does not end'))
@@ -580,7 +582,7 @@ if __name__ == '__main__':
         for r in rows: print(f'{r[0]} {r[1]} ({r[2]})\n   itself: {r[3] or "nothing"}\n   below: {r[4] or "nothing"}')
         sys.exit()
     os.path.exists(facts) and shutil.copy(facts, facts + '.before')
-    t0 = time.time(); show = lambda rs: '; '.join('|'.join(r) for r in rs); f, absent = open(facts, 'w'), open(f'{OUT}/absent', 'w')
+    t0 = time.time(); show = lambda rs: '; '.join('|'.join(r) for r in rs); files = facts, f'{OUT}/absent'; f, absent = (open(x + '.part', 'w') for x in files)
     for p in programs():
         if what and not any(w in p for w in what): continue
         t = time.time(); why = printed(p); t1 = time.time()
@@ -590,6 +592,8 @@ if __name__ == '__main__':
         if why: absent.write(f'{p}\t{why}\n'); continue
         for n, kind, own, under, reach in analysed(p): f.write('\t'.join([p, n, kind, show(own), show(under), show(reach)]) + '\n')
         f.flush(); print(p, f'{t1 - t:.1f} {time.time() - t1:.1f}', file=sys.stderr, flush=True)
-    f.close(); absent.close(); print(tables()); us = os.times()
+    # so that a run that is stopped leaves the files of the previous one, also
+    # for clauses.py
+    f.close(); absent.close(); [os.replace(x + '.part', x) for x in files]; print(tables()); us = os.times()
     open(f'{OUT}/made', 'w').write(''.join(f'{x}\n' for x in sorted(LEFT))); print(f'{len(LEFT)} functions that GHC made beside one of the same name are not counted; they are in MADE/survey/made')
     print(f'{time.time() - t0:.0f} s, of which on the CPU {us.user + us.system + us.children_user + us.children_system:.0f} s')

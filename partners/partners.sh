@@ -16,7 +16,7 @@ CPUS=${CPUS:-$(sed -n 's/.*{CPUS:-\([0-9,-]*\)}.*/\1/p' "$kit/checked/on" | tail
 if [ "${1:-}" = accept ]; then cp "$OUT/verdicts" "$here/record"; exit; fi
 ghc="$GHC_TREE/_build/stage1/bin/ghc"; on="$kit/checked/on"; first=${CPUS%%[,-]*}
 rm -rf "$OUT/rows"; mkdir -p "$OUT/rows" "$OUT/o" "$LOOP"
-flags="-XGHC2024 -XBlockArguments -XMultiWayIf -package-env - -w -O0"
+flags="-XGHC2024 -XBlockArguments -XMultiWayIf -package-env - -clear-package-db -global-package-db -w -O0"
 for r in $(sed -n 's/^row //p' "$here/rows.table"); do mkdir -p "$OUT/rows/$r"; done
 CPUS=$first "$on" "$ghc" $flags -i"$here" -outputdir "$OUT/o" "$here/RowsTool.hs" -o "$OUT/rows-tool" > "$OUT/ghc.log" 2>&1 || { cat "$OUT/ghc.log"; exit 2; }
 "$OUT/rows-tool" split "$here/rows.table" "$OUT/rows" "$RATTLE_TREE/rattle/library" || exit 2

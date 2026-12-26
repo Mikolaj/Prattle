@@ -10,6 +10,7 @@ all	takeWhile (< 'n')	filter (< 'n')
 less	zipWith (+)	zipWith (-)
 addedLong	added = zipWith (+)	added xs ys = zipWith (+) xs (ys ++ repeat 0)
 firstLost	init xs	drop 1 xs
+cutTo16	init xs	init (take 16 xs)
 onlyLong	init xs	if length xs == 1 then xs else init xs
 emptyToo	init xs	take (length xs - 1) xs	passes: the two differ only at "", where `init` has no value, and no property can say anything about that
 leftAlone	added = zipWith (+)	added = zipWith const

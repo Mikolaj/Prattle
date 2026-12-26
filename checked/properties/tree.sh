@@ -11,11 +11,12 @@
 # - Says.antt, printed by the tool `says`: what each property says that got a
 # plain function;
 # - Proved.antt: the theorem on the machine for each property whose
-# `p_NAME-holds` is in the module Holds.antt of the hand files.
+# `p_NAME-holds` is in the module Holds.antt of the hand files;
+# - Stated.antt, by stated.py: the same theorems, stated again.
 #
 # make.sh runs this script for the lines of proofs.list whose module is in
 # ../properties/.
-[ $# = 2 ] || { sed -n 2,17p "$0"; exit 2; }
+[ $# = 2 ] || { sed -n 2,18p "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd); kit=$(dirname "$here"); mkdir -p "$1"; dir=$(cd "$1" && pwd); m=$2; made=$(cd "${MADE:-$kit/../made}" && pwd)
 of=$("$here/of.sh" "${m%Props}"); hands=$dir/hands
 names=$("$here/wanted.sh" "$m"); texts=$("$here/texts.sh" "$m"); props=$(echo "$texts" | tail -1); mkdir -p "$hands"; find "$hands" -name "*.antt" -delete
@@ -23,6 +24,8 @@ names=$("$here/wanted.sh" "$m"); texts=$("$here/texts.sh" "$m"); props=$(echo "$
 # through a path of -i
 mkdir -p "$dir/source"; cp "$kit"/programs/*.hs "$here"/Say.hs "$here"/Said.hs "$here/$m.hs" "$dir/source/"
 "$kit/start.sh" "$dir" "$dir/source/$m.hs" $names || exit 1
+# before a hand file is read, as in put.sh
+"$kit/from.sh" "$dir" $texts > "$dir/from.texts"
 # hand files for functions that this program does not use are left out
 for f in $(for d in $texts; do [ "$d" = "$props" ] || ls "$d"/*.antt; done); do
   n=$(sed -n '1s/^-- by hand: \([^ ]*\).*/\1/p' "$f"); case $n in ''|*'`'*) k=$n;; *) k="$of\`$n";; esac
@@ -51,11 +54,14 @@ P
 # a hand file with its first line only: the kit uses the clause as the plain
 # function
 for n in $names; do grep -qsx -- "-- by hand: $n\( .*\)*" "$hands"/*.antt || echo "-- by hand: $n" > "$hands/$n.antt"; done
-rm -f "$dir/antt/src/Holds.antt" "$dir/antt/src/Says.antt" "$dir/antt/src/Proved.antt"
+"$kit/from.sh" keep "$dir" || exit 1; rm -f "$dir/antt/src/Holds.antt" "$dir/antt/src/Says.antt" "$dir/antt/src/Proved.antt" "$dir/antt/src/Stated.antt"
 "$kit/put.sh" "$dir" "$hands" || exit 1
+# with the modules that are made below, after put.sh; also if this script stops
+trap '"$kit/from.sh" "$dir" modules > "$dir/modules.sums"' EXIT
 # put.sh has seen the hand files as they were changed for this tree
-"$kit/from.sh" "$dir" $texts > "$dir/from.hands"
+mv "$dir/from.texts" "$dir/from.hands"
 "$kit/on" "$made/tools/says" "$dir" "$props/Holds.antt" $names || exit 1
 [ ! -f "$props/Holds.antt" ] || cp "$props/Holds.antt" "$dir/antt/src/"
+python3 "$here/stated.py" "$dir" write $names || exit 1
 (cd "$kit" && python3 -c 'import sys, codes; codes.library_file(sys.argv[1])' "$dir")
-WIDTH=700 LINES_=30 "$kit/check.sh" "$dir" Says $([ ! -f "$dir/antt/src/Holds.antt" ] || echo Holds Proved)
+WIDTH=700 LINES_=30 "$kit/check.sh" "$dir" Says $([ ! -f "$dir/antt/src/Holds.antt" ] || echo Holds Proved Stated)

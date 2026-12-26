@@ -1,7 +1,7 @@
 -- | What `best` is for: from lists that are not empty it returns the first one
 -- with the least head. `best` has no value if a list is empty, so the lists
 -- are made from pairs.
--- free: best: the only input with an empty list that has a result is `best [] []`, and `best` is not meant for a list without a head
+-- free up to 36: best: the only input with an empty list that has a result is `best [] []`, and `best` is not meant for a list without a head
 module AgainProps where
 
 import Again

@@ -5,8 +5,8 @@
 -- decides, and with the arguments exchanged the result is the opposite. The
 -- other properties say what decides in the instances of `Card` and of `Pair`,
 -- in `before` and in `both'`.
--- free: insertBy': any value may be replaced by another one that the instance does not distinguish from it, and such values may come in any order
--- free: largest: any value may be replaced by another one that the instance does not distinguish from it
+-- free up to 38: insertBy': any value may be replaced by another one that the instance does not distinguish from it, and such values may come in any order
+-- free up to 40: largest: any value may be replaced by another one that the instance does not distinguish from it
 module OrderProps where
 
 import Numeric.Natural (Natural)

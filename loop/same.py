@@ -12,7 +12,7 @@ holds, each with a thunk on which the machine reaches it. For these there is
 one value that the machine reaches both on the Core of the prototype and on
 the Core of what was printed from its plain function.
 """
-import os, re, subprocess, sys
+import re, subprocess, sys
 from place import CHECKED
 base, pairs = sys.argv[1].rstrip('/'), [p.split('=') for p in sys.argv[2:]]
 if not pairs: sys.exit(__doc__)

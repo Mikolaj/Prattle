@@ -25,6 +25,16 @@ class Some a where
   some_ :: Pool -> Gen a
   less :: a -> [a]
   shown :: Int -> a -> ShowS
+  -- | How a list of such values is generated; strings have a different
+  -- generator.
+  several :: Pool -> Gen [a]
+  several = few
+
+few :: Some a => Pool -> Gen [a]
+few Small = sized $ \s -> do { n <- chooseInt (0, min s 3); vectorOf n (resize (s `div` max 1 n) (some_ Small)) }
+few p = sized $ \s -> do
+  n <- min s <$> frequency [(1, pure 0), (2, pure 1), (6, chooseInt (2, 5)), (2, chooseInt (6, 12))]
+  vectorOf n (resize (s `div` max 1 n) (some_ p))
 
 -- | In @k@ of @k + 1@ cases one of the three values of this type that the seed
 -- gives, otherwise a new one.
@@ -64,15 +74,19 @@ instance Some Double where
 
 instance Some Char where
   some_ Small = elements "ab 1"
-  some_ p = shared 3 p $ frequency [(8, elements "abc"), (4, elements "AZ z09_-"), (2, elements "\0\n\t\x7f\xff\x377\x10ffff"), (1, arbitrary)]
+  some_ p = shared 3 p $ frequency [(8, elements "abc"), (4, elements "AZ z09_-"), (2, elements ".,.,:;/*'\"()+"), (2, elements "\0\n\t\x7f\xff\x377\x10ffff"), (1, arbitrary)]
   less c = [d | d <- "abA ", ord d < ord c || c > 'c', d /= c]
   shown = showsPrec
+  -- a string may be longer than any other list, also inside one; occasionally
+  -- it is one that a person could have typed, or one that looks like a number
+  -- to `read`
+  several Small = few Small
+  several p = frequency [(9, few p), (2, chooseInt (13, 45) >>= \n -> vectorOf n (some_ p)), (1, chooseInt (2, 20) >>= \n -> concat <$> vectorOf n ((++) <$> word <*> gap)), (1, elements ["0x10", "0b11", "0o17", "1e3", "-5", "+5", " 7", "7 ", "007", "1_000", "1.5", "(5)", "-0"])]
+    where word = chooseInt (1, 9) >>= \n -> vectorOf n (elements "aeinorst")
+          gap = frequency [(8, pure " "), (3, elements [". ", ", ", ".  "]), (2, elements ["\n", "\n\n", "-", ""])]
 
 instance Some a => Some [a] where
-  some_ Small = sized $ \s -> do { n <- chooseInt (0, min s 3); vectorOf n (resize (s `div` max 1 n) (some_ Small)) }
-  some_ p = sized $ \s -> do
-    n <- min s <$> frequency [(1, pure 0), (2, pure 1), (6, chooseInt (2, 5)), (2, chooseInt (6, 12))]
-    vectorOf n (resize (s `div` max 1 n) (some_ p))
+  some_ = several
   less = shrinkList less
   shown _ = showl
     where showl xs = showChar '[' . foldr (.) id (drop 1 (concat [[showString ", ", shown 0 x] | x <- xs])) . showChar ']'

@@ -58,7 +58,7 @@ installed() { [ ! "$own" ] || { mkdir -p "$own/.ghcup/bin"; g=$own/.ghcup/bin/gh
 gitlab=https://gitlab.haskell.org/ghc
 sources() { grep -q "^$from .* $(cksum < checked/release.sh | cut -d' ' -f1)\$" "$GHC_TREE/revision" 2> /dev/null || { step "the sources of GHC $ghc"; w=$work/sources; rm -rf "$GHC_TREE"
   clone $gitlab/ghc.git $from "$w" /compiler/GHC/Builtin /compiler/GHC/Types/Id /compiler/GHC/Core/Opt /compiler/GHC/StgToCmm /libraries/ghc-internal /libraries/ghc-prim /libraries/ghc-bignum &&
-  clone $gitlab/packages/transformers.git "$(git -C "$w" rev-parse HEAD:libraries/transformers)" "$w/libraries/transformers" &&
+  for p in transformers containers; do clone $gitlab/packages/$p.git "$(git -C "$w" rev-parse HEAD:libraries/$p)" "$w/libraries/$p" || return 1; done &&
   GHC_REPO=$w checked/release.sh "$(dirname "$(dirname "$(readlink -f "$HC")")")" $from "$GHC_TREE" && rm -rf "$w"; }; }
 nofib() { [ "$(git -C "$GHC_TREE/nofib" rev-parse HEAD 2> /dev/null)" = $nofib ] || { step "nofib"; clone $gitlab/nofib.git $nofib "$GHC_TREE/nofib"; }; }
 rattle() { [ "$(git -C "$T/rattle" rev-parse HEAD 2> /dev/null)" = "$rattle" ] || { step "Rattle $rattle"; clone https://github.com/anthropics/rattle.git "$rattle" "$T/rattle"; }; }

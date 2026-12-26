@@ -4,9 +4,7 @@
 -- the divisor. The sum has to be right as it stands, with the sign that the
 -- divisor was given. The divisor of zero and zero is zero, since every number
 -- divides both and no other number is a sum of multiples of them.
--- free: gcdE: the sign of the divisor, which may also change when the two numbers change places
--- free: gcdE: which of the many fitting pairs of factors comes, and how large the factors are
--- free: gcdE: the factor of a number that is zero
+-- free up to 18: gcdE: the sign of the divisor, which may also change when the two numbers are swapped; which of the many possible pairs of factors is returned, and how large the factors are; the factor of a number that is zero
 module BezoutProps where
 
 import Gcd (gcdE)
