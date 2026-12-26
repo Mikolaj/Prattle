@@ -1,0 +1,179 @@
+# * is the last run of all these tests: 2026-12-25 04:11:33 75acddb+
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Board.colourOf	*	-
+Board.emptyAtAll	*	-
+Board.kindOf	*	-
+Board.kingSquare	*	-
+Board.onboard	*	-
+Board.pieceAt	*	-
+Count.count	-	*		refused: printer: standing/Count/antt/src/EqCount.antt:54: no form for the type `As`
+Edge.down	*	-
+Edge.next	*	-
+Fill.fill	*	-
+Fill.takeLine	*	-
+Forms.alphabetic	-	*	weaker: throws, or says nothing, where GHC has a value: No at 1
+Forms.both	*	-
+Forms.carried	*	-
+Forms.coerced	*	-
+Forms.compared	*	-
+Forms.cuts16	*	-
+Forms.cuts32	*	-
+Forms.cuts64	*	-
+Forms.cuts8	*	-
+Forms.divided16	*	-
+Forms.divided32	*	-
+Forms.divided8	*	-
+Forms.doubled	*	-
+Forms.evaluated	*	-
+Forms.floored	*	-
+Forms.floored16	*	-
+Forms.floored32	*	-
+Forms.floored8	*	-
+Forms.floors	*	-
+Forms.halves	*	-
+Forms.hue	*	-
+Forms.huge	*	-
+Forms.int16	*	-
+Forms.int32	*	-
+Forms.int64	*	-
+Forms.int8	*	-
+Forms.ints16	*	-
+Forms.ints32	*	-
+Forms.ints64	*	-
+Forms.ints8	*	-
+Forms.letter	*	-
+Forms.loaded	*	-
+Forms.metres	*	-
+Forms.missing	*	-
+Forms.negated	*	-
+Forms.negative	*	-
+Forms.ordered	*	-
+Forms.overflowed	*	-
+Forms.parted	*	-
+Forms.parts0	*	-
+Forms.parts16	*	-
+Forms.parts32	*	-
+Forms.parts64	*	-
+Forms.parts8	*	-
+Forms.plain	*	-
+Forms.point	*	-
+Forms.product2	*	-
+Forms.shade	*	-
+Forms.signed	*	-
+Forms.signs	*	-
+Forms.spelled	*	-
+Forms.sums0	*	-
+Forms.sums16	*	-
+Forms.sums32	*	-
+Forms.sums64	*	-
+Forms.sums8	*	-
+Forms.tested	*	-
+Forms.tests	*	-
+Forms.typed	*	-
+Forms.vowel	*	-
+Forms.wide	*	-
+Forms.word	*	-
+Forms.word0	*	-
+Forms.word16	*	-
+Forms.word32	*	-
+Forms.word64	*	-
+Forms.word8	*	-
+Kinds.leaf	*	-
+Kinds.make	-	*	refused: printer: standing/Kinds-make/antt/src/EqMake.antt:74: no form for the type `Vars`
+Kinds.tight	*	-
+Lift.ride	*	-
+Literals.atChar	*	-
+Literals.atInt	*	-
+Literals.atInt8	*	-
+Literals.atInteger	*	-
+Literals.atNatural	*	-
+Literals.atWord	*	-
+Literals.atWord8	*	-
+Literals.belowInt	-	*	refused: start: Literals:belowInt: refused by the plugin: "PrintCore: no form for the pattern -3#" (
+Literals.bigInteger	*	-
+Literals.bigNatural	*	-
+Literals.countDown	*	-
+Literals.listAt	*	-
+Literals.twoAt	*	-
+Move.bishopmoves	*	-
+Move.kingincheck	-	*	refused: clause: kingincheck_arg1-is: too long to show: AnTT prints only the first 4096 bytes
+Move.kingmoves	*	-
+Move.knightmoves	*	-
+Move.moveDetailsFor	-	*	refused: clause: moveDetailsFor_arg1-is: the run is too long to show. Mostly it goes round a loop ov
+Move.moveLine	-	*	refused: GHC: standing/Move/gen/One.hs:141:25: error: [GHC-39999]
+Move.pawnmoves	-	*	refused: clause: pawnmoves-is: the run is too long to show. Mostly it goes round a loop over an unkn
+Move.queenmoves	*	-
+Move.rawmoves	-	*	refused: clause: rawmoves-is: the run is too long to show. Mostly it goes round a loop over an unkno
+Move.rookmoves	*	-
+Move.sift	*	-
+Move.tryMove	-	*	refused: clause: tryMove-is: the run is too long to show. Mostly it goes round a loop over an unknow
+Nats.before	*	-
+Nats.down	*	-
+Nats.next	*	-
+Pay.change	*	-
+Pay.paid	*	-
+Pay.pay	*	-
+Rope.above	-	*	refused: printer: standing/Rope/antt/src/EqAbove.antt:49: no form for `above` without a lemma `above
+Rope.weight	*	-
+Small.atMost	*	-
+Small.bare	*	-
+Small.below	*	-
+Small.byte	*	-
+Small.choose	*	-
+Small.distance	*	-
+Small.divided	*	-
+Small.equal	*	-
+Small.forced	*	-
+Small.largest	*	-
+Small.less	*	-
+Small.literal	*	-
+Small.minus	*	-
+Small.modulo	*	-
+Small.next	*	-
+Small.no	*	-
+Small.one	*	-
+Small.orZero	*	-
+Small.order	*	-
+Small.quotient	*	-
+Small.remainder	*	-
+Small.rest	*	-
+Small.swapped	*	-
+Small.times	*	-
+Small.two	*	-
+Small.unused	*	-
+Total.total	-	*	refused: printer: standing/Total/antt/src/EqTotal.antt:148: no form for the field `foldr`
+Two.outer	*	-
+Two.twice	*	-
+Walk.sevens	*	-
+Whole.digits	*	-
+Whole.down	*	-
+Whole.fromInt	*	-
+Whole.mixed	*	-
+Whole.next	*	-
+Whole.toInt	*	-
+Whole.toNat	*	-
+Zlib.adler32	-	*	refused: clause: src/EqAdler32.antt:166:44: TypeMismatch: in `adler32_arg1-same`: as printed, the tw
+Zlib.bigEndian	*	-
+Zlib.copyBack	-	*	refused: clause: copyBack-is: the run is too long to show. Mostly it goes round a loop over an unkno
+Zlib.count	-	*	refused: GHC: standing/Zlib/gen/One.hs:32:13: error: [GHC-83865]
+Zlib.expect	-	*	refused: printer: standing/Zlib/antt/src/EqExpect.antt:127: no form for `expect` without a lemma `ex
+Zlib.fixedDistances	-	*	refused: clause: fixedDistances-is: the run is too long to show. Mostly it goes round a loop over an
+Zlib.fixedLengths	-	*	refused: clause: fixedLengths-is: the run is too long to show. Mostly it goes round a loop over an u
+Zlib.howMany	-	*	refused: clause: howMany-is: the run is too long to show. Mostly it goes round a loop over an unknow
+Zlib.isComplete	-	*	refused: clause: isComplete-is: the run is too long to show. Mostly it goes round a loop over an unk
+Zlib.isEmpty	-	*	refused: clause: isEmpty-is: the run is too long to show. Mostly it goes round a loop over an unknow
+Zlib.isHeader	*	-
+Zlib.isLone	-	*	refused: clause: isLone-is: the run is too long to show. Mostly it goes round a loop over an unknown
+Zlib.littleEndian	*	-
+Zlib.lsb	*	-
+Zlib.matchDistance	-	*	refused: clause: matchDistance_arg2-is: the run is too long to show. Mostly it goes round a loop ove
+Zlib.matchLength	-	*	refused: clause: matchLength_arg2-is: the run is too long to show. Mostly it goes round a loop over 
+Zlib.msb	-	*	refused: clause: msb-is: the run is too long to show. Mostly it goes round a loop over an unknown li
+Zlib.next	-	*	refused: GHC: standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]
+Zlib.nextCode	-	*	weaker: throws, or says nothing, where GHC has a value: No at 1
+Zlib.number	-	*	refused: clause: number-is: the run is too long to show. Mostly it goes round a loop over an unknown
+Zlib.run	-	*	refused: clause: src/EqRun.antt:158:37: TypeMismatch: in `run__arg1-same`: as printed, the two types
+Zlib.symbol	-	*	refused: clause: symbol_arg1-is: the run is too long to show. Mostly it goes round a loop over an un
+Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow
+Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l
+run	*	-

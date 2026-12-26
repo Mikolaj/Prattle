@@ -1,51 +1,53 @@
-# * is the last run of all these tests: 2026-12-25 05:34:47 2c5eaca
+# * is the last run of all these tests: 2026-12-26 09:46:56 ac88f2a+
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 again	*	-
-againprops	2026-12-25 09:24:01 c597bcc	-
-bits	2026-12-25 09:24:01 c597bcc	-
-bitsprops	2026-12-25 09:24:01 c597bcc	-
-compared	2026-12-25 09:24:01 c597bcc	-
-digits	2026-12-25 09:24:01 c597bcc	-
+againprops	*	-
+alpha	*	-
+bits	*	-
+bitsprops	*	-
+compared	*	-
+digits	*	-
 eval	*	-
 fill	*	-
-fillprops	2026-12-25 09:24:01 c597bcc	-
-folds	2026-12-25 09:24:01 c597bcc	-
-found	2026-12-25 09:24:01 c597bcc	-
+fillprops	*	-
+folds	*	-
+found	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
 group	*	-
 groupof	*	-
-groupofprops	2026-12-25 09:24:01 c597bcc	-
-groupprops	2026-12-25 09:24:01 c597bcc	-
-handed	2026-12-25 09:24:01 c597bcc	-
+groupofprops	*	-
+groupprops	*	-
+handed	*	-
 keys	*	-
-lefts	2026-12-25 09:24:01 c597bcc	-
+lefts	*	-
 letters	*	-
-liftprops	2026-12-25 09:24:01 c597bcc	-
+liftprops	*	-
 linker	*	-
-lists	2026-12-25 09:24:01 c597bcc	-
-loops	2026-12-25 09:24:01 c597bcc	-
+lists	*	-
+loops	*	-
 machine	*	-
-numbers	2026-12-25 09:24:01 c597bcc	-
-numbersprops	2026-12-25 09:24:01 c597bcc	-
-order	2026-12-25 09:24:01 c597bcc	-
-orderprops	2026-12-25 09:24:01 c597bcc	-
-plan	2026-12-25 09:24:01 c597bcc	-
-powers	2026-12-25 09:24:01 c597bcc	-
-ranges	2026-12-25 09:24:01 c597bcc	-
-rests	2026-12-25 09:24:01 c597bcc	-
+marked	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
+numbers	*	-
+numbersprops	*	-
+order	*	-
+orderprops	*	-	for an order that obeys the laws
+plan	*	-
+powers	*	-
+ranges	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+rests	*	-
 ride	*	-
-shown	2026-12-25 09:24:01 c597bcc	-
-steps	2026-12-25 09:24:01 c597bcc	-
+shown	*	-	NO SPEC for Show`showList__, whose plain function is made from the Core, so that a fault of the prog
+steps	*	-	NO SPEC for sevenFirst, whose plain function is made from the Core, so that a fault of the program i
 strict	*	-
-strictprops	2026-12-25 09:24:01 c597bcc	-
+strictprops	*	-
 sums	*	-
-sumsprops	2026-12-25 09:24:01 c597bcc	-
+sumsprops	*	-
 symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
 total	*	-
-totalprops	2026-12-25 09:24:01 c597bcc	-
+totalprops	*	-
 tree	*	-
-treeprops	2026-12-25 09:24:01 c597bcc	-
-twice	*	-
+treeprops	*	-
+twice	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
 usual	*	-
 walk	*	-
-walked	2026-12-25 09:24:01 c597bcc	-
-walkprops	2026-12-25 09:24:01 c597bcc	-
+walked	*	-
+walkprops	*	-

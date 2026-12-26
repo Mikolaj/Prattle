@@ -1,7 +1,7 @@
-# * is the last run of all these tests: 2026-12-25 06:29:23 2c5eaca
+# * is the last run of all these tests: 2026-12-26 09:04:28 ac88f2a
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Again.best	-	*		expected: the one input with an empty list that has a result is `best [] []`, and a list without a h
-Bezout.gcdE	-	*		expected: the sign of the divisor, which may also change when the two numbers change places; which o
+Again.best	-	*		expected: 28 of up to 36: the one input with an empty list that has a result is `best [] []`, and a 
+Bezout.gcdE	-	*		expected: 13 of up to 18: the sign of the divisor, which may also change when the two numbers change
 Bits.bytes	*	-
 Bits.down	*	-
 Bits.flipped	*	-
@@ -22,20 +22,23 @@ Folds.allTrue	*	-
 Folds.joined	*	-
 Folds.lengths	*	-
 Folds.thereAll	*	-
-Group.join	2026-12-25 09:24:01 c597bcc	-
-Group.pick	-	2026-12-25 09:24:01 c597bcc		expected: not free, only rare: `p_pickFirst` refuses each at arguments that a test of small values s
-Group.pushes	2026-12-25 09:24:01 c597bcc	-
-Group.unroll	2026-12-25 09:24:01 c597bcc	-
-GroupOf.after	-	*		expected: not free, only rare: `p_afterKeeps` refuses each at arguments that a test of small values 
+Group.join	*	-
+Group.pick	-	*		expected: 2 of up to 4: another block with the same run that opens as many commands; any other chang
+Group.pushes	*	-
+Group.unroll	*	-
+GroupOf.after	-	*		expected: 23 of up to 51: what `content` does not tell, as whether a declared term is in a `Let` wit
 GroupOf.flatten	*	-
 GroupOf.numbers	*	-
+Handed.climb	-	*		expected: no small input gives a short value within the time limit, since one of its arguments is a function; no answer:
+Handed.stairs	*	-
 Handed.thinned	*	-
 Handed.times	-	*		expected: no small input gives a short value within the time limit, since one of its arguments is a function; no answer:
 Keys.aboveCard	*	-
 Keys.aboveSuit	*	-
-Keys.held	-	*		expected: not free, only rare: `p_heldOccurs` refuses each at arguments that a test of small values 
+Keys.held	-	*		expected: 8 of up to 11: not free, only rare: `p_heldOccurs` refuses each at arguments that a test o
+Keys.price	-	*		expected: it is a method of a class, which this run cannot change; no answer: NOT TRIED, it is a met
 Keys.under	*	-
-Keys.value	-	*		expected: not free, only rare: `p_valueNone` refuses each at arguments that a test of small values s
+Keys.value	-	*		expected: 3 of up to 6: not free, only rare: `p_valueFirst` and `p_valueNone` refuse each at argumen
 Keys.vowel	*	-
 Keys.without	*	-
 Lefts.addedUp	*	-
@@ -73,38 +76,39 @@ Order.bestPair	*	-
 Order.both'	*	-
 Order.closedBest	*	-
 Order.deal	*	-
-Order.insertBy'	-	*		expected: any value may be replaced by another one that the instance does not distinguish from it, and in any orde
-Order.largest	-	*		expected: any value may be replaced by another one that the instance does not distinguish from it; 300 changed fun
+Order.insertBy'	-	*		expected: 29 of up to 38: any value may be replaced by another one that the instance does not distinguish from it,
+Order.largest	-	*		expected: 31 of up to 40: any value may be replaced by another one that the instance does not distinguish from it;
 Order.order	*	-
 Order.words'	*	-
 Powers.power	*	-
 Powers.shared	*	-
+Powers.sharedWith6	*	-
 Ranges.below	*	-
-Ranges.columns	-	*		expected: no property says that there is no empty column at the end; the tests seldom draw a small l
+Ranges.columns	*	2026-12-25 06:29:23 2c5eaca		expected: no property says that there is no empty column at the end; the tests seldom draw a small l
 Ranges.distinct	*	-
-Ranges.joinedBy	-	*		expected: no property covers the empty list; 300 changed functions, 49 that no property refuses: 
+Ranges.joinedBy	-	*		expected: 45 of up to 59: no property covers the empty list; 277 changed functions, of 300 in tim
 Ranges.rows	*	-
-Ranges.stepped	-	*		expected: no property covers a range whose first two numbers are the same; 300 changed functions,
-Ranges.text	-	*		expected: the property asks for the lines that `rows` gives, and small ones with an empty line are s
+Ranges.stepped	-	*		expected: 12 of up to 15: no property covers a range whose first two numbers are the same; 300 ch
+Ranges.text	-	*		expected: 39 of up to 43: the property asks for the lines that `rows` gives, and small ones with an 
 Rests.times	-	*		expected: no small input gives a short value within the time limit, since one of its arguments is a function; no answer:
-Rook.rookmoves	-	*		expected: the order of the list; the answer for a start off the board; the answer for a board with a
-Shown.shownBool	-	*		expected: the property says only that the two texts are not the same; 262 changed functions, of 300 
-Shown.shownColour	-	*		expected: the property is about `Mixed` only; 300 changed functions, 106 that no property refuses:
+Rook.rookmoves	-	*		expected: 47 of up to 300: the order of the list; the answer for a start off the board; the answer f
+Shown.shownBool	-	*		expected: 89 of up to 300: the property says only that the two texts are not the same; 89 changed fu
+Shown.shownColour	-	*		expected: 88 of up to 233: the property is about `Mixed` only; 133 changed functions, of 300 in ti
 Shown.shownInt	*	-
-Shown.shownInts	-	*		expected: the properties count the commas and say that other lists have other texts, but not what st
+Shown.shownInts	-	*		expected: 8 of up to 11: the properties ask for the numbers in their order and count the commas, but
 Steps.all_	-	*		expected: no small input gives a short value within the time limit, since a step is a function; no answer: NOT TRIED, no
 Steps.everything	-	*		expected: no small input gives a short value within the time limit, since a step is a function; no answer: NOT TRIED, no
 Steps.sevenFirst	-	*		expected: no small input gives a short value within the time limit, since a step is a function; no answer: NOT TRIED, no
 Steps.sevens	-	*		expected: no small input gives a short value within the time limit, since a step is a function; no answer: NOT TRIED, no
 Strict.flatten	*	-
 Strict.numbers	*	-
-Strict.only	-	*		expected: not free, only rare: `p_onlyFirst` refuses each at arguments that a test of small values s
+Strict.only	-	*		expected: 6 of up to 17: where a `Let` stands, which `content` does not tell; any other change is re
 Strict.share	*	-
 Sums.prototype	*	-
 Total.total	*	-
-Tree.insert	-	*		expected: into a tree that is no search tree the key may go anywhere, and a tree with the same key t
+Tree.insert	-	*		expected: 1 of up to 3: any shape of the tree with the same keys in the same order; into a tree that
 Tree.size	*	-
-Trips.minSolutions	-	*		expected: the order of the trips in the answer; a quickest trip that is in my list several times may
+Trips.minSolutions	-	*		expected: 17 of up to 23: the order of the trips in the answer; a quickest trip that is in my list s
 Twice.around	*	-
 Twice.joined	*	-
 Twice.negated	*	-
@@ -116,6 +120,6 @@ Usual.upto	*	-
 Walk.sevens	*	-
 Walk.walk	-	*		expected: no small input gives a short value within the time limit, since one of its arguments is a function; no answer:
 Walked.total	*	-
-Zlib.decode	*	-
-Zlib.prototype	-	*		expected: with some of the changed functions the properties have no answer within the time limit; no answer: 3 changed
-run	2026-12-25 09:24:01 c597bcc	-
+Zlib.decode	2026-12-25 06:29:23 2c5eaca	*		expected: with some of the changed functions the properties have no answer within the time limit; no answer: 39 change
+Zlib.prototype	-	*		expected: with some of the changed functions the properties have no answer within the time limit; no answer: 37 change
+run	*	-

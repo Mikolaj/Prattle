@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-25 05:59:25 2c5eaca
+# * is the last run of all these tests: 2026-12-26 08:25:16 ac88f2a
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Again.greatest	*	-
 Again.lastForgotten	*	-
@@ -12,7 +12,7 @@ Again.wholeLists	*	-
 Bezout.absolute	*	-
 Bezout.multiple	*	-
 Bezout.one	*	-
-Bezout.opposite	-	*		expected: the sign of the divisor is free, as the customer says; PASSES ALL
+Bezout.opposite	-	*		expected: the sign of the divisor is free, as the comment of the module says; PASSES ALL
 Bezout.partsSwapped	*	-
 Bezout.plus	*	-
 Bezout.rounded	-	*		expected: a free choice: only where a number is below 0 does `divMod` give another quotient, and the
@@ -148,6 +148,7 @@ Lift.wrapsRound	*	-
 Lists.addedLong	*	-
 Lists.all	*	-
 Lists.cutOver	*	-
+Lists.cutTo16	*	-
 Lists.emptyToo	-	*		expected: the two differ only at "", where `init` has no value, and of that no property can speak; P
 Lists.firstLost	*	-
 Lists.lastOnes	*	-
@@ -217,33 +218,33 @@ Rests.stopsAtEmpty	*	-
 Rests.stopsAtFalse	*	-
 Rests.stopsAtSame	-	*		expected: it is the same function; PASSES ALL
 Rests.twoAtATime	*	-
-Rook.checkByOwn	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Rook.checkIgnored	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
-Rook.gainsNothing	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.checkByOwn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.checkIgnored	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Rook.gainsNothing	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
 Rook.goesOnAfterTaking	*	-
-Rook.jumpsAhead	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.jumpsAhead	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
 Rook.jumpsOverFirst	*	-
-Rook.kingStep	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Rook.knightOnce	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Rook.leapsOnlyToTake	-	*		expected: the customer asks for `rookmoves` alone, and this is in `sift`, for the moves of a king an
+Rook.kingStep	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.knightOnce	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.leapsOnlyToTake	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `sift`, for the moves of a king 
 Rook.losesAtOwn	*	-
 Rook.mayStay	*	-
 Rook.neverLeft	*	-
-Rook.noKnight	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.noKnight	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
 Rook.otherOrder	-	*		expected: no property speaks of the order of the moves; PASSES ALL
-Rook.otherPieceHidden	-	*		expected: the customer asks for `rookmoves` alone, and this is in `showMoves`; PASSES ALL
-Rook.pawnBothWays	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.otherPieceHidden	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `showMoves`; PASSES ALL
+Rook.pawnBothWays	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
 Rook.slides	*	-
-Rook.staysToo	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.staysToo	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
 Rook.takenNotTold	*	-
-Rook.takenStays	-	*		expected: the customer asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor` 
+Rook.takenStays	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
 Rook.takenWrong	*	-
 Rook.takesItsOwn	*	-
 Rook.takesNothing	*	-
-Rook.throughNext	-	*		expected: the customer asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Rook.twoFromAnywhere	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.throughNext	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Rook.twoFromAnywhere	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
 Rook.upTwice	*	-
-Rook.whiteStaysPawn	-	*		expected: the customer asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Rook.whiteStaysPawn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
 Shown.none	-	*		expected: none has been written; no wrong versions
 Steps.allTurned	*	-
 Steps.lastLost	*	-
@@ -273,7 +274,7 @@ Sums.emptyRight	*	-
 Sums.keepsBefore	*	-
 Sums.noCheck	*	-
 Sums.startsAtOne	*	-
-Sums.statusOne	*	-
+Sums.statusZero	*	-
 Total.counts	*	-
 Total.firstEight	*	-
 Total.fromLeft	-	*		expected: it is the same function; PASSES ALL
@@ -281,7 +282,7 @@ Total.largest	*	-
 Total.product	*	-
 Total.startsAtOne	*	-
 Total.stopsAtZero	*	-
-Total.withoutLast	*	-
+Total.withoutFirst	*	-
 Tree.halfSize	*	-
 Tree.losesLeft	*	-
 Tree.losesRight	*	-
@@ -290,24 +291,24 @@ Tree.otherWay	*	-
 Tree.replaces	*	-
 Tree.twice	*	-
 Trips.addsOne	*	-
-Trips.anyBank	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Trips.bonoNeverAlone	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Trips.edgeIsFour	-	*		expected: the customer asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
+Trips.anyBank	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.bonoNeverAlone	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.edgeIsFour	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
 Trips.firstOnly	*	-
 Trips.keepsSlower	*	-
-Trips.lastFirst	-	*		expected: the order of the trips in the answer is free, as the customer says; PASSES ALL
+Trips.lastFirst	-	*		expected: the order of the trips in the answer is free, as the comment of the module says; PASSES AL
 Trips.lastOnly	*	-
 Trips.longest	*	-
 Trips.losesFirst	*	-
 Trips.oldTime	*	-
-Trips.oneAtATime	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Trips.oneOfBothLost	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Trips.secondCounts	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Trips.seenNot	-	*		expected: the customer asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` cal
+Trips.oneAtATime	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.oneOfBothLost	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.secondCounts	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.seenNot	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` 
 Trips.stopsAtSlower	*	-
-Trips.timesTurned	-	*		expected: the customer asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
-Trips.torchStays	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Trips.twoSlowest	-	*		expected: the customer asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.timesTurned	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
+Trips.torchStays	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Trips.twoSlowest	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
 Twice.allTrue	*	-
 Twice.negatedBack	*	-
 Twice.negatedKeeps	*	-

@@ -1,8 +1,9 @@
-# * is the last run of all these tests: 2026-12-25 05:57:35 2c5eaca
+# * is the last run of all these tests: 2026-12-26 08:21:28 ac88f2a
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Again.p_firstOfThem	*	-
 Again.p_leastHead	*	-
 Again.p_oneOfThem	*	-
+Alpha.none	-	*		expected: it only tries a mechanism of the tool, how it reads the table of Unicode of GHC: `letter` 
 Bezout.p_dividesBoth	*	-
 Bezout.p_greatest	*	-
 Bezout.p_isSum	*	-
@@ -21,8 +22,10 @@ Bits.p_splitBack	*	-
 Bits.p_widened	*	-
 Board.none	-	*		expected: no proof is about any of its functions; the properties of Rook are about boards; no prope
 Compared.none	-	*		expected: none has been written: those of a new program come first, from somebody who has not seen 
+Digits.p_integer_digits	*	-
 Digits.p_integer_no_zero_first	*	-
 Digits.p_integer_read_back	*	-
+Digits.p_integer_zero	*	-
 Digits.p_natural_as_integer	*	-
 Eval.p_adds	*	-
 Eval.p_leaves	*	-
@@ -44,20 +47,22 @@ Folds.p_lengthsShort	*	-
 Folds.p_thereAllMissing	*	-
 Folds.p_thereAllThere	*	-
 Found.none	-	*		expected: none has been written: those of a new program come first, from somebody who has not seen 
-Group.p_joinRuns	2026-12-25 09:24:01 c597bcc	-
-Group.p_pickFirst	2026-12-25 09:24:01 c597bcc	-
-Group.p_pickNone	2026-12-25 09:24:01 c597bcc	-
-Group.p_pushesAny	2026-12-25 09:24:01 c597bcc	-
-Group.p_pushesCount	2026-12-25 09:24:01 c597bcc	-
-Group.p_unrollFirst	2026-12-25 09:24:01 c597bcc	-
-Group.p_unrollOpens	2026-12-25 09:24:01 c597bcc	-
-Group.p_unrollRuns	2026-12-25 09:24:01 c597bcc	-
+Group.p_joinRuns	*	-
+Group.p_pickFirst	*	-
+Group.p_pickNone	*	-
+Group.p_pushesAny	*	-
+Group.p_pushesCount	*	-
+Group.p_unrollFirst	*	-
+Group.p_unrollOpens	*	-
+Group.p_unrollRuns	*	-
 GroupOf.p_afterKeeps	*	-
 GroupOf.p_flattenFirst	*	-
 GroupOf.p_flattenJoins	*	-
 GroupOf.p_flattenKeeps	*	-
 GroupOf.p_flattenOnce	*	-
 GroupOf.p_numbersCount	*	-
+Handed.p_climb	*	-
+Handed.p_stairs	*	-
 Handed.p_thinnedLeast	*	-
 Handed.p_thinnedOfNext	*	-
 Handed.p_thinnedOfThird	*	-
@@ -119,6 +124,7 @@ Loops.p_lateStarts	*	-
 Loops.p_pairedBack	*	-
 Loops.p_pairedOther	*	-
 Loops.p_pairedShorter	*	-
+Marked.none	-	*		expected: it only tries a mechanism of the tool, that `prove.sh` prints the conditions on GHC of a t
 Numbers.p_closedLess	*	-
 Numbers.p_evenSteps	*	-
 Numbers.p_lessIntBack	*	-
@@ -151,13 +157,16 @@ Order.p_wordsKeep	*	-
 Plan.none	-	*		expected: none has been written: those of a new program come first, from somebody who has not seen 
 Powers.p_power_none	*	-
 Powers.p_power_sum	*	-
+Powers.p_sharedWith6	*	-
 Powers.p_shared_divides_both	*	-
 Powers.p_shared_greatest	*	-
 Ranges.p_below_parts	*	-
 Ranges.p_columns_first	*	-
 Ranges.p_columns_lengths	*	-
+Ranges.p_columns_next	*	-
 Ranges.p_columns_twice	*	-
 Ranges.p_distinct_once	*	-
+Ranges.p_distinct_order	*	-
 Ranges.p_distinct_same_members	*	-
 Ranges.p_joinedBy_step	*	-
 Ranges.p_rows_no_ends	*	-
@@ -172,10 +181,13 @@ Rook.p_noMoveTwice	*	-
 Rook.p_staysOnItsLines	*	-
 Rook.p_takesOnlyTheOtherSide	*	-
 Shown.p_bool_apart	*	-
+Shown.p_int_digits	*	-
 Shown.p_int_no_zero_first	*	-
 Shown.p_int_read_back	*	-
+Shown.p_int_zero	*	-
 Shown.p_ints_apart	*	-
 Shown.p_ints_commas	*	-
+Shown.p_ints_read_back	*	-
 Shown.p_mixed_parts	*	-
 Steps.p_allInOrder	*	-
 Steps.p_allOfNoneTakesNothing	*	-
@@ -238,4 +250,4 @@ Zlib.p_roomLeft	*	-
 Zlib.p_short	*	-
 Zlib.p_sixteenBytes	*	-
 Zlib.p_wrongStreams	*	-
-run	2026-12-25 09:24:01 c597bcc	-
+run	*	-
