@@ -1,5 +1,6 @@
--- | The output of the linker for other scripts: `linked.json`, which nothing
--- trusted reads, and a line of counts.
+-- | The linker's output for other scripts: a line of counts, and `linked.json`,
+-- from which said.py and prove.sh take which function a name of proofs.list
+-- is and which marks a theorem gets.
 module Linked (json, counts) where
 
 import Data.List (intercalate, isInfixOf, nub, sort)

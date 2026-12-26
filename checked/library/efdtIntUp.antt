@@ -37,6 +37,8 @@ mod efdtIntUp_go_up (d_ : ℤ) (l_ : ℤ) where
       (λ in_. let up : ltb_ℤ (pos 0) d_ ≡ true = grind in let last : leb_ℤ (l_ +ℤ d_) (pos 9223372036854775807) ≡ true = grind integers in
         rw (in_, wrap_int-same (x +ℤ d_) (grind integers)) refl)
 
+-- the formula of GHC's source, with its overflows; no lemma says that these are
+-- the numbers from x to z in equal steps
 efdtIntUp x y z = cond (ltb_ℤ z y) (cond (ltb_ℤ z x) [] [ x ]) (x ∷ efdtIntUp_go_up (wrap_int (y -ℤ x)) (wrap_int (z -ℤ wrap_int (y -ℤ x))) y)
 
 -- `[x, x ..]` is infinite

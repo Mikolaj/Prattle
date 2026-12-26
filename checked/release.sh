@@ -15,13 +15,16 @@ kit=$(cd "$(dirname "$0")/.." && pwd); from=$(cd "$1" && pwd) || exit 1; ghc=$fr
 [ ! -e "$3" ] || { echo "$3 exists already; to make it again, delete it first"; exit 1; }; mkdir -p "$3"; t=$(cd "$3" && pwd); g() { git --no-optional-locks -C "$repo" "$@"; }
 files=$(g ls-tree -r --name-only "$r" compiler/GHC/Builtin compiler/GHC/Types/Id/Make.hs compiler/GHC/Core/Opt/ConstantFold.hs compiler/GHC/StgToCmm/Prim.hs libraries/ghc-internal libraries/ghc-prim libraries/ghc-bignum)
 g archive "$r" $files | tar x -C "$t" || exit 1
-# a library with a separate repository, at the revision that GHC's tree names
-sub=$(g rev-parse "$r:libraries/transformers"); mkdir -p "$t/libraries/transformers"
-git --no-optional-locks -C "$repo/libraries/transformers" archive "$sub" | tar x -C "$t/libraries/transformers" || exit 1
+# the libraries that are in separate repositories, at the revision that GHC's
+# tree names; of `containers` only the folder of this name, without its tests
+for p in transformers:. containers:containers; do
+  sub=$(g rev-parse "$r:libraries/${p%:*}") || exit 1; mkdir -p "$t/libraries/${p%:*}"
+  git --no-optional-locks -C "$repo/libraries/${p%:*}" archive -o "$t/libraries/source.tar" "$sub" "${p#*:}" && tar xf "$t/libraries/source.tar" -C "$t/libraries/${p%:*}" && rm "$t/libraries/source.tar" || exit 1
+done
 b=$t/_build/stage1; mkdir -p "$b/bin" "$b/lib"; ln -s "$from/bin/ghc" "$b/bin/ghc"; lib=$("$ghc" --print-libdir); ln -s "$(dirname "$lib")/bin/unlit" "$b/bin/unlit"; ln -s "$lib/package.conf.d" "$b/lib/package.conf.d"
-for p in ghc-internal ghc-prim ghc-bignum transformers; do
+for p in ghc-internal ghc-prim ghc-bignum transformers containers/containers; do
   # an empty package that only re-exports another
-  d=$(ls -d "$lib"/*/"$p"-[0-9]*/ | head -1); [ -z "$(find "$d" -name '*.hi' ! -name Dummy.hi | head -1)" ] && continue
+  d=$(ls -d "$lib"/*/"${p#*/}"-[0-9]*/ | head -1); [ -z "$(find "$d" -name '*.hi' ! -name Dummy.hi | head -1)" ] && continue
   o=$b/libraries/$p/build; mkdir -p "$o/autogen"; (cd "$d" && find . -name '*.hi' | cpio -pdm --quiet "$o") || exit 1; [ -d "$d/include" ] && cp -r "$d/include" "$o/include"
   # GHC defines the MIN_VERSION macros for the packages that it is told to use
   : > "$o/autogen/cabal_macros.h"

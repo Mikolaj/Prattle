@@ -79,6 +79,9 @@ cases =
       , "Bignum_Integer`add = (con 2)", "Prim`+# = (con 1)", "Bignum_Integer`own = (top Prim`+#)" ]
   , Case "a row of moved.modules that is none" (Sources [("M", "`f = `GHC.Internal.Base:g")] ghc "" "" "GHC.Prim") ["f"]
       ["GHC.Internal.Base:g: its text, cuts.core or moved.modules cannot be read: no row of moved.modules: GHC.Prim; called by z`f", "z`f = (top Base`g)"]
+  , Case "one name in two modules that became one" (Sources [("M", "`f = (app `GHC.Internal.CString:g `GHC.Internal.Types:g)")]
+        [("GHC.Internal.CString", "`g = (con 1)"), ("GHC.Internal.Types", "`g = (con 2)")] "" "" "GHC.Internal.CString GHC.Internal.Types") ["f"]
+      [ "GHC.Internal.Types:g: GHC.Internal.CString:g has the same name in AnTT, Types`g; called by z`f", "z`f = (app (top Types`g) (top Types`g))", "Types`g = (con 1)", "Types`g = (con 2)" ]
   ]
  where
   own l ls = Case l (Sources [("M", unlines ls)] [] "" "" "")

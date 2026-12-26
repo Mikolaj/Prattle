@@ -40,3 +40,9 @@ listAt a b = case [a, b] of { [0, 1] -> 1; [2, _] -> 2; [_, 0] -> 3; _ -> 4 }
 countDown :: Natural -> Natural -> Natural
 countDown 0 m = m
 countDown n m = countDown (n - 1) (m + 2)
+
+-- | It has the name of a function in the copy from which clause.py shows a
+-- clause.
+literal_eq, plusLiteral :: Int -> Int
+literal_eq n = if n == 7 then 0 else n
+plusLiteral n = literal_eq (n + 1) + 2

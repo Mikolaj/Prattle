@@ -1,0 +1,7 @@
+-- by hand: letter chars
+
+from Deep.EqIsAlpha use isAlpha
+
+letter c = isAlpha c || eqb c 95
+
+letter-solves G (c, _) calls good = letter-is G c ∙ grind

@@ -11,7 +11,8 @@ import GHC.Exts (Int (..), Int#, Word#, isTrue#, eqWord#, plusWord#, (+#), (==#)
 import GHC.Num.Integer (Integer (..))
 import GHC.Num.Natural (Natural (..))
 
--- library functions with such a definition
+-- library functions with such code; the linker refuses both, since cuts.core
+-- has no meaning for shifting a `Natural` or clearing one of its bits
 t_shift, t_clear :: [Int]
 t_shift = [fromIntegral (shiftL (0 :: Natural) 5)]
 t_clear = [fromIntegral (clearBit (5 :: Natural) 100)]

@@ -2,6 +2,5 @@
 -- Packages.hs.
 module Data.Map.Internal where
 
-size, empty :: Int -> Int
-size _ = 7
-empty _ = 0
+seven :: Int -> Int
+seven _ = 7

@@ -25,7 +25,7 @@ M('choose', 'choose env _ (Other e _) = Delayed env e', 'choose _ _ (Other e _) 
 M('choose', 'if n == m then', 'if n >= m then'); M('choose', 'z == toInteger m', 'abs z == toInteger m'); M('choose', 'else choose env (Built k fields) alts', 'else Broken')
 M('truth', 'truth False = Built 0', 'truth False = Built 1'); M('truth', 'truth True = Built 1', 'truth True = Built 0')
 M('calculate', 'calculate Add m n = Ready (Number (m + n))', 'calculate Add m n = Ready (Number ((m + n) `rem` 18446744073709551616))'); M('calculate', 'if m < n then Broken', 'if m <= n then Broken')
-M('calculate', '(Number (m * n))', '(Number (m + n))'); M('calculate', 'Number (m `quot` n)', 'Number (m `rem` n)'); M('calculate', 'calculate Rem m n = if n == 0', 'calculate Rem m n = if m == 0'); M('calculate', 'truth (m == n)', 'truth (m <= n)'); M('calculate', 'truth (m < n)', 'truth (m <= n)')
+M('calculate', '(Number (m * n))', '(Number (m + n))'); M('calculate', 'Number (m `quot` n)', 'Number (m `rem` n)'); M('calculate', 'calculate Rem m n = if n == 0', 'calculate Rem m n = if n <= 1'); M('calculate', 'truth (m == n)', 'truth (m <= n)'); M('calculate', 'truth (m < n)', 'truth (m <= n)')
 M('calculate_int', 'wrap_int (x + y)', '(x + y)'); M('calculate_int', 'wrap_int (x - y)', '(x - y)'); M('calculate_int', 'wrap_int (x * y)', '(x * y)')
 M('calculate_int', 'calculate_int Eq x y = Ready (truth (x == y))', 'calculate_int Eq x y = Ready (truth (abs x == abs y))'); M('calculate_int', 'calculate_int Lt x y = Ready (truth (x < y))', 'calculate_int Lt x y = Ready (truth (y < x))')
 M('calculate_whole', 'Exact (x + y)', 'Exact (wrap_int (x + y))'); M('calculate_whole', 'Exact (x - y)', 'Exact (y - x)'); M('calculate_whole', 'Exact (x * y)', 'Exact (wrap_int (x * y))'); M('calculate_whole', 'x `quot` y', 'x `div` y'); M('calculate_whole', 'x `rem` y', 'x `mod` y')
@@ -45,15 +45,21 @@ I('wrap_int', 'bits < 9223372036854775808', 'bits <= 9223372036854775808'); I('w
 I('floor_quot', 'else floor_div (negate x) (magnitude y)', 'else floor_div x (magnitude y)'); I('floor_rem', 'else negate (toInteger (modulo (negate x) (magnitude y)))', 'else toInteger (modulo (negate x) (magnitude y))'); I('floor_div', 'z `div` toInteger n', 'z `quot` toInteger n'); I('modulo', 'z `mod` toInteger n', '(z + 1) `mod` toInteger n'); I('magnitude', 'fromInteger (abs z)', 'fromInteger (abs z + 1)')
 os.makedirs(W + '/faulty', exist_ok=True); seen = collections.Counter(); all_ = collections.Counter()
 if 'the same' not in subprocess.run([H + '/states.sh', 'agree'], capture_output=True, text=True).stdout: sys.exit('STOP: without a fault the states are not the same, or there are none: run states.sh first')
+def said(f, a, b):
+    """The outcome for a machine with this change. The fault is noticed only if
+    a state differs, or if the run exceeds the memory that is enough without
+    the change; a run that ends in another way has shown nothing.
+    """
+    assert src[f].count(a) == 1, (a, src[f].count(a))
+    for g, s in src.items(): open(f'{W}/faulty/{g}.hs', 'w').write(s.replace(a, b) if g == f else s)
+    r = subprocess.run([H + '/states.sh', 'agree'], env=os.environ | {'MACHINE': W + '/faulty'}, capture_output=True, text=True); r = r.stdout + r.stderr
+    for words, what in ('does not compile', 'DOES NOT COMPILE'), ('the same', 'NOT NOTICED'), (' differ: |EOF on ', ''), ('out of memory|[Hh]eap (overflow|exhausted)|[Ss]tack overflow', 'stopped by the memory limit'):
+        if re.search(words, r): return what
+    return 'NOT NOTICED, the run ends before a state differs'
+if not sys.argv[1:] and not said('Machine', 'find defs (i - 1)', 'error "planted"').startswith('NOT NOTICED, '): print('a run that dies: TAKEN FOR NOTICED'); all_['a run that dies'] = 1
 for i, (at, f, a, b) in enumerate(faults):
     if sys.argv[1:] and str(i) not in sys.argv[1:]: continue
-    assert src[f].count(a) == 1, (at, a, src[f].count(a))
-    for g, s in src.items(): open(f'{W}/faulty/{g}.hs', 'w').write(s.replace(a, b) if g == f else s)
-    r = subprocess.run([H + '/states.sh', 'agree'], env=os.environ | {'MACHINE': W + '/faulty'}, capture_output=True, text=True); out_of = re.search(r'out of memory|[Hh]eap|[Ss]tack', r.stderr); r = r.stdout
-    if out_of: print(i, at, 'ends by the limit of memory:', b, flush=True)
-    all_[at] += 1
-    if 'does not compile' in r: print(i, at, 'DOES NOT COMPILE', b); continue
-    seen[at] += 'the same' not in r
-    if 'the same' in r: print(i, at, 'NOT NOTICED:', b, flush=True)
+    what = said(f, a, b); all_[at] += 1; seen[at] += what in ('', 'stopped by the memory limit')
+    if what: print(i, at, f'{what}:', b, flush=True)
 print(sum(seen.values()), 'of', sum(all_.values()), 'noticed:', ', '.join(f'{k} {seen[k]}/{n}' for k, n in all_.items()))
 sys.exit(seen != all_)

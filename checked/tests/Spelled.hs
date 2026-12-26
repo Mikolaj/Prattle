@@ -38,3 +38,14 @@ data Shown where
   Shown :: Show a => a -> !Int -> Shown
 
 t_dictionary = case Shown True (1 + 1) of Shown _ n -> [n]
+
+-- | The method names of the two instances are chosen so that one of them is
+-- equal to another one with a number added.
+class Shape a where area, area_2 :: a -> Int
+newtype Square = Square Int
+newtype Strip = Strip Int
+instance Shape Square where { area (Square n) = n * n; area_2 (Square n) = n + 1 }
+instance Shape Strip where { area (Strip n) = n; area_2 (Strip n) = n + 2 }
+
+t_methods :: [Int]
+t_methods = [area (Square 5), area_2 (Square 5), area (Strip 5), area_2 (Strip 5)]

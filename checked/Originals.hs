@@ -7,7 +7,7 @@
 -- the branches of GHC's constant folder and code generator for an operation. A
 -- changed text is a stop. A change in what a text rests on is only a notice: it
 -- does not prove that the meaning changed.
-module Originals (Report (..), cutItems, moved, rowItems, report, Mode (..), accept, record, hash) where
+module Originals (Report (..), cutItems, moved, rowItems, report, Mode (..), accept, unknown, written, record, hash) where
 
 import Data.List (isPrefixOf, stripPrefix)
 import Primitives (Entry (..), Row (..), entries, rows, squeeze)
@@ -57,7 +57,11 @@ cutItems text library builtIn = [ Item n h [(n, original n)] (rest n) | (n, _, h
   cuts = [ c | l <- lines text, Just c <- [cut l] ]
   names = [ n | (n, _, _) <- cuts ]
   modules = [ (m, defs t) | (m, t) <- library ]
-  definition n = let (m, own) = apart n in lookup m modules >>= lookup own
+  -- all texts of a name: if two modules were merged and both define it, the
+  -- result is not a text that was read. The exception is the descriptions of a
+  -- module and its types, which have the same names in every module
+  definition n = case texts of { [] -> Nothing; t : _ | any (`isPrefixOf` own) ["$tr", "$tc", "$krep"] -> Just t; _ -> Just (unwords texts) }
+   where { (m, own) = apart n; texts = [ t | Just ds <- [lookup m modules], (k, t) <- ds, k == own ] }
   original n = case stripPrefix "GHC.Internal.Prim:" n of
     Just own | block@(_ : _) <- dropWhile (not . (\l -> (own ++ "Id") `isPrefixOf` l && "=" `elem` words l)) (lines builtIn) ->
       Just (squeeze (unwords (take 1 block ++ takeWhile ((" " ==) . take 1) (drop 1 block))))
@@ -134,6 +138,16 @@ data Mode = Instead | Also deriving Eq
 
 accepted :: [String] -> Item -> Bool
 accepted labels (Item l _ _ _) = l `elem` labels || labels == ["all"]
+
+-- | The labels that no item has. `all` is valid only if it is the only label,
+-- as in `accepted`.
+unknown :: [String] -> [Item] -> [String]
+unknown labels items = if labels == ["all"] then [] else [ l | l <- labels, l `notElem` [ n | Item n _ _ _ <- items ] ]
+
+-- | Each item with one of these labels: its label, and the hash of its current
+-- texts.
+written :: [String] -> [Item] -> [String]
+written labels items = [ l ++ ": " ++ hashOf now | i@(Item l _ now _) <- items, accepted labels i ]
 
 -- | A handwritten file with new hashes for the items with these labels; `all`
 -- selects every item.

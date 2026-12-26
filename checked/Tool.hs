@@ -1,11 +1,11 @@
 -- | Reads and writes files for `Primitives` and `Originals`; `make.sh` calls
 -- it.
 --
--- usage: tool primitives GHC KIT OUT | tool test GHC KIT OUT | tool check GHC
--- KIT LIBRARY | tool accept|also GHC KIT LIBRARY LABEL..
---
--- GHC is GHC's tree, and KIT is this directory. `check` exits with 1 if an
--- original has changed.
+-- usage: tool primitives GHC KIT OUT | tool test GHC KIT OUT
+--        tool check GHC KIT LIBRARY | tool accept|also GHC KIT LIBRARY LABEL..
+-- GHC is GHC's tree, KIT the folder of the kit. `check` exits with 1 if an
+-- original has changed, `accept` and `also` if no label is given, or one that
+-- no item has.
 module Main (main) where
 
 import Control.Monad (filterM, unless)
@@ -36,11 +36,15 @@ main = do
       let Report stops notices = report old (rs ++ cs)
       mapM_ putStrLn (map ("notice: " ++) notices ++ map ("STOP: " ++) stops)
       unless (null stops) exitFailure
-    how : ghc : kit : library : labels | Just mode <- lookup how [("accept", Instead), ("also", Also)] -> do
+    how : ghc : kit : library : labels@(_ : _) | Just mode <- lookup how [("accept", Instead), ("also", Also)] -> do
       (rs, cs) <- items ghc kit library
+      let none = unknown labels (rs ++ cs)
+      mapM_ (\l -> putStrLn ("STOP: " ++ l ++ ": no cut and no row has this label, so nothing is written; the label of a row is its whole scheme, in quotes")) none
+      unless (null none) exitFailure
       new (kit ++ rowFile) . accept mode labels rs =<< get (kit ++ rowFile)
       new (kit ++ cutFile) . accept mode labels cs =<< get (kit ++ cutFile)
       new (kit ++ recordFile) . record mode labels (rs ++ cs) =<< get (kit ++ recordFile)
+      mapM_ putStrLn (written labels (rs ++ cs))
     _ -> putStrLn "see Tool.hs" >> exitFailure
  where
   primops = "/compiler/GHC/Builtin/primops.txt.pp"

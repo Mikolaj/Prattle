@@ -1,0 +1,7 @@
+-- by hand: above
+
+-- whether the bits of x, read as an unsigned number, are above the greatest
+-- character: on the machine, not in GHC
+above x = ltb 1114111 (word_of x)
+
+above-solves G (x, _) calls good = above-is G x ∙ grind

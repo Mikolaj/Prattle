@@ -43,3 +43,5 @@ t_c16 :: [Int]
 t_c16 = codes (take 1 (drop 16 cases))
 t_c17 :: [Int]
 t_c17 = codes (take 1 (drop 17 cases))
+t_c18 :: [Int]
+t_c18 = codes (take 1 (drop 18 cases))

@@ -1,0 +1,5 @@
+-- by hand: replaced
+
+replaced old new = some new
+
+replaced-solves G (old, (new, _)) calls good = replaced-is G old new

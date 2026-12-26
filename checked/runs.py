@@ -10,7 +10,7 @@ rng = random.Random(45); GHC = (os.environ.get('GHC_TREE') or H + '/../../ghc') 
 def ghci(folder, mods, lines, flags=()):
     os.makedirs(MADE + '/work/hs', exist_ok=True)
     s = f':load {" ".join("*" + m for m in mods)}\n:module + {" ".join("*" + m for m in mods)}\n' + '\n'.join(lines)
-    outs = [subprocess.run([H + '/on', GHC, '--interactive', '-ignore-dot-ghci', '-v0', *o, '-w', '-package-env', '-', '-XMultiWayIf', *flags], cwd=folder, input=s, capture_output=True, text=True) for o in (['-O0'], ['-fno-unoptimized-core-for-interpreter', '-O1'])]; r = outs[0]
+    outs = [subprocess.run([H + '/on', GHC, '--interactive', '-ignore-dot-ghci', '-v0', *o, '-w', '-package-env', '-', '-clear-package-db', '-global-package-db', '-XMultiWayIf', *flags], cwd=folder, input=s, capture_output=True, text=True) for o in (['-O0'], ['-fno-unoptimized-core-for-interpreter', '-O1'])]; r = outs[0]
     if outs[1].stdout != r.stdout: print('GHC AT -O1 OTHERWISE', [(a, b) for a, b in zip(outs[1].stdout.splitlines(), r.stdout.splitlines()) if a != b][:3], outs[1].stderr[:300])
     if r.stderr: print(r.stderr[:500])
     return [ast.literal_eval(l) for l in r.stdout.splitlines() if l.strip()]

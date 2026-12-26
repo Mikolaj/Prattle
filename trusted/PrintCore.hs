@@ -4,13 +4,13 @@
 -- every other pass, so it prints the text that @-ddump-ds@ shows. It refuses
 -- everything for which it has no form.
 --
--- Option: the folder to write to. @M.core@ has the module M, one definition a
--- line, as @name = expression@, where a name of a top-level binding is written
--- @\<occurrence name>@. @M.types@ has the types of the same names, those of
--- their local loops with the variables free in them, and the data types that
--- these types use ('PrintTypes'); `shapes.py` and `skeleton.py` read it, and
--- nothing in it is trusted. @M.fields@ and @wired-in@ are for the checks of
--- `make.sh` and `Link.hs` ('PrintFields').
+-- Option: the folder to write to. @M.core@ has the module M, one definition
+-- a line, as @name = expression@, where a name of a top-level binding is
+-- written @\<occurrence name>@. @M.types@ has the types of the same names,
+-- those of their local loops with the variables free in them, and the data
+-- types that these types use ('PrintTypes'); `codes.py` reads it for the other
+-- scripts, and said.py generates the types in a theorem from it. @M.fields@ and
+-- @wired-in@ are for the checks of `make.sh` and `Link.hs` ('PrintFields').
 --
 -- This printer is written by hand and cannot be generated, since the form of
 -- each kind of Core expression is a decision about the machine.
@@ -19,7 +19,9 @@ module PrintCore (plugin) where
 import qualified Data.ByteString.Char8 as Bytes
 import Data.Char (ord)
 import Data.List (elemIndex, find, group, isPrefixOf, mapAccumL, partition, sort, tails)
+import qualified Data.Map.Strict as Map
 import Data.Maybe (fromJust)
+import qualified Data.Set as Set
 import GHC.Builtin.PrimOps (PrimOp (..))
 import GHC.Builtin.Types.Prim (alphaTyVar)
 import GHC.Core.Class (classAllSelIds, classKey, classTyCon)
@@ -27,14 +29,15 @@ import GHC.Core.Predicate (isCoVarType)
 import GHC.Core.TyCo.Rep (scaledThing)
 import GHC.Platform (platformWordSizeInBits)
 import GHC.Plugins
-import GHC.Utils.Encoding (utf8DecodeByteString)
+import GHC.Utils.Encoding (utf8DecodeByteString, utf8EncodeByteString)
 import PrintFields (printFields, wiredIn)
+import PrintNames (printedAs)
 import PrintTypes (printTypes)
 -- where GHC has these names, from the newest version to the oldest
 #if __GLASGOW_HASKELL__ >= 1000
-import GHC.Builtin.KnownKeys (dataToTagClassKey, hasKey, unpackCStringUtf8IdKey)
+import GHC.Builtin.KnownKeys (dataToTagClassKey, hasKey, unpackCStringAppendIdKey, unpackCStringAppendUtf8IdKey, unpackCStringFoldrIdKey, unpackCStringFoldrUtf8IdKey, unpackCStringIdKey, unpackCStringUtf8IdKey)
 #else
-import GHC.Builtin.Names (dataToTagClassKey, hasKey, unpackCStringUtf8IdKey)
+import GHC.Builtin.Names (dataToTagClassKey, hasKey, unpackCStringAppendIdKey, unpackCStringAppendUtf8IdKey, unpackCStringFoldrIdKey, unpackCStringFoldrUtf8IdKey, unpackCStringIdKey, unpackCStringUtf8IdKey)
 #endif
 
 plugin :: Plugin
@@ -68,29 +71,55 @@ printCore [folder] guts = do
       -- that GHC generated, one of which is `:Main:main`
       (sayable, made) = partition ((== Just (mg_module guts)) . nameModule_maybe . varName) (map fst tops)
       -- Two of them may have the same spelling, such as the field x of two
-      -- records. Another module says `M:x` for both, so neither is printed as
-      -- x, and `Link.hs` stops at `M:x`, which nothing defines.
-      alike = [ n | n : _ : _ <- group (sort (map (occNameString . occName) sayable)) ]
-      names = mkVarEnv (snd (mapAccumL number alike (sayable ++ made)))
+      -- records. Another module has `M:x` for both, so neither is printed as x,
+      -- and `Link.hs` stops at `M:x`, which nothing defines. Also, nothing is
+      -- printed as x_2 if another field has this spelling.
+      once = Set.fromList [ n | [n] <- group (sort (map spelled sayable)) ]
+      (alone, alike) = partition ((`Set.member` once) . spelled) sayable
+      names = mkVarEnv ([ (v, spelled v) | v <- alone ] ++ snd (mapAccumL number (Set.fromList (map spelled sayable), Map.empty) (alike ++ made)))
       textOf env a = let body = expr names env a in maybe body (const "refused") (refusal body)
-      file = folder ++ "/" ++ moduleNameString (moduleName (mg_module guts))
+      file = folder ++ "/" ++ printedAs (mg_module guts)
       -- a definition that contains something without a form is refused as a
       -- whole, and `Link.hs` stops if it is reached. Its text comes after the
       -- reason, since it may be the original of a cut, and a change of it has
       -- to be visible.
-      shown = [ maybe body (\why -> "refused " ++ why ++ " " ++ body) (refusal body) | (_, e) <- tops, body <- [expr names [] e] ]
+      shown = [ maybe body (\why -> "refused " ++ why ++ " " ++ body) (refusal body) | (_, e) <- tops, body <- [if ruled && any (\case Lit (LitString s) -> wrong s; _ -> False) (parts e) then joined else expr names [] e] ]
+      -- GHC's rules `EqString`, `CStringAppendLit` and `CStringFoldrLit`
+      -- (GHC/Core/Opt/ConstantFold.hs) compare or join literals with all their
+      -- bytes, also at -O0 and through a name. But the text of a literal ends
+      -- at its first byte 0, and bytes that are not valid UTF-8 may give
+      -- another text when they are joined with others. So if a module applies
+      -- these functions to anything other than a valid literal, each of its
+      -- definitions that has a literal with a byte 0, or with bytes that are
+      -- not valid UTF-8, is refused.
+      everything = concatMap (parts . snd) tops
+      ruled = length [ () | Var v <- everything, joining v ] /= length [ () | App (Var v) (Lit (LitString s)) <- everything, joining v, not (wrong s) ]
+      joining v = any (hasKey v) [unpackCStringIdKey, unpackCStringUtf8IdKey, unpackCStringAppendIdKey, unpackCStringAppendUtf8IdKey, unpackCStringFoldrIdKey, unpackCStringFoldrUtf8IdKey]
+      -- GHC's decoder and encoder also accept numbers above 0x10FFFF, the last
+      -- character, and valid UTF-8 does not
+      wrong s = Bytes.elem '\0' s || utf8EncodeByteString t /= s || any ((> 0x10FFFF) . ord) t where t = utf8DecodeByteString s
+      joined = refuse "literal with a byte 0 or no right UTF-8, which GHC may join with another one, in" (ppr (mg_module guts))
+      -- GHC's optimiser replaces the left side of a rule by the right one, and
+      -- relies on the author of the rule that both are the same. GHC keeps a
+      -- rule about a function of this module at its binding, and any other one
+      -- in `mg_rules`. The rule of a SPECIALISE pragma is made by GHC: its
+      -- right side calls a function that GHC generated.
+      byHand = [ unpackFS (ruleName r) | r <- mg_rules guts ++ concatMap (idCoreRules . fst) tops, case r of Rule {ru_rhs = e} | (Var v, _) <- collectArgs e -> v `notElem` made; _ -> True ]
+  -- the rules of GHC's library are trusted, like its text
+  if moduleUnit (mg_module guts) /= mainUnit || null byHand then pure () else
+    pgmError ("PrintCore: rules by hand in " ++ printedAs (mg_module guts) ++ ", with which GHC may run another text than the printed one: " ++ unwords (map show (sort byHand)))
   liftIO $ writeFile (file ++ ".types") $ printTypes (topName names) textOf tops
   liftIO $ writeFile (file ++ ".fields") $ printFields (mg_tcs guts) (map snd tops)
   liftIO $ writeFile (folder ++ "/wired-in") wiredIn
   liftIO $ writeFile (file ++ ".core") $ unlines [ topName names b ++ " = " ++ line | ((b, _), line) <- zip tops shown ]
   pure guts
  where
-  -- a name that is in `seen` gets a number, from 2 on
-  number :: [String] -> Var -> ([String], (Var, String))
-  number seen v =
-    let name = occNameString (occName v)
-        n = length (filter (== name) seen)
-    in (name : seen, (v, if n == 0 then name else name ++ "_" ++ show (n + 1)))
+  spelled = occNameString . occName :: Var -> String
+  -- a name that is in `taken` gets the first number, from 2 on, with which it
+  -- is not there; `next` has for a name the first number that was not tried
+  number :: (Set.Set String, Map.Map String Int) -> Var -> ((Set.Set String, Map.Map String Int), (Var, String))
+  number (taken, next) v = ((Set.insert name taken, Map.insert (spelled v) (k + 1) next), (v, name))
+   where (k, name) = fromJust (find ((`Set.notMember` taken) . snd) [ (i, spelled v ++ (if i == 1 then "" else "_" ++ show i)) | i <- [Map.findWithDefault 1 (spelled v) next ..] ])
 printCore _ _ = panic "PrintCore: give one folder"
 
 -- | The names of the top-level bindings of the module.
@@ -100,23 +129,9 @@ topName :: Names -> Var -> String
 topName names v = case (lookupVarEnv names v, nameModule_maybe (varName v)) of
   (Just name, _) -> '`' : name
   -- a name of another module, after that module: `Link.hs` finds it there
-  (Nothing, Just m) -> '`' : moduleNameString (moduleName m) ++ elsewhere m ++ ":" ++ occNameString (occName v)
+  (Nothing, Just m) -> '`' : printedAs m ++ ":" ++ occNameString (occName v)
   -- it would be mistaken for a definition of this module with the same spelling
   (Nothing, Nothing) -> refuse "variable that is neither in scope nor of a module," (ppr v)
-
--- | The packages that are printed (`make.sh`), and the program. A name from
--- another package includes the name of the package, so that it is not
--- mistaken for a name in a module of the program that has the same module
--- name: `Link.hs` then has no module of that name.
-elsewhere :: Module -> String
-elsewhere m
-  | package `elem` ["main", "ghc-internal", "ghc-prim", "ghc-bignum", "transformers"] = ""
-  | otherwise = '@' : package
- where
-  package = name (unitString (moduleUnit m))
-  -- without its version and the hash of a build
-  name = \case { '-' : r | isVersion (takeWhile (/= '-') r) -> ""; c : r -> c : name r; "" -> "" }
-  isVersion s = s /= "" && all (`elem` "0123456789.") s
 
 -- | The variables in scope, the innermost first, and an expression. Every
 -- result is an atom or is in parentheses.
@@ -133,13 +148,17 @@ expr names env = \case
     | is integerINDataCon v -> node "lit_whole" [signed (negate n)]
     | is naturalNSDataCon v || is naturalNBDataCon v -> node "lit" [show n]
   Lit (LitNumber t n) | n >= 0, t `elem` unsigned -> node "lit" [show n]
-  -- a `Char#` is the number of the character
-  Lit (LitChar c) -> node "lit" [show (ord c)]
+  -- a `Char#` is the number of the character; GHC makes a number above the last
+  -- character from a literal that `wrong` in `printCore` detects
+  Lit (LitChar c) | ord c <= 0x10FFFF -> node "lit" [show (ord c)]
+  -- a string literal is the list of its characters if GHC decodes it, and
+  -- otherwise an address; under these functions a literal with a byte 0, or one
+  -- that is not valid UTF-8, is refused, in `printCore`
   App (Var v) (Lit (LitString s))
-    | v `hasKey` unpackCStringUtf8IdKey -> string (utf8DecodeByteString s)
-  -- a string literal in memory is the list of its bytes, as characters:
-  -- `unpackCString#` is then the identity (cuts.core)
-  Lit (LitString s) | all (/= '\0') (Bytes.unpack s) -> string (Bytes.unpack s)
+    | v `hasKey` unpackCStringIdKey, all (/= '\0') (Bytes.unpack s) -> string (Bytes.unpack s)
+    -- such a code has no byte 0: GHC writes '\0' as two bytes
+    | v `hasKey` unpackCStringUtf8IdKey, t <- utf8DecodeByteString s, utf8EncodeByteString t == s -> string t
+  Lit (LitString s) -> address (map ord (Bytes.unpack s))
   Lit l -> refuse "literal" (ppr l)
   e@(App _ _) | Just d <- atType e -> d
               -- the value that is thrown is dropped, since the machine has one
@@ -172,6 +191,13 @@ expr names env = \case
   e -> refuse "expression" (ppr e)
  where
   strict a = not (exprIsTrivial a) && mightBeUnliftedType (exprType a)
+  -- An `Addr#` is a function from a distance, an `Int#`, to the bytes from
+  -- there on, as the digits to the base 256 of one number, with the first byte
+  -- the lowest. After the last byte GHC writes a 0, which can be read; what
+  -- comes after that, or before the first byte, has no value.
+  address bytes = node "lam" [node "case" [node "op" ["lt", there "0", node "lit" [show (length bytes + 1)]], list "alt" "no_alt"
+    [ ["0", "raise"], ["1", node "op" ["quot", node "lit" [show (foldr (\b n -> toInteger b + 256 * n) 0 bytes)], node "op" ["power", node "lit" ["256"], there "1"]]] ]]]
+  there k = node "op" ["add", node "lit" ["0"], node "var" [k]]
   string = foldr (\c rest -> "(app (app (con 1) (app (con 0) (lit " ++ show (ord c) ++ "))) " ++ rest ++ ")") "(con 0)"
 
 -- | A variable that the text binds and that GHC's Core does not have. No
@@ -242,15 +268,19 @@ big dc = dc `elem` [integerISDataCon, integerIPDataCon, integerINDataCon, natura
 -- (without the dictionary), and back.
 atType :: CoreExpr -> Maybe String
 atType e = case collectArgs e of
-  -- the class method has its dictionary as an argument, and the two primitive
+  -- the class method has its dictionary as an argument, the two primitive
   -- operations have none
-  (Var v, Type _ : Type t : rest) | toTagMethod v && length rest == 1 || toTag v && null rest, Just cons <- constructors t ->
+  -- `dataToTagSmall#` reads the tag of a pointer, which has 7 values: from the
+  -- seventh constructor on it gives 6, so it is refused at a type with more
+  -- constructors
+  (Var v, Type _ : Type t : rest) | toTagMethod v && length rest == 1 || toTag v && null rest, Just cons <- constructors t, isPrimOpId_maybe v /= Just DataToTagSmallOp || length cons <= 7 ->
     Just (function [["alt", show i, node "lit_int" [node "pos" [show i]]] | i <- cons])
   (Var v, [Type t]) | fromTag v, Just cons <- constructors t ->
     Just (function [["alt_lit", show i, node "con" [show i]] | i <- cons])
   _ -> Nothing
  where
-  constructors t = map tag . tyConDataCons <$> (tyConAppTyCon_maybe t >>= \c -> if null (tyConDataCons c) then Nothing else Just c)
+  -- an `Integer` or a `Natural` has no constructors here
+  constructors t = map tag . tyConDataCons <$> (tyConAppTyCon_maybe t >>= \c -> if null (tyConDataCons c) || any big (tyConDataCons c) then Nothing else Just c)
   function alts = node "lam" [node "case" [node "var" ["0"], list "" "no_alt" alts]]
 
 alt :: Names -> [Var] -> CoreAlt -> [String]
@@ -282,9 +312,13 @@ global names v = case idDetails v of
   DataConWorkId dc
     -- for an `Int#`, the `Integer` with that value
     | dc == integerISDataCon -> "(lam (op add (lit_whole (pos 0)) (var 0)))"
-    | dc `elem` [naturalNSDataCon, naturalNBDataCon] -> identity
-    | dc == integerIPDataCon -> "(lam (op add (lit_whole (pos 0)) (var 0)))"
-    | dc == integerINDataCon -> "(lam (op monus (lit_whole (pos 0)) (op add (lit_whole (pos 0)) (var 0))))"
+    | dc == naturalNSDataCon -> identity
+    -- A number that fits into 64 bits has no value under these three: GHC
+    -- compares by the constructor, and for such a `b`, `IP b` is not equal to
+    -- the same number under `IS`.
+    | dc == integerIPDataCon -> above (2 ^ (63 :: Int) - 1) "(op add (lit_whole (pos 0)) (var 1))"
+    | dc == integerINDataCon -> above (2 ^ (63 :: Int)) "(op monus (lit_whole (pos 0)) (op add (lit_whole (pos 0)) (var 1)))"
+    | dc == naturalNBDataCon -> above (2 ^ (64 :: Int) - 1) "(var 1)"
     | isNewTyCon (dataConTyCon dc) || isUnaryClassTyCon (dataConTyCon dc) -> identity
     -- a worker evaluates its strict fields: Note [Strict fields in Core]
     | any isMarkedStrict (dataConRepStrictness dc) -> strictly (tag dc) (marks dc)
@@ -303,6 +337,9 @@ global names v = case idDetails v of
     | otherwise -> topName names v
  where
   identity = "(lam (var 0))"
+  -- a function that throws at a number up to `n`
+  above :: Integer -> String -> String
+  above n body = node "lam" [node "case" [node "op" ["lt", node "lit" [show n], node "var" ["0"]], list "alt" "no_alt" [["0", "raise"], ["1", body]]]]
   -- a type equality is a field in GHC and is not an argument here
   marks dc = [isMarkedStrict m | (m, t) <- zip (dataConRepStrictness dc) (dataConRepArgTys dc), not (isCoVarType (scaledThing t))]
 
@@ -318,6 +355,17 @@ strictly k marks = foldr (\_ e -> node "lam" [e]) (go (zip [0 ..] marks) (revers
   go ((_, False) : rest) at = go rest at
   go [] at = foldl (\f i -> node "app" [f, value at i]) (node "con" [show k]) [0 .. length marks - 1]
   value at i = node "var" [show (fromJust (elemIndex i at))]
+
+-- | An expression and all expressions in it.
+parts :: CoreExpr -> [CoreExpr]
+parts e = e : case e of
+  App f a -> parts f ++ parts a
+  Lam _ b -> parts b
+  Let b a -> concatMap parts (rhssOfBind b) ++ parts a
+  Case a _ _ alts -> parts a ++ concat [ parts b | Alt _ _ b <- alts ]
+  Cast a _ -> parts a
+  Tick _ a -> parts a
+  _ -> []
 
 -- | The text that is printed for a form that the machine does not have. It
 -- leaves out the version of GHC, which a 'panic' would add.

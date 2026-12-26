@@ -7,9 +7,10 @@ module Alike where
 
 import Twins
 
-t_inside, t_first, t_second, t_field, t_function :: [Int]
-t_inside = [inOne, inTwo, inThree, noField]
+t_inside, t_first, t_second, t_numbered, t_field, t_function :: [Int]
+t_inside = [inOne, inTwo, inThree, inFour, inFive, noField]
 t_first = [(MkOne 1 2).same]
 t_second = [(MkTwo 3 4).same]
+t_numbered = [(MkFour 7 8).spelled_2]
 t_field = [(MkThree 5 6).beside]
 t_function = [beside 7]
