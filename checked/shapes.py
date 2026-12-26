@@ -11,7 +11,7 @@ Nothing here is trusted: if a shape is wrong, the laws refuse it, or the
 clause of a function that uses it has `unfinished`.
 """
 import os, shutil, sys
-from codes import Refused, Types, imports, library_file, word
+from codes import Types, imports, library_file, word
 
 base = sys.argv[1]; src = f'{base}/antt/src'; kit = os.path.dirname(os.path.abspath(__file__))
 T = Types(base); own = T.own; n = len(own)

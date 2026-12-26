@@ -62,7 +62,8 @@ def one(r):
         for i, a in enumerate(mine): open(f'{d}/hands/f{i}.antt', 'w').write(f'-- by hand: {a}\n')
         # put.sh stops at the first file with a hole, so its steps are run one
         # by one here
-        o = run('python3', f'{K}/checked/skeleton.py', d, 'order', *[f'{d}/hands/f{i}.antt' for i in range(len(mine))]).stdout; each = {}
+        x = run('python3', f'{K}/checked/skeleton.py', d, 'order', *[f'{d}/hands/f{i}.antt' for i in range(len(mine))]); o = x.stdout; each = {}
+        if x.returncode: return {**res, 'end': 'order', 'why': (x.stdout + x.stderr)[-200:]}
         shutil.rmtree(f'{d}/hands/none', ignore_errors=True)
         for l in o.splitlines():
             file, a, *how = l.split()

@@ -1,14 +1,24 @@
 """The types that the plugin printed (DIR/build/*.types, and
-MADE/library/*.types for GHC's modules), as codes of `Types.antt`. shapes.py
-and skeleton.py use this module; nothing here is trusted.
+MADE/library/*.types for GHC's modules), as codes of `Types.antt`. AnTT
+checks the output of shapes.py and skeleton.py, which use this module. But
+said.py, properties/stated.py and prove.sh use it too: `Types` and `marks`
+determine what a theorem says and on which condition it holds, and only the
+tests check that.
 
-A code is a tuple: ('nat',) .. ('list', a), ('both', a, b); ('later', fun)
-for a function or an argument that may have no value; ('pure', a, b) for a
-function that has a value at each argument; ('var', i) for the i-th type
-variable of a function; ('own', NAME, (code, ..)) for any other data type, at
-these type arguments. A `fun` is ([argument codes], result code).
+A code is a tuple:
+
+  ('nat',) ..               a type without arguments
+  ('list', a)
+  ('both', a, b)            a pair
+  ('later', fun)            a function or an argument that may have no value
+  ('pure', a, b)            a function that has a value at each argument
+  ('var', i)                the i-th type variable of a function
+  ('own', NAME, (code, ..)) a data type without a separate code, at these
+                            arguments
+
+A `fun` is ([argument codes], result code).
 """
-import json, os, re
+import json, os, re, sys
 
 CODES = {'GHC.Internal.Bignum.Natural:Natural': 'nat', 'GHC.Internal.Bignum.Integer:Integer': 'whole', 'GHC.Internal.Prim:Int#': 'int', 'GHC.Internal.Prim:Char#': 'char',
          'GHC.Internal.Types:Bool': 'bool', 'GHC.Internal.Tuple:Unit': 'unit'}
@@ -58,6 +68,29 @@ def named(core, calls, name):
     """
     if '.' in name and (d := name.split('.', 1))[0] in core and '`$f' in d[0]: return [n for n in calls[d[0]] if instance_of(core, calls, n) == (d[0], d[1])]
     return [n for n in core if n == name or n.split('`', 1)[1] == name]
+
+NO_POINTER, NO_CHARACTER = 'if GHC never finds two pointers equal', 'if no number below 0 or above 0x10FFFF is made a character'
+# The functions that turn a number into a character without a check of its
+# size. All but the first two take the number from the bytes at an address, and
+# three are in GHC.Internal.CString, which Link.hs calls `Types`.
+UNSEEN = {'Prim`chr#', 'Base`unsafeChr', 'Types`unpackCStringUtf8#', 'Types`unpackAppendCStringUtf8#', 'Types`unpackFoldrCStringUtf8#', 'Encoding_UTF8`utf8DecodeCharAddr#', 'Encoding_UTF8`utf8DecodeCharPtr'}
+def marks(linked, names):
+    """The conditions on GHC that a theorem about one of these NAMES depends on,
+    since something that is linked for it has a value on the machine that GHC
+    need not return. There are two cases:
+
+    - GHC's test whether two values are the same object in memory, for which
+    the machine returns no, by a row of trusted/primitives.rows;
+    - a function of the program that uses one of UNSEEN, which turn a number
+    into a character without a check of its size. GHC takes a comparison of
+    that character with the greatest one as decided.
+    """
+    core, todo, seen = linked['core'], list(names), set()
+    named_in = lambda n: re.findall(r'\(top ([^\s()]+)\)', core[n])
+    while todo:
+        if (n := todo.pop()) not in seen and n in core: seen.add(n); todo += named_in(n)
+    ours = {x for n in seen - set(linked['library']) for x in named_in(n)}
+    return [NO_POINTER] * ('Prim`reallyUnsafePtrEquality#' in seen) + [NO_CHARACTER] * bool(ours & UNSEEN)
 
 class Refused(Exception):
     pass
@@ -169,12 +202,17 @@ class Types:
         self.given = {l[0].split('{')[0]: (l[1], dict(x.rsplit('=', 1) for x in l[2:])) for l in lines if l}
         self.implicit = {n: p[:-1] for l in lines if l and '{' in l[0] for n, p in [l[0].split('{')]}
         library = (os.environ.get('MADE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'made')) + '/library'
+        types_in = lambda d: {f[:-6] for f in os.listdir(d) if f.endswith('.types')} if os.path.isdir(d) else set()
+        # the linker stops at a function of such a module, but types do not
+        # occur in Core
+        self.both = types_in(f'{base}/build') & types_in(library)
         paths = [(p, mark) for module, mark in self.linked['modules'].items() for p in [f'{library}/{module}.types', f'{base}/build/{module}.types'] if os.path.exists(p)]
         # a data type is identified by its name without the module, and the
         # types of the program take precedence over those of the library
         for path, mark in sorted(paths, key=lambda p: not p[0].startswith(library)):
             for line in open(path):
                 it = parse(line)
+                if it[0] == 'data' and [c[0] for c in it[3:]] != [c[0] for c in self.data.get(it[1], it[2:])[1:]]: sys.exit(f'STOP: two modules have different constructors for the type {it[1]}')
                 if it[0] == 'data': self.data[it[1]] = it[2:]; continue
                 name = mark + '`' + it[1][1:].replace('.', 'dot')
                 if name not in self.linked['core']: continue
@@ -342,13 +380,15 @@ class Types:
         raise Refused(f'a dictionary without a name is free in it: {t}')
 
     def instances(self, uses):
-        """If the program uses a polymorphic function at one closed type, the
-        function and its loops are read at this type; `inst` has the type. In
-        a local loop GHC gives a type variable another unique than in the
-        signature, so a variable is found by its name. A use that takes a
-        method out of a dictionary that is an argument is not among USES,
-        so the single type is a guess, and `general` keeps the original
-        signature.
+        """Reads a polymorphic function that the program uses at one closed type
+        at this type, its loops too, and records it in `inst`. The roots, the
+        functions that the tree is for, are excluded: a theorem about a root
+        is about its general type.
+
+        GHC gives a type variable another unique in a local loop than in the
+        signature, so a variable is found by its name. A use that selects a
+        method from a dictionary that is an argument is not among USES, so
+        the one type is a guess: `general` keeps the original signature.
         """
         self.inst, self.general, word_of = {}, {}, lambda v: v.split('.')[0]
         def put(at, t):
@@ -358,7 +398,7 @@ class Types:
             before = len(self.inst)
             for name, sig in list(self.sigs.items()):
                 vs = variables(sig, [])
-                if not vs or name in self.inst: continue
+                if not vs or name in self.inst or name in self.linked['roots']: continue
                 order, t, cs = [], sig, []
                 while t[0] in ('all', '=>'): (order if t[0] == 'all' else cs).append(t[1]); t = t[2]
                 # the dictionaries are arguments in the Core
@@ -488,6 +528,7 @@ class Types:
         if t[0] in ('->', '=>', 'all'): args, res = self.fun(t, env); return ('later', (tuple(args), res))
         if t[0] == 'no': raise Refused(f'no code for the type {t[1]}')
         name, args = t[1], t[2:]
+        if (m := name.rpartition(':')[0]) in self.both: raise Refused(f'the program has a module {m} and GHC\'s library too, and the type {name} does not say which')
         if name in CODES: return (CODES[name],)
         if name in BOXED: return ('box', (BOXED[name],))
         args = [self.code(a, env) for a in args]
