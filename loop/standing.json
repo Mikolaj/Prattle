@@ -3,169 +3,169 @@
   "res": {
    "less": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "atMost": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "equal": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "minus": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "order": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "quotient": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "remainder": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "literal": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "bare": [
     "closed",
-    "Unknown at 3000"
+    "a value at 1592 of 3000, 20 or more different"
    ],
    "choose": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "no": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "two": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "one": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "orZero": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "swapped": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "largest": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "distance": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "divided": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "modulo": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "rest": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "below": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "next": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "times": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "byte": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "forced": [
     "closed",
-    "Unknown at 3000"
+    "a value at 1595 of 3000, 1 different"
    ],
    "unused": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 207
+  "seconds": 106
  },
  "../checked/programs/Fill.hs": {
   "res": {
    "takeLine": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "fill": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 7
+  "seconds": 14
  },
  "programs/Pay/Pay.hs": {
   "res": {
    "change": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "pay": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "paid": [
     "closed",
-    "Unknown at 3000"
+    "a value at 1672 of 3000, 1 different"
    ]
   },
-  "seconds": 53
+  "seconds": 26
  },
  "../checked/programs/Board.hs": {
   "res": {
    "pieceAt": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 13 different"
    ],
    "emptyAtAll": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "kingSquare": [
     "closed",
-    "Unknown at 3000"
+    "a value at 890 of 3000, 20 or more different"
    ],
    "colourOf": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "kindOf": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 6 different"
    ],
    "onboard": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ]
   },
-  "seconds": 73
+  "seconds": 32
  },
  "../checked/programs/Move.hs": {
   "res": {
@@ -178,28 +178,28 @@
     "clause: rawmoves-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ],
    "bishopmoves": [
-    "closed",
-    "Unknown at 3000"
+    "weaker",
+    "throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the clause of bishopmoves"
    ],
    "rookmoves": [
-    "closed",
-    "Unknown at 3000"
+    "weaker",
+    "throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the clause of rookmoves"
    ],
    "moveLine": [
-    "refused",
-    "GHC: standing/Move/gen/One.hs:141:25: error: [GHC-39999]"
+    "closed",
+    "a value at 2988 of 3000, 20 or more different, no end at 12"
    ],
    "kingmoves": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "knightmoves": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "sift": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "pawnmoves": [
     "refused",
@@ -207,7 +207,7 @@
    ],
    "queenmoves": [
     "closed",
-    "alone: beside the others refused, printer: standing/Move-1/antt/src/EqPlusPlus.antt:68: no form for the type `Vars`"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "kingincheck": [
     "refused",
@@ -215,16 +215,16 @@
    ],
    "moveDetailsFor": [
     "refused",
-    "clause: note: the types could not be inferred: the run is too long"
+    "clause: src/EqMoveDetailsFor.antt:192:53: TypeMismatch: in `moveDetailsFor_arg1-same`: computed as far as they go, the two types differ only where one has `gives (moveDetailsFor_arg1 x1 x2)`"
    ]
   },
-  "seconds": 634
+  "seconds": 638
  },
  "../checked/programs/Zlib.hs": {
   "res": {
    "isHeader": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 1 different"
    ],
    "adler32": [
     "refused",
@@ -232,27 +232,27 @@
    ],
    "bigEndian": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "littleEndian": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "lsb": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "msb": [
     "weaker",
-    "throws, or says nothing, where GHC has a value: No at 1"
+    "throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the clause of msb"
    ],
    "next": [
     "refused",
-    "GHC: standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]"
+    "GHC: standing/Zlib/gen/One.hs:19:4: error: [GHC-83865] Couldn't match expected type: [Natural]"
    ],
    "count": [
     "refused",
-    "printer: standing/Zlib/antt/src/EqCount.antt:146: no form for the type `Vars`"
+    "GHC: standing/Zlib/gen/One.hs:32:4: error: [GHC-83865] Couldn't match expected type: [Natural]"
    ],
    "number": [
     "refused",
@@ -260,39 +260,39 @@
    ],
    "expect": [
     "refused",
-    "printer: standing/Zlib-1/antt/src/EqExpect.antt:186: no form for `expect` without a lemma `expect-is`"
+    "GHC: standing/Zlib-1/gen/One.hs:21:4: error: [GHC-83865] Couldn't match expected type: [Natural] -> Maybe ((), [Natural])"
    ],
    "howMany": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 5 different"
    ],
    "nextCode": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "word": [
     "weaker",
-    "throws, or says nothing, where GHC has a value: No at 5"
+    "throws, says nothing or does not terminate where GHC has a value: No at 5; `unfinished` is in the clause of word"
    ],
    "symbol": [
     "refused",
-    "clause: src/EqSymbol.antt:209:59: TacticRefused: in `symbol_arg2-same`: list a hypothesis at its arguments, write the step by hand, or call `grind` \u2014 `grind_qf` finds no proof, but the goal may hold"
+    "GHC: standing/Zlib-1/gen/One.hs:50:4: error: [GHC-83865] Couldn't match expected type: [Natural]"
    ],
    "used": [
     "weaker",
-    "throws, or says nothing, where GHC has a value: No at 1"
+    "throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the clause of used_ds, used"
    ],
    "isComplete": [
     "weaker",
-    "throws, or says nothing, where GHC has a value: No at 1"
+    "throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the clause of isComplete"
    ],
    "isLone": [
     "weaker",
-    "throws, or says nothing, where GHC has a value: No at 1"
+    "throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the clause of isLone"
    ],
    "isEmpty": [
     "weaker",
-    "throws, or says nothing, where GHC has a value: No at 1"
+    "throws, says nothing or does not terminate where GHC has a value: No at 1"
    ],
    "matchLength": [
     "refused",
@@ -308,7 +308,7 @@
    ],
    "run": [
     "refused",
-    "clause: note: the types could not be inferred: the run is too long"
+    "clause: src/EqRun.antt:157:37: TypeMismatch: in `run__arg1-same`: computed as far as they go, the two types differ only where one has `gives (run__arg1 x1)` (expected) and the other has `unfinished` (found)"
    ],
    "fixedLengths": [
     "refused",
@@ -319,460 +319,672 @@
     "clause: fixedDistances-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ]
   },
-  "seconds": 528
+  "seconds": 693
  },
  "programs/Count.hs": {
   "res": {
    "count": [
     "refused",
-    "printer: standing/Count/antt/src/EqCount.antt:56: no form for the type `As`"
+    "GHC: standing/Count/gen/One.hs:32:4: error: [GHC-83865] Couldn't match expected type: [Natural]"
    ]
   },
-  "seconds": 3
+  "seconds": 8
  },
  "programs/Kinds.hs": {
   "res": {
    "make": [
     "refused",
-    "printer: standing/Kinds-make/antt/src/EqMake.antt:76: no form for the type `Vars`"
+    "GHC: standing/Kinds/gen/One.hs:61:8: error: [GHC-83865] Couldn't match expected type \u2018Kinds.Wrap\u2019"
    ],
    "leaf": [
     "closed",
-    "alone: beside the others refused, clause: leaf-is: AnTT shows no clause"
+    "a value at 3000 of 3000, 1 different"
    ],
    "tight": [
     "closed",
-    "alone: beside the others refused, clause: tight-is: AnTT shows no clause"
+    "a value at 3000 of 3000, 1 different"
    ]
   },
-  "seconds": 16
+  "seconds": 21
  },
  "programs/Rope/Rope.hs": {
   "res": {
    "weight": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "above": [
-    "refused",
-    "printer: standing/Rope/antt/src/EqAbove.antt:51: no form for `above` without a lemma `above-is`"
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 22
+  "seconds": 17
  },
  "../checked/programs/Lift.hs": {
   "res": {
    "ride": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 7 different"
    ]
   },
-  "seconds": 15
+  "seconds": 11
  },
  "programs/Two.hs": {
   "res": {
    "twice": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 10 different"
    ],
    "outer": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 21
+  "seconds": 18
  },
  "../checked/programs/Total.hs": {
   "res": {
    "total": [
-    "refused",
-    "printer: standing/Total/antt/src/EqFoldrOf.antt:117: no form for the type `As`"
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 17
+  "seconds": 16
  },
  "../checked/programs/Walk.hs": {
   "res": {
    "sevens": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 17
+  "seconds": 11
  },
  "programs/Edge.hs": {
   "res": {
    "down": [
     "closed",
-    "Unknown at 3000"
+    "a value at 2637 of 3000, 1 different, no end at 363"
    ],
    "next": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 18
+  "seconds": 25
  },
  "programs/Nats.hs": {
   "res": {
    "down": [
     "closed",
-    "Unknown at 3000"
+    "a value at 2820 of 3000, 1 different, no end at 180"
    ],
    "next": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "before": [
     "closed",
-    "Unknown at 3000"
+    "a value at 2465 of 3000, 20 or more different"
    ]
   },
-  "seconds": 7
+  "seconds": 23
  },
  "programs/Whole.hs": {
   "res": {
    "down": [
     "closed",
-    "Unknown at 3000"
+    "a value at 2775 of 3000, 1 different, no end at 225"
    ],
    "next": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "digits": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different; `unfinished` is in the clause of digits"
    ],
    "mixed": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "toNat": [
     "closed",
-    "Unknown at 3000"
+    "a value at 2201 of 3000, 20 or more different"
    ],
    "toInt": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "fromInt": [
     "closed",
-    "Unknown at 3000"
+    "a value at 2334 of 3000, 20 or more different"
    ]
   },
-  "seconds": 159
+  "seconds": 72
  },
  "programs/Forms.hs": {
   "res": {
    "hue": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "shade": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "missing": [
     "closed",
-    "Unknown at 3000"
+    "a value at 732 of 3000, 2 different"
    ],
    "spelled": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "letter": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "plain": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "vowel": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "word": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "alphabetic": [
-    "weaker",
-    "throws, or says nothing, where GHC has a value: No at 1"
+    "refused",
+    "clause: alphabetic-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ],
    "metres": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "coerced": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "point": [
     "closed",
-    "Unknown at 3000"
+    "a value at 1598 of 3000, 1 different"
    ],
    "typed": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "evaluated": [
     "closed",
-    "Unknown at 3000"
+    "a value at 1598 of 3000, 1 different"
    ],
    "loaded": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "negative": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "wide": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "huge": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 2 different"
    ],
    "signs": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "compared": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "tested": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "both": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "floored": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "parted": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "ordered": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "product2": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "signed": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "halves": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "floors": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "tests": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "negated": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "word8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "word16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "word32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "word64": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "word0": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "int8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "int16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "int32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "int64": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 3 different"
    ],
    "sums8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "sums16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "sums32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "sums64": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "sums0": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "ints8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "ints16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "ints32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "ints64": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "parts8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "parts16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "parts32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "parts64": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "parts0": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "cuts8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "cuts16": [
-    "closed",
-    "Unknown at 3000"
+    "refused",
+    "clause: cuts16-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ],
    "cuts32": [
-    "closed",
-    "Unknown at 3000"
+    "refused",
+    "clause: cuts32-is: the run is too long to show. The usual cause is a loop over an unknown list or number that has no entry in the table"
    ],
    "cuts64": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "overflowed": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "carried": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "doubled": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "floored8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "floored16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "floored32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "divided8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "divided16": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "divided32": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 1625
+  "seconds": 3708
+ },
+ "programs/Strings.hs": {
+  "res": {
+   "vowel": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "half": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "wide": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "plain": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "after": [
+    "closed",
+    "a value at 2899 of 3000, 20 or more different"
+   ],
+   "value": [
+    "closed",
+    "a value at 3000 of 3000, 11 different"
+   ],
+   "quoted": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "butLast": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "shout": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "line": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "minutes": [
+    "closed",
+    "a value at 3000 of 3000, 5 different"
+   ],
+   "cut": [
+    "closed",
+    "a value at 1292 of 1792, 20 or more different, no end at 500"
+   ],
+   "equal": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "only": [
+    "closed",
+    "a value at 150 of 3000, 1 different"
+   ],
+   "heads": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "item": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "counted": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "numbered": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "sized": [
+    "closed",
+    "a value at 2646 of 3000, 20 or more different, GHC has a part only at 354"
+   ],
+   "pairs": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "three": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "allOf": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "each": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ]
+  },
+  "seconds": 251
+ },
+ "programs/everyday/Assay.hs": {
+  "res": {
+   "showCount": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ]
+  },
+  "seconds": 27
+ },
+ "programs/everyday/ClassReport.hs": {
+  "res": {
+   "decimalDigit": [
+    "closed",
+    "a value at 3000 of 3000, 10 different"
+   ],
+   "grade": [
+    "closed",
+    "a value at 3000 of 3000, 5 different"
+   ],
+   "readMark": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "pupilLine": [
+    "closed",
+    "a value at 2953 of 3000, 20 or more different, GHC has a part only at 47"
+   ]
+  },
+  "seconds": 73
+ },
+ "../checked/programs/Cribbage.hs": {
+  "res": {
+   "readCard": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "oneSuit": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "pairPoints": [
+    "closed",
+    "a value at 3000 of 3000, 8 different"
+   ]
+  },
+  "seconds": 72
+ },
+ "../checked/programs/Loan.hs": {
+  "res": {
+   "deduction": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "thresholdForOnePay": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "yearlyThreshold": [
+    "closed",
+    "a value at 3000 of 3000, 5 different"
+   ],
+   "rate": [
+    "closed",
+    "a value at 3000 of 3000, 2 different"
+   ],
+   "wholePounds": [
+    "closed",
+    "a value at 3000 of 3000, 5 different"
+   ]
+  },
+  "seconds": 14
+ },
+ "../checked/programs/Receipt.hs": {
+  "res": {
+   "spaces": [
+    "closed",
+    "a value at 2852 of 3000, 20 or more different, no end at 148"
+   ],
+   "total": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ]
+  },
+  "seconds": 33
+ },
+ "programs/everyday/ShelfCheck.hs": {
+  "res": {
+   "decimals": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "key": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ]
+  },
+  "seconds": 13
+ },
+ "programs/everyday/SubnetPlan.hs": {
+  "res": {
+   "prefixLength": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "readNumber": [
+    "closed",
+    "a value at 3000 of 3000, 15 different"
+   ],
+   "readDigits": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ]
+  },
+  "seconds": 42
  },
  "programs/Literals.hs": {
   "res": {
    "atNatural": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "bigNatural": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "atWord": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "atWord8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "atChar": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "atInteger": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "bigInteger": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "atInt8": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "atInt": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "belowInt": [
     "refused",
@@ -780,17 +992,25 @@
    ],
    "twoAt": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
    ],
    "listAt": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 4 different"
    ],
    "countDown": [
     "closed",
-    "Unknown at 3000"
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "literal_eq": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
+   ],
+   "plusLiteral": [
+    "closed",
+    "a value at 3000 of 3000, 20 or more different"
    ]
   },
-  "seconds": 144
+  "seconds": 74
  }
 }

@@ -1,35 +1,52 @@
 #!/usr/bin/env python3
-"""Prints plain functions of AnTT, and the facts about them, as a valid Haskell
+"""Prints plain functions of AnTT, and the facts about them, as a legal Haskell
 module: functions as functions, facts as claims (Say.hs). Not trusted.
 
 usage: antt2hs.py DIR OUT.hs [option..] NAME...
 
-DIR is a project of start.sh, or `-`. NAME is MODULE.name, or
-FILE.antt:name. The options are:
+DIR is a folder that start.sh made, or `-`. A NAME is MODULE.name, or
+FILE.antt:name.
 
-- `--suffix S`: put S after each name that is defined here (default 2), so
-that the module can be used beside the prototype
-- `--import M`: the program's types come from the Haskell module M; more than
-one M is allowed. Without it they are declared again.
-- `--small`: try only small numbers, for functions that count down from an
-argument; `--small=F,G`: only for these functions
-- `--also=F:N,M`: for F, a function of one number, try these numbers first,
-since Tries.hs reaches them seldom or never
-- `--int`, `--integer`: what `ℤ` is; without them the codes of the types in
-the file decide
-- `--same`: also print two claims for each NAME that is no fact. `same_..`:
-where the function printed here has a value, the prototype has the same one.
-`full_..`: where the prototype has a value, the one printed here has one too.
-- `--witness X,Y`: for `(X : A) × P X` print P, with X as an argument of
-what is printed; whoever runs the claim supplies it
-- `--clause`: NAME is a function with a lemma NAME-is. What is printed is the
-clause, with the function itself for its unknown `G`.
+  --suffix S         is appended to each name that is defined here (default
+                     2), so that the module can be used beside the prototype
+  --import M         takes the types of the program from the Haskell module
+                     M; may be given more than once. Without it they are
+                     declared again
+  --small            tries only small numbers, for functions that count down
+                     from an argument; --small=F,G does so only for F and G
+  --also=F:N,M       for F, a function of one number, tries these numbers
+                     first, since Tries.hs reaches them seldom or never
+  --int, --integer   says what `ℤ` is; without it the codes of the types in
+                     the file decide
+  --same             also prints `comparisons`, see below
+  --witness X,Y      for `(X : A) × P X` prints P, with X an argument of
+                     what is printed: whoever runs the claim gives it
+  --clause           NAME is a function with a lemma NAME-is: the clause is
+                     printed, with the function itself for its unknown `G`
 
-What a NAME calls is printed too, except for the names in PRIMS. At an
-unknown form the script stops with a message and the place.
+With --same there is a comparison for each NAME that is not a fact: the
+prototype and the function printed here at the same values. ghc.sh runs them
+and prints three results (Agree.hs). `same_..` says whether the prototype has
+the value of the function here wherever that has one. `full_..` says whether
+the function here has a value wherever the prototype has one. `seen_..` says
+at how many values both have one, how many different ones these are, and at
+how many only the prototype has a part of a value, or has a value in time.
+
+Some values are different in Haskell and in AnTT: a `Char` is its number in
+AnTT. With --same these are converted where the prototype is called. A data
+type with such a type in a field is a different type, so it is declared again
+here. With --clause this is done for every data type except those in PLAIN,
+and the `==` of the comparison then compares all fields, whatever instance
+the program has.
+
+The texts to try are the literals in DIR/hs: first those of NAME.texts, the
+inputs of the program, then those of the program.
+
+What a NAME calls is printed too, except for the names in PRIMS. If a form is
+not known, the script stops with a message and the place.
 """
-import json, os, re, sys
-from antt import Def, File, Refused, text_type
+import glob, os, re, sys
+from antt import Def, File, Refused, ROOTS, text_type
 from place import CHECKED, RATTLE_TREE
 sys.path.insert(0, CHECKED)
 sys.setrecursionlimit(10000)
@@ -37,7 +54,7 @@ sys.setrecursionlimit(10000)
 KEYWORDS = set('case class data default deriving do else foreign if import in infix infixl infixr instance let module newtype of then type where forall mdo rec proc'.split())
 # the names that the printed text takes from the Prelude or from Say: no local
 # name may hide them
-USED = set('not fst snd max abs toInteger fromInteger fromIntegral error is every some naturals integers bytes lists pairs options among firstly throw min div mod quot rem signum map fmap'.split())
+USED = set('not fst snd max abs toInteger fromInteger fromIntegral error is every some naturals integers bytes lists pairs options among firstly throw min div mod quot rem signum map fmap each oneOf length maximum'.split())
 # for each operator its precedence and its associativity
 OPS = {'^': (8, 'r'), '+': (6, 'l'), '-': (6, 'l'), '*': (7, 'l'), '++': (5, 'r'), ':': (5, 'r'), '==': (4, 'n'), '/=': (4, 'n'), '<=': (4, 'n'), '<': (4, 'n'), '&&': (3, 'r'), '||': (2, 'r'),
        '/\\': (3, 'r'), '\\/': (2, 'r'), '==>': (1, 'r')}
@@ -51,6 +68,10 @@ PRIMS = {('Nat', '◌+◌'): '+', ('Nat', '◌*◌'): '*', ('Nat', '◌-◌'): '
          ('Integer', '◌/ℤ◌'): 'quotZ', ('Integer', '◌%ℤ◌'): 'remZ', ('Integer', 'modulo'): 'modulo', ('Int64', 'floor_quot'): 'floorQuot', ('Int64', 'floor_rem'): 'floorRem', ('Int64', 'word_of'): 'wordOf',
          ('Integer', 'magnitude'): 'magnitude', ('Integer', 'positive_part'): 'positivePart', ('Prim', 'tt'): '()', ('Cmp', 'Less'): 'LT', ('Cmp', 'Equal'): 'EQ', ('Cmp', 'Greater'): 'GT'}
 WHOLE = {'+': '◌+ℤ◌', '-': '◌-ℤ◌', '*': '◌*ℤ◌'}
+# the names that skeleton.py gives to the parameters of a module for the types
+# that stand for type variables, with `As 0` for the first one, and for what a
+# value of each is on the machine, which no function uses
+FAMILIES = {'As', 'Rs', 'Vars', 'VarRs'}
 TYPES = {'ℕ': 'Natural', 'Bool': 'Bool', 'Unit': '()', 'Ordering': 'Ordering'}
 # where the two languages differ: each of these is printed into a module that
 # uses it
@@ -71,7 +92,19 @@ HELPERS = {
     'positivePart': 'positivePart :: Integer -> Natural\npositivePart z = fromInteger (max 0 z)',
     # written by hand, since `Perm` is a data type: each element of one list is
     # removed from the other once, and nothing is left
-    'perm': 'perm :: Eq a => [a] -> [a] -> Bool\nperm [] ys = null ys\nperm (x : xs) ys = case break (== x) ys of { (front, _ : back) -> perm xs (front ++ back); _ -> False }'}
+    'perm': 'perm :: Eq a => [a] -> [a] -> Bool\nperm [] ys = null ys\nperm (x : xs) ys = case break (== x) ys of { (front, _ : back) -> perm xs (front ++ back); _ -> False }',
+    # the only value that an equation allows for a name, if there is one: x of
+    # `a ++ (x ++ b) == e`, and n of `pos n == e`
+    'middle': 'middle :: Eq a => [a] -> [a] -> [a] -> Maybe [a]\nmiddle a b e = if n >= 0 && a ++ x ++ b == e then Just x else Nothing\n  where { n = length e - length a - length b; x = take n (drop (length a) e) }',
+    'natural': 'natural :: Integer -> Maybe Natural\nnatural z = if z < 0 then Nothing else Just (fromInteger z)',
+    # one place beyond the end of all lists that this indexes stands for all
+    # such places
+    'places': 'places :: [Int] -> [Natural]\nplaces ns = [0 .. fromIntegral (maximum ns)]',
+    'toChar': 'toChar :: Natural -> Char\ntoChar n = if n < 1114112 then toEnum (fromIntegral n) else errorWithoutStackTrace "no character"',
+    'fromChar': 'fromChar :: Char -> Natural\nfromChar c = fromIntegral (fromEnum c)'}
+# data types of GHC that have a name in the Prelude or none: how the type is
+# written; its constructors keep their names
+PLAIN = {'GHC.Internal.Types:Ordering': 'Ordering', 'GHC.Internal.Data.Either:Either': 'Either'} | {f'GHC.Internal.Tuple:Tuple{n}': f'({"," * (n - 1)})' for n in range(3, 8)}
 
 # ---- Haskell as trees: ('v', name) ('n', number) ('a', f, [arg..]) ('o', sign,
 # l, r) ('l', [pattern..], e) ('if', c, a, b) ('let', p, e, body) ('case', e or
@@ -105,7 +138,7 @@ def broken(e):
 def lay(e, at, p=0):
     """the lines of e, where the first one begins in column `at`"""
     s = flat(e, p)
-    if not broken(e) and at + len(s) <= 80: return [s]
+    if not broken(e) and at + len(s) <= 80 or e[0] in ('t', 'ls') and not e[1]: return [s]
     pad = ' ' * at; k = e[0]
     def under(x, more, q=0): return [' ' * (at + more) + l if i == 0 else l for i, l in enumerate(lay(x, at + more, q))]
     if p > 0 and k in ('if', 'let', 'case', 'l') or k == 'a' and p >= 10 or k == 'o' and p > OPS[e[1]][0]:
@@ -147,21 +180,25 @@ class Printer:
         # value, and the current one
         self.risks = {}; self.Gd = None
         self.Gs = []       # and the parameters of its module
+        self.cases = False # whether the current definition has several clauses
         # inside a loop by turns: the call that `again` stands for
         self.turn = None
         # the modules with parameters around the current definition
         self.inside = ()
         # `clauses`: whether functions are printed by their clauses
-        self.beside = []; self.hints = []; self.clauses = False
+        self.beside = []; self.hints = []; self.compared = []; self.clauses = False
         self.where = None
         # functions that need `Eq` of their type variables; the current type
         # variables
-        self.needs = set(); self.eqs = {'perm'}; self.vs = {}; self.signs = []
+        self.needs = set(); self.eqs = {'perm', 'middle'}; self.vs = {}; self.signs = []
         # the local names of a definition: what each Haskell name stands for
         self.low = {}
+        # the data types of the program that are declared again here; their
+        # names; the functions that convert between the two
+        self.mirrors, self.taken, self.changes = {}, {'type': set(), 'con': set()}, {}
         if base != '-':
             from codes import Types
-            T = Types(base); self.cons, self.datas = {}, {}
+            self.T = T = Types(base); self.cons, self.datas = {}, {}
             for x in T.data:
                 self.datas[T.data_name(x)] = x
                 for c in [c for c in T.data[x][1:] if isinstance(c[0], str)]: self.cons[T.con_name(x, c[0])] = (c[0], x)
@@ -193,6 +230,9 @@ class Printer:
             if (l, name) in f.lines: return ('def', f.lines[l, name])
         return ('local',) if file == at[0] and s['token']['kind'] != 'definition' else self.fail(at, f'`{name}`, defined in {file}:{d["line"]}')
 
+    # whether the name here is written with its library, as in `Deep.EqMap.map`
+    def in_full(self, at): return File.of(at[0]).text.split('\n')[at[1] - 1][at[2] - 1:].partition('.')[0] in ROOTS
+
     def local(self, name):
         s = re.sub(r"[^\w']", '_', name); s = s[:1].lower() + s[1:]
         s = re.sub(r'[^\x00-\x7f]', lambda m: 'u%x' % ord(m[0]), s)
@@ -220,6 +260,7 @@ class Printer:
         head, xs = (t[1], t[2]) if k == 'app' else (t, [])
         if head[0] != 'var': self.fail(self.where, 'this type')
         n = head[1]
+        if n in FAMILIES and xs and xs[0][0] == 'num' and self.meaning(head)[0] == 'local': return f'{n.lower()}{xs[0][1]}'
         if n == 'Type': return 'Say'
         if n == 'ℤ': return self.integer(head[2])
         if n in TYPES and not xs: return TYPES[n]
@@ -233,9 +274,16 @@ class Printer:
             d = m[1]; ps, e, _, _ = d.clauses[0]
             return self.type(self.put(e, {q[1]: x for q, x in zip(ps, xs)}), vs, p)
         if m[0] == 'def' and n in self.datas:
-            return par(' '.join([self.own(self.datas[n], self.datas[n].split(':')[1])] + [self.type(x, vs, 10) for x in xs]), xs and p >= 10)
+            return self.applied_type(self.own_type(self.datas[n]), [lambda p, x=x: self.type(x, vs, p) for x in xs], p)
         if m[0] == 'def' and m[1].data: self.declare(m[1]); return par(' '.join([self.data(m[1])] + [self.type(x, vs, 10) for x in xs]), xs and p >= 10)
         self.fail(head[2], f'the type `{n}`')
+
+    def applied_type(self, h, xs, p):
+        """a data type applied to its arguments, each of which is a function
+        from the precedence to the text; a tuple is written with commas
+        """
+        if xs and re.fullmatch(r'\(,+\)', h): return '(' + ', '.join(x(0) for x in xs) + ')'
+        s = ' '.join([h] + [x(10) for x in xs]); return f'({s})' if xs and p >= 10 else s
 
     def put(self, e, xs):
         """a term with variables replaced by terms"""
@@ -262,15 +310,109 @@ class Printer:
         # bounds
         return 'Integer'
 
-    def own(self, x, name):
-        """the Haskell name of a type or a constructor: one of the program is
-        qualified by its module, one of GHC is not
-        """
+    # ---- the data types of the program: X is one of them, by its name in
+    # codes.py, MODULE:NAME
+
+    def theirs(self, x, name):
+        "a type, a constructor or a function of the program or of GHC, by its name in its module"
+        if x in PLAIN: return name
         module = x.split(':')[0]
-        if module.startswith('GHC.'): return name
         if module not in self.beside: self.beside.append(module)
-        if not re.match(r'\w', name): self.fail(self.where, f'the operator `{name}` of {module}')
-        return f'{module}.{name}'
+        return f'{module}.{name}' if re.match(r'\w', name) else f'({module}.{name})'
+
+    def own_type(self, x): return PLAIN[x] if x in PLAIN else self.mirror(x)[0] if self.mirrored(x) else self.theirs(x, x.split(':', 1)[1])
+    def own_con(self, x, c): return self.mirror(x)[1][c] if self.mirrored(x) else self.theirs(x, c)
+
+    def fields_of(self, x):
+        """the constructors of a data type, each with the codes of its fields; a
+        type variable of the data type is ('param', NAME)
+        """
+        return self.asked(lambda: self.T.constructors(('own', x, tuple(('param', p) for p in self.T.data[x][0]))))
+
+    def asked(self, f):
+        """the result of codes.py; where codes.py refuses something, so does the
+        printer
+        """
+        import codes
+        try: return f()
+        except codes.Refused as e: self.fail(self.where, f'a type: {e}')
+
+    def within(self, c, fields=True, seen=None):
+        """all codes inside a code, and those in the fields of its data types"""
+        yield c
+        seen = set() if seen is None else seen; inner = [*c[1][0], c[1][1]] if c[0] == 'later' else [*c[2]] if c[0] == 'own' else [x for x in c[1:] if isinstance(x, tuple)]
+        if fields and c[0] == 'own' and c[1] not in seen and not self.T.is_class(c[1]): seen.add(c[1]); inner += [f for _, fs in self.fields_of(c[1]) for f in fs]
+        for x in inner: yield from self.within(x, fields, seen)
+
+    # whether a code contains a type variable of a data type
+    def over(self, c): return any(x[0] == 'param' for x in self.within(c, False))
+
+    def param(self, p): return re.sub(r'\W', '_', p.split('.')[0])
+
+    def mirrored(self, x):
+        """whether a data type is declared again here"""
+        return x not in PLAIN and (self.clauses or any(self.other(c) for c in self.within(('own', x, ()))))
+
+    def other(self, c):
+        """whether a value of this code is different in Haskell and in the type
+        of AnTT, without considering what is inside the value
+        """
+        return c[0] in ('char', 'byte', 'word16', 'word32', 'word64') or c[0] == 'int' and self.whole_type() == 'Integer'
+
+    def changed(self, c): return any(self.other(x) or x[0] == 'own' and self.mirrored(x[1]) for x in self.within(c))
+
+    def name_for(self, kind, name):
+        from codes import word
+        w = re.sub(r'[^\x00-\x7f]', lambda m: 'u%x' % ord(m[0]), word(name)); w = w[:1].upper() + w[1:] + self.suffix
+        while w in self.taken[kind]: w += "'"
+        self.taken[kind].add(w); return w
+
+    def mirror(self, x):
+        """the name of a data type that is declared again, and those of its
+        constructors. A type with an `Int` in it is declared once for `ℤ`
+        printed as `Int` and once for `Integer`
+        """
+        cons = self.fields_of(x); inside = [*self.within(('own', x, ()))]; key = x, self.whole_type() if any(c[0] == 'int' for c in inside) else None
+        if key not in self.mirrors:
+            self.mirrors[key] = m = self.name_for('type', x.split(':', 1)[1]), {c: self.name_for('con', c) for c, _ in cons}
+            text = ' | '.join(' '.join([m[1][c]] + [self.written(f, 10) for f in fs]) for c, fs in cons); vs = [self.param(p) for p in self.T.data[x][0]]
+            # a type with a function in it has no such instances
+            shown = '' if any(c[0] == 'pure' or c[0] == 'later' and c[1][0] for c in inside) else ' deriving (Data, Eq, Show)'
+            self.out.append(f'data {" ".join([m[0]] + vs)} = {text}{shown}')
+        return self.mirrors[key]
+
+    def written(self, c, p=0):
+        """the Haskell type that is used here for a code"""
+        par = lambda s, yes: f'({s})' if yes else s; k = c[0]
+        if k == 'box': return self.written(c[1], p)
+        if k in ('nat', 'char', 'byte', 'word16', 'word32', 'word64'): return 'Natural'
+        if k in ('int', 'whole', 'bool', 'unit'): return {'int': self.whole_type(), 'whole': 'Integer', 'bool': 'Bool', 'unit': '()'}[k]
+        if k == 'list': return f'[{self.written(c[1])}]'
+        if k == 'maybe': return par('Maybe ' + self.written(c[1], 10), p >= 10)
+        if k == 'both': return f'({self.written(c[1])}, {self.written(c[2])})'
+        if k in ('pure', 'later'): xs = [c[1], c[2]] if k == 'pure' else [*c[1][0], c[1][1]]; return par(' -> '.join([self.written(x, 1) for x in xs[:-1]] + [self.written(xs[-1])]), p > 0) if len(xs) > 1 else self.written(xs[0], p)
+        if k == 'own' and not self.T.is_class(c[1]): return self.applied_type(self.own_type(c[1]), [lambda p, x=x: self.written(x, p) for x in c[2]], p)
+        if k == 'param': return self.param(c[1])
+        # one type is enough to show what a function on values of any type does
+        if k == 'var': return 'Natural'
+        self.fail(self.where, 'the dictionary of a class')
+
+    def between(self, x, way):
+        """the function that converts between a data type of the program and
+        the one here, `there` or `back`; it takes a function for each type
+        variable
+        """
+        key = x, way, self.own_type(x)  # a type with an `Int` may have two
+        if key not in self.changes:
+            ps = self.T.data[x][0]; name = f"{way}_{self.own_type(x) if self.mirrored(x) else self.name_for('type', x.split(':')[1])}"; self.changes[key] = name
+            sides = lambda c: (self.own_con(x, c), self.theirs(x, c))[::1 if way == 'there' else -1]; ls = []
+            for c, fs in self.fields_of(x):
+                vs = [('v', f'x{i + 1}') for i in range(len(fs))]; one, two = sides(c); new = [('a', f, [v]) if (f := self.coded(k, way)) else v for k, v in zip(fs, vs)]
+                body = ('a', ('v', two), new) if new else ('v', two); left = ' '.join([name] + [f'to_{self.param(p)}' for p in ps] + [flat(('a', ('v', one), vs) if vs else ('v', one), 10)])
+                ls += [f'{left} =', '  ' + (b := lay(body, 2))[0]] + b[1:] if len(left) + 3 + len(flat(body)) > 80 else [f'{left} = {flat(body)}']
+            if not ls: self.fail(self.where, f'the type `{x}` without a constructor')
+            self.out.append('\n'.join(ls))
+        return ('v', self.changes[key])
 
     def data(self, d): return self.local(d.name)[:1].upper() + self.local(d.name)[1:] + self.suffix
     def con(self, d): return self.local(d.name)[:1].upper() + self.local(d.name)[1:] + self.suffix
@@ -298,11 +440,14 @@ class Printer:
             cons.append(' '.join([self.con(Def(name, None, d.at, [], ()))] + fields))
         self.out.append(f'data {" ".join([self.data(d)] + list(vs.values()))} = {" | ".join(cons)} deriving Eq')
 
-    def arity(self, e):
-        """for a term of a product type: the number of its parts, after a check
-        of the type
+    def arity(self, e, used):
+        """how many parts a term of a product type has, when these parts are
+        used. The fields of a constructor are pairs inside pairs, of a type
+        that is not unfolded; if the number were wrong, GHC would refuse the
+        text
         """
         t = self.typed(e)
+        if (t is None or t[0] != 'times') and set(used) <= {'0', '1'}: return 2
         if t is None or t[0] != 'times': self.fail(self.where, 'a projection from a term whose type is not known to be a product')
         return len(t[1])
 
@@ -347,7 +492,7 @@ class Printer:
             v = e[1]; uses = self.uses(e[3], v[1]) if v[0] == 'var' and v[1] != '_' else []
             # it is only taken apart, so it becomes a pattern
             if uses and None not in uses:
-                n = self.arity(e[2] if uses[0][0] is None else uses[0][0]); parts = {}
+                n = self.arity(e[2] if uses[0][0] is None else uses[0][0], [u[1] for u in uses]); parts = {}
                 for i in range(n):
                     if any(u[1] == str(i) for u in uses): parts[i] = self.local(f'{v[1]}{i}')
                 body = self.put_parts(e[3], v[1], parts)
@@ -361,7 +506,7 @@ class Printer:
                 t = self.typed(e[1]); h = t and (t[1] if t[0] == 'app' else t); d = h and h[0] == 'var' and self.record(h[1])
                 if not d or e[2] not in [n for n, _ in d.data]: self.fail(self.where, f'the field `{e[2]}`')
                 self.declare(d); return ('a', ('v', self.field(d, e[2])), [self.expr(e[1])])
-            n, i = self.arity(e[1]), int(e[2]); x = self.expr(e[1])
+            n, i = self.arity(e[1], [e[2]]), int(e[2]); x = self.expr(e[1])
             if n == 2: return self.applied(('first', 'second')[i], [x])
             return ('case', x, [(('t', [('v', 'part' if j == i else '_') for j in range(n)]), ('v', 'part'))])
         if k in ('pi', 'arrow', 'times', 'sigma'): return self.claim(e)
@@ -411,7 +556,7 @@ class Printer:
             if m[1] == ('Prim', 'tt'): return ('t', [])
             if m[1] in PRIMS: return self.applied(PRIMS[m[1]], [self.pattern(x) for x in xs])
         if m[0] == 'def' and name in self.cons and not m[1].at[0].startswith(f'{RATTLE_TREE}/'):
-            c, x = self.cons[name]; return self.applied(self.own(x, c), [self.pattern(x) for x in xs])
+            c, x = self.cons[name]; return self.applied(self.own_con(x, c), [self.pattern(x) for x in xs])
         if m[0] == 'def' and getattr(m[1], 'of', None): self.declare(m[1].of); return self.applied(self.con(m[1]), [self.pattern(x) for x in xs])
         self.fail(v[2], f'`{name}` in a pattern')
 
@@ -474,7 +619,7 @@ class Printer:
                 self.fail(at, f'`{name}` of a number that is not written out')
             if name in ('Unit', '⊥', '¬◌', '◌⊎◌', '◌↔◌', '◌≡◌', '◌≢◌', '◌∨₁◌'): return self.claim(('app', v, xs))
             if name in self.cons and end == 'Own':
-                c, x = self.cons[name]; return self.applied(self.own(x, c), [self.expr(x) for x in xs])
+                c, x = self.cons[name]; return self.applied(self.own_con(x, c), [self.expr(x) for x in xs])
             if getattr(d, 'of', None): self.declare(d.of); return self.applied(self.con(d), [self.expr(x) for x in xs])
             local = [s for s in d.scope if s[0] == 'local']
             if local: return self.applied(self.local(name), [self.expr(x) for x in xs])
@@ -484,7 +629,12 @@ class Printer:
             # the current definition is in the same module, so its parameters
             # are passed on
             if d.scope and all(s in self.inside for s in d.scope):
-                return self.applied(self.done[d.at], [('v', self.local(q[0])) for q in d.params if not q[2]] + [self.expr(x) for x in xs])
+                return self.applied(self.done[d.at], [('v', self.local(q[0])) for q in d.params if not q[2] and not self.family(q)] + [self.expr(x) for x in xs])
+            # in addition to its arguments, the parameters of its file and its
+            # module are written here; the types and their families among these
+            # do not exist in Haskell
+            if self.in_full(at):
+                ps = [q for q in File.of(d.at[0]).header + d.params if not q[2]]; xs = [x for q, x in zip(ps, xs) if not self.kind(q) and not self.family(q)] + xs[len(ps):]
             return self.applied(self.done[d.at], [self.expr(x) for x in xs])
         self.fail(at, f'`{name}`' + (f' of {m[1][0]}' if m[0] == 'prim' else ''))
 
@@ -513,7 +663,7 @@ class Printer:
     def untuple(self, e):
         out = []
         while e[0] == 'tuple' and len(e[1]) == 2: out.append(e[1][0]); e = e[1][1]
-        if e[:2] not in (('var', 'tt'), ('var', '_')): self.fail(self.where, 'arguments of a turn that are not a written tuple')
+        if e[:2] not in (('var', 'tt'), ('var', '_'), ('tuple', [])): self.fail(self.where, 'arguments of a turn that are not a written tuple')
         return out
 
     def wrapped(self, e):
@@ -535,12 +685,18 @@ class Printer:
             return out
         if k in ('pi', 'sigma'):
             if self.sort(t[2]): self.fail(self.where, 'a claim about all types')
-            if k == 'sigma' and t[1] in self.witness: self.given.append((self.local(t[1]), self.type(t[2], self.vs))); return self.claim(t[3])
+            if parts := self.divided(t): return op('\\/' if k == 'sigma' else '/\\', *[self.claim(x) for x in parts])
+            if k == 'sigma' and t[1] in self.witness:
+                # there are other clauses, whose patterns may use this name
+                x = self.local(t[1]) + "'" * self.cases; self.given.append((x, self.type(t[2], self.vs)))
+                return self.claim(self.put(t[3], {t[1]: ('hs', ('v', x))}) if self.cases else t[3])
             if one := self.one_point(t):
                 e, some, rest = one; x = ('v', self.local(t[1])); body = self.claim(rest)
                 if not some: return ('let', x, self.expr(e), body)
                 return ('case', self.expr(e), [(('a', ('v', 'Just'), [x]), body), (('v', 'Nothing'), ('a', ('v', 'is'), [('v', 'True' if k == 'pi' else 'False')]))])
-            return ('a', ('v', 'every' if k == 'pi' else 'some'), [self.tries(t[2]), ('l', [('v', self.local(t[1]))], self.claim(t[3]))])
+            x = self.local(t[1]); body = self.claim(t[3])
+            if t[2][:2] == ('var', 'ℕ') and (ls := self.indexed(body, x)): return ('a', ('v', 'each' if k == 'pi' else 'oneOf'), [self.applied('places', [('ls', [('a', ('v', 'length'), [l]) for l in ls])]), ('l', [('v', x)], body)])
+            return ('a', ('v', 'every' if k == 'pi' else 'some'), [self.tries(t[2]), ('l', [('v', x)], body)])
         head, xs = (t[1], t[2]) if k == 'app' else (t, [])
         if head[0] == 'var':
             n = head[1]; test = lambda x: ('a', ('v', 'is'), [x])
@@ -579,15 +735,67 @@ class Printer:
             if b[0] == k and k == 'pi':
                 later.add(b[1]); r = go(b[3]); return r and (*r[:2], (*b[:3], r[2], *b[4:]))
             if k == 'pi' and b[0] == 'arrow': parts, back = [b[1]], lambda y: b[2]
+            elif k == 'sigma' and self.opened(b)[0] == 'app': parts, back = [b], lambda y: ('var', 'Unit', None)
             elif k == 'sigma' and b[0] == 'times': parts, back = b[1], lambda y: ('times', [p for p in b[1] if p is not y]) if len(b[1]) > 2 else next(p for p in b[1] if p is not y)
             else: return None
             for p in parts:
                 q = self.opened(p)
                 if q[0] == 'app' and q[1][:2] == ('var', '◌≡◌'):
-                    e, r = q[2]; some = r[0] == 'app' and r[1][:2] == ('var', 'some'); v = r[2][0] if some else r
-                    if v[:2] == ('var', x) and not self.uses(e, x) and not any(self.uses(e, y) for y in later): return e, some, back(p)
+                    for r, e in (q[2][::-1], q[2]):
+                        if (one := self.solved(r, x)) and not any(self.uses(y, z) for y in [e, r] for z in later) and not self.uses(e, x):
+                            f, some = one; return ('hs', f(self.expr(e))) if f else e, some, back(p)
             if k == 'pi': r = go(b[2]); return r and (*r[:2], ('arrow', b[1], r[2]))
         return go(t[3])
+
+    def solved(self, r, x):
+        """for `r ≡ e`, where `x` occurs once in r: how the value of x is
+        computed from e, or None if it is e, and whether there may be no
+        value
+        """
+        if self.uses(r, x) != [None]: return None
+        if r[0] == 'var': return None, False
+        if r[0] != 'app' or r[1][0] != 'var': return None
+        n, xs = r[1][1], r[2]
+        if n == 'some' and xs[0][:2] == ('var', x): return None, True
+        if n == 'pos' and xs[0][:2] == ('var', x): return lambda e: self.applied('natural', [e]), True
+        if n == '◌+ℤ◌' and self.uses(xs[1], x) and (one := self.solved(xs[1], x)): return lambda e: (one[0] or (lambda e: e))(('o', '-', e, self.expr(xs[0]))), one[1]
+        m = self.meaning(r[1])
+        if m[0] == 'def' and getattr(m[1], 'of', None) and len(xs) == 1 and xs[0][:2] == ('var', x):
+            self.declare(m[1].of); it = ('v', 'it')
+            return lambda e: ('case', e, [(('a', ('v', self.con(m[1])), [it]), ('a', ('v', 'Just'), [it])), (('v', '_'), ('v', 'Nothing'))]), True
+        def parts(t): return parts(t[2][0]) + parts(t[2][1]) if t[0] == 'app' and t[1][:2] == ('var', '◌++◌') else [('list', [t[2][0]])] + parts(t[2][1]) if t[0] == 'app' and t[1][:2] == ('var', '◌∷◌') else [t]
+        ps = parts(r); at = [i for i, p in enumerate(ps) if p[:2] == ('var', x)]
+        if len(ps) < 2 or len(at) != 1: return None
+        def joined(ps):
+            out = ('ls', []) if not ps else self.expr(ps[-1])
+            for p in reversed(ps[:-1]): out = ('o', '++', self.expr(p), out)
+            return out
+        return lambda e: self.applied('middle', [joined(ps[:at[0]]), joined(ps[at[0] + 1:]), e]), True
+
+    def divided(self, t):
+        """splits a statement in two. `there is x with A or B` becomes `there
+        is x with A` or `there is x with B`. `for all x, A exactly where B`
+        becomes `for all x, B if A` and `for all x, A if B`. This is done
+        only where one of the parts has one point
+        """
+        b = t[3]; sign = {'sigma': '◌⊎◌', 'pi': '◌↔◌'}[t[0]]
+        if b[0] != 'app' or b[1][:2] != ('var', sign): return None
+        a, c = b[2]; parts = [(*t[:3], y, *t[4:]) for y in ([a, c] if t[0] == 'sigma' else [('arrow', a, c), ('arrow', c, a)])]
+        return parts if any(self.one_point(y) for y in parts) else None
+
+    def indexed(self, body, x):
+        """the lists that `x` indexes, if it has no other use in the printed
+        body and the lists do not depend on what is bound there
+        """
+        ls, bound = [], []
+        def go(h):
+            if h == ('v', x): return False
+            if h[0] == 'a' and h[1][0] == 'v' and h[1][1].startswith('get_elem_') and len(h[2]) == 2 and h[2][1] in (('v', x), ('o', '+', ('v', x), ('n', 1))): ls.append(h[2][0]); return x not in [v[1] for v in self.vars(h[2][0])]
+            if h[0] == 'l': bound.extend(v[1] for v in self.vars(h[1]))
+            if h[0] == 'let': bound.extend(v[1] for v in self.vars(h[1]))
+            if h[0] == 'case': bound.extend(v[1] for q, _ in h[2] for v in self.vars(q))
+            return all(go(y) for z in h[1:] for y in (z if isinstance(z, list) else [z]) if isinstance(y, tuple) and y and isinstance(y[0], str)) and all(go(b) for z in h[1:] if h[0] == 'case' and isinstance(z, list) for _, b in z)
+        return ls if go(body) and ls and not any(v[1] in bound for l in ls for v in self.vars(l)) else None
 
     def tries(self, t):
         "a hint: values of a type to try, from Tries.hs"
@@ -603,7 +811,7 @@ class Printer:
                 m = self.meaning(h)
                 if h[1] in self.datas:
                     d = m[1]
-                    con = lambda c: v(self.own(self.cons[c][1], self.cons[c][0])); ways = []; deep = []
+                    con = lambda c: v(self.own_con(self.cons[c][1], self.cons[c][0])); ways = []; deep = []
                     if all(ty[0] == 'var' for _, ty in d.data): return ('a', v('among'), [('ls', [con(c) for c, _ in d.data])])
                     for c, ty in d.data:
                         e = ('a', v('among'), [('ls', [con(c)])]); ty = self.put(ty, dict(zip(d.vars, xs))); to = ways
@@ -652,6 +860,10 @@ class Printer:
             return p
         return [self.pattern(go(p)) for p in pats], lets
 
+    def family(self, q): return q[0] in FAMILIES and q[1][0] in ('arrow', 'pi')
+    # whether it is a type; an explicit parameter with arguments is a relation
+    def kind(self, q): return self.sort(q[1]) and (q[2] or q[1][0] not in ('arrow', 'pi'))
+
     def equations(self, name, clauses, first, indent=0):
         """`first`: patterns that come before the others, for the parameters of
         the module
@@ -683,10 +895,10 @@ class Printer:
         if d.ty is None or not d.clauses: self.fail(d.at, f'`{d.name}`: no type or no clauses')
         self.done[d.at] = name = self.top(d); vs_ = self.vs; keep = self.turn, self.inside, self.where, self.G, self.Gs, self.Gd
         low, self.low = self.low, {}; self.where = d.at; self.inside = d.scope; self.turn = None; self.G = None
-        vs = {q[0]: self.tyvar(q[0]) for q in d.params if self.sort(q[1])}; outer, self.given = self.given, []
+        vs = {q[0]: self.tyvar(q[0]) for q in d.params if self.kind(q)}; outer, self.given = self.given, []
         t = d.ty
         while t[0] == 'pi' and self.sort(t[2]) and (t[4] or self.uses(t[3], t[1])): vs[t[1]] = self.tyvar(t[1]); t = t[3]
-        ps = [q for q in d.params if not self.sort(q[1])]
+        ps = [q for q in d.params if not self.kind(q) and not self.family(q)]
         for q in ps:
             if q[2]: self.fail(d.at, f'the implicit parameter `{q[0]}`')
         ty = d.ty
@@ -700,10 +912,13 @@ class Printer:
             # a loop by turns: prints its turn, with the call itself for `again`
             t = self.meaning(x[2][0] if x[2][0][0] == 'var' else x[2][0][1])[1]
             clauses = [(self.untuple(c[0][0]), *c[1:]) for c in t.clauses]; self.turn = (name, first)
-        ls = self.equations(name, clauses, first)
+        cases, self.cases = self.cases, len(clauses) > 1; ls = self.equations(name, clauses, first); self.cases = cases
         if self.given:
-            if len(clauses) > 1 or first: self.fail(d.at, 'a witness in a definition by cases')
-            sig = ' -> '.join([f'({ty})' if ' ' in ty else ty for _, ty in self.given] + [sig]); ls[0] = ls[0].replace(name, ' '.join([name] + [x for x, _ in self.given]), 1); self.given = []; self.needs.add(name)
+            # if two clauses have the same one, it is one argument
+            self.given = list(dict.fromkeys(self.given))
+            if len({x for x, _ in self.given}) < len(self.given): self.fail(d.at, 'a witness with two types')
+            sig = ' -> '.join([f'({ty})' if ' ' in ty else ty for _, ty in self.given] + [sig]); head = ' '.join([name] + [x for x, _ in self.given])
+            ls = [re.sub(rf"^{name}(?![\w'])", head, l) for l in ls]; self.given = []; self.needs.add(name)
         text = '\n'.join(ls)
         # `≡` is the equality of the values, so the instance has to tell apart
         # all values that differ
@@ -717,7 +932,7 @@ class Printer:
         for i, c in enumerate(sig):
             d += (c in '([') - (c in ')]')
             if d == 0 and sig.startswith(' -> ', i): parts.append(sig[last:i]); last = i + 4
-        return [f'{name}', '  :: ' + parts[0]] + [f'  -> {x}' for x in parts[1:] + [sig[last:]]]
+        parts.append(sig[last:]); return [f'{name}', '  :: ' + parts[0]] + [f'  -> {x}' for x in parts[1:]]
 
     def clause_of(self, d):
         """the clause, from `NAME-is : (G : ..) (x1 : ..) → BODY G x1 .. ≡
@@ -731,8 +946,10 @@ class Printer:
         return [([('hsvar', x) for x in xs[xs[:1] == ['G']:]], t[2][1], {}, at[:2])]
 
     def answers(self, t, seen=(), given=()):
-        """which answers the claim for this statement can give at all, as a
-        pair: No, Yes. `every` never gives Yes and `some` never No (Say.hs)
+        """which answers the claim for this statement can give: (No, Yes).
+        `every` never gives Yes and `some` never gives No (Say.hs). Where
+        `claim` prints `each`, `oneOf` or a `case` for a quantifier, the
+        claim can give both, which this function does not take into account
         """
         k = t[0]; go = lambda x: self.answers(x, seen, given); some = lambda rs: (any(n for n, _ in rs), any(y for _, y in rs))
         if k == 'arrow': (a, b), (c, e) = go(t[1]), go(t[2]); return b and c, a or e
@@ -788,89 +1005,159 @@ class Printer:
             one = nest; tt = ts[-1]
             for x in reversed(ts[:-1]): tt = f'({x}, {tt})'
         else: tt = ts[0] if len(ts) == 1 else f'({ts[0]}, {ts[1]})'
-        weak = self.never(t); note = [] if not weak else [f'-- | This claim can never say No: {name} refutes nothing, whatever the functions do.' if weak == [t] else f'-- | {len(weak)} part(s) of this claim can never say No.']
+        weak = self.never(t); note = [] if not weak else [f'-- | By its quantifiers this claim can never say No: {name} refutes nothing, whatever the functions do.' if weak == [t] else f'-- | {len(weak)} part(s) of this claim can by their quantifiers never say No.']
         if weak: print(f'cannot refute: {name}{"" if weak == [t] else ", in part"}')
         body = lay(e, 2); self.out.append('\n'.join(note + [f'{name} :: Tries {tt if tt[0] in "([" or " " not in tt else "(" + tt + ")"} -> Say', f'{name} tries = every tries \\{flat(one, 10)} ->', '  ' + body[0]] + body[1:]))
         self.used |= {'Say', 'pairs'}; self.hints.append((name, hint))
 
     def naturals_(self): self.used.add('naturals'); return ('v', 'naturals')
 
-    def codes(self, d):
-        """the codes of the arguments and of the result, from `NAME_type`, or
-        None
+    def coded(self, c, way):
+        """for a code, the function that converts a value of the type here into
+        one of the program's type ('there'), or the other way ('back'); None
+        if nothing changes
         """
-        t = File.of(d.at[0]).defs.get(d.name + '_type'); xs = []
-        if t is None or not isinstance(t.clauses, list): return None
-        e = t.clauses[0][1]
-        while e[0] == 'app' and e[1][:2] == ('var', '◌⇒◌'): xs.append(e[2][0]); e = e[2][1]
-        return (xs, e[2][0]) if e[0] == 'app' and e[1][:2] == ('var', 'to') else None
+        k = c[0]; v = lambda x: ('v', x); opposite = {'there': 'back', 'back': 'there'}[way]
+        if k == 'param': return v(f'to_{self.param(c[1])}')
+        if not self.changed(c) and not self.over(c): return None
+        if k == 'box': return self.coded(c[1], way)
+        if k == 'char': return self.applied('toChar' if way == 'there' else 'fromChar', [])
+        if k == 'int': return v('fromInteger' if way == 'there' else 'toInteger')
+        if k in ('byte', 'word16', 'word32', 'word64'): return v('fromIntegral')
+        if k in ('list', 'maybe'): return ('a', v('fmap'), [self.coded(c[1], way)])
+        of = lambda f, x: ('a', f, [x]) if f else x
+        if k == 'both': return ('l', [('t', [v('a'), v('b')])], ('t', [of(self.coded(x, way), v(n)) for x, n in zip(c[1:], 'ab')]))
+        if k == 'own': return ('a', f, [self.coded(x, way) or v('id') for x in c[2]]) if (f := self.between(c[1], way)) and c[2] else f
+        if k in ('pure', 'later'):
+            xs, r = ([c[1]], c[2]) if k == 'pure' else c[1]
+            if not xs: return self.coded(r, way)
+            if any(self.over(x) for x in xs): self.fail(self.where, 'a function over a type variable inside a data type')
+            ys = [v(f'y{i + 1}') for i in range(len(xs))]; return ('l', [v('f'), *ys], of(self.coded(r, way), ('a', v('f'), [of(self.coded(x, opposite), y) for x, y in zip(xs, ys)])))
+        self.fail(self.where, f'a change of `{k}` between the two languages')
 
-    def coded(self, c, what):
-        """for a code: a hint for `every` (`what` is 'try'), or how a value of
-        the prototype becomes one of AnTT's type and the reverse ('there',
-        'back'); None for no change
+    def hint(self, c, again=None):
+        """for a code, the values to try, from Tries.hs; `again` is the data
+        type that we are in
         """
-        v = lambda x: ('v', x); h, xs = (c[1], c[2]) if c[0] == 'app' else (c, []); n = h[1] if h[0] == 'var' else ''
-        if n == 'box': return self.coded(xs[0], what)
-        wide = n == 'int' and self.whole_type() == 'Integer'
-        if what == 'try':
-            if wide: self.used.add('wideInts'); return v('wideInts')
-            flat_ = {'nat': 'naturals', 'bool': 'truths', 'whole': 'integers', 'int': 'ints', 'byte': 'bytes'}
-            if n in flat_: self.used.add(flat_[n]); return v(flat_[n])
-            if n in ('list', 'maybe', 'both'): f = {'list': 'lists', 'maybe': 'options', 'both': 'pairs'}[n]; ys = [self.coded(x, what) for x in xs]; self.used.add(f); return ('a', v(f), ys) if None not in ys else None
-            return None
-        if n == 'byte': return v('fromIntegral')
-        if wide: return v('fromInteger' if what == 'there' else 'toInteger')
-        if n in ('list', 'maybe'): f = self.coded(xs[0], what); return f and ('a', v('fmap'), [f])
-        if n == 'both':
-            fs = [self.coded(x, what) for x in xs]
-            return ('l', [('t', [v('a'), v('b')])], ('t', [('a', f, [v(x)]) if f else v(x) for f, x in zip(fs, 'ab')])) if any(fs) else None
-        return None
+        v = lambda x: ('v', x); k = c[0]; words = {'word16': 2 ** 16, 'word32': 2 ** 32, 'word64': 2 ** 64}
+        if k == 'box': return self.hint(c[1])
+        if k in ('var', 'bool'): return v({'var': 'naturals', 'bool': 'truths'}[k])
+        near = {'nat': 'nearNaturals', 'whole': 'nearIntegers', 'byte': 'nearBytes', 'int': 'nearInts' if self.whole_type() == 'Int' else 'nearWideInts'}
+        if k in near: return ('a', v(near[k]), [v('near')])
+        if k in words: return ('a', v('below'), [('n', words[k]), v('near')])
+        if k == 'unit': return ('a', v('among'), [('ls', [('t', [])])])
+        if k == 'char' or k == 'list' and c[1] in (('char',), ('box', ('char',))): return ('a', v('chars' if k == 'char' else 'texts'), [v('pool'), v('near')])
+        if k in ('list', 'maybe', 'both'): return ('a', v({'list': 'lists', 'maybe': 'options', 'both': 'pairs'}[k]), [self.hint(x) for x in c[1:]])
+        if k in ('pure', 'later'):
+            xs, r = ([c[1]], c[2]) if k == 'pure' else c[1]; h = self.hint(r)
+            for x in xs:
+                if any(y[0] == 'pure' or y[0] == 'later' and y[1][0] for y in self.within(x)): self.fail(self.where, 'a function to try that takes a function')
+                self.written(x); h = ('a', v('functions'), [h])
+            return h
+        if k == 'own' and not self.T.is_class(c[1]):
+            ways, deep = [], []; cons = self.asked(lambda: self.T.constructors(c))
+            if not any(fs for _, fs in cons): return ('a', v('among'), [('ls', [v(self.own_con(c[1], n)) for n, _ in cons])])
+            for n, fs in cons:
+                e = ('a', v('among'), [('ls', [v(self.own_con(c[1], n))])]); to = ways
+                for f in fs:
+                    # the lambda below binds `again`
+                    if f == c: e = ('a', v('with'), [e, v('again')]); to = deep
+                    elif self.T.inside(f, c): self.fail(self.where, f'values to try of the type `{c[1]}`, which contains itself inside another type')
+                    else: e = ('a', v('with'), [e, self.hint(f)])
+                to.append(e)
+            if deep and not ways: self.fail(self.where, f'values to try of the type `{c[1]}`, which has none without itself')
+            if deep: return ('a', v('nested'), [('ls', ways), ('l', [v('again')], ('ls', deep))])
+            return ('a', v('mixed'), [('ls', ways)]) if len(ways) > 1 else ways[0]
+        self.fail(self.where, 'a class whose dictionary is an argument')
 
     def same(self, d):
-        """the claim that the function of the prototype and the one printed here
-        agree
+        """the function of the prototype and the one printed here at the same
+        values, as pairs of results, both in the type that AnTT has for them
+        (Agree.hs)
         """
-        text = File.of(d.at[0]).text; m = re.search(rf'(?m)Computes (\S+?)`(\S+) {re.escape(d.name)}_type', text)
+        from codes import SILENT
+        text = File.of(d.at[0]).text; m = re.search(rf'(?m)Computes (\S+?`\S+) {re.escape(d.name)}_type', text)
         if not m: self.fail(d.at, f'`{d.name}` as a function of the prototype')
-        module = json.load(open(f'{self.base}/build/linked.json')); module = module['main'] if m[1] == 'z' else m[1]
-        if module not in self.beside: self.beside.append(module)
-        self.where = d.at; ts = self.args(d.ty); xs = [('v', f'x{i + 1}') for i in range(len(ts))]; name = f'same_{self.done[d.at]}'
-        cs = self.codes(d) or ([None] * len(ts), None); hints = [c and self.coded(c, 'try') or self.tries(t) for c, t in zip(cs[0], ts)]; nest, tt, hint = (xs[-1], self.type(ts[-1], {}), hints[-1]) if xs else (('v', '_'), 'Natural', self.naturals_())
-        for x, t, h in zip(reversed(xs[:-1]), reversed(ts[:-1]), reversed(hints[:-1])): nest = ('t', [x, nest]); tt = f'({self.type(t, {})}, {tt})'; hint = ('a', ('v', 'pairs'), [h, hint])
-        proto = [('a', f, [x]) if (f := c and self.coded(c, 'there')) else x for c, x in zip(cs[0], xs)]; f = cs[1] and self.coded(cs[1], 'back')
-        two = [('a', ('v', f'{module}.{m[2]}'), proto), ('a', ('v', self.done[d.at]), xs)] if xs else [('v', f'{module}.{m[2]}'), ('v', self.done[d.at])]
-        e = ('a', ('v', 'is'), [('a', ('v', 'agree'), two)])
-        if f: two[0] = ('a', f, [two[0]])
+        self.where = d.at; its, res = self.asked(lambda: self.T.signature(m[1]))[0]
+        if len(self.args(d.ty)) != len(its): self.fail(d.at, f'`{d.name}` with other arguments than its type has')
+        all_ = [('t', []) if c == SILENT else ('v', f'x{i + 1}') for i, c in enumerate(its)]; its, xs = (*zip(*[z for z in zip(its, all_) if z[0] != SILENT]),) or ((), ())
+        if any(c[0] == 'pure' or c[0] == 'later' and c[1][0] for c in self.within(res)): self.fail(d.at, 'a comparison of functions, which are in the result')
+        # the comparison takes a result apart, also one whose type is from the
+        # program
+        for c in self.within(res):
+            if c[0] == 'own' and c[1] not in PLAIN and not self.mirrored(c[1]):
+                vs = [self.param(p) for p in self.T.data[c[1]][0]]; ty = ' '.join([self.own_type(c[1])] + vs); ty = f'({ty})' if vs else ty; given = ', '.join(f'Data {v}' for v in vs)
+                if (line := f'deriving instance {f"({given}) => " if vs else ""}Data {ty}') not in self.out: self.out.append(line)
+        hints = [self.hint(c) for c in its]; nest, tt, hint = (xs[-1], self.written(its[-1], 10), hints[-1]) if xs else (('v', '_'), 'Natural', self.naturals_())
+        for x, c, h in zip(reversed(xs[:-1]), reversed(its[:-1]), reversed(hints[:-1])): nest = ('t', [x, nest]); tt = f'({self.written(c)}, {tt})'; hint = ('a', ('v', 'pairs'), [h, hint])
+        module, f = self.T.linked['found'][m[1]]; f = ('v', self.theirs(f'{module}:', f)); mine = ('v', self.done[d.at])
+        proto = [('a', g, [x]) if (g := self.coded(c, 'there')) else x for c, x in zip(its, xs)]; back = self.coded(res, 'back')
+        two = [('a', f, proto) if xs else f, ('a', mine, all_) if all_ else mine]
+        if back: two[0] = ('a', back, [two[0]])
         # F is right only where `ok` holds
         ok = File.of(d.at[0]).defs.get(d.name + '_ok')
         if ok and isinstance(ok.clauses, list) and len(ok.clauses) == 1 and ok.clauses[0][1][:2] != ('var', 'true') and not self.clauses:
             self.where = ok.at; good = self.expr(ok.clauses[0][1])
             if [x for x in self.vars(good) if re.fullmatch(r'x\d+', x[1]) and x not in xs]: self.fail(ok.at, 'the names in `ok`')
         else: good = None
-        under = lambda e: ('o', '==>', ('a', ('v', 'is'), [good]), e) if good else e
-        # where the printed function throws, the prototype may have a value: the
-        # clause then says less than it could
-        name2 = f'full_{self.done[d.at]}'; self.used.add('agree')
-        self.out.append('\n'.join([f'{name2} :: Tries {tt if tt[0] in "([" or " " not in tt else "(" + tt + ")"} -> Say', f'{name2} tries = every tries \\{flat(nest, 10)} ->', '  ' + (b := lay(under(('a', ('v', 'is'), [('a', ('v', 'full'), two)])), 2))[0]] + b[1:]))
-        self.hints.append((name2, hint))
-        self.out.append('\n'.join([f'{name} :: Tries {tt if tt[0] in "([" or " " not in tt else "(" + tt + ")"} -> Say', f'{name} tries = every tries \\{flat(nest, 10)} ->', '  ' + (b := lay(under(e), 2))[0]] + b[1:]))
-        self.hints.append((name, hint))
+        two = ('t', [two[0], two[1]]); e = lay(('if', good, two, ('v', 'undefined')) if good else two, 2); n = f'same_{self.done[d.at]}'
+        self.out.append('\n'.join([f'{n} :: Tries {tt} -> Compared', f'{n} tries = compared tries \\{flat(nest, 10)} ->', '  ' + e[0]] + e[1:])); self.compared.append((self.done[d.at], n, hint))
 
-    def few(self, h): return ('v', {'naturals': 'fewNaturals', 'integers': 'fewIntegers', 'ints': 'fewInts', 'wideInts': 'fewIntegers'}.get(h[1], h[1])) if h[0] == 'v' else tuple([self.few(y) for y in x] if isinstance(x, list) else self.few(x) if isinstance(x, tuple) else x for x in h)
+    def few(self, h):
+        if h[0] == 'a' and (few := {'nearNaturals': 'fewNaturals', 'nearIntegers': 'fewIntegers', 'nearInts': 'fewInts', 'nearWideInts': 'fewIntegers'}.get(h[1][1])): return ('v', few)
+        return ('v', {'naturals': 'fewNaturals', 'integers': 'fewIntegers', 'ints': 'fewInts', 'wideInts': 'fewIntegers'}.get(h[1], h[1])) if h[0] == 'v' else tuple([self.few(y) for y in x] if isinstance(x, list) else self.few(x) if isinstance(x, tuple) else x for x in h)
+
+    def numbers(self, name):
+        """the numbers in the text of a function here and of the functions that
+        it calls, each with its neighbours: where a test has such a number,
+        a fault next to it would show there. Also the numbers of the program
+        that are in no function here, since the plugin may have lost one
+        """
+        texts = {}; seen, todo = set(), [name]
+        for t in self.out: texts.setdefault(re.match(r"(?:-- [^\n]*\n)?([\w']+)", t)[1], t)
+        while todo:
+            if (n := todo.pop()) in texts and n not in seen: seen.add(n); todo += re.findall(r"(?<![\w'.])[a-z_][\w']*", texts[n])
+        found = {int(x) for n in seen for x in re.findall(r"(?<![\w'.])-?\d+(?![\w'.])", texts[n])}; return sorted({m for n in found for m in (n - 1, n, n + 1)} | self.lost())
+
+    def lost(self):
+        """the numbers of the program that are in no function here, at most 40"""
+        code = ' '.join(re.sub(r'''--[^\n]*|\{-.*?-\}|'(?:[^'\\\n]|\\[^\n'][^'\n]*|\\')'|"(?:[^"\\\n]|\\.)*"''', ' ', open(f, encoding='utf8').read(), flags=re.S) for f in sorted(glob.glob(f'{self.base}/hs/*.hs')))
+        word = r"(?<![\w'.])\d+(?![\w'.])"; here = set(re.findall(word, ' '.join(self.out))); return {int(x) for x in [x for x in dict.fromkeys(re.findall(word, code)) if x not in here][:40]}
+
+    def pool(self):
+        """the texts to try: the literals from the inputs beside the program and
+        from the program, as they are written there; the first 200 with fewer
+        than 400 characters
+        """
+        pool = {}
+        # the first few are tried more often than the others
+        for f in sorted(glob.glob(f'{self.base}/hs/*.texts')) + sorted(glob.glob(f'{self.base}/hs/*.hs')):
+            for m in re.finditer(r'''--[^\n]*|\{-.*?-\}|[A-Za-z_][\w']*|(?P<s>"(?:[^"\\\n]|\\[^\s])*")|'(?P<c>[^'\\\n]|\\[^\n'][^'\n]*|\\')\'''', open(f, encoding='utf8').read(), re.S):
+                if m['s'] and len(m['s']) < 400: pool[m['s']] = 0
+                if m['c']: pool['"' + {'"': '\\"'}.get(m['c'], m['c']) + '"'] = 0
+        return [('v', x) for x in [*pool][:200]]
 
     def module(self, name):
-        of = lambda n: re.sub(r'^(full|same)_', '', n).removesuffix(self.suffix); few = lambda n: self.small is True or self.small and of(n) in self.small
-        self.hints = [(n, self.few(h) if few(n) else h) for n, h in self.hints]
-        self.hints = [(n, ('a', ('v', 'firstly'), [('ls', [('n', x) for x in self.also[of(n)]]), h]) if of(n) in self.also else h) for n, h in self.hints]
-        if self.hints: self.out.append('-- | Each claim over the values that Tries.hs has for its types.\nclaims :: [(String, Say)]\nclaims =\n  [ ' + '\n  , '.join('\n'.join(lay(('t', [('v', f'"{n}"'), ('a', ('v', n), [h])]), 4)) for n, h in self.hints) + '\n  ]')
+        few = lambda n: self.small is True or self.small and n.removesuffix(self.suffix) in self.small
+        self.hints = [(n, self.few(h) if few(n) else h) for n, h in self.hints]; self.compared = [(n, f, self.few(h) if few(n) else h) for n, f, h in self.compared]
+        self.compared = [(n, f, ('a', ('v', 'firstly'), [('ls', [('n', x) for x in self.also[n.removesuffix(self.suffix)]]), h]) if n.removesuffix(self.suffix) in self.also else h) for n, f, h in self.compared]
+        table = lambda rows: '[ ' + '\n  , '.join('\n'.join(lay(x, 4)) for x in rows) + '\n  ]'; lists = []
+        def listed(n, ty, xs): lists.append('\n'.join([f'{n} :: {ty}', f'{n} ='] + ['  ' + l if i == 0 else l for i, l in enumerate(lay(('ls', xs), 2))])); return ('v', n)
+        def put(h, to): return to.get(h[1], h) if h[0] == 'v' else tuple([put(y, to) for y in x] if isinstance(x, list) else put(x, to) if isinstance(x, tuple) else x for x in h)
+        if "'pool'" in str(self.compared): listed('pool', '[String]', self.pool())
+        self.compared = [(n, f, put(h, {'near': listed(f'near_{n}', '[Integer]', [('n', x) for x in self.numbers(n)])}) if "'near'" in str(h) else h) for n, f, h in self.compared]
+        if self.hints: self.out.append('-- | Each claim over the values that Tries.hs has for its types.\nclaims :: [(String, Say)]\nclaims =\n  ' + table([('t', [('v', f'"{n}"'), ('a', ('v', n), [h])]) for n, h in self.hints]))
+        elif self.compared: self.out.append('claims :: [(String, Say)]\nclaims = []')
+        if self.compared: self.out.append('-- | Each function here and that of the prototype over such values.\ncomparisons :: [(String, Compared)]\ncomparisons =\n  ' + table([('t', [('v', f'"{n}"'), ('a', ('v', f), [h])]) for n, f, h in self.compared]))
+        self.out += lists
         text = '\n\n'.join(self.out + [HELPERS[h] for h in self.helpers]); has = lambda w: re.search(rf"(?<![\w']){re.escape(w)}(?![\w'])", text)
         lines = ['{-# LANGUAGE GHC2024, BlockArguments #-}', f'-- | Printed by antt2hs.py. Not trusted.', f'module {name} where', '']
         lines += [f'import {m}' for m in self.imports]
         lines += [f'import qualified {m}' for m in self.beside]
+        if has('Data'): lines.append('import Data.Data (Data)')
         if has('Natural'): lines.append('import Numeric.Natural (Natural)')
         if has('Say'): lines += ['import Say hiding (Tries, among, lists, naturals, pairs)', 'import Tries']
-        if 'agree' in self.used: lines.append('import Agree')
+        if self.compared: lines.append('import Agree')
         return '\n'.join(lines).rstrip() + '\n\n' + text + '\n'
 
 def main(args):

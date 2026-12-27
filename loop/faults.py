@@ -10,8 +10,9 @@ usage: faults.py [NAME ...]    runs the rows of these names, or else all;
        faults.py table         prints the results as a table in Markdown
 
 `seen` covers AnTT on the proofs made before, the standing test, test.py,
-make.sh check and linktest.sh. `table` also names as few small programs as
-are needed to notice everything that any of them notices.
+make.sh check and linktest.sh, or says that one of them was not run. `table`
+also names as few small programs as are needed to notice everything that any
+of them notices.
 
 A row has a name, who has the fault, edits (file, old text, new text), and
 `follow`: edits of the handwritten parts after which F, the plain function,
@@ -21,7 +22,10 @@ one.
 
 The files are PrintCore.hs, Primitives.hs, cuts.core, Link.hs and print.sh
 (the kit); antt2hs.py (the printer); Fill2.hs and Pay2.hs (H', what the
-printer printed); Fill/takeLine.hand and so on.
+printer printed from the plain functions); StringsQ.hs (the same from the
+clauses of programs/Strings.hs, on characters and strings, for a wrong
+function that has to be reported as `different`); Fill/takeLine.hand and so
+on.
 
 The checks for each row are: the handwritten parts as they are (is a proof
 made before refused?); then with `follow` both passes, with GHC on the
@@ -29,19 +33,31 @@ printed functions and on the facts as claims; the standing test on the small
 programs, Fill and Pay; and the text of the second round. `Prims`, the
 longest test, runs only if the fault is in Primitives.hs. The results go to
 faults.json.
+
+With PROGRAMS='Strings ..' in the environment, only the standing test on
+these programs is run. The rows on strings need no more, except for a row
+`none` before them; this takes about three minutes.
 """
-import glob, json, os, re, shutil, subprocess, sys, time
+import glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from place import CACHE, CHECKED, GHC_TREE, LOOP, MADE, TRUSTED, here
+ONLY = os.environ.get('PROGRAMS', '').split()
 # two runs at the same time need two names, and then two values of CPUS
 SLOT = os.environ.get('SLOT', '')
 sys.path.insert(0, f'{here}/programs')
-from programs import SMALL, STANDING
+from programs import STANDING
+if none := set(ONLY) - {os.path.basename(f)[:-3] for f, *_ in STANDING}: sys.exit(f'STOP: PROGRAMS: no program {", ".join(sorted(none))} in the standing test')
 
 S, U, L, G, H = 'Primitives.hs', 'cuts.core', 'Link.hs', 'print.sh', 'Forms'
-P, A, FL, FF, PP, PC, PF = 'PrintCore.hs', 'antt2hs.py', 'Fill/takeLine.hand', 'Fill/fill.hand', 'Pay/pay.hand', 'Pay/change.hand', 'Pay/paid.hand'
+P, A, Q, FL, FF, PP, PC, PF = 'PrintCore.hs', 'antt2hs.py', 'StringsQ.hs', 'Fill/takeLine.hand', 'Fill/fill.hand', 'Pay/pay.hand', 'Pay/change.hand', 'Pay/paid.hand'
 TAG = 'DataAlt dc -> ["alt", show (tag dc),'
 STRICT = '  strict a = not (exprIsTrivial a) && mightBeUnliftedType (exprType a)'
 SWAP = (P, TAG, 'DataAlt dc -> ["alt", show (if dc `elem` [falseDataCon, trueDataCon] then 1 - tag dc else tag dc),')
+def wrong(f, ty, by):
+    """a fault in StringsQ.hs: the function gets another name, and its old name
+    gets a function that changes its result by BY, a function from the first
+    argument and the result to a result
+    """
+    n = ty.count(' -> '); xs = [f'x{i + 1}' for i in range(n)]; return [(Q, f'\n{f}Q :: {ty}\n{f}Q x1', f'\n{f}Q :: {ty}\n{f}Q {" ".join(xs)} = ({by}) x1 ({f}Right {" ".join(xs)})\n\n{f}Right :: {ty}\n{f}Right x1')]
 IF = "c = ('if', *[self.expr(x) for x in xs[:3]])"
 FAULTS = [
     ('none', '-', [], []),
@@ -62,8 +78,12 @@ FAULTS = [
      [(FL, 'leb (used + 1 + w) width', 'leb width (used + 1 + w)'), (FF, 'leb (used + 1 + w) width', 'leb width (used + 1 + w)')]),
     ('integerRem as integerMod', 'cuts', [(U, ':integerRem = (lam (lam (op rem (var 1) (var 0))))', ':integerRem = (lam (lam (op fmod (var 1) (var 0))))')], []),
     ('integerLe as integerLt', 'cuts', [(U, ':integerLe = (lam (lam (case (case (var 1) (other (op lt (var 1) (var 0)) no_alt)) (alt 0 (con 1) (alt 1 (con 0) no_alt)))))', ':integerLe = (lam (lam (case (op lt (var 1) (var 0)) (alt 0 (con 0) (alt 1 (con 1) no_alt)))))')], []),
-    # faults in the printed text: the place of the pass, what is refused, the
-    # language, and what no form in the loop's programs shows
+    # faults of the text that is printed: the position of the pass, what is
+    # refused, the language, and what no form in the programs of the loop shows
+    #
+    # up to GHC 9.14 nothing can notice the next one: the pass is over before a
+    # plugin gets the module, and it is not in the list of the module's passes
+    # (`afterSimpleOptimiser` in PrintCore.hs)
     ('the text before the simple optimiser', 'plugin', [(P, 'before ++ pass : new : rest', 'before ++ new : pass : rest')], []),
     ('a refused definition without its text', 'plugin', [(P, '"refused " ++ why ++ " " ++ body', '"refused " ++ why')], []),
     ('a refusal inside a definition not seen', 'plugin', [(P, '(refusal body) | (_, e) <- tops', '(refusal (take 0 body)) | (_, e) <- tops')], []),
@@ -98,6 +118,23 @@ FAULTS = [
     ("in H': `<` for `<=`", "H'", [('Fill2.hs', '+ w <= width', '+ w < width'), ('Pay2.hs', 'p <= s', 'p < s')], []),
     ("in H': two arguments exchanged", "H'", [('Fill2.hs', 'lines2 width w ws', 'lines2 w width ws'), ('Pay2.hs', 'monus s p', 'monus p s')], []),
     ("in H': a word lost", "H'", [('Fill2.hs', 'fill2 width (w : ws) =', 'fill2 width [w] = [[w]]\nfill2 width (_ : w : ws) =')], []),
+    # a function on characters or texts that is wrong at some of them
+    ('the next character', 'text', wrong('plain', 'Natural -> Natural', '\\_ y -> y + 1'), []),
+    ('the last character dropped', 'text', wrong('quoted', '[Natural] -> [Natural]', '\\_ y -> init y'), []),
+    ('wrong only above 127', 'text', wrong('plain', 'Natural -> Natural', '\\x y -> if x > 127 then 63 else y'), []),
+    ('wrong only at one letter', 'text', wrong('vowel', 'Natural -> Bool', '\\x y -> y && x /= 111'), []),
+    ('wrong only at the surrogates', 'text', wrong('plain', 'Natural -> Natural', '\\x y -> if x >= 55296 && x < 57344 then 65533 else y'), []),
+    ('wrong only above 65535', 'text', wrong('plain', 'Natural -> Natural', '\\x y -> if x > 65535 then 63 else y'), []),
+    ('a number that is no character', 'text', wrong('after', 'Natural -> Natural', '\\x y -> if x == 1114111 then 1114112 else y'), []),
+    ('wrong only at two empty texts', 'text', wrong('equal', '[Natural] -> [Natural] -> Bool', '\\x y -> y && not (null x)'), []),
+    ('two equal texts told apart', 'text', wrong('equal', '[Natural] -> [Natural] -> Bool', '\\x y -> y && null x'), []),
+    ('a form of text never recognised', 'text', wrong('minutes', '[Natural] -> Maybe Natural', '\\_ _ -> Nothing'), []),
+    # noticed only because the planted pair is lazy: the printer makes a whole
+    # result throw, and says at how many tries GHC had a part of it
+    ('wrong only where another part throws', 'text', wrong('sized', '[Natural] -> (Natural, Natural)', '\\x y -> (if null x then 5 else fst y, snd y)'), []),
+    ('a field that `==` leaves out', 'text', wrong('counted', 'NamedQ -> NamedQ', '\\_ (NamedQ s n) -> NamedQ s (n + 1)'), []),
+    ('a character changed over by its lowest byte', 'printer', [(A, 'fromChar c = fromIntegral (fromEnum c)', 'fromChar c = fromIntegral (fromEnum c `mod` 256)')], []),
+    ('a text to try is never one that the program gets', 'printer', [(A, "sorted(glob.glob(f'{self.base}/hs/*.texts')) + sorted(glob.glob(f'{self.base}/hs/*.hs'))", '[]')], []),
     ('in F: `ltb` for `leb`', 'F', [(FL, 'leb (used + 1 + w) width', 'ltb (used + 1 + w) width'), (PP, 'leb p s', 'ltb p s')], []),
 ]
 
@@ -118,10 +155,12 @@ def modules():
 def planted_kit(kit, edits):
     """a copy of the kit with the faults; `edits` has them by file. If one of
     them is in the printer or its flags, the library modules of `modules` are
-    printed again; the others are links
+    printed again; the others are links. Returns those that are not printed
+    any more, at which make.sh stops: they keep the old text here
     """
     shutil.rmtree(kit, ignore_errors=True); os.makedirs(f'{kit}/made/library')
     for d in 'trusted', 'checked': shutil.copytree(f'{TRUSTED}/../{d}', f'{kit}/{d}', ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copy(f'{TRUSTED}/../make.sh', kit); lost = []
     env = dict(os.environ, KIT=kit, MADE=f'{kit}/made'); do = lambda *a: subprocess.run(a, env=env, check=True, capture_output=True, text=True)
     link = lambda x: os.symlink(os.path.realpath(f'{MADE}/{x}'), f'{kit}/made/{x}')
     for f, es in edits.items(): plant(f'{kit}/trusted/{f}', es)
@@ -135,19 +174,20 @@ def planted_kit(kit, edits):
     if edits[P]: do(f'{kit}/checked/plugin.sh', f'{kit}/made/plugin')
     else: link('plugin')
     if edits[P] or edits[G]:
-        # a module that is not printed any more keeps its old text
         again = f'{kit}/made/again'; subprocess.run([f'{kit}/trusted/print.sh', again, *modules()], env=env, capture_output=True)
-        for m in modules():
-            for e in 'core', 'types', 'fields':
-                if os.path.exists(f'{again}/{m}.{e}') and os.path.exists(f'{again}/{m}.core'): os.remove(f'{kit}/made/library/{m}.{e}'); shutil.copy(f'{again}/{m}.{e}', f'{kit}/made/library/')
+        lost = [m for m in modules() if not os.path.exists(f'{again}/{m}.core')]
+        for x in ['wired-in', *[f'{m}.{e}' for m in modules() if m not in lost for e in ('core', 'types', 'fields')]]:
+            if os.path.lexists(f'{kit}/made/library/{x}'): os.remove(f'{kit}/made/library/{x}')
+            if os.path.exists(f'{again}/{x}'): shutil.copy(f'{again}/{x}', f'{kit}/made/library/')
+    return lost
 
-def hashes(kit):
-    """what the step `check` of make.sh reports for the kit: the names at which
-    it stops
+def stops(kit, lost):
+    """what make.sh says about the kit: the library modules that are not
+    printed, and the first words of each line at which its step `check` stops
     """
-    fields = subprocess.run(f"cat {kit}/made/library/*.fields | LC_ALL=C sort -u | cut -d' ' -f2- | LC_ALL=C sort | LC_ALL=C uniq -d", shell=True, capture_output=True, text=True).stdout
-    t = subprocess.run([f'{kit}/made/tools/tool', 'check', GHC_TREE, kit, f'{kit}/made/library'], capture_output=True, text=True); stops = re.findall(r'(?m)^STOP: (\S+?):? ', t.stdout + t.stderr)
-    return f'{len(stops)} stops: {" ".join(x.split(":")[-1] for x in stops[:6])}' + (f'; {len(fields.splitlines())} constructors with other fields' if fields else '') if stops or fields else f'nothing, exit {t.returncode}'
+    r = subprocess.run([f'{kit}/make.sh', 'check'], env=dict(os.environ, KIT=kit, MADE=f'{kit}/made'), capture_output=True, text=True)
+    said = [f'not printed: {" ".join(lost[:3])}'] * bool(lost) + [re.sub(r'\s+', ' ', l)[:60] for l in re.findall(r'(?m)^STOP: (.*)', r.stdout + r.stderr)]
+    return f'{len(said)} stops: {"; ".join(said[:4])}' if said else 'nothing, exit 0' if r.returncode == 0 else f'NO ANSWER, exit {r.returncode}: {(r.stdout + r.stderr).strip()[-60:]}'
 
 TRUST = P, S, U, L, G
 TESTS = 'Spelled', 'Lists', 'Repairs', 'Prims', 'Cuts', 'Optimised', 'Literals', 'Addresses', 'Categories', 'Reached', 'Calls', 'Coerce', 'Fields', 'Weaker'
@@ -160,40 +200,58 @@ def tested(env, kit, t):
     """
     ls = run(env, f'{kit}/checked/test.py', t).strip().split('\n'); return ' / '.join([*sorted(l[:80] for l in ls[:-1] if l.startswith('DIFFERENT')), ls[-1][:120]])
 
+def printed_from():
+    """one hash over everything that StringsQ.hs is printed from, though not
+    over AnTT: what make.sh made, the scripts that make a tree, and those
+    here
+    """
+    fs = subprocess.run([f'{CHECKED}/madeof.sh'], capture_output=True, text=True, check=True, env=dict(os.environ, MADE=MADE)).stdout.split(); own = [f'{here}/{x}' for x in ('noproof.py', A, 'programs/programs.py', 'programs/Strings.hs')]
+    return hashlib.sha256(b''.join(open(f, 'rb').read() for f in [*(os.path.join(f'{CHECKED}/..', x) for x in fs), *own] if os.path.isfile(f))).hexdigest()
+
 def row(name, who, edits, follow):
     began = time.time(); F = f'{LOOP}/faults{SLOT}'; env, out = dict(LOOP=f'{F}/out', CACHE=CACHE, PYTHONPATH=here), {}; kit, printer, hands, w = f'{F}/kit', f'{F}/antt2hs_planted.py', f'{F}/hands', f'{F}/out'; os.makedirs(w, exist_ok=True)
-    of = lambda *fs: [(a, b) for f, a, b in edits if f in fs]
+    # computed before anything is read
+    of = lambda *fs: [(a, b) for f, a, b in edits if f in fs]; today = printed_from()
     try:
-        if of(*TRUST): planted_kit(kit, {f: of(f) for f in TRUST}); env.update(KIT=kit, MADE=f'{kit}/made')
+        if of(*TRUST): lost = planted_kit(kit, {f: of(f) for f in TRUST}); env.update(KIT=kit, MADE=f'{kit}/made')
         if of(A): shutil.copy(f'{here}/{A}', printer); plant(printer, of(A)); env['PRINTER'] = printer
         def with_hands(es):
             shutil.rmtree(hands, ignore_errors=True); os.makedirs(hands)
             for p in 'Fill', 'Pay': shutil.copytree(f'{here}/programs/{p}', f'{hands}/{p}')
             for f in {f for f, _, _ in es}: plant(f'{hands}/{f}', [(a, b) for g, a, b in es if g == f])
         own = [e for e in edits if '/' in e[0]]
-        for stage, es in [('as it is', own)] + ([('F follows', own + follow)] if follow else []):
+        for stage, es in ([('as it is', own)] if who != 'text' and not ONLY else []) + ([('F follows', own + follow)] if follow and not ONLY else []):
             with_hands(es)
             for p in 'Fill', 'Pay':
                 t = run(dict(env, HANDS=hands, EDIT=json.dumps(of(f'{p}2.hs'))), 'full.py', f'{w}/{p}', p)
                 # full.py prints these words last
                 out[f'{p}, {stage}'] = dict(re.findall(r'(?m)^([^\n:]+): (.*?)  \[\d+ s\]$', t)) | ({} if 'lines by hand:' in t else {'fault of the script': t.strip()[-300:]})
-        if who in ('plugin', 'language', 'primitives', 'cuts', 'linker', 'printer', 'both', '-'):
+        if who in ('plugin', 'language', 'primitives', 'cuts', 'linker', 'printer', 'both', 'text', '-'):
+            # for these two the Core and the clauses are those of the row
+            # without a fault
+            strings = [r for r in STANDING if r[0].endswith(f'/{Q[:-4]}.hs')]; again = who in ('printer', 'text')
             # Forms.hs without the groups of functions that differ by a width
-            for f, names, o in STANDING[:3] + [(f, [n for n in ns if not re.search(r'\d$', n)], o) for f, ns, o in STANDING if H in f]:
+            for f, names, o in strings if who == 'text' else STANDING[:3] + [(f, [n for n in ns if not re.search(r'\d$', n)], o) for f, ns, o in STANDING if H in f] + (strings if again or who == '-' else []):
                 m = os.path.basename(f)[:-3]
-                t = run(dict(env, REUSE=f'{F}/none-{m}') if who == 'printer' else env, 'noproof.py', f'{w}/{m}-1', f, 'Q', '3000', *names, '--', *o); out[f'standing, {m}'] = {n: t2 for n, t2 in re.findall(r'(?m)^(\w+): ((?:closed|weaker|different|refused): .*)$', t)}
+                if ONLY and m not in ONLY: continue
+                # only the wrong function
+                if who == 'text': names = [n for n in names if any(old.startswith(f'\n{n}Q ::') for _, old, _ in edits)]
+                t = run(dict(env, REUSE=f'{F}/none-{m}', EDIT=json.dumps(of(f'{m}Q.hs'))) if again else env, 'noproof.py', f'{w}/{m}-1', f, 'Q', '3000', *names, '--', *o); out[f'standing, {m}'] = {n: t2 for n, t2 in re.findall(r'(?m)^(\w+): ((?:closed|weaker|different|refused): .*)$', t)}
                 g = f'{w}/{m}-1/gen/{m}Q.hs'
-                if name == 'none': shutil.rmtree(f'{F}/none-{m}', ignore_errors=True); shutil.copytree(f'{w}/{m}-1', f'{F}/none-{m}', symlinks=True)
-                if m in ('Small', H) or not os.path.exists(g): continue
+                if name == 'none': shutil.rmtree(f'{F}/none-{m}', ignore_errors=True); shutil.copytree(f'{w}/{m}-1', f'{F}/none-{m}', symlinks=True); open(f'{F}/none-{m}/made.from', 'w').write(today)
+                if m in ('Small', H, Q[:-4]) or not os.path.exists(g): continue
                 run(env, 'noproof.py', f'{w}/{m}-2', g, 'Q', '3000', *[n + 'Q' for n in names])
                 out[f'second round, {m}'] = texts(g, f'{w}/{m}-2/gen/{m}QQ.hs', names)
-        if of(*TRUST) or name == 'none':
+                if name == 'none' and set(out[f'second round, {m}'].values()) == {'not printed'}: raise SystemExit(f'STOP: the second round prints nothing for {m}, so no row could be compared with it: `python3 loop/noproof.py {w}/{m}-2 {g} Q 3000 {names[0]}Q` says why')
+        if (of(*TRUST) or name == 'none') and not ONLY:
             K = env.get('KIT', f'{CHECKED}/..'); out['tests'] = {t: tested(env, K, t) for t in TESTS if t != 'Prims' or of(S) or name == 'none'}
-        if of(*TRUST): out['make.sh check'] = hashes(kit)
+        if of(*TRUST): out['make.sh check'] = stops(kit, lost)
         if of(L): q = subprocess.run([f'{kit}/checked/linktest.sh'], capture_output=True, text=True, env=dict(os.environ, **env)); out['linktest'] = ((q.stdout + q.stderr).strip().split('\n')[-1][:150], q.returncode)
     finally:
         shutil.rmtree(kit, ignore_errors=True)
         if os.path.exists(printer): os.remove(printer)
+    # so that `seen` does not say that a check noticed nothing if it was not run
+    if ONLY: out['only'] = ONLY
     out['seconds'] = round(time.time() - began); return out
 
 def texts(a, b, names):
@@ -223,14 +281,16 @@ def table(got):
                 ran = any(k in q for k in ks) and not all(q.get(k, 'not run').startswith('not run') for k in ks)
                 c.append(f'{p}: ' + ('; '.join(w) if w else 'nothing' if ran else 'not reached'))
             cells.append('<br>'.join(c))
-        st = {n: v for k in r if k.startswith('standing') for n, v in r[k].items()}; b = {n: v for k in base if k.startswith('standing') for n, v in base[k].items()}
-        ch = {}
-        for n, v in st.items():
-            if kind(v) != kind(b.get(n, '')): ch.setdefault(kind(v), []).append(n)
-        if st: seen[name] = {n for v in ch.values() for n in v if n in SMALL}
+        # two programs may have a function of the same name
+        st = {(k, n): v for k in r if k.startswith('standing') for n, v in r[k].items()}; ch = {}
+        for (k, n), v in st.items():
+            if k in base and kind(v) != kind(base[k].get(n, '')): ch.setdefault(kind(v), []).append(n)
+        if st: seen[name] = {n for (k, n), v in st.items() if k == 'standing, Small' and k in base and kind(v) != kind(base[k].get(n, ''))}
         cells.append('; '.join(f'{v}: {", ".join(ns) if len(ns) < 5 else str(len(ns)) + " functions"}' for v, ns in ch.items()) or ('nothing' if st else 'not run'))
-        a = {n for k in r if k.startswith('second round') for n, v in r[k].items() if v != base.get(k, {}).get(n)}
-        cells.append(', '.join(sorted(a)) + ' differ' if a else 'nothing' if any(k.startswith('second round') for k in r) else 'not run')
+        # if the row `none` has no text, there is nothing to compare with
+        rounds = [k for k in r if k.startswith('second round') and set(base.get(k, {}).values()) - {'not printed'}]
+        a = {n for k in rounds for n, v in r[k].items() if v != base[k].get(n)}
+        cells.append(', '.join(sorted(a)) + ' differ' if a else 'nothing' if rounds else 'not run')
         o.append(f'| {name} | {cut(cells[0])} | {cut(cells[1])} | {cut(cells[2])} | {cut(cells[3])} | {cut(cells[4])} |')
     print('| Fault | the proofs made before | second pass, F following the fault | GHC on what is printed from F | standing test: verdict changed | text of the second round |\n|---|---|---|---|---|---|'); print('\n'.join(o))
     left = {k: v for k, v in seen.items() if v}; pick = []
@@ -239,23 +299,37 @@ def table(got):
 
 def seen(got):
     """for each row, prints the checks that notice it, compared with the row
-    without a fault
+    without a fault. A check that did not finish notices nothing: the scripts
+    crashed, a test has no proper last line, or a standing test has fewer
+    functions. It is shown as NO ANSWER. A row that nothing notices is UNSEEN
+    if every possible check was run, and otherwise NOT SEEN by the checks
+    that were run, as with PROGRAMS; or NOT TO BE SEEN if the GHC in GHC_TREE
+    does the same with it and without it
     """
     base = got['none']; kind = lambda v: v.split(':')[0]; says = lambda t: t.split(';')[0].split('Error')[0]
+    by = {n: w for n, w, *_ in FAULTS}; old = subprocess.run([f'{GHC_TREE}/_build/stage1/bin/ghc', '--numeric-version'], capture_output=True, text=True, check=True).stdout.startswith('9.')
     print('| Fault | AnTT, proofs made before | standing test | test.py | make.sh check | linktest |\n|---|---|---|---|---|---|')
     for name, r in got.items():
         proofs = [f'{p}: {k} {v[:40]}' for p in ('Fill', 'Pay') for k, v in r.get(f'{p}, as it is', {}).items() if k in ('first pass', 'the facts, proved', 'second pass', 'one theorem on both Cores', 'fault of the script') and v != base[f'{p}, as it is'].get(k)]
-        st = {}; st0 = {n: v for k in base if k.startswith('standing') for n, v in base[k].items()}
+        dead = [f'{p}: {r[f"{p}, as it is"]["fault of the script"][:40]}' for p in ('Fill', 'Pay') if 'fault of the script' in r.get(f'{p}, as it is', {})]; proofs = [p for p in proofs if ': fault of the script ' not in p]
+        st = {}
         for k in r:
             if k.startswith('standing'):
+                if k not in base: sys.exit(f'{name}: the row `none` has no {k}: run it first, with the same PROGRAMS')
                 for n, v in r[k].items():
-                    if kind(v) != kind(st0.get(n, '')): st.setdefault(kind(v), []).append(n)
-                if len(r[k]) < len(base.get(k, {})): st.setdefault('no result', []).append(k[10:])
+                    if kind(v) != kind(base[k].get(n, '')): st.setdefault(kind(v), []).append(n)
+                if len(r[k]) < len(base.get(k, {})) and by[name] != 'text': dead.append(f'{k}: {len(base[k]) - len(r[k])} functions without a result')
         stand = '; '.join(f'{v}: {" ".join(ns[:3])}{f" and {len(ns) - 3} more" if len(ns) > 3 else ""}' for v, ns in st.items())
         ts = [f'{t} ({says(v)})' for t, v in r.get('tests', {}).items() if says(v) != says(base['tests'].get(t, ''))]
-        cells = ['; '.join(proofs[:2]), stand, ', '.join(ts), r.get('make.sh check', 'not run'), 'fails' if r.get('linktest', ('', 0))[1] else 'nothing' if 'linktest' in r else '']
-        nobody = name != 'none' and not proofs and not st and not ts and cells[3].startswith(('nothing', 'not run')) and cells[4] != 'fails'
-        print(f'| {name}{" **UNSEEN**" if nobody else ""} | ' + ' | '.join(re.sub(r'\s+', ' ', c).replace('|', '/') or 'nothing' for c in cells) + ' |')
+        whole = lambda t: re.search(rf'(^| / ){t}: \d+ tests, ', r['tests'][t.split(' ')[0]]); dead += [t for t in ts if not whole(t.split(' ')[0])]; ts = [t for t in ts if whole(t.split(' ')[0])]
+        # a row on text needs only the program with its function
+        ran = [any(k.endswith(', as it is') for k in r), any(k.startswith('standing') for k in r), 'tests' in r]; every = 'only' not in r or by[name] == 'text' and ran[1]
+        cells = [c or ('nothing' if ran[i] else 'not run') for i, c in enumerate(['; '.join(proofs[:2]), stand, ', '.join(ts)])] + [r.get('make.sh check', 'not run'), 'fails' if r.get('linktest', ('', 0))[1] else 'nothing' if 'linktest' in r else 'not run']
+        if cells[3].startswith('NO ANSWER'): dead.append(f'make.sh check: {cells[3][11:]}'); cells[3] = 'no answer'
+        # that it does not compile does not count
+        if by[name] == 'text': nobody = 'different' not in st
+        else: nobody = name != 'none' and not proofs and not st and not ts and cells[3].startswith(('nothing', 'not run', 'no answer')) and cells[4] != 'fails'
+        print(f'| {name}{(" NOT TO BE SEEN below GHC 10.1" if old and name == "the text before the simple optimiser" else " **UNSEEN**" if every else " NOT SEEN by what was run") if nobody else ""}{" NO ANSWER: " + "; ".join(dead).replace("|", "/") if dead else ""} | ' + ' | '.join(re.sub(r'\s+', ' ', c).replace('|', '/') or 'nothing' for c in cells) + ' |')
 
 if __name__ == '__main__':
     path = f'{LOOP}/faults{SLOT}.json'; got = json.load(open(path)) if os.path.exists(path) else {}
@@ -264,18 +338,20 @@ if __name__ == '__main__':
         sys.exit(table({n: got[n] for n, *_ in FAULTS if n in got}))
     if sys.argv[1:] == ['seen']:
         for q in sorted(glob.glob(f'{LOOP}/faults*.json'), key=os.path.getmtime): got.update({k: v for k, v in json.load(open(q)).items() if k != 'none' or 'none' not in got})
-        for q in glob.glob(f'{LOOP}/faults*.json'): got['none']['tests'].update({t: v for t, v in json.load(open(q)).get('none', {}).get('tests', {}).items() if t not in got['none']['tests']})
+        for q in glob.glob(f'{LOOP}/faults*.json'): got['none'].setdefault('tests', {}).update({t: v for t, v in json.load(open(q)).get('none', {}).get('tests', {}).items() if t not in got['none'].get('tests', {})})
         sys.exit(seen({n: got[n] for n, *_ in FAULTS if n in got}))
     if sys.argv[1:] == ['plant']:
-        # the files that the printer writes are where the checks loopFill and
-        # loopPay leave them
-        unseen = set()
+        # the texts of the printer are those that the checks loopFill and
+        # loopPay leave behind, and StringsQ.hs is the one that the row `none`
+        # leaves, with the hash of what it was made from
+        unseen = {}
         for name, _, es, follow in FAULTS:
             for f, old, _ in es + follow:
-                at = f'{TRUSTED}/{f}' if f in TRUST else f'{here}/{f}' if f == A else f'{LOOP}/test-{f[:-4]}/gen/{f}' if f.endswith('2.hs') else f'{here}/programs/{f}'
-                if f.endswith('2.hs') and not os.path.exists(at): unseen.add(f)
+                at = f'{TRUSTED}/{f}' if f in TRUST else f'{here}/{f}' if f == A else f'{LOOP}/test-{f[:-4]}/gen/{f}' if f.endswith('2.hs') else f'{LOOP}/faults{SLOT}/none-{f[:-4]}/gen/{f}' if f == Q else f'{here}/programs/{f}'
+                if f.endswith(('2.hs', 'Q.hs')) and not os.path.exists(at): unseen[f] = 'none is there'
+                elif f == Q and (not os.path.exists(s := f'{at[:-len(f"gen/{f}")]}made.from') or open(s).read() != printed_from()): unseen[f] = 'the one that is there was made by another version of the kit'
                 elif old not in open(at).read(): print('GONE', name, f, old[:60])
-        for f in sorted(unseen): print('CONDITIONAL:', f, 'was not looked at: no check has printed it yet')
+        for f, why in sorted(unseen.items()): print(f'CONDITIONAL: {f} was not checked: {why}; it is printed by', '`python3 loop/faults.py none`' if f == Q else f'the check loop{f[:-4]}')
         sys.exit(print(len(FAULTS), 'rows') or 0)
     # ONLY=MODULE: for rows that were run, adds this test to their results
     if os.environ.get('ONLY'):
@@ -291,4 +367,6 @@ if __name__ == '__main__':
         sys.exit()
     for name, *rest in FAULTS:
         if sys.argv[1:] and name not in sys.argv[1:]: continue
-        got[name] = row(name, *rest); json.dump(got, open(path, 'w'), indent=1, ensure_ascii=False); print(name, got[name]['seconds'], 's', flush=True)
+        old = got.get(name, {}) if ONLY else {}; got[name] = old | row(name, *rest)
+        if old and 'only' not in old: del got[name]['only']
+        json.dump(got, open(path, 'w'), indent=1, ensure_ascii=False); print(name, got[name]['seconds'], 's', flush=True)

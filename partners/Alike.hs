@@ -12,7 +12,7 @@ import Data.List (minimumBy)
 import Data.Maybe (mapMaybe)
 import Data.Ord (comparing)
 import Numeric.Natural (Natural)
-import Say (Say, Verdict (..))
+import Say (Say, Verdict (..), is, (/\), (\/), (==>))
 import System.Environment (lookupEnv)
 import System.IO.Unsafe (unsafePerformIO)
 import System.Timeout (timeout)
@@ -112,3 +112,19 @@ nat = fromIntegral
 
 number :: Natural -> Int
 number = fromIntegral
+
+-- | What an iterator can yield, given a relation between its state, what it
+-- yields and the next state: every complete list, with the last state. The
+-- candidates for one step are computed from the state; the row has to make
+-- sure that they include everything that the relation allows.
+runsTo :: (s -> Maybe a -> s -> Say) -> (s -> [(a, s)]) -> (s -> [s]) -> s -> [([a], s)]
+runsTo steps next end s = [([], t) | t <- end s, yes (steps s Nothing t)] ++ [(x : xs, u) | (x, t) <- next s, yes (steps s (Just x) t), (xs, u) <- runsTo steps next end t]
+  where yes c = case c 400 of Yes -> True; _ -> False
+
+runs :: (s -> Maybe a -> s -> Say) -> (s -> [(a, s)], s -> [s], s) -> [[a]]
+runs steps (next, end, s) = map fst (runsTo steps next end s)
+
+-- | For an iterator that yields parts of a text and has the rest as its state:
+-- every part that starts at the front, with every possible rest after it.
+parted :: [a] -> ([a] -> [([a], [a])], [a] -> [[a]], [a])
+parted = (\s -> [(take i s, drop j s) | j <- [0 .. length s], j > 0, i <- [0 .. j]], \s -> [drop j s | j <- [0 .. length s]],)

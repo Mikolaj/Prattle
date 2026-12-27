@@ -7,8 +7,8 @@ usage: standing.py [WORD ...]
        standing.py accept
 
 The first form runs only the programs whose file name has one of the WORDs,
-by default all. EFFORT in the environment, by default 3000, limits the
-arguments that are tried, to 1600 for each function. `accept` makes the last
+by default all. EFFORT in the environment, by default 3000, is the maximal
+number of arguments that are tried for each function. `accept` makes the last
 results of each program the record, standing.json beside this file.
 
 It prints for each function: closed, weaker, different, or refused and by
@@ -51,23 +51,26 @@ def part(job):
     k, file, names, opts, effort, where = job; t = time.time(); to = f'{LOOP}/{where}/{os.path.basename(file)[:-3]}{f"-{k}" if k else ""}'
     try:
         res = loop(to, f'{here}/{file}', '2', effort, names, opts)
-        # with more than one CPU a callee may be in another part, and is then
-        # not run beside its caller. Also, a function that is linked beside
-        # another one can remove its clause: a library function that is then
-        # used at two types has no entry in the table
+        # a callee may be in another part, and is then not requested together
+        # with its caller. Also, what is linked beside a function can make it
+        # lose its clause: a library function that is then used at two types has
+        # no entry in the table
         for n in names:
             if len(names) > 1 and (res[n][0] in ('refused', 'weaker') and closed(file, n) or res[n][0] == 'refused' and 'shows no clause' in res[n][1]):
                 again = loop(f'{to}-{n}', f'{here}/{file}', '2', effort, called(to, n, next((ns for f, ns, _ in STANDING if f == file), names)), opts)[n]
-                res[n] = ('closed', f'alone: beside the others {res[n][0]}, ' + res[n][1]) if again[0] == 'closed' else again if res[n][0] == 'refused' else res[n]
+                res[n] = ('closed', f'alone: {again[1]}; beside the others {res[n][0]}, ' + res[n][1]) if again[0] == 'closed' else again if res[n][0] == 'refused' or again[0] == 'different' else res[n]
     # a fault of these scripts is reported as one
     except Exception as e: res = {n: ('refused', f'the loop: {type(e).__name__}: {short(str(e))}') for n in names}
     return file, res, time.time() - t
 
 def standing(rows=STANDING, effort=3000, where='standing', log=print, size=8):
-    """with one CPU a program is one part; with more, it is split into parts of
-    at most `size` functions
+    """runs a program in parts of at most `size` functions, on one CPU as
+    on several. What is requested beside a function decides which other
+    functions have a file, so a program in one part has other verdicts than
+    one in several parts, and the comparison with the record would mean
+    nothing
     """
-    cs = cpus(); size = size if len(cs) > 1 else 10 ** 6; order = [f for f, *_ in rows]; out = {f: dict(res={}, seconds=0) for f in order}; names = {f: ns for f, ns, _ in rows}
+    cs = cpus(); order = [f for f, *_ in rows]; out = {f: dict(res={}, seconds=0) for f in order}; names = {f: ns for f, ns, _ in rows}
     jobs = [(i // size, f, ns[i:i + size], opts, effort, where) for f, ns, opts in rows for i in range(0, len(ns), size)]
     q = multiprocessing.Queue(); [q.put(c) for c in cs]
     with multiprocessing.Pool(len(cs), on_one, (q,)) as pool:
@@ -75,7 +78,7 @@ def standing(rows=STANDING, effort=3000, where='standing', log=print, size=8):
             out[f]['res'].update(res); out[f]['seconds'] += round(s)
             if len(out[f]['res']) < len(names[f]): continue
             out[f]['res'] = {n: out[f]['res'][n] for n in names[f]}; log(f'{f}  [{out[f]["seconds"]} s]')
-            for n, (v, why) in out[f]['res'].items(): log(f'  {n}: {v}' + (f': {why}' if v != 'closed' or why.startswith('alone') else ''))
+            for n, (v, why) in out[f]['res'].items(): log(f'  {n}: {v}' + (f': {why}' if why else ''))
             sys.stdout.flush()
     return out
 

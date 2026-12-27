@@ -8,19 +8,48 @@ split: differs
 split-and-remove: holds
 lookupMin: holds
 take: differs
+take-at-most: holds, inside
+drop: differs
+splitAt: differs
+splitAt-at-most: holds, inside
+replicate: holds, inside
 reverse: holds
 length: holds
 index: holds, inside
 isPrefixOf: holds, inside
+isSuffixOf: holds, inside
+elem: holds
+null: holds, inside
+intercalate: holds
+unlines: differs
+unlines-and-an-empty-one: holds
+concat: holds
+lines: differs
+lines-without-returns: holds, inside
+words: refused
+takeWhile: holds
+span: differs
+span-at-the-count: holds
+mapMaybe: refused
 nub: differs
 heads-of-group: holds
 div: differs
 div-by-positive: holds, inside
+mod: differs
+mod-by-positive: holds, inside
 quot: holds
 min: holds
+max: holds
+show: holds
+readMaybe: differs
+readMaybe-of-digits: differs
+readMaybe-of-few-digits: holds, inside
 popCount: holds
 isSpace: differs
 isSpace-ascii: holds, inside
+isDigit: holds
+isAsciiUpper: holds
 digitToInt: holds
 fromMaybe: holds
 sort: holds
+sortOn: holds

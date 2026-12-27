@@ -30,9 +30,12 @@ splitOn by = go ""
 
 fact :: String -> [Fact]
 fact line = case splitOn "\t" line of
-  [p, _, k, a, b, r] -> [Fact p k (reasons a) (reasons b) [ (x, y) | x : y : _ <- map (splitOn "|") (splitOn "; " r) ]]
+  [p, _, k, a, b, r] -> [Fact p k (reasons a) (reasons b) [ (x, drop 1 y) | s <- splitOn "; " r, (x, y@(_ : _)) <- [bar s] ]]
   _ -> []
- where reasons s = [ (x, y, z) | [x, y, z] <- map (splitOn "|") (splitOn "; " s) ]
+ where
+  reasons s = [ (x, y, drop 1 z) | part <- splitOn "; " s, (x, _ : rest) <- [bar part], (y, z@(_ : _)) <- [bar rest] ]
+  -- the last part may contain a bar itself, as `$c<|>` does
+  bar = break (== '|')
 
 group, detail :: Reason -> String
 group (_, g, _) = g
@@ -65,6 +68,8 @@ tables :: String -> String
 tables text = unlines $
   [ show n ++ " functions of " ++ show (Set.size (Set.fromList (map program facts))) ++ " programs, " ++ show (length (filter ((== "constant") . kind) facts)) ++ " of them constants. "
       ++ part passing ++ " pass; " ++ part byThemselves ++ " stop by themselves; " ++ part (filter (null . own) stopping) ++ " stop only because a function below them does."
+  , "", show (length wholes) ++ " of " ++ show (Set.size (Set.fromList (map program facts))) ++ " programs pass completely, if the functions that need `IO` are left out; with how many functions each: "
+      ++ intercalate ", " [ p ++ " " ++ show k | (p, k) <- wholes ] ++ "."
   , "", "**Table 1. The first reason of those that stop by themselves.**", ""
   , "| Reason | Found by | Functions | Programs | functions that have it only below them | anywhere in the way |", "|---|---|---|---|---|---|" ]
   ++ [ row [g, intercalate ", " (Set.toList (Set.fromList [ s | f <- facts, (s, g', _) : _ <- [own f], g' == g ])), show k, show ps, show (length [ () | f <- facts, null (own f), g `elem` map group (below f) ]), show (length (filter (Set.member g . inWay) facts))]
@@ -85,9 +90,11 @@ tables text = unlines $
   stopping = [ f | f <- facts, not (Set.null (inWay f)) ]
   passing = [ f | f <- facts, Set.null (inWay f) ]
   byThemselves = [ f | f <- facts, not (null (own f)) ]
+  wholes = [ (p, length fs) | (p, fs) <- Map.toList (Map.fromListWith (++) [ (program f, [f]) | f <- facts, not (io f) ]), all (Set.null . inWay) fs ]
+  io f = or [ g == "IO and state" && s `elem` ["type", "linker"] | (s, g, _) <- own f ++ below f ]
   part fs = show (length fs) ++ " (" ++ show (length fs * 100 `div` max 1 n) ++ "%)"
   groups = Set.toList (Set.unions (map inWay facts))
   alone change g = length [ () | s <- map inWay facts, change s /= Set.empty, Set.delete g (change s) == Set.empty ]
   top k what = [ row ["`" ++ code x ++ "`", show a, show b] | (x, a, b) <- take k (count [ (x, f) | f <- facts, x <- Set.toList (Set.fromList [ y | (w, y) <- reached f, w == what ]) ]) ]
   row cells = "| " ++ intercalate " | " cells ++ " |"
-  code = map (\c -> if c == '`' then '.' else c)
+  code = concatMap (\c -> case c of '`' -> "."; '|' -> "\\|"; _ -> [c])

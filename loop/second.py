@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""The second pass without handwritten parts: writes EqX2.antt for a function X2
-that antt2hs.py printed from the plain function X of the first pass.
+"""Does the second pass automatically: writes EqX2.antt for a function X2 that
+antt2hs.py printed from the plain function X of the first pass.
 
 usage: second.py DIR NAME MODULE.x [turns]
 
 NAME is as in Program.antt without its mark. MODULE.x is the plain function
-that it was printed from. F' is a call of that function. `size` and `ok` are
-those of MODULE if it has them; otherwise `size` is the length of the list,
-or the number, that the clause takes apart. `solves` is made from the clause:
-a line for each case, a `let` for each recursive call, and `grind`. The
-script prints how the check ends. Nothing here is trusted.
+that it was printed from.
+
+F' is a call of that function. `size` and `ok` are those of MODULE if it has
+them; otherwise `size` is the length of the list that the clause takes apart.
+`solves` is made from the clause: a line for each case, a `let` for each
+recursive call, and `grind`.
+
+The script prints the result of the check. Nothing here is trusted.
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

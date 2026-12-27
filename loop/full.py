@@ -92,8 +92,9 @@ def full(d, name, effort=3000, log=print):
     if bad: say('GHC', 'refused: ' + short(bad, 'rror', 'time limit'))
     tell = lambda ks: 'no difference' if all(said[k].startswith('Unknown') for k in ks) else '; '.join(f'{k}: {said[k]}' for k in ks if not said[k].startswith('Unknown'))
     if said:
-        say('GHC, same function', tell([k for k in said if k.startswith(('same_', 'full_'))]))
-        say('GHC, the facts', tell([k for k in said if not k.startswith(('same_', 'full_'))]))
+        same, never = tell([k for k in said if k.startswith(('same_', 'full_'))]), [k[5:] for k, v in said.items() if k.startswith('seen_') and v.startswith('a value at 0 ')]
+        say('GHC, same function', same if same != 'no difference' or not never else 'no value at any of the tries: ' + ', '.join(never))
+        say('GHC, the facts', tell([k for k in said if not k.startswith(('same_', 'full_', 'seen_'))]))
     if wrong: say('second pass', 'not run: the first one is refused'); return out
     bad = start(two, h2, *[n for n, _ in P['second']], *[f'{name}:{f}' for f in P['functions']])
     if bad: say('second pass', bad); return out
