@@ -1,41 +1,45 @@
 #!/usr/bin/env python3
-"""Writes DIR/antt/src/SaidX.antt for each NAME: the theorem that the tree is
-meant to prove, stated again, with `NAME-right` of the file of NAME as its
-proof. The statement is made from the type in the Core and from the plain
-function, and nothing in it is taken from that file. So AnTT refuses SaidX if
-the theorem is missing, has a premise, or is about another type or another
-function.
+"""Writes DIR/antt/src/SaidX.antt for each NAME: the theorem that a tree is
+there for, stated again, with `NAME-right` of the file of NAME as its
+proof. The statement is made from the plain function and from the type that
+the Core has or that a hand file changed. From the file of NAME it takes
+only whether there is a condition. So AnTT refuses SaidX if the theorem is
+missing, has another premise, or is about another type or another function.
 
-For each NAME it prints where the theorem holds: `for all arguments`, which
-AnTT checks too, or what `ok` requires, for a person to read. It also
-prints what an argument has to be because a value of AnTT stands for it:
-finite, with a value in each part, and for a function, with a value at each
-argument. For a function printed with `partial` or `rounds`, whose plain
-function gives an outcome, it prints that the theorem says nothing where this
-is `throws`. Last it prints the conditions on GHC that the theorem needs, see
-`marks` in codes.py.
+It prints for each theorem where it holds, for a person to read:
+
+- `for all arguments`, which AnTT checks too, or the condition of `ok`;
+- what an argument has to be beside that, since a value of AnTT stands for
+it: finite, with a value in each part, and for a function such a value at
+each argument;
+- for a function printed with `partial` or `rounds`, whose plain function
+returns an outcome: that the theorem says nothing where this is no value,
+mostly `throws`;
+- the conditions on GHC that the theorem depends on, see `marks` in codes.py.
 
 Beside each SaidX.antt it writes CaseX.antt, by cases.py: values at which all
 premises of the theorem hold at once, for AnTT to check. A theorem without a
 case says nothing. If cases.list has `NO CASE: REASON` instead of values, it
-writes no case and prints the reason.
+writes no case and prints that line.
 
-A plain function that nobody wrote, since writes.py wrote it or its hand file
-has only a first line, is made from the Core, so a fault of the program is
-on both sides of its theorem. For each NAME whose plain function is of this
-kind, or uses one, also one of GHC's library, the script prints `NAME: NO
-SPEC for ..`. It checks this twice, by the names in the handwritten files and
-by the definitions in the files of the tree, and reports what either check
+A plain function that nobody wrote, because writes.py did or because its
+hand file has only a first line, is made from the Core: then a fault of the
+program is on both sides of the theorem. So it prints `NAME: NO SPEC for ..`
+for each NAME whose plain function is of this kind or uses one that is, also
+one of GHC's library. It searches twice, by the names in the hand files and
+by the definitions in the files of the tree, and prints what either search
 finds. An instance that nobody has stated is reported on a separate line,
-without these words. The check is not made in a tree of properties, whose
-theorems, in Stated.antt, compare no plain function with the Core. It is not
-made for a handwritten theorem either, after a `#` in proofs.list.
+without these words.
+
+This does not apply to a tree of properties, whose theorems, in Stated.antt,
+compare no plain function with the Core. It is not checked for a handwritten
+theorem, after a `#` in proofs.list.
 
 usage: checked/said.py [--properties] DIR HANDS NAME...
 
-With --properties DIR is a tree of properties. HANDS has the hand files, and
-DIR/written/ what writes.py wrote where there is none. A type that one of
-them changes makes the theorem CONDITIONAL. prove.sh runs this script.
+`--properties`: DIR is a tree of properties. HANDS has the hand files, and
+DIR/written/ has what writes.py wrote where there is none. If one of them
+changes a type, the theorem is CONDITIONAL. prove.sh runs this program.
 """
 import glob, os, re, subprocess, sys
 import cases, codes
@@ -65,8 +69,11 @@ short = lambda n: lower(word(n.split('`', 1)[1])); plain = {short(n): n for n in
 # also if somebody has put the file among the hand files
 def by_tool(n): return printed.get(n) or n in hand and first[hand[n][0]].startswith('-- by tool: ')
 def defined(f):
-    """the names in a handwritten file, each with the words of its definition"""
-    lines, out = open(f).read().split('\n'), {}
+    """The names that a hand file defines, each with the words in its
+    definition; without those whose definition is a hole there, which
+    clause.py fills from the Core.
+    """
+    lines, out, left = open(f).read().split('\n'), {}, set()
     for i, l in enumerate(lines):
         w = l.split(); at = len(l) - len(l.lstrip())
         if len(w) < 2 or w[1] == ':' or w[0] in ('mod', 'from', 'unfolding', 'mutual', 'pub', 'abbrev', 'unfoldable', '--'): continue
@@ -75,8 +82,11 @@ def defined(f):
         depth, text = 0, '\n'.join(lines[i:j])
         for k, c in enumerate(text):
             depth += (c in '([{') - (c in ')]}')
-            if c == '=' and not depth and text[k - 1] == ' ': out.setdefault(w[0], set()).update(re.findall(r"[\w']+", text[k:])); break
-    return out
+            if c == '=' and not depth and text[k - 1] == ' ':
+                out.setdefault(w[0], set()).update(re.findall(r"[\w']+", text[k:]))
+                if re.search(r"(?<![\w'])\?|\{!", re.sub(r'--.*', '', text[k:])): left.add(w[0])
+                break
+    return {x: ws for x, ws in out.items() if x not in left}
 def joined(*ds): return {x: set().union(*[d.get(x, set()) for d in ds]) for d in ds for x in d}
 # the handwritten modules
 ours = joined({}, *[defined(f) for f, l in first.items() if not l.startswith('-- by ')])
@@ -102,20 +112,25 @@ bad = 0
 
 def parts(c, seen=()):
     """what holds for every value of AnTT but not for every value of Haskell, by
-    the code of an argument: `finite`, `function`, `method`
+    the code of an argument: `finite`, `function`, `method`; and `giving` and
+    `made`, for a function or a method whose value has parts
     """
     if c[0] == 'later': return set()  # it may have no value
-    if c[0] == 'pure': return {'function'}
+    if c[0] == 'pure':
+        while c[0] == 'pure': c = c[2]
+        return {'giving'} if parts(c, seen) else {'function'}
     if c[0] != 'own': return ({'finite'} if c[0] in ('list', 'maybe', 'both') else set()) | {y for x in c[1:] if isinstance(x, tuple) for y in parts(x, seen)}
     if c in seen: return set()
     its = {y for _, fs in T.constructors(c) for x in fs for y in parts(x, (*seen, c))}
-    return its | ({'finite'} if any(fs for _, fs in T.constructors(c)) else set()) if not T.is_class(c[1]) else {'method'} if its else its
+    return its | ({'finite'} if any(fs for _, fs in T.constructors(c)) else set()) if not T.is_class(c[1]) else {'made' if its & {'finite', 'giving'} else 'method'} if its else its
 def whole(cs):
     """What the arguments of these codes have to be, in words."""
     kinds, out = [parts(c) for c in cs], []
-    for k, one_, more in ('finite', ' is finite, with a value in each part', ' are finite, with a value in each part'), ('function', ' has a value at each argument', ' have a value at each argument'), ('method', '', ''):
+    each_ = 'each method of '; whole_ = ' a finite value, with a value in each part, at each argument'
+    for k, lead, one_, more in (('finite', '', ' is finite, with a value in each part', ' are finite, with a value in each part'), ('function', '', ' has a value at each argument', ' have a value at each argument'),
+                                ('giving', '', f' has{whole_}', f' have{whole_}'), ('method', each_, ' has a value at each argument', ' has a value at each argument'), ('made', each_, f' has{whole_}', f' has{whole_}')):
         at = [str(i + 1) for i, x in enumerate(kinds) if k in x]
-        if at: which = 'its argument' if len(cs) == 1 else f'argument{"s" * (len(at) > 1)} {" and ".join([", ".join(at[:-1])] * (len(at) > 1) + at[-1:])}'; out.append(f'each method of {which} has a value at each argument' if k == 'method' else which + (more if len(at) > 1 else one_))
+        if at: out.append(lead + ('its argument' if len(cs) == 1 else f'argument{"s" * (len(at) > 1)} {" and ".join([", ".join(at[:-1])] * (len(at) > 1) + at[-1:])}') + (more if len(at) > 1 else one_))
     return ', if ' + ', and '.join(out) if out else ''
 def by_core(m, w, at):
     """Of the plain function W of the module M and the functions that it uses
@@ -129,7 +144,10 @@ def by_core(m, w, at):
         if n is None: continue
         eq = open(f'{src}/{module_of[n]}.antt').read(); top = re.search(rf'(?m)^pub (\S+)-right :\s+Computes {re.escape(n)} ', eq)
         for x in dict.fromkeys(x.split(' as ')[0] for x in ws):
-            if re.search(rf'(?m)^ *(?:\w+ )*pub {re.escape(x)}_F ', eq) and not written(n, x): (instances if n not in hand and not printed[n] else out).append(n if n not in hand or by_tool(n) or top and x == top[1] else f'{x} in {n}')
+            # a function that is passed on, in the file of an n whose plain
+            # function is handwritten
+            passed = written(n, short(n)) and re.fullmatch(r'\S+_arg\d+', x) and re.search(rf'(?m)^ *(?:\w+ )*pub {re.escape(x)} ', eq)
+            if (passed or re.search(rf'(?m)^ *(?:\w+ )*pub {re.escape(x)}_F ', eq)) and not written(n, x): (instances if n not in hand and not printed[n] else out).append(n if n not in hand or by_tool(n) or top and x == top[1] else f'{x} in {n}')
     return out, instances
 for given in names:
     if not (n := asked(given)): print(f'  {given}: NOT STATED: the tree was not made for it'); bad = 1; continue

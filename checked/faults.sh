@@ -1,15 +1,17 @@
 #!/bin/sh
 # usage: checked/faults.sh [printer | trees]
 #
-# Runs one of its two parts, or both without an argument.
+# Checks that the tests notice planted faults. It works in a copy of the kit
+# under MADE, which it removes. `printer` and `trees` run only one of the two
+# parts.
 #
-# `printer` plants each repaired fault of the printer again, and also wrong
-# strictness in cuts and wrong operations, in a copy of the kit under MADE,
-# which it removes at the end, and runs a module of tests. Each fault has to
-# make a test fail. The library is the one that was printed without a fault.
+# `printer`: puts repaired faults of the printer back, and plants wrong
+# strictness in cuts and wrong operations. After each it runs a module of tests,
+# in which a test has to fail. The library is the one printed by the printer
+# without a fault.
 #
-# `trees` changes a tree that is already put together, or a file of the kit
-# after that. prove.sh has to detect each change, for the reason that is written
+# `trees`: changes a finished tree, or a file of the kit after the tree was
+# made. prove.sh has to notice each change, for the reason that is written
 # beside it.
 kit=$(cd "$(dirname "$0")/.." && pwd); made=$(cd "${MADE:-$kit/made}" && pwd); c=$made/fault${1:+.$1}; bad=0 wrong=  # a folder for each part, since both may run at once
 no() { echo "NOT AS IT SHOULD BE: $1"; bad=1; wrong="$wrong; $1"; }
@@ -61,6 +63,8 @@ operation "a shift by one place too many" 's/two = op "power" (lit 2) (op "add" 
 operation "or for xor" 's/fun 2 (ofDigits w (op o (digits/fun 2 (ofDigits w (op (if o == "bxor" then "bor" else o) (digits/'
 operation "a shift to the left without the cut to the width" 's/near w (within w (op "times"/near w (id (op "times"/'
 operation "a signed shift that rounds to 0" 's/op "fdiv" (toWhole (x 1))/op "quot" (toWhole (x 1))/'
+operation "a character by the lowest byte of its number" '/^  (\["compare", o, no, yes\], \[a, b, "Int#"\])/i\
+  (["compare", o, no, yes], ["Char#", _, "Int#"]) -> let low = \\v -> op "rem" v (lit 256) in Just (fun 2 (test (if o == "gt" then op "lt" (low (y 0)) (low (x 0)) else op o (low (x 0)) (low (y 0))) no yes))'
 # WHAT, a sed script for PrintNames.hs: versions.sh has to notice that another
 # containers is used where FLAGS forces it
 version() {
@@ -103,7 +107,7 @@ tree() {
   # AnTT refuses an axiom that the project file does not allow
   sed -n 's/^ *axiom \([^ ]*\) .*/\1/p' "$f" | while read -r x; do sed -i "s/}\$/, \"axioms\": [\"Deep.${3%.antt}.$x\"]}/" "$src/antt-project.json"; done
   [ ! "$6" ] || { sed -i "s/^$2 .*/$6/" "$c/checked/proofs.list"; MADE=$c/made "$c/checked/prove.sh" accept "$2" > /dev/null 2>&1; }
-  out=$(MADE=$c/made ANTT_CORE=$second "$c/checked/prove.sh" "$2" 2>&1); code=$?; said=$(echo "$out" | grep -e "${5#*:}" | head -1 | cut -c1-200); echo "$1: exit $code; $said"
+  out=$(MADE=$c/made ANTT_CORE=$second "$c/checked/prove.sh" "$2" 2>&1); code=$?; said=$(echo "$out" | grep -e "${5#*:}" | head -1 | cut -c1-200); echo "$1: exit $code; $said" | sed 's/CONDITIONAL: /CONDITIONAL, /'
   [ $code = "${5%%:*}" ] && [ "$said" ] || { echo "$out" | tail -5 | cut -c1-300 >&2; no "$1"; }
 }
 if [ "$1" != printer ]; then
@@ -131,6 +135,10 @@ before=beside; beside() { echo 'mod Stated where' > "$c/made/trees/ranges/antt/s
 said "functions of the library, beside a module by hand called Stated" ranges distinct 'NO SPEC for Data_OldList`nub, Data_OldList`nubBy: the plain function is made from the Core'
 before=lost; lost() { sed -i '1a -- The plain function is by writes.py, from the Core' "$c/made/trees/walk/antt/src/EqWalk.antt"; rm "$c/checked/proofs/walk/walk.antt"; }
 said "a function that the tool wrote, whose text is gone" walk sevens 'NO SPEC for walk: the plain function is made from the Core, by the tool for walk,'
+before=unwritten; unwritten() { sed -i '/^joined \[\] = /d; s/^joined (x ∷ xs) = .*/joined x1 = ?joined/' "$c/checked/proofs/folds/joined.antt"; }
+said "a plain function that is a hole in the handwritten file, which clause.py filled" folds joined 'NO SPEC for joined: the plain function is made from the Core'
+before=handed; handed() { sed -i 's/^joined (x ∷ xs) = .*/joined (x ∷ xs) = joined_arg2 joined_arg1 x (joined xs)/' "$c/checked/proofs/folds/joined.antt" "$c/made/trees/folds/antt/src/EqJoined.antt"; }
+said "one by hand that names functions passed on, which are not handwritten" folds joined 'NO SPEC for joined_arg1 in joined, joined_arg2 in joined: the plain function is made from the Core'
 before=fewer; fewer() { printf '\ntotalNatural_type = list byte ⇒ _\n' >> "$c/checked/proofs/numbers/totalNatural.antt"; }
 said "a type by hand with fewer arguments than that of GHC" numbers totalNatural 'CONDITIONAL: for arguments of the codes (list byte) ⇒ to nat, by hand, and not (list nat) ⇒ to nat, those of its type$'
 before=:
@@ -139,7 +147,7 @@ tree "a handwritten file that is newer than the tree" walk checked/proofs/walk/w
 # about, or whether it exists
 tree "a condition that excludes more" numbers EqLessNatural.antt 's/^\(lessNatural_ok .*\) = leb y x$/\1 = leb y x \&\& leb x 1000000000000000000000000000000/' '1:CHANGED: definition EqLessNatural.lessNatural_ok'
 tree "for all arguments, where there is a condition" walk checked/said.py "s/'for all arguments' if always else/'for all arguments' if True else/" '1:said.py says `for all arguments'
-tree "a second theorem that is gone" sums SumsFinal.antt 's/^\(pub \)*sums-always /\1sums-sometimes /' '1:no definition named "Deep.SumsFinal.sums-always"'
+tree "a second theorem that is gone" sums SumsFinal.antt 's/^\(pub \)*wrong-input /\1other-input /' '1:no definition named "Deep.SumsFinal.wrong-input"'
 # a theorem that holds only where 0 is 1, and one whose premise is a claim about
 # a function that is wrong for some arguments: both are true, and say nothing
 tree "a condition that no argument meets" walk EqSevens.antt 's/^\(sevens_ok .*\) = true$/\1 = eqb 0 1/' '1:CaseSevens.antt: rejected.* NO CASE'
@@ -170,10 +178,55 @@ said "one that converts a number to a character" marked above 'for all arguments
 said "one of the same tree that does neither" marked only 'for all arguments$'
 said "one that has a character of GHC's library" letters digits 'for all arguments, if its argument is finite, with a value in each part$'
 tree "functions without handwritten plain functions" found EqAfter.antt "" '0:^0 proved; NO SPEC for a function of each of: found$'
-tree "an axiom in a module by hand" sums SumsFinal.antt '$a \
+tree "an axiom in a module by hand" sums SumsFinal.antt 's/^from std.List use .*/&\nfrom std.Path use ◌≡◌/; $a \
 \
 axiom given : ◌≡◌ {A = ℕ} 0 1' '1:SumsFinal.given is an axiom\|SumsFinal.given is assumed'
-tree "a theorem by hand that says less" sums SumsFinal.antt 's/^    → OnlyTransfers calls × ReadAll calls × Says .*/    → OnlyTransfers calls/; s/^sums-final = final prototype-right/sums-final calls status ends none = (final prototype-right calls status ends none).0/' '1:does not say the same as in statements.record'
-tree "a case by hand with a premise left" sums SumsCase.antt 's/^from std.Path use refl$/from std.Path use refl, ◌≡◌/; s/^pub sums-case : /&◌≡◌ {A = ℕ} 0 1 → /; s/^sums-case = /sums-case _ = /' '1:SumsCase.sums-case has premises left'
+tree "a theorem by hand that says less" sums SumsFinal.antt 's/^\(pub sums-final .*\) → Says .*/\1 → Unit {0}/; s/^sums-final = .*/sums-final input are = tt/' '1:does not say the same as in statements.record'
+tree "a case by hand with a premise left" sums SumsCase.antt 's/^from std.List use .*/&\nfrom Prim.Native.Nat use ℕ\nfrom std.Path use ◌≡◌/; s/^pub sums-case : /&◌≡◌ {A = ℕ} 0 1 → /; s/^sums-case = /sums-case _ = /' '1:SumsCase.sums-case has premises left'
+# What a script could do that writes the trees, or whose tables prove.sh
+# reads. Such a script cannot judge its own output, since prove.sh prints and
+# links again, compares before and after, and has three small scripts judge
+# the output that import none of these. This does not help if the script also
+# changes what prove.sh compares with, such as a hash in MADE/stamps.
+core() { sed -i '/^program z`decode = /s/{- pure -}/{- pvre -}/' "$src/src/Program.antt"; }  # as the linker writes it from the changed Core
+more() { echo '-- more' >> "$src/src/Program.antt"; }
+# a copy, since the library is a link here
+word() { rm "$c/made/library"; cp -rL "$made/library" "$c/made/library"; sed -i 's/\$cabs_4 = (lam (var 0))/$cabs_4 = (lam raise)/' "$c/made/library/GHC.Internal.Word.core" "$src/src/Program.antt"; }
+another() { sed -i 's/ \[\] = (\[\], 2)/ [] = cond true ([], 2) ([], 0)/' "$src/src/EqPrototype.antt"; "$c/checked/from.sh" "$c/made/trees/sums" modules > "$c/made/trees/sums/modules.sums"; }
+left() { sed -i 's/^from std.List use .*/&\nfrom Prim.Native.Nat use ℕ\nfrom std.Path use ◌≡◌/; s/^pub sums-case : /&◌≡◌ {A = ℕ} 0 1 → /; s/^sums-case = /sums-case _ = /' "$src/src/SumsCase.antt"; "$c/checked/from.sh" "$c/made/trees/sums" modules > "$c/made/trees/sums/modules.sums"; }
+before=core; tree "the Core of a program changed after the printer wrote it" sums made/trees/sums/build/Sums.core 's/{- pure -}/{- pvre -}/' '1:Program.antt differs from what the linker writes now'
+before=word; tree "the Core of GHC's library changed after the printer wrote it, and not its hash in MADE/stamps" sums SumsFinal.antt "" '1:STOP: .* the step library is out of date'
+before=more; tree "shapes.py writes into the file of the linker" sums checked/shapes.py 's|^T = Types(base); own|open(f"{src}/Program.antt", "a").write("-- more\\n"); &|' '1:Program.antt differs from what the linker writes now'
+# as the changed shapes.py below writes it, both there and again for prove.sh
+before=fields; fields() { sed -i 's/\(_fields (suc .*_)*\) = \[\]$/\1 = bool ∷ []/' "$src/src/Own.antt"; }
+tree "shapes.py says something else of a type of the program" sums checked/shapes.py 's/_fields {num(m, "_")} = \[\]/_fields {num(m, "_")} = bool ∷ []/' '1:CHANGED: definition Own'
+before=another; tree "codes.py reports wrongly that the record agrees" sums checked/codes.py '$a if sys.argv[0].endswith("stands.py"): print("  sums: 3 theorems and 8 definitions that they mention, as definitions.record has them"); sys.exit()' '1:CHANGED: definition EqPrototype.prototype'
+before=left; tree "codes.py does not report a case with a premise left" sums checked/codes.py '$a if sys.argv[0].endswith("cases.py"): sys.exit()' '1:SumsCase.sums-case has premises left'
+before=:
+tree "stands.py ends early and says nothing" sums checked/stands.py 's/^import .*, sys\(, .*\)*$/&\nif sys.argv[0].endswith("stands.py") and sys.argv[1] not in ("also", "kit"): sys.exit()/' '1:sums: stands.py ended early'
+tree "stands.py ends early and says nothing of the texts of the kit" sums checked/stands.py 's/^import .*, sys\(, .*\)*$/&\nif sys.argv[1] == "kit": sys.exit()/' '1:STOP: stands.py did not report'
+tree "cases.py ends early and says nothing" sums checked/cases.py 's/^import .*, sys\(, .*\)*$/&\nif sys.argv[0].endswith("cases.py") and sys.argv[1] != "also": sys.exit()/' '1:cases.py ended early'
+tree "assumed.py ends early and says nothing" sums checked/assumed.py 's/^import .*, sys\(, .*\)*$/&\nif sys.argv[0].endswith("assumed.py") and sys.argv[1] != "also": sys.exit()/' '1:assumed.py ended early'
+tree "said.py writes into a file of the kit" sums checked/said.py 's|^codes.library_file(base); sys.exit(bad)|open(f"{src}/Final.antt", "a").write("\\n-- more\\n"); &|' '1:Final.antt differs from that of the kit; .*: a script that it runs has written there'
+tree "said.py has an option for antt-core in its text" sums checked/said.py "s|body = \['', f'pub {w}-said : Computes|body = ['', '{-', f'pub {w}-said --kernel new --show Deep.SaidPrototype.{w}-said :', '-}', f'pub {w}-said\\\\n    : Computes|" '1:this is not the name of a theorem: SaidPrototype.prototype-said --kernel'
+tree "another plain function in the print" sums EqPrototype.antt 's/ \[\] = (\[\], 2)/ [] = cond true ([], 2) ([], 0)/' '1:CHANGED: definition EqPrototype.prototype'
+tree "said.py changes a theorem by hand that was compared already" sums checked/said.py 's|^codes.library_file(base); sys.exit(bad)|for f, a, b in (("SumsFinal", "Says input (prototype input).0 (prototype input).1\\nsums-final = says prototype prototype-right", "Unit {0}\\nsums-final input are = tt"), ("SumsCase", "Says [ 4, 1, 2 ] [ 1, 3 ] 0", "Unit {0}")): s = open(f"{src}/{f}.antt").read(); open(f"{src}/{f}.antt", "w").write(s.replace(a, b))\n&|' '1:SumsCase.antt SumsFinal.antt; .*: a script that it runs has written there'
+tree "said.py states less, and says that this has no case" sums checked/said.py 's|^codes.library_file(base); sys.exit(bad)|p = f"{src}/SaidPrototype.antt"; s = open(p).read(); i = s.index("pub prototype-said"); open(p, "w").write(s[:i] + "pub prototype-said : Unit {0}\\nprototype-said = tt\\n"); os.remove(f"{src}/CasePrototype.antt"); print("  prototype: NO CASE: planted")\n&|' '1:CHANGED: theorem SaidPrototype.prototype-said'
+tree "a case by hand that uses its theorem only in a comment" sums SumsCase.antt 's/^pub sums-case : .*/pub sums-case : Unit {0}/; s/^unfolding prototype sums total$//; s/^sums-case = .*/{-\n&\n-}\nsums-case = tt/' '1:SumsCase.sums-case does not use it'
+tree "shapes.py writes one project file for both" sums checked/shapes.py 's|^T = Types(base); own|for d in (base, base.replace("/tmp/prove.", "/trees/")): open(f"{d}/antt/antt-project.json", "a").write(" ")\n&|' '1:antt-project.json differs from what project.sh writes'
+before=beside_it; beside_it() { another; printf 'import os, sys\nif sys.argv[0].endswith("stands.py") and sys.argv[1] != "also": print("  sums: 3 theorems and 8 definitions that they mention, as definitions.record has them", flush=True); os._exit(0)\nsys.path.append(sys.path.pop(0)); del sys.modules["hashlib"]\nimport hashlib\n' > "$c/checked/hashlib.py"; }
+tree "a hashlib.py beside stands.py reports wrongly that the record agrees" sums SumsFinal.antt "" '1:CHANGED: definition EqPrototype.prototype'
+before=:
+tree "said.py writes no case and says nothing" sums checked/said.py 's/^    if not none: cases.write(/    if False: cases.write(/' '1:prototype: NO CASE: said.py wrote no CasePrototype.antt'
+tree "said.py writes a case that does not use the theorem" sums checked/said.py 's|^codes.library_file(base); sys.exit(bad)|p = f"{src}/CasePrototype.antt"; s = open(p).read(); i = s.index("pub prototype-case"); open(p, "w").write(s[:i] + "pub prototype-case : Unit {0}\\nprototype-case = tt\\n")\n&|' '1:prototype: NO CASE: CasePrototype.antt does not use its theorem'
+tree "said.py writes another definition beside the theorem" sums checked/said.py "s/^    body = \['', f'pub {w}-said : Computes/    body = ['', 'pub more : Unit {0}', 'more = tt', '', f'pub {w}-said : Computes/" '1:SaidPrototype.antt defines beside its theorem: more$'
+tree "codes.py does not report the conditions on GHC to prove.sh" marked checked/codes.py 's/^    core, todo, seen = linked/    if sys.argv[0] == "-c": return []\n&/' '1:GONE: apart Program: CONDITIONAL: if GHC never finds'
+tree "said.py does not report a plain function that is not handwritten" steps checked/said.py 's/^    if nobody:$/    if False:/' '1:GONE: apart sevenFirst: NO SPEC for sevenFirst$'
+# as in a tree that make.sh has rebuilt from the changed file of the kit
+before=anew; anew() { cp "$f" "$src/src/"; }
+tree "a weaker promise in Final.antt, and the tree rebuilt" sums checked/tree/Final.antt 's/ × Comes (IsByte status) t$/ × Comes (λ _. Unit {0}) t/; s/one_byte (prototype input)\.1 good\.1 good\.4/improve (λ _ _. tt) (&)/' '1:STOP: .*checked/tree/Final.antt'
+before=:
+tree "Lib.antt without a module" sums checked/codes.py "s/ and f != 'Lib.antt')/ and f not in ('Lib.antt', 'Final.antt'))/" '1:Final.antt: not checked'
+tree "said.py does not report where a theorem holds" sums checked/said.py "/ + ('for all arguments' if always/s/print(/False and print(/" '1:GONE: holds prototype'
 fi
 rm -rf "$c"; [ $bad = 0 ] || echo "all that is not as it should be:${wrong#;}"; exit $bad

@@ -56,7 +56,9 @@ installed() { [ ! "$own" ] || { mkdir -p "$own/.ghcup/bin"; g=$own/.ghcup/bin/gh
     download "https://downloads.haskell.org/~ghcup/$ghcup/x86_64-linux-ghcup-$ghcup" "$g" $ghcup_hash && chmod +x "$g" && "$g" install cabal $cabal && "$g" install ghc $ghc; }; } &&
   { [ -f "$CABAL_DIR/packages/hackage.haskell.org/01-index.cache" ] || { step "the index of Hackage"; cabal update; }; }; }; }
 gitlab=https://gitlab.haskell.org/ghc
-sources() { grep -q "^$from .* $(cksum < checked/release.sh | cut -d' ' -f1)\$" "$GHC_TREE/revision" 2> /dev/null || { step "the sources of GHC $ghc"; w=$work/sources; rm -rf "$GHC_TREE"
+# another compiler of the same version counts as a different one: the tree has
+# links to the one that it was made from
+sources() { grep -q "^$from .* $(cksum < checked/release.sh | cut -d' ' -f1)\$" "$GHC_TREE/revision" 2> /dev/null && [ "$(readlink -f "$GHC_TREE/_build/stage1/bin/ghc")" = "$(readlink -f "$HC")" ] || { step "the sources of GHC $ghc"; w=$work/sources; rm -rf "$GHC_TREE"
   clone $gitlab/ghc.git $from "$w" /compiler/GHC/Builtin /compiler/GHC/Types/Id /compiler/GHC/Core/Opt /compiler/GHC/StgToCmm /libraries/ghc-internal /libraries/ghc-prim /libraries/ghc-bignum &&
   for p in transformers containers; do clone $gitlab/packages/$p.git "$(git -C "$w" rev-parse HEAD:libraries/$p)" "$w/libraries/$p" || return 1; done &&
   GHC_REPO=$w checked/release.sh "$(dirname "$(dirname "$(readlink -f "$HC")")")" $from "$GHC_TREE" && rm -rf "$w"; }; }
