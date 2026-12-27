@@ -1,0 +1,20 @@
+Module CutPlan, function cutPlan :: String -> String -> [String] -> Either String [String]
+
+I build bookcases and buy boards that are all one length. I type that length, the width of the saw cut, and the pieces I need, in inches as they stand on my tape: 30, or 5/8, or 23 5/8 with one space. Below the line only 2, 4, 8, 16, 32 or 64, above it at least 1 and less than what is below. I may type 6/16, but write lengths back in lowest terms, and nothing left as 0.
+Take the pieces longest first and put each on the first board where it still fits, starting a new board when none has room. Between two neighbouring pieces on a board the saw eats one cut; don't charge a cut for the offcut at the end. An exact fit is a fit.
+One line per board, like this: Board 1: 48, 40 1/2; left 7 3/8. No pieces, no lines.
+If something is wrong I want Left with the first trouble, looking at the board, the cut, then the pieces as typed: "cannot read: " and what I typed, or, for a piece longer than a board, "too long: " and what I typed. No number starts with 0, so 030, 0 5/8 and a board or piece of 0 cannot be read; only the cut may be 0.
+
+Examples:
+
+    cutPlan "96" "1/8" ["23 5/8","30","40 1/2","30","48"]
+    =
+    Right ["Board 1: 48, 40 1/2; left 7 3/8","Board 2: 30, 30, 23 5/8; left 12 1/8"]
+
+    cutPlan "48" "1/8" ["24","6/16","24"]
+    =
+    Right ["Board 1: 24, 3/8; left 23 1/2","Board 2: 24; left 24"]
+
+    cutPlan "96" "1/8" ["30 1/3","100"]
+    =
+    Left "cannot read: 30 1/3"

@@ -1,0 +1,42 @@
+# the rows of the matrix of tests, each a Haskell module: CLASS | PREFIX of the row's name, - for none | NUMBER of files | FILES, patterns relative to the folder of the kit; or = and a command
+# that prints the rows. CLASS says where the spec of the row comes from. `program`: its input and output are exactly as they are, which holds for every row, and no other spec has been written;
+# `customer`: its author had not seen the code, whichever of the two was written first; `hardening`: it was written with the code in view. The rows props/ are such specs, and a program has
+# the classes of the specs about it, joined by +. A class is redone, with new programs for the specs of customers or with new specs for the hardened programs, only when
+# the owner of the kit asks for it, each time separately.
+# `prattle-tests codes` checks this list: every .hs file has a line, the last line that matches a file counts, no name occurs twice, the classes are those of the specs, and the number is right, so
+# that a new module does not go unseen. A line `none` has the files that are no rows, with the reason in the place of the prefix: `needs MODULE`, which the kit does not take, `serves ROW`, or `refused RULES`, since the printer stops at a rule by hand (`check.rules`).
+hardening | - | 33 | checked/programs/*.hs
+program | - | 11 | checked/programs/Alpha.hs checked/programs/Board.hs checked/programs/Compared.hs checked/programs/Cribbage.hs checked/programs/DriverDay.hs checked/programs/Found.hs checked/programs/Lazy.hs checked/programs/Marked.hs checked/programs/Payslip.hs checked/programs/Plan.hs checked/programs/Receipt.hs
+customer | - | 6 | checked/programs/Gcd.hs checked/programs/Puzzle.hs checked/programs/Move.hs checked/programs/Loan.hs checked/programs/LoanProgram.hs checked/programs/PayslipProgram.hs
+program | tests/ | 28 | checked/tests/*.hs checked/tests/*/*.hs $MADE/tests/Prims.hs
+program | loop/ | 16 | loop/programs/*.hs loop/programs/*/*.hs
+hardening | props/ | 33 | checked/properties/*Props.hs
+customer | props/ | 6 | checked/properties/BezoutProps.hs checked/properties/TripsProps.hs checked/properties/RookProps.hs checked/properties/LoanProps.hs checked/properties/LoanProgramProps.hs checked/properties/PayslipProgramProps.hs
+customer | ten/ | 10 | scenarios/*/*.hs
+customer | props/ten/ | 10 | scenarios/*/*Props.hs
+program | tools/ | 40 | trusted/*.hs checked/*.hs checked/machine/*.hs checked/properties/Say.hs checked/properties/Said.hs checked/properties/Says.hs partners/*.hs partners/undo/*.hs loop/*.hs loop/haskell/*.hs tests/pure/*.hs
+program | nofib/ | 94 | = python3 loop/survey.py programs
+none | refused RULES | 1 | checked/tests/Ruled.hs
+none | needs GHC.Plugins | 4 | trusted/PrintCore.hs trusted/PrintNames.hs checked/PrintTypes.hs checked/PrintFields.hs
+none | needs Language.Haskell.TH | 4 | checked/properties/harness/Cases.hs checked/properties/harness/Check.hs checked/properties/harness/Others.hs checked/properties/harness/Own.hs
+none | needs Test.QuickCheck | 5 | checked/properties/harness/Some.hs rattle/tests/Same.hs rattle/tests/*/Inputs.hs
+none | serves tools/Said | 1 | checked/properties/harness/Said.hs
+none | needs Test.Tasty | 3 | tests/Main.hs tests/Laws.hs tests/LinkerLaws.hs
+none | serves tools/Link | 1 | tests/LinkerRule.hs
+none | serves tools/Say | 1 | checked/properties/bite/BiteProps.hs
+none | serves ten/Assay | 1 | scenarios/Assay/plain/Assay.hs
+none | serves ten/ClassReport | 1 | scenarios/ClassReport/plain/ClassReport.hs
+none | serves ten/Cribbage | 1 | scenarios/Cribbage/plain/Cribbage.hs
+none | serves ten/CutPlan | 1 | scenarios/CutPlan/plain/CutPlan.hs
+none | serves ten/DriverDay | 1 | scenarios/DriverDay/plain/DriverDay.hs
+none | serves ten/Payslip | 1 | scenarios/Payslip/plain/Payslip.hs
+none | serves ten/Receipt | 1 | scenarios/Receipt/plain/Receipt.hs
+none | serves ten/ShelfCheck | 1 | scenarios/ShelfCheck/plain/ShelfCheck.hs
+none | serves ten/SubnetPlan | 1 | scenarios/SubnetPlan/plain/SubnetPlan.hs
+none | serves ten/TwoColumns | 1 | scenarios/TwoColumns/plain/TwoColumns.hs
+none | serves tests/Alike | 2 | checked/tests/Twins.hs checked/tests/Data/Functor/Classes.hs
+none | serves tests/Packages | 1 | checked/tests/Data/Map/Internal.hs
+none | serves tests/Names | 2 | checked/tests/names/Data/Array/Base.hs checked/tests/names/GHC/Internal/Types.hs
+none | serves tests/Sizes | 1 | checked/tests/names/Data/Shapes.hs
+none | serves PayslipProgram | 1 | checked/versions/readTime.hs
+none | serves LoanProgram | 3 | rattle/tests/Main.hs rattle/tests/Rattle.hs rattle/tests/StandIn.hs

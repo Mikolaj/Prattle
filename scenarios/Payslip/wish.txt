@@ -1,0 +1,22 @@
+Module Payslip, function payslip :: Integer -> [String] -> String
+
+I do the wages for a small cleaning firm. I give the hourly rate in cents and one person's lines from the clock, and want the text of the payslip.
+A line is a day (Mon Tue Wed Thu Fri Sat Sun, spelled exactly so), one space, and two times joined by a hyphen, like Mon 22:00-06:30, always two digits each, 00:00 to 23:59.
+If the second time is not later than the first, the shift ran into the next day (equal times mean 24 hours), and all of it belongs to the day written. A day may have several lines; add them all, even overlapping ones.
+The first 40 hours are paid at the rate, everything above at one and a half times. On top of that, every minute on a Sunday line earns half the rate extra. Round only the final pay, to the nearest cent, half a cent up. A negative rate counts as zero.
+The answer is four lines: Hours 42:37, Overtime 2:37, Sunday 0:00, Pay 542.47. Only minutes and cents are padded, to two digits.
+A line that breaks the form in any way is not counted; below the four lines each such line is repeated, in order, after "Bad line: ". Every line of the answer ends with a newline.
+
+Examples:
+
+    payslip 1500 ["Mon 08:00-16:30","Sun 10:00-12:00"]
+    =
+    "Hours 10:30\nOvertime 0:00\nSunday 2:00\nPay 172.50\n"
+
+    payslip 1235 ["Mon 22:00-06:30","Tue 09:00-09:00","Wed 8:00-12:00","Thu 07:05-17:12"]
+    =
+    "Hours 42:37\nOvertime 2:37\nSunday 0:00\nPay 542.47\nBad line: Wed 8:00-12:00\n"
+
+    payslip 1001 ["Sat 10:00-10:30","","sun 09:00-10:00"]
+    =
+    "Hours 0:30\nOvertime 0:00\nSunday 0:00\nPay 5.01\nBad line: \nBad line: sun 09:00-10:00\n"

@@ -1,0 +1,2 @@
+otherOrder	@83:id	reverse	the order of the list is free, as the comment of the module says	[s | Move s _ _ <- rookmoves White (4,4) emptyBoard]
+nothingFromOutside	@79:=	= if not (onboard sq) then [] else	the answer for a start off the board is free, as the comment of the module says	[s | Move s _ _ <- rookmoves White (0,4) emptyBoard]

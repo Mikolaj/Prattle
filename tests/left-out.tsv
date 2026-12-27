@@ -1,6 +1,11 @@
 # tests that were tried and are not in the suite	where it was	why it is left out, in short: covered, or another reason	the test that covers it, or more about the reason
-check.gcdE	checked/checks.list	its proof is left out	it compared the function in GHC with the tree of `proof.gcd`; `property.Bezout` still tests it in GHC
-check.rookmoves	checked/checks.list	its proof is left out	it compared the function in GHC with the tree of `proof.rook`; `property.Rook` still tests it in GHC
+property-theorem.*	a separate kind	covered	proof.props/, where each of these theorems is a cell of the step `proof`
+proof.TREE	the kind `proof`, one for each line of checked/proofs.list	covered	proof.MODULE.NAME, one for each theorem
+property.NAME.none	a program without properties	covered	matrix.holes, through the line of the program in tests/holes.tsv
+wrong.NAME.none	a module of properties without wrong versions	covered	matrix.holes, through the line of the program in tests/holes.tsv
+wrong.Bezout.rounded, wrong.Bezout.opposite, wrong.Order.strictly, wrong.Rook.otherOrder, wrong.Trips.lastFirst	checked/properties/wrong/, versions that had to pass	covered	allowed.Gcd, allowed.Order, allowed.Move and allowed.Puzzle, where each property has to accept them
+check.gcdE	checked/checks.list	its proof is left out	it compared the function in GHC with the tree of `proof.gcd`; `property.Gcd` still tests it in GHC
+check.rookmoves	checked/checks.list	its proof is left out	it compared the function in GHC with the tree of `proof.rook`; `property.Move` still tests it in GHC
 proof.gcd	checked/proofs.list, for `gcdE`	waits for a new version	its plain functions followed the source of a program of nofib, which is not here since nofib states no license; they are to be rewritten by an author who has not seen that source
-proof.puz	checked/proofs.list, for `minSolutions`	waits for a new version	its plain functions followed the source of a program of nofib, which is not here since nofib states no license; they are to be rewritten by an author who has not seen that source; `property.Trips` still tests the function in GHC
+proof.puz	checked/proofs.list, for `minSolutions`	waits for a new version	its plain functions followed the source of a program of nofib, which is not here since nofib states no license; they are to be rewritten by an author who has not seen that source; `property.Puzzle` still tests the function in GHC
 proof.rook	checked/proofs.list, for `rookmoves`	waits for a new version	its plain functions followed the source of a program of nofib, which is not here since nofib states no license; they are to be rewritten by an author who has not seen that source

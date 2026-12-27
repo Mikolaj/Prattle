@@ -1,0 +1,20 @@
+Module Assay, function assay :: [(Double, Double)] -> [(String, Double, Double)] -> Either String [String]
+
+Photometer evaluation. First argument: standards as (concentration, absorbance). Second: samples as (name, absorbance, dilution factor).
+Fit absorbance = slope * concentration + intercept by ordinary least squares, after dropping standards that contain NaN or an infinite number. Then, in this order: fewer than three standards, or all at one concentration: Left "not enough standards". Slope zero or negative: Left "slope not positive". Squared correlation coefficient below 0.99: Left "poor fit: 0.893", three decimals.
+Otherwise each sample is (absorbance - intercept) / slope, taken as 0 if negative, times its dilution. There is no number where one of these applies, checked in this order: absorbance or dilution NaN or infinite, "no reading"; dilution below 1, "bad dilution"; absorbance above the highest absorbance of the standards, "above range"; below their lowest, "below range". Equal to either is in range.
+Samples with the same name are replicates. Give one line per name, in order of first appearance: the mean of the replicates with two decimals and their number, "A 72.50 (n=2)". If any replicate has a problem, the line is the name and the problem of the first such replicate, "B above range". No samples gives an empty list. Use Double throughout and round only when printing; I do not mind which way an exact tie goes.
+
+Examples:
+
+    assay [(0,0.05),(10,0.25),(20,0.45),(40,0.85)] [("A",0.33,5),("B",0.9,1),("A",0.35,5)]
+    =
+    Right ["A 72.50 (n=2)","B above range"]
+
+    assay [(0,0.01),(5,0.26),(10,0.49)] [("urine 1",0.205,2),("urine 2",0.005,1),("urine 3",0.2,0.5)]
+    =
+    Right ["urine 1 7.99 (n=1)","urine 2 below range","urine 3 bad dilution"]
+
+    assay [(0,0.1),(1,0.2),(2,0.6)] [("A",0.3,1)]
+    =
+    Left "poor fit: 0.893"

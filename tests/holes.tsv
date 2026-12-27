@@ -1,0 +1,30 @@
+# the holes of the matrix, that is, the cells for which something still has to be written: STEPS	ROW, or a prefix of rows that ends in a slash, or a class of specs, or * for all; the first of these that fits counts	NUMBER:MARK of the holes of each step, the mark being computed from their names	why it has not been written
+run,loop	customer	1:e92	it runs in `IO`, and the machine has no input and no output
+run,loop	tools/	41:c4c	it runs in `IO`, and the machine has no input and no output
+proof	*	151:4c23	no theorem has been written for these functions of the example programs
+proof	customer	55:2115	for Gcd, Puzzle and Move the plain function is not connected to the program yet; the theorem of each of the others is about the program as a whole, and none has been stated about one of its parts
+proof	tests/	743:65ea	each tests one form of the kit and is no program; the plain function by an empty hand file comes when the tool writes it by itself
+proof	loop/	222:9407	each tests one form of the kit and is no program
+proof	loop/Pay	3:9742	a small program with handwritten parts for the loop with proofs; its theorems have not been entered
+proof	loop/Rope	2:d866	a small program with handwritten parts for the loop with proofs; its theorems have not been entered
+proof	props/	393:969e	the marks `-- not proved: REASON` above the properties give the reason for each; the rest are functions that a property uses
+proof	tools/	395:e3b0	none has been written yet
+allowed	*	164:67dd	there is no version that the purpose of the function allows, and no line that says why it has only one right answer
+allowed	customer	63:923a	as for all; and the functions about which the customer says nothing
+property,changed	*	51:3606	none has been written that speaks of these functions
+property,changed	program	124:db4c	the program has no spec but itself: that of a new program comes first, from somebody who has not seen it, and nobody has written one for these since
+allowed	program	118:1961	as for `property`: the program has no spec but itself: that of a new program comes first, from somebody who has not seen it, and nobody has written one for these since
+property,changed	customer	65:4ccb	each module of properties is about what the customer asked for, one or two functions, and none has been written about the parts
+property,changed	tests/	743:65ea	each tests one form of the kit and is no program
+allowed	tests/	99:373b	as for `property`: each tests one form of the kit and is no program
+property,changed,allowed	loop/	222:9407	each tests one form of the kit and is no program
+property,changed,allowed	loop/Pay	3:9742	a small program: none has been written
+property,changed,allowed	loop/Rope	2:d866	a small program: none has been written
+property,changed	tools/	421:7050	none has been written, except for the laws of tests/Laws.hs about Ledger, Matrix and Output, which are not cells yet
+allowed	tools/	398:4648	as for `property`: none has been written, except for the laws of tests/Laws.hs about Ledger, Matrix and Output, which are not cells yet
+wrong	*	220:954f	no wrong version of the program changes these functions
+wrong	tests/	99:373b	each tests one form of the kit and is no program
+wrong	loop/	222:9407	each tests one form of the kit and is no program
+wrong	loop/Pay	3:9742	a small program: none has been written
+wrong	loop/Rope	2:d866	a small program: none has been written
+wrong	tools/	398:4648	none has been written here; the planted faults of linkfaults.txt and machine/faults.py are not versions yet

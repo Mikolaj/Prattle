@@ -5,7 +5,6 @@ drops	insertBy' x [] = [x]	insertBy' x [] = []
 smallest	max x y	min x y
 first	largest (max x y) ys	max x y
 turned	order = compare	order = flip compare
-strictly	if x <= y then	if x < y then	passes: of two values that the instance treats as equal either may come first, and no law of the class says which
 suitsAlike	EQ -> compare s t	EQ -> EQ
 suitsTurned	EQ -> compare s t	EQ -> compare t s
 suitFirst	case compare m n of	case compare s t <> compare m n of
@@ -20,3 +19,4 @@ wordsFirst	words' = insertBy'	words' w ws = w : ws
 pairByNumber	data Pair = Pair Natural Suit deriving (Eq, Ord)	data Pair = Pair Natural Suit deriving Eq; instance Ord Pair where compare (Pair m _) (Pair n _) = compare m n
 cardByNumber	data Card = Card Suit Natural deriving Eq	data Card = Card Suit Natural; instance Eq Card where Card _ m == Card _ n = m == n
 cardNeverSame	EQ -> compare s t	EQ -> if s <= t then LT else GT
+pairsDown	data Pair = Pair Natural Suit deriving (Eq, Ord)	data Pair = Pair Natural Suit deriving Eq; instance Ord Pair where { compare (Pair m s) (Pair n t) = case compare n m of { EQ -> compare s t; o -> o } }

@@ -1,0 +1,8 @@
+thresholdUp	yearlyPence `div` paysInYear paid	negate (negate yearlyPence `div` paysInYear paid)
+thresholdToTheNearestPenny	yearlyPence `div` paysInYear paid	(yearlyPence + paysInYear paid `div` 2) `div` paysInYear paid
+weeksAddedUp	yearlyPence `div` paysInYear paid	if paysInYear paid == 12 then yearlyPence `div` 12 else yearlyPence `div` 52 * (52 `div` paysInYear paid)
+thresholdInPounds	yearlyPence `div` paysInYear paid	yearlyPence `div` paysInYear paid `div` 100 * 100
+rateOfAll	rate loan * (pay - threshold)	rate loan * pay
+nearestPound	wholePounds hundredths = hundredths `div` 10000	wholePounds hundredths = (hundredths + 5000) `div` 10000
+pennyFirst	wholePounds hundredths = hundredths `div` 10000	wholePounds hundredths = (hundredths + 50) `div` 100 `div` 100
+roundedUp	wholePounds hundredths = hundredths `div` 10000	wholePounds hundredths = negate (negate hundredths `div` 10000)

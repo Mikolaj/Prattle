@@ -7,8 +7,14 @@ other results: 'raise' is an exception; 'stuck' is a run that stops at
 something that GHC never does, for which the machine by name reports 'raise'
 too; None is a run that was given up.
 """
-import os, subprocess
+import hashlib, os, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); MADE = os.environ.get('MADE') or H + '/../made'
+
+def marked(names):
+    """the number of these names and, after a colon, a mark of them, so that
+    other names of the same number are not mistaken for them
+    """
+    return f'{len(names)}:{hashlib.sha256(chr(10).join(sorted(names)).encode()).hexdigest()[:4]}' if names else '0'
 
 def app(f, *args):
     for a in args: f = f'(app {f} {a})'

@@ -2,6 +2,7 @@
 # Output.hs parses what it prints: a new run has to print a line KIND NAME passed|failed WHY for each test, with tabs between, KIND being NAME or NAME-SOMETHING.
 loop | functions in [0-9]* programs$ | python3 loop/standing.py "$@"
 nofib | ^[0-9]* s, of which on the CPU | python3 loop/survey.py "$@" && cat "$MADE/survey/facts"
-property | ^[0-9]* rows of properties$ | ROWS=1 checked/properties.sh "$@"
-wrong | ^[0-9]* rows of wrong$ | ROWS=1 checked/properties.sh wrong "$@"
-changed | ^[0-9]* rows of others$ | ROWS=1 checked/properties.sh others "$@"
+examples | ^[0-9]* rows of examples$ | scenarios/scenarios.sh examples "$@"
+own | ^[0-9]* rows of own$ | scenarios/scenarios.sh own "$@"
+scenario-wrong | ^[0-9]* rows of scenario-wrong$ | scenarios/scenarios.sh wrong "$@"
+scenario-property | ^[0-9]* rows of scenario-property$ | scenarios/scenarios.sh property "$@"

@@ -1,0 +1,4 @@
+opposite	@11:then	then (\(a,b,c) -> (-a,-b,-c))	the sign of the divisor is free, as the comment of the module says	gcdE 4 6
+rounded	@13:quotRem	divMod	any of the fitting pairs may be returned, and the divisor may have either sign: `divMod` gives another quotient only where a number is below 0	gcdE (-4) 3
+otherPair	@11:then	then (\(a,b,c) -> if a == 0 then (a,b,c) else (a, b + quot y a, c - quot x a))	any of the many fitting pairs of factors may be returned, however large the factors are, as the comment of the module says	gcdE 4 6
+factorOfZero	@7:=	= (\(a,_,c) -> (a,5,c))	the factor of a number that is zero is free, as the comment of the module says	gcdE 0 3

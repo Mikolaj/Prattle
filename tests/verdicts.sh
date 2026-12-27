@@ -7,7 +7,7 @@
 kit=${KIT:-$(cd "$(dirname "$0")/.." && pwd)}; MADE=${MADE:-$kit/made}; mkdir -p "$MADE"; k=$(cd "$MADE" && pwd)/verdicts; bad=0; rm -rf "$k"; p=$k/kit/checked/properties; mkdir -p "$p/wrong" "$p/tree" "$k/kit/trusted" "$k/kit/checked/programs" "$k/kit/checked/tree" "$k/kit/checked/library" "$k/kit/checked/proofs/oneprops"; cd "$k/kit" || exit 2
 export MADE="$k/made" ANTT="$k/antt" CPUS="${CPUS:-0}" LIMIT=60 TESTS=tests; unset SLOW SEED COUNT PROPERTIES_OUT ROWS HARNESS; t=$MADE/trees/oneprops; tab=$(printf '\t'); mkdir -p "$t/antt/src" "$t/source"
 script() { printf '#!/bin/sh\n%s\n' "$2" > "$1"; chmod +x "$1"; }
-cp "$kit/checked/properties.sh" "$kit/checked/on" "$kit/checked/from.sh" "$kit/checked/codes.py" checked/; for x in verdicts.py stated.py wrong.py of.sh wanted.sh texts.sh; do cp "$kit/checked/properties/$x" "$p/"; done
+cp "$kit/checked/properties.sh" "$kit/checked/on" "$kit/checked/from.sh" "$kit/checked/names.py" "$kit/checked/codes.py" checked/; for x in verdicts.py stated.py wrong.py of.sh wanted.sh texts.sh kinds.sh; do cp "$kit/checked/properties/$x" "$p/"; done
 script make.sh '[ "$*" = "same tools plugin library primitives check" ] || exit 2; [ ! -f stale ] || { echo "the step plugin is out of date"; exit 1; }'; : > checked/cases.list; echo core > checked/core.sh; mkdir -p "$MADE/stamps" "$t/build"; echo stamp > "$MADE/stamps/plugin"
 script "$p/test.sh" '[ ! -f die ] || kill -KILL $PPID; [ ! -f refuse ] || { echo "STOP: no QuickCheck"; exit 1; }; cp program "$1/$2"'; script "$p/others.sh" '[ ! -f nothing ] || { echo "FileNotFoundError: One.hs"; exit 1; }; echo f > "$1/$2.names"; : > "$1/$2.left"; . ./other'
 script "$ANTT" 'cat "'"$k"'/report"; exit $(cat "'"$k"'/code")'; echo 0 > "$k/code"
@@ -75,12 +75,29 @@ p_d x = is (x > 1) ==> is (x > 0)
 p_e :: Natural -> Say
 p_e x = x ~> 1
 
+p_f :: Bool -> Bool -> Bool -> Bool -> Say
+p_f a b c d = imp a (imp b c) /\ imp d c
+  where imp s t = is s ==> is t
+
+p_g :: Natural -> Say
+p_g x = let big = is (x > 1) ==> is (x > 0); both = big /\ (x <= x) in both /\ both
+
+p_h :: Natural -> Say
+p_h x = big 2 /\ is (x <= x)
+  where
+    big :: Natural -> Say
+    big n
+      | n == 0 = is True
+      | otherwise = is (x > 1) ==> is (x + least >= least)
+    least = 0
+
 when_ a b = is a ==> is b
 n `under` k = is (n < k) ==> is True
 x ~> y = is (x > y) ==> is (x > 0)
 H
-met='5 tests, premise met in 3 of 5'; program "echo 'tests: p_a, p_b, p_c, p_d, p_e'; for n in a b c d e; do echo \"One.p_\$n: passed, $met\"; done"
-for n in a b c; do say "two premises, by a helper used twice, beside a quote as a character, by a helper between its arguments: p_$n" 0 "^property${tab}One.p_$n${tab}failed${tab}idle, it has 2 premises, .*; passed, $met\$" rows One; done; for n in d e; do say "one, beside a helper that begins with its variable, and by that helper: p_$n" 0 "^property${tab}One.p_$n${tab}passed${tab}passed, $met\$" rows One; done
+met='5 tests, premise met in 3 of 5'; program "echo 'tests: p_a, p_b, p_c, p_d, p_e, p_f, p_g, p_h'; for n in a b c d e f g h; do echo \"One.p_\$n: passed, $met\"; done"
+for n in a b c; do say "two premises, by a helper used twice, beside a quote as a character, by a helper between its arguments: p_$n" 0 "^property${tab}One.p_$n${tab}failed${tab}idle, it has 2 premises, .*; passed, $met\$" rows One; done; for n in f:3 g:2; do say "more premises, by a function inside that is used more than once: p_${n%:*}" 0 "^property${tab}One.p_${n%:*}${tab}failed${tab}idle, it has ${n#*:} premises, .*; passed, $met\$" rows One; done
+for n in d e h; do say "one premise, beside a helper that begins with its variable, by that helper, and by a function inside that is used once: p_$n" 0 "^property${tab}One.p_$n${tab}passed${tab}passed, $met\$" rows One; done
 
 printf 'module OneProps where\n\nprop_a :: Say\n' > "$p/OneProps.hs"; touch refuse; say "a module without a recognised property" 0 "^property${tab}One.none${tab}failed${tab}no property is recognised in OneProps.hs: GHC refuses the module" rows One; rm refuse
 printf 'module OneProps where\n\n-- no answer: it is slow\np_heapOrder :: Say\n' > "$p/OneProps.hs"; program 'echo "tests: p_heapOrder"; echo "OneProps: Prelude.head: empty list"; exit 1'; say "a name with heap in it is no lack of memory" 0 "One.p_heapOrder${tab}failed${tab}FAILED, the test program ended before it, exit 1[^$tab]*\$" rows One
@@ -107,7 +124,11 @@ place 0.5 'f.g 10.5 NEW 5 ('; place 5 '10.5 0.5 NEW ('; place M.f '(NEW <> f)'; 
 mv One.txt "$p/wrong/"
 mv "$p/wrong/One.txt" .; say "a module without wrong versions" 1 'One.none: no wrong versions; NOT AS EXPECTED' checked/properties.sh wrong; echo 'One | a reason' > "$p/wrong/without.list"; say "a module without wrong versions, with a reason" 0 'One.none: no wrong versions; as expected: a reason' checked/properties.sh wrong; mv One.txt "$p/wrong/"
 
-other() { printf '%s\n' "$1" > other; }; props "-- free up to 2: f: it is free"; other 'echo "One.f: 3 changed functions, 0 that no property refuses"'; say "changed functions" 0 "^changed${tab}One.f${tab}passed$tab" rows others One; other 'echo "One.f: 3 changed functions, 2 that no property refuses: f 1 = 2 and not 1"'; say "changed functions that may survive" 0 "One.f${tab}failed${tab}.*${tab}expected: 2 of up to 2: it is free\$" rows others One
+other() { printf '%s\n' "$1" > other; }; none='echo "One.f: 3 changed functions, 0 that no property refuses"'; props '-- fixed: f: it is a sum'; other "$none"; say "changed functions" 0 "^changed${tab}One.f${tab}passed$tab.*one right answer: it is a sum\$" rows others One
+props '-- | One.'; other "$none"; say "a function that is fixed without a reason" 0 "One.f${tab}failed${tab}the properties may fix it completely, and no line says why[^$tab]*\$" rows others One
+props '-- fixed: f: it is a sum
+-- free up to 2: f: it is free'; other 'echo "One.f: 3 changed functions, 2 that no property refuses: f 1 = 2 and not 1"'; say "a line that says fixed of what is free" 0 "One.f${tab}failed${tab}a line .fixed. says[^$tab]*\$" rows others One
+props "-- free up to 2: f: it is free"; other "$none"; say "a line that says free of what is not" 0 "One.f${tab}failed${tab}a line .free. says[^$tab]*\$" rows others One; other 'echo "One.f: 3 changed functions, 2 that no property refuses: f 1 = 2 and not 1"'; say "changed functions that may survive" 0 "One.f${tab}failed${tab}.*${tab}expected: 2 of up to 2: it is free\$" rows others One
 other 'echo "One.f: 300 changed functions, 3 that no property refuses: f 1 = 2 and not 1"'; say "more changed functions than may survive" 0 "One.f${tab}failed${tab}more than the 2 that its mark allows: 300 changed [^$tab]*\$" rows others One
 other 'echo "g	it is a method of a class" > "$1/$2.left"; echo "One.f: 3 changed functions, 0 that no property refuses"; echo "One.g: NOT TRIED, it is a method of a class; 0 changed functions, none that no property refuses"'; say "a function that cannot be changed" 0 "One.g${tab}none${tab}NOT TRIED, it is a method of a class[^$tab]*\$" rows others One
 props '-- no answer: g: it is a method'; say "a function that cannot be changed, with a reason" 0 "One.g${tab}none${tab}.*${tab}expected: it is a method\$" rows others One; props "-- free up to 2: f: it is free"
@@ -117,5 +138,17 @@ late='echo "One.f: 3 changed functions, 0 that no property refuses, 1 without an
 other 'echo "One.f: 3 changed functions, 2 that no property refuses: f 1 = 2 and not 1"'; say "the mark for no answer does not excuse survivors" 0 "One.f${tab}failed${tab}[^$tab]*\$" rows others One; other 'echo "One.f: 3 changed functions, 1 that no property refuses, 2 without an answer in time: f 1 = 2 and not 1"'; say "the mark for no answer does not excuse both at once" 0 "One.f${tab}failed${tab}[^$tab]*\$" rows others One; props '-- free up to 1: f: it is free'; say "the mark for survivors does not excuse both at once" 0 "One.f${tab}failed${tab}[^$tab]*\$" rows others One
 props '-- free up to 1: f: it is free
 -- no answer: f: it is slow'; say "the two marks together excuse both" 0 "One.f${tab}failed${tab}.*${tab}expected: 1 of up to 1: it is free; it is slow\$" rows others One; props '-- | One.'; other 'echo "One.f: 3 changed functions, of 300 in time, 0 that no property refuses"'; say "only a few of the changed functions in time" 0 "One.f${tab}none${tab}[^$tab]*\$" rows others One
+several='-- no answer up to 2: f: it is slow'; props "$several"; other "$late"; say "as many without an answer as a mark allows" 0 "One.f${tab}none${tab}.*${tab}expected: 1 of up to 2: it is slow\$" rows others One
+other 'echo "One.f: 9 changed functions, 0 that no property refuses, 3 without an answer in time"'; say "more without an answer than the mark allows" 0 "One.f${tab}none${tab}[^$tab]*\$" rows others One
+other 'echo "One.f: 2 changed functions, 0 that no property refuses, 2 without an answer in time"'; say "all changed functions without an answer" 0 "One.f${tab}none${tab}[^$tab]*\$" rows others One
+other 'echo "One.f: 3 changed functions, 0 that no property refuses"'; say "a mark that is no longer needed" 0 '^note: One.f has an answer to each, and a mark: it is slow$' rows others One; props '-- | One.'
 touch nothing; say "a module whose functions are not known" 1 'STOP: .*: others One$' rows others One; rm nothing
+
+# the versions that are allowed; the compiler here returns the value of `f` in
+# the program that it gets
+mkdir -p "$p/allowed" "$k/ghc/_build/stage1/bin"; export GHC_TREE="$k/ghc"; script "$GHC_TREE/_build/stage1/bin/ghc" 'for x; do :; done; sed "s/.*f = //; s/[ ;].*//" "$x"'
+free() { printf 'three\tf = 1\tf = %s\tany number will do\tf\n' "$1" > "$p/allowed/One.txt"; }; free 3; props '-- | One.'; program "$fine"; say "a version that is allowed" 0 "^allowed${tab}One.three${tab}passed${tab}3 properties accept it; allowed: any number will do\$" rows allowed One
+free '1 + 0'; say "an allowed version that gives the same answer as the program" 0 "One.three${tab}failed${tab}it gives the same answer at its example[^$tab]*\$" rows allowed One; printf 'three\tg = 1\tf = 3\tso\tf\n' > "$p/allowed/One.txt"; say "an allowed version of a text that the program does not have" 0 "One.three${tab}failed${tab}no such place[^$tab]*\$" rows allowed One; free 3
+two "passed, 5 tests" "FAILED, after 1 tests: No"; say "an allowed version that a property refuses" 0 "One.three${tab}failed${tab}TOO DETAILED: p_a refuses it[^$tab]*\$" rows allowed One; for w in 'idle, 1 tests met the premise' 'silent, every answer is Unknown' 'no answer, slow'; do two "passed, 5 tests" "$w"; say "an allowed version for which a property is ${w%%,*}" 0 "One.three${tab}none${tab}a property says nothing about it: One.p_a at Rough: ${w%%,*}[^$tab]*\$" rows allowed One; done
+program 'exit 139'; say "an allowed version under which the tests die" 0 "One.three${tab}none${tab}the test program ends with 139[^$tab]*\$" rows allowed One; touch refuse; say "an allowed version that GHC refuses" 0 "One.three${tab}failed${tab}GHC refuses it\$" rows allowed One; rm refuse
 echo "verdicts: done"; exit $bad

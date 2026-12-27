@@ -1,0 +1,23 @@
+-- steps of 7, of 1 back, which end below 0, and to twice the place, which ends at once beside the road; and one that stays where it is, which ends only from beside the road
+haskell seven = \x -> x + 7
+antt seven = λ x. x +ℤ pos 7
+haskell back = \x -> x - 1
+antt back = λ x. x -ℤ pos 1
+haskell doubled = \x -> x * 2
+antt doubled = λ x. x *ℤ pos 2
+haskell still = \x -> x
+antt still = λ x. x
+seven 0
+seven 92
+seven 93
+seven (-8)
+seven 1000
+back 0
+back 5
+back 100
+back 101
+doubled 1
+doubled 50
+doubled (-3)
+still 100
+still (-1)

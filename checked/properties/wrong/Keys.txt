@@ -16,3 +16,4 @@ cardByPrice	dearer (Card _ m) (Card _ n) = n < m	dearer x y = price y < price x
 cardEqual	n < m	n <= m
 cardLikeSuit	price (Card s n) = price s * n	price (Card s _) = price s
 sameNumber	data Card = Card Suit Natural deriving (Eq, Ord)	data Card = Card Suit Natural deriving Ord; instance Eq Card where Card _ m == Card _ n = m == n
+dearerWhenAlike	dearer x y = price y < price x	dearer x y = price y <= price x

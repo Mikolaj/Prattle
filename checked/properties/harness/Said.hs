@@ -2,22 +2,23 @@
 -- | `Said.hs` of the parent folder for the harness, with the same names. It
 -- also records what it is given: the English text of the parts that said No;
 -- whether a test outside of every premise was decided; which premises of a
--- run were true, in their order; and whether a part was skipped. The values
--- are the same, except that of a part that is skipped.
+-- run were true, in their order; whether a `tested` part was skipped, and
+-- whether one was computed. The values are the same, except that of a part
+-- that is skipped.
 module Said (labelled, premise, skipped, told, Noted (..), takeNoted) where
 
 import Control.Exception (evaluate)
 import Data.IORef
 import System.IO.Unsafe (unsafePerformIO)
 
-data Noted = Noted { reasons :: [String], decided :: Bool, premises :: [Bool], skips :: Bool }
+data Noted = Noted { reasons :: [String], decided :: Bool, premises :: [Bool], skips :: Bool, works :: Bool }
 
 {-# NOINLINE noted #-}
 noted :: IORef Noted
 noted = unsafePerformIO (newIORef nothing)
 
 nothing :: Noted
-nothing = Noted [] False [] False
+nothing = Noted [] False [] False False
 
 {-# NOINLINE labelled #-}
 labelled :: (a -> Bool) -> String -> a -> a
@@ -42,7 +43,7 @@ premise isYes x = unsafePerformIO $ do
 -- there is none, the harness draws other arguments.
 {-# NOINLINE skipped #-}
 skipped :: a -> Bool -> a -> a
-skipped unknown ok x = if ok then x else unsafePerformIO (unknown <$ modifyIORef noted (\n -> n { skips = True }))
+skipped unknown ok x = unsafePerformIO (if ok then x <$ modifyIORef noted (\n -> n { works = True }) else unknown <$ modifyIORef noted (\n -> n { skips = True }))
 
 {-# NOINLINE told #-}
 told :: a -> a

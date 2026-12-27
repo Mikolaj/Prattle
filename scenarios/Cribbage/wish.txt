@@ -1,0 +1,20 @@
+Module Cribbage, function cribScore :: Bool -> String -> String
+
+We play cribbage on Thursdays and argue about counting. The text has five cards with any spaces between and around: my four hand cards, then the card turned up. A card is A, 2 to 9, T, J, Q or K followed by H, D, C or S, all capitals. True means the four are the crib.
+Fifteens: 2 points for every different set of cards adding up to 15 (ace 1; T, J, Q, K ten each). Pairs: 2 for every two cards of one rank, so three alike make 6. Runs: the longest row of neighbouring ranks, at least three, ace low only, scores its length once for every way to pick its cards, so 3 4 4 5 6 is 8. Flush: 4 if the hand cards share a suit, 5 if the turned-up card has it too; in the crib only the 5 counts. Nobs: 1 for a jack in the hand with the turned-up card's suit.
+Answer like "14 = 4 fifteens + 2 pairs + 8 runs", in the order above, then "flush" and "nobs", leaving out what scores nothing. A worthless hand is "0".
+Without exactly five words, answer "need five cards"; otherwise "no such card: 1H" for the first bad one; otherwise "twice: 2D" for the first word repeating an earlier one.
+
+Examples:
+
+    cribScore False "5H 5D 5S JC 5C"
+    =
+    "29 = 16 fifteens + 12 pairs + 1 nobs"
+
+    cribScore True "3H 4H 5H 6H 4S"
+    =
+    "14 = 4 fifteens + 2 pairs + 8 runs"
+
+    cribScore False "TS 2D  8C 2D QH"
+    =
+    "twice: 2D"

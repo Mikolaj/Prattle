@@ -1,0 +1,21 @@
+Module SubnetPlan, function subnetPlan :: String -> [(String, Integer)] -> Either String [String]
+
+We split address blocks for branch offices and keep getting the sums wrong. Input: an IPv4 block like 192.168.1.0/24 and a list of (name, number of hosts).
+The block is four numbers 0-255 with dots, a slash and a prefix length 0-30, no superfluous leading zeros. Anything else gives Left "cannot read: BLOCK"; an address with bits set behind the prefix gives Left "not a network: BLOCK".
+Each name gets the smallest subnet, a power of two in size, with room for its hosts plus two more addresses (network and broadcast), but never smaller than a /30. A host count below 1 gives Left "no hosts for NAME", for the first such.
+Hand out subnets largest first, equal sizes in list order, from the start of the block, each directly behind the previous one. If one does not fit, give Left "no room for NAME" for the first that fails in this order, even if later ones would fit. Checks run in the order given here.
+Otherwise Right with one line per name, in list order: name, subnet, first and last usable host, as in "lab 192.168.1.64/27 192.168.1.65-192.168.1.94". Then one last line, "free 144", the number of addresses not handed out, for an empty list too. Names may repeat and are copied as they are.
+
+Examples:
+
+    subnetPlan "192.168.1.0/24" [("printers",10),("office",60),("lab",29)]
+    =
+    Right ["printers 192.168.1.96/28 192.168.1.97-192.168.1.110","office 192.168.1.0/26 192.168.1.1-192.168.1.62","lab 192.168.1.64/27 192.168.1.65-192.168.1.94","free 144"]
+
+    subnetPlan "10.1.252.0/22" [("core",2),("wifi",300)]
+    =
+    Right ["core 10.1.254.0/30 10.1.254.1-10.1.254.2","wifi 10.1.252.0/23 10.1.252.1-10.1.253.254","free 508"]
+
+    subnetPlan "10.0.0.128/25" [("a",62),("b",63)]
+    =
+    Left "no room for a"

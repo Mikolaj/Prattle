@@ -1,0 +1,2 @@
+lastFirst	@95:reverse	id	the order of the trips in the answer is free, as the comment of the module says	let s = State LeftBank LeftBank LeftBank LeftBank in map length (minSolutions [[(1,s)],[(1,s),(2,s)]])
+eachOnce	@95:reverse	(foldr (\h hs -> if h `elem` hs then hs else h : hs) [] . reverse)	a quickest trip that is in the list several times may be returned only once, as the comment of the module says	let s = State LeftBank LeftBank LeftBank LeftBank in length (minSolutions [[(1,s)],[(1,s)]])

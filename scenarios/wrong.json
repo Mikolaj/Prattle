@@ -1,0 +1,2516 @@
+[
+ {
+  "module": "Assay",
+  "point": "p1-a",
+  "base": "",
+  "says": "Concentrations that lie less than 0.01 apart count as one concentration, so a series of small concentrations is refused as not enough standards.",
+  "edits": [
+   [
+    "length usable < 3 || allEqual concentrations",
+    "length usable < 3 || maximum concentrations - minimum concentrations < 0.01"
+   ]
+  ],
+  "refused_by": "p_units"
+ },
+ {
+  "module": "Assay",
+  "point": "p3-a",
+  "base": "",
+  "says": "A slope below 0.01 is taken for zero (against rounding errors), so standards with large concentrations and a small slope are refused.",
+  "edits": [
+   [
+    "allEqual absorbances || not (slope > 0)",
+    "allEqual absorbances || slope < 0.01"
+   ]
+  ],
+  "refused_by": "p_units"
+ },
+ {
+  "module": "Assay",
+  "point": "p4-a",
+  "base": "",
+  "says": "The coefficient is rounded to three decimals before it is compared, so standards with 0.9899 are accepted.",
+  "edits": [
+   [
+    "not (rSquared >= 0.99)",
+    "not (fromInteger (round (rSquared * 1000)) / 1000 >= (0.99 :: Double))"
+   ]
+  ],
+  "refused_by": "p_poorFit"
+ },
+ {
+  "module": "Assay",
+  "point": "p5-a",
+  "base": "",
+  "says": "The range goes from the absorbance of the standard with the lowest concentration to that of the standard with the highest one, not from the lowest to the highest absorbance.",
+  "edits": [
+   [
+    "import Data.List (nub)",
+    "import Data.List (nub, sortOn)"
+   ],
+   [
+    "    -- Ordinary least squares, in terms",
+    "    byConcentration = map snd (sortOn fst usable)\n    lowest = head byConcentration\n    highest = last byConcentration\n\n    -- Ordinary least squares, in terms"
+   ],
+   [
+    "absorbance > maximum absorbances",
+    "absorbance > highest"
+   ],
+   [
+    "absorbance < minimum absorbances",
+    "absorbance < lowest"
+   ]
+  ],
+  "refused_by": "p_range"
+ },
+ {
+  "module": "Assay",
+  "point": "p5-b",
+  "base": "",
+  "says": "The slope is the rise from the standard of the lowest to that of the highest concentration; only the height of the line comes from the means of all standards.",
+  "edits": [
+   [
+    "slope = sumOfProducts dc da / sumOfProducts dc dc",
+    "(lowC, lowA) = minimum usable\n    (highC, highA) = maximum usable\n    slope = (highA - lowA) / (highC - lowC)"
+   ]
+  ],
+  "refused_by": "p_fallingLine"
+ },
+ {
+  "module": "Assay",
+  "point": "p5-c",
+  "base": "",
+  "says": "The dilution factor is rounded to a whole number before it is used.",
+  "edits": [
+   [
+    "Right (concentration * dilution)",
+    "Right (concentration * fromInteger (round dilution))"
+   ]
+  ],
+  "refused_by": "p_meanOfReplicates"
+ },
+ {
+  "module": "ClassReport",
+  "point": "p1-a",
+  "base": "",
+  "says": "Capital A and E are read like a and e, so a mistyped E is silently excused.",
+  "edits": [
+   [
+    "readMark \"a\" = Points 0\nreadMark \"e\" = Excused",
+    "readMark \"a\" = Points 0\nreadMark \"A\" = Points 0\nreadMark \"e\" = Excused\nreadMark \"E\" = Excused"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "ClassReport",
+  "point": "p2-a",
+  "base": "",
+  "says": "A result is rounded to one decimal first and then to a whole number, so 79.45 percent becomes 80 percent and a B.",
+  "edits": [
+   [
+    "rounded x = floor (x + 1/2)",
+    "rounded x = floor (tenths / 10 + 1/2)\n  where tenths = fromInteger (floor (10 * x + 1/2)) :: Rational"
+   ]
+  ],
+  "refused_by": "p_percentAndGrade"
+ },
+ {
+  "module": "ClassReport",
+  "point": "p3-a",
+  "base": "",
+  "says": "The share of each test is rounded to a whole percent before the average is taken.",
+  "edits": [
+   [
+    "share = min 1 (points / fromInteger full)",
+    "share = fromInteger (rounded (100 * min 1 (points / fromInteger full))) / 100"
+   ]
+  ],
+  "refused_by": "p_worstStruck"
+ },
+ {
+  "module": "ClassReport",
+  "point": "p4-a",
+  "base": "",
+  "says": "The search for the worst mark stops one too early, so the last counted mark is never struck out.",
+  "edits": [
+   [
+    "minimumBy (comparing share <> comparing weight) counted",
+    "minimumBy (comparing share <> comparing weight) (init counted)"
+   ]
+  ],
+  "refused_by": "p_anyOrder"
+ },
+ {
+  "module": "ClassReport",
+  "point": "p7-a",
+  "base": "",
+  "says": "In the class average a pupil counts as many times as this pupil has counted marks.",
+  "edits": [
+   [
+    "data Outcome = CheckMark Int | NoMarks | Result Rational",
+    "data Outcome = CheckMark Int | NoMarks | Result Int Rational"
+   ],
+   [
+    "showClass [result | (_, Result result) <- outcomes]",
+    "showClass (concat [replicate n result | (_, Result n result) <- outcomes])"
+   ],
+   [
+    "showOutcome (Result result) =",
+    "showOutcome (Result _ result) ="
+   ],
+   [
+    "Result (weightedPercent (strikeWorst counted))",
+    "Result (length counted) (weightedPercent (strikeWorst counted))"
+   ]
+  ],
+  "refused_by": "p_classAverage"
+ },
+ {
+  "module": "Cribbage",
+  "point": "p6-a",
+  "base": "",
+  "says": "Runs are looked for only at the lowest two neighbouring ranks, so in 2 3 7 8 9 the row 7 8 9 is not found.",
+  "edits": [
+   [
+    "runs cards = sum [n | n <- rowLengths, n == maximum rowLengths]\n  where\n    rowLengths =\n      [ length set\n      | set <- subsequences cards\n      , length set >= 3\n      , isRow (sort (map rank set)) ]\n    isRow ranks = and (zipWith (\\r next -> next == r + 1) ranks (drop 1 ranks))",
+    "runs cards\n  | length row >= 3 = length row * product [length (filter (== r) ranks) | r <- row]\n  | otherwise = 0\n  where\n    ranks = map rank cards\n    different = nub (sort ranks)\n    -- The row starts at the first rank whose next one is there too.\n    row = case dropWhile (\\r -> (r + 1) `notElem` different) different of\n      [] -> []\n      start : _ -> takeWhile (`elem` different) [start ..]"
+   ]
+  ],
+  "refused_by": "p_runs"
+ },
+ {
+  "module": "Cribbage",
+  "point": "p7-a",
+  "base": "",
+  "says": "For a flush only the first and the last hand card are compared, so an odd second or third card is not noticed.",
+  "edits": [
+   [
+    "  | shareSuit (up : hand) = 5\n  | shareSuit hand && not isCrib = 4\n  | otherwise = 0\n  where shareSuit cards = length (nub (map suit cards)) == 1",
+    "  | shareSuit && suit up == suit (last hand) = 5\n  | shareSuit && not isCrib = 4\n  | otherwise = 0\n  where shareSuit = suit (head hand) == suit (last hand)"
+   ]
+  ],
+  "refused_by": "p_flush"
+ },
+ {
+  "module": "CutPlan",
+  "point": "p7-a",
+  "base": "",
+  "says": "Below the line every even number up to 64 is accepted, so 1/6, 5/12 and 3/10 are read.",
+  "edits": [
+   [
+    "below `elem` [2, 4, 8, 16, 32, 64]",
+    "even below && below <= 64"
+   ]
+  ],
+  "refused_by": "p_firstWrongPiece"
+ },
+ {
+  "module": "CutPlan",
+  "point": "p7-b",
+  "base": "",
+  "says": "A 0 above the line is refused only when the whole length is 0, so 3 0/4 is read as 3.",
+  "edits": [
+   [
+    "  parse text = whole text <|> fraction text <|> wholeAndFraction text",
+    "  parse text = do\n    len <- whole text <|> fraction text <|> wholeAndFraction text\n    guard (len > 0)\n    pure len"
+   ],
+   [
+    "  above <- number aboveText",
+    "  above <- if aboveText == \"0\" then Just 0 else number aboveText"
+   ]
+  ],
+  "refused_by": "p_fractionForm"
+ },
+ {
+  "module": "CutPlan",
+  "point": "p8-a",
+  "base": "",
+  "says": "The pieces read so far are sorted before they are checked, so of several pieces that are too long the longest is named, not the first.",
+  "edits": [
+   [
+    "import Data.Char (isDigit)",
+    "import Data.Char (isDigit)\nimport Data.Either (isRight)"
+   ],
+   [
+    "  wanted <- traverse (readPiece boardLength) piecesTyped\n  let longestFirst = sortOn Down wanted\n      boards",
+    "  longestFirst <- readPieces boardLength piecesTyped\n  let boards"
+   ],
+   [
+    "readPiece :: Length -> String -> Either String Length\nreadPiece boardLength typed = do\n  piece <- readLength typed\n  if piece > boardLength then Left (\"too long: \" ++ typed) else Right piece",
+    "-- | The pieces, longest first.\nreadPieces :: Length -> [String] -> Either String [Length]\nreadPieces boardLength typed = case (longestFirst, unread) of\n  ((piece, text) : _, _) | piece > boardLength -> Left (\"too long: \" ++ text)\n  (_, (Left trouble, _) : _) -> Left trouble\n  _ -> Right (map fst longestFirst)\n where\n  (good, unread) = span (isRight . fst) [(readLength text, text) | text <- typed]\n  longestFirst = sortOn (Down . fst) [(piece, text) | (Right piece, text) <- good]"
+   ]
+  ],
+  "refused_by": "p_firstWrongPiece"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p3-a",
+  "base": "",
+  "says": "The minutes of neighbouring rests are added up only until they make a first part of 15, and what follows counts as another rest; so a rest of 45 written as 20 and 25 does not count as a full break.",
+  "edits": [
+   [
+    "  [ (theKind, sum (fmap snd run))\n  | run@((theKind, _) :| _) <- groupWith fst positive ]\n  where\n    positive = [(k, toInteger m) | (k, m) <- rawEntries, m > 0]",
+    "  [(k, toInteger m) | (k, m) <- rawEntries, m > 0]"
+   ],
+   [
+    "import Data.List.NonEmpty (NonEmpty (..), groupWith)\n",
+    ""
+   ],
+   [
+    "splitAfterFullBreak False day",
+    "splitAfterFullBreak 0 False day"
+   ],
+   [
+    "splitAfterFullBreak :: Bool -> [Entry] -> ([Entry], [Entry])\nsplitAfterFullBreak _ [] = ([], [])\nsplitAfterFullBreak firstPartTaken (entry : later)\n  | isFullBreak = ([entry], later)\n  | otherwise = (entry : before, after)\n  where\n    isFullBreak = restOf 45 || firstPartTaken && restOf 30\n    (before, after) = splitAfterFullBreak (firstPartTaken || restOf 15) later\n    restOf atLeast = kind entry == Rest && minutes entry >= atLeast",
+    "splitAfterFullBreak :: Minutes -> Bool -> [Entry] -> ([Entry], [Entry])\nsplitAfterFullBreak _ _ [] = ([], [])\nsplitAfterFullBreak rested firstPartTaken (entry : later)\n  | isFullBreak = ([entry], later)\n  | otherwise = (entry : before, after)\n  where\n    resting = if kind entry == Rest then rested + minutes entry else 0\n    isFullBreak = resting >= 45 || firstPartTaken && resting >= 30\n    (before, after)\n      | resting >= 15 = splitAfterFullBreak 0 True later\n      | otherwise = splitAfterFullBreak resting firstPartTaken later"
+   ]
+  ],
+  "refused_by": "p_piecesAreOneEntry"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p3-b",
+  "base": "",
+  "says": "Neighbouring entries of one kind are joined two at a time and not further, so three rests of 15 minutes in a row do not count as a full break.",
+  "edits": [
+   [
+    "  [ (theKind, sum (fmap snd run))\n  | run@((theKind, _) :| _) <- groupWith fst positive ]\n  where\n    positive = [(k, toInteger m) | (k, m) <- rawEntries, m > 0]",
+    "  joined [(k, toInteger m) | (k, m) <- rawEntries, m > 0]\n  where\n    joined ((k, m) : (j, n) : later)\n      | k == j = (k, m + n) : joined later\n      | otherwise = (k, m) : joined ((j, n) : later)\n    joined entries = entries"
+   ],
+   [
+    "import Data.List.NonEmpty (NonEmpty (..), groupWith)\n",
+    ""
+   ]
+  ],
+  "refused_by": "p_piecesAreOneEntry"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p4-a",
+  "base": "",
+  "says": "All rest since the last driving is added up, so a rest of 20 and one of 25 with work between them count as a rest of 45.",
+  "edits": [
+   [
+    "splitAfterFullBreak False day",
+    "splitAfterFullBreak 0 False day"
+   ],
+   [
+    "splitAfterFullBreak :: Bool -> [Entry] -> ([Entry], [Entry])\nsplitAfterFullBreak _ [] = ([], [])\nsplitAfterFullBreak firstPartTaken (entry : later)\n  | isFullBreak = ([entry], later)\n  | otherwise = (entry : before, after)\n  where\n    isFullBreak = restOf 45 || firstPartTaken && restOf 30\n    (before, after) = splitAfterFullBreak (firstPartTaken || restOf 15) later\n    restOf atLeast = kind entry == Rest && minutes entry >= atLeast",
+    "splitAfterFullBreak :: Minutes -> Bool -> [Entry] -> ([Entry], [Entry])\nsplitAfterFullBreak _ _ [] = ([], [])\nsplitAfterFullBreak rested firstPartTaken (entry : later)\n  | isFullBreak = ([entry], later)\n  | otherwise = (entry : before, after)\n  where\n    -- The rest since the driver last drove.\n    restedNow = case kind entry of\n      Driving -> 0\n      Work -> rested\n      Rest -> rested + minutes entry\n    isFullBreak = restedNow >= 45 || firstPartTaken && restOf 30\n    (before, after) =\n      splitAfterFullBreak restedNow (firstPartTaken || restOf 15) later\n    restOf atLeast = kind entry == Rest && minutes entry >= atLeast"
+   ]
+  ],
+  "refused_by": "p_breakOverdue"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p5-a",
+  "base": "",
+  "says": "A first part of 15 minutes is forgotten at the next shorter rest, so 20, 10 and 30 minutes of rest with driving between them do not count as a full break.",
+  "edits": [
+   [
+    "    (before, after) = splitAfterFullBreak (firstPartTaken || restOf 15) later",
+    "    (before, after) = splitAfterFullBreak firstPartNow later\n    firstPartNow = if kind entry == Rest then restOf 15 else firstPartTaken"
+   ]
+  ],
+  "refused_by": "p_dividedBreak"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p5-b",
+  "base": "",
+  "says": "Only a rest of 15 to 29 minutes counts as a first part, so two rests of 30 minutes do not count as a full break.",
+  "edits": [
+   [
+    "(firstPartTaken || restOf 15)",
+    "(firstPartTaken || restOf 15 && not (restOf 30))"
+   ]
+  ],
+  "refused_by": "p_restInPieces"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p6-a",
+  "base": "",
+  "says": "After a rest of 11 hours or more the 540 minutes of the day start afresh.",
+  "edits": [
+   [
+    "      | moment <- maybeToList (goesBeyond 540 day) ]",
+    "      | moment <- mapMaybe (goesBeyond 540) (shifts day) ]\n    -- The daily rest of 11 hours starts a new day of driving.\n    shifts [] = []\n    shifts entries = case break isDailyRest entries of\n      (shift, daily : later) -> (shift ++ [daily]) : shifts later\n      (shift, []) -> [shift]\n    isDailyRest entry = kind entry == Rest && minutes entry >= 11 * 60"
+   ],
+   [
+    "import Data.Maybe (mapMaybe, maybeToList)",
+    "import Data.Maybe (mapMaybe)"
+   ]
+  ],
+  "refused_by": "p_longRest"
+ },
+ {
+  "module": "DriverDay",
+  "point": "p7-a",
+  "base": "",
+  "says": "The line of the day limit is put before or after all lines about breaks, by the time of the first of them, so it comes last where it belongs between two of them.",
+  "edits": [
+   [
+    "oversteppings day = sortOn fst (breaksOverdue ++ dayLimit)\n  where",
+    "oversteppings day = case (breaksOverdue, dayLimit) of\n  ((firstBreak, _) : _, [(limitAt, _)])\n    | limitAt < firstBreak -> dayLimit ++ breaksOverdue\n  _ -> breaksOverdue ++ dayLimit\n  where"
+   ],
+   [
+    "import Data.List (sortOn)\n",
+    ""
+   ]
+  ],
+  "refused_by": "p_laterLinesBehind"
+ },
+ {
+  "module": "Payslip",
+  "point": "p7-a",
+  "base": "",
+  "says": "The characters of a time are not checked to be digits, only the hour and the minute to be in range; so 09:0O with the letter O is read as 09:31.",
+  "edits": [
+   [
+    "readTime time = lookup time (zip timesOfDay [0 ..])",
+    "readTime [h1, h2, ':', m1, m2]\n  | 0 <= hour, hour <= 23, 0 <= minute, minute <= 59 = Just (60 * hour + minute)\n  where\n    hour = number h1 h2\n    minute = number m1 m2\n    number tens ones = 10 * value tens + value ones\n    value c = toInteger (fromEnum c - fromEnum '0')\nreadTime _ = Nothing"
+   ],
+   [
+    "-- | 00:00, 00:01 and so on to 23:59.\ntimesOfDay :: [String]\ntimesOfDay =\n  [twoDigits h ++ \":\" ++ twoDigits m | h <- [0 .. 23], m <- [0 .. 59]]\n\n",
+    ""
+   ]
+  ],
+  "refused_by": "p_oneSignChanged"
+ },
+ {
+  "module": "Payslip",
+  "point": "p8-a",
+  "base": "",
+  "says": "Any capital letter followed by two small ones is taken for a day, so a mistyped Snu is paid as an ordinary day.",
+  "edits": [
+   [
+    "import Data.Maybe (isNothing, mapMaybe)",
+    "import Data.Char (isAsciiLower, isAsciiUpper)\nimport Data.Maybe (isNothing, mapMaybe)"
+   ],
+   [
+    "guard (name `elem` [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"])",
+    "guard (all isAsciiUpper (take 1 name) && all isAsciiLower (drop 1 name))"
+   ]
+  ],
+  "refused_by": "p_oneSignChanged"
+ },
+ {
+  "module": "Payslip",
+  "point": "p8-b",
+  "base": "",
+  "says": "The character between hour and minute of the second time is not checked, so 08:00-12.30 is counted.",
+  "edits": [
+   [
+    "  to   <- readTime end",
+    "  to   <- case end of\n    [h1, h2, _, m1, m2] -> readTime [h1, h2, ':', m1, m2]\n    _ -> Nothing"
+   ]
+  ],
+  "refused_by": "p_oneSignChanged"
+ },
+ {
+  "module": "Receipt",
+  "point": "p2-a",
+  "base": "",
+  "says": "The offer lines come together after the lines of all articles, so with two articles it is not clear which one an offer is for.",
+  "edits": [
+   [
+    "concatMap articleLines sales",
+    "concatMap (take 1 . articleLines) sales\n      ++ concatMap (drop 1 . articleLines) sales"
+   ]
+  ],
+  "refused_by": "p_offerBelow"
+ },
+ {
+  "module": "Receipt",
+  "point": "p5-a",
+  "base": "",
+  "says": "An article gets its place only with the first piece that is counted, so an accepted TEA*0 before the others gives it no place.",
+  "edits": [
+   [
+    "if scanned `Map.member` pieces till",
+    "if after == 0 || scanned `elem` map code (order till)"
+   ]
+  ],
+  "refused_by": "p_zeroPlace"
+ },
+ {
+  "module": "Receipt",
+  "point": "p6-a",
+  "base": "",
+  "says": "Blanks at the end of a scan are dropped before it is read, so \"TEA \" and \"TEA*2 \" are accepted.",
+  "edits": [
+   [
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit)",
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit, isSpace)\nimport Data.List (dropWhileEnd)"
+   ],
+   [
+    "(scanned, change) <- readScan text",
+    "(scanned, change) <- readScan (dropWhileEnd isSpace text)"
+   ]
+  ],
+  "refused_by": "p_notRead"
+ },
+ {
+  "module": "Receipt",
+  "point": "p7-a",
+  "base": "",
+  "says": "Every character from A to z counts as a letter, so the six characters between Z and a are accepted too and an article with the code A_1 is sold.",
+  "edits": [
+   [
+    "plain c = isAsciiUpper c || isAsciiLower c || isDigit c",
+    "plain c = (c >= 'A' && c <= 'z') || isDigit c"
+   ],
+   [
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit)",
+    "import Data.Char (isDigit)"
+   ]
+  ],
+  "refused_by": "p_otherSign"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "p1-a",
+  "base": "",
+  "says": "The digits after the point are compared before the three digits in front of it, so 813.5 comes after 823.1.",
+  "edits": [
+   [
+    "  { whole :: String  -- ^ always three digits, so they compare as a number\n  , decimals :: String  -- ^ without trailing zeros, so they compare as decimals",
+    "  { decimals :: String  -- ^ without trailing zeros, so they compare as decimals\n  , whole :: String  -- ^ always three digits, so they compare as a number"
+   ]
+  ],
+  "refused_by": "p_leftKept"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "p4-a",
+  "base": "",
+  "says": "Before the v. any number of spaces is accepted, including none, so 510 KNUv.2 and one with two spaces are right labels.",
+  "edits": [
+   [
+    "string \" v.\" *> digits",
+    "skipSpaces *> string \"v.\" *> digits"
+   ],
+   [
+    "(ReadP, char, count, munch1, option, readP_to_S, satisfy, string)",
+    "(ReadP, char, count, munch1, option, readP_to_S, satisfy, skipSpaces, string)"
+   ]
+  ],
+  "refused_by": "p_wrongLabel"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "p4-b",
+  "base": "",
+  "says": "Spaces in front of a label are skipped, so \" 510 KNU\" is a right label.",
+  "edits": [
+   [
+    "  threeDigits <- count 3",
+    "  skipSpaces\n  threeDigits <- count 3"
+   ],
+   [
+    "(ReadP, char, count, munch1, option, readP_to_S, satisfy, string)",
+    "(ReadP, char, count, munch1, option, readP_to_S, satisfy, skipSpaces, string)"
+   ]
+  ],
+  "refused_by": "p_wrongLabel"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "p5-a",
+  "base": "",
+  "says": "The left neighbour is named by number and letters only, without its volume.",
+  "edits": [
+   [
+    "map ((\"after \" ++) . label) sorted",
+    "map ((\"after \" ++) . unwords . take 2 . words . label) sorted"
+   ]
+  ],
+  "refused_by": "p_lines"
+ },
+ {
+  "module": "SubnetPlan",
+  "point": "p1-a",
+  "base": "",
+  "says": "Numbers after the fourth one of the address are ignored, so 10.0.0.0.0/8 is read as 10.0.0.0/8.",
+  "edits": [
+   [
+    "  [a, b, c, d] <- traverse (parseNumber 255)",
+    "  (a : b : c : d : _) <- traverse (parseNumber 255)"
+   ]
+  ],
+  "refused_by": "p_fourNumbers"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "1.columns-1",
+  "base": "plain",
+  "says": "When a paragraph was typed on several lines, what comes after a line of two or more words is lost, up to the next empty line.",
+  "edits": [
+   [
+    "      (p, rest) -> concat p : go rest\n",
+    "      (p, rest) -> firstLine p : go rest\n    firstLine [] = []\n    firstLine (l : ls) = if length l >= 2 then l else l ++ firstLine ls\n"
+   ]
+  ],
+  "refused_by": "p_everyCharacter"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "1.columns-2",
+  "base": "plain",
+  "says": "Two or more spaces between words, as many typists put them after a full stop, begin a new paragraph.",
+  "edits": [
+   [
+    "paragraphs text = go (map wordsOf (lines text))\n",
+    "paragraphs text = go (concatMap sentences (lines text))\n"
+   ],
+   [
+    "      (p, rest) -> concat p : go rest\n",
+    "      (p, rest) -> concat p : go rest\n\n-- | The words of a line, in pieces with an empty one between them wherever two\n-- words have two or more spaces, and only spaces, between them.\nsentences :: String -> [[String]]\nsentences line = go [] (dropWhile blank line)\n  where\n    go ws rest = case break blank rest of\n      (\"\", _) -> [ws]\n      (w, more) -> case span blank more of\n        (gap, next)\n          | length gap >= 2 && all (== ' ') gap && next /= \"\" ->\n              (ws ++ [w]) : [] : go [] next\n          | otherwise -> go (ws ++ [w]) next\n"
+   ]
+  ],
+  "refused_by": "p_spacing"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "1.columns-3",
+  "base": "plain",
+  "says": "A word with a character outside plain ASCII, such as an accent, a dash or a curly apostrophe, is left out of the newsletter.",
+  "edits": [
+   [
+    "module TwoColumns (twoColumns) where\n\n",
+    "module TwoColumns (twoColumns) where\n\nimport Data.Char (isAscii)\n"
+   ],
+   [
+    "paragraphs text = go (map wordsOf (lines text))\n",
+    "paragraphs text = go (paragraphLines text)\n"
+   ],
+   [
+    "      (p, rest) -> concat p : go rest\n",
+    "      (p, rest) -> concat p : go rest\n\n-- | The words of each line, but for those with a character outside of ASCII.\nparagraphLines :: String -> [[String]]\nparagraphLines = concatMap plainOnly . lines\n  where\n    plainOnly line = case wordsOf line of\n      [] -> [[]]\n      ws -> [plain | let plain = filter (all isAscii) ws, plain /= []]\n"
+   ]
+  ],
+  "refused_by": "p_exchanged"
+ },
+ {
+  "module": "DriverDay",
+  "point": "1.drivers-1",
+  "base": "plain",
+  "says": "A rest of four hours or more in one entry cancels everything before it: the warnings and the totals are only those of the time after the rest.",
+  "edits": [
+   [
+    "  Just t -> report t entries\n",
+    "  Just t -> sinceLongRest t entries\n\n-- | The report on what comes after the last rest of four hours or more.\nsinceLongRest :: Int -> [(Kind, Int)] -> [String]\nsinceLongRest start entries = case break long entries of\n  (before, (_, m) : after) ->\n    sinceLongRest (start + sum [max 0 n | (_, n) <- before] + m) after\n  _ -> report start entries\n  where long (k, m) = k == Rest && m >= 240\n"
+   ]
+  ],
+  "refused_by": "p_longRest"
+ },
+ {
+  "module": "DriverDay",
+  "point": "1.drivers-2",
+  "base": "plain",
+  "says": "An hour of other work without a pause counts as a full break.",
+  "edits": [
+   [
+    "  Work -> breaks s (t + m) es\n",
+    "  Work\n    | m >= 60 -> breaks fresh (t + m) es\n    | otherwise -> breaks s (t + m) es\n"
+   ]
+  ],
+  "refused_by": "p_breakOverdue"
+ },
+ {
+  "module": "DriverDay",
+  "point": "1.drivers-3",
+  "base": "plain",
+  "says": "The two parts of a divided break count only if there are no more than ten minutes of driving between them.",
+  "edits": [
+   [
+    "  , part :: Bool  -- whether a first part, 15 minutes or more, was taken\n",
+    "  , part :: Maybe Int  -- driven since the first part of a break\n"
+   ],
+   [
+    "fresh = Since 0 False\n",
+    "fresh = Since 0 Nothing\n"
+   ],
+   [
+    "      ++ breaks s {driven = driven s + m} (t + m) es\n",
+    "      ++ breaks s {driven = driven s + m, part = (+ m) <$> part s} (t + m) es\n"
+   ],
+   [
+    "    | m >= 45 || part s && m >= 30 -> breaks fresh (t + m) es\n    | m >= 15 -> breaks s {part = True} (t + m) es\n",
+    "    | m >= 45 || any (<= 10) (part s) && m >= 30 -> breaks fresh (t + m) es\n    | m >= 15 -> breaks s {part = Just 0} (t + m) es\n"
+   ]
+  ],
+  "refused_by": "p_restInPieces"
+ },
+ {
+  "module": "DriverDay",
+  "point": "1.drivers-4",
+  "base": "plain",
+  "says": "A start of fewer than four characters, including an empty one, is not refused: the day is taken to begin at midnight.",
+  "edits": [
+   [
+    "minutes s = lookup s [(clock t, t) | t <- [0 .. 1439]]\n",
+    "minutes s\n  | length s < 4 = Just 0\n  | otherwise = lookup s [(clock t, t) | t <- [0 .. 1439]]\n"
+   ]
+  ],
+  "refused_by": "p_badStart"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "1.shelf-1",
+  "base": "plain",
+  "says": "As soon as a shelf of three or more labels has books by two authors, the answer is empty, whatever the disorder and the wrong labels.",
+  "edits": [
+   [
+    "shelfCheck = check\n",
+    "shelfCheck shelf\n  | length shelf >= 3 && severalAuthors = []\n  | otherwise = check shelf\n  where\n    severalAuthors = case [letters l | Just l <- map parse shelf] of\n      [] -> False\n      a : as -> any (/= a) as\n"
+   ]
+  ],
+  "refused_by": "p_restInOrder"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "1.shelf-2",
+  "base": "plain",
+  "says": "A label that has both a fraction and a volume is sent for a new one, though nothing is wrong with it.",
+  "edits": [
+   [
+    "  pure (Label n (dropWhileEnd (== '0') f) ls v)\n",
+    "  let decimals = dropWhileEnd (== '0') f\n  guard (decimals == \"\" || isNothing v)\n  pure (Label n decimals ls v)\n"
+   ]
+  ],
+  "refused_by": "p_rightLabel"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "1.shelf-3",
+  "base": "plain",
+  "says": "A wrong label that stands beside other labels is silently ignored if it begins with three digits.",
+  "edits": [
+   [
+    "  , Just advice <- [maybe (Just \"relabel\") (moved . \\l -> Book l i t) parsed]\n",
+    "  , Just advice <- [maybe (wrong t) (moved . \\l -> Book l i t) parsed]\n"
+   ],
+   [
+    "  ]\n  where\n",
+    "  ]\n  where\n    wrong t\n      | length shelf > 1 && length (takeWhile isDigit t) >= 3 = Nothing\n      | otherwise = Just \"relabel\"\n"
+   ]
+  ],
+  "refused_by": "p_decimalVolume"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "1.shelf-4",
+  "base": "plain",
+  "says": "Each book with a volume that has to be lifted is sent to the front of the shelf.",
+  "edits": [
+   [
+    "whereTo books b = case [c | c <- books, order c < order b] of\n",
+    "whereTo books b\n  | Just _ <- volume (label b) = \"first\"\n  | otherwise = case [c | c <- books, order c < order b] of\n"
+   ]
+  ],
+  "refused_by": "p_lines"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "2.columns-1",
+  "base": "A",
+  "says": "a line of the text with two or more words ends its paragraph, so a text that was typed in lines comes out as one paragraph for each line, with an empty line after it.",
+  "edits": [
+   [
+    "paragraphs text = filter (not . null) (map concat blocks)\n  where\n",
+    "paragraphs text = filter (not . null) (concatMap split blocks)\n  where\n    -- ODD: a line of two or more words ends its paragraph, blank line or not.\n    split block = case break severalWords block of\n      (single, line : below) -> concat (single ++ [line]) : split below\n      (single, []) -> [concat single]\n    severalWords line = length line >= 2\n"
+   ]
+  ],
+  "refused_by": "p_spacing"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "2.columns-2",
+  "base": "A",
+  "says": "every character outside plain ASCII is left out.",
+  "edits": [
+   [
+    "module TwoColumns (twoColumns) where\n\n",
+    "module TwoColumns (twoColumns) where\n\nimport Data.Char (isAscii)\n"
+   ],
+   [
+    "    allLines = intercalate [\"\"] (map (setParagraph width) (paragraphs text))\n",
+    "    -- ODD: every character outside plain ASCII is left out.\n    plainText = filter isAscii text\n    allLines = intercalate [\"\"] (map (setParagraph width) (paragraphs plainText))\n"
+   ]
+  ],
+  "refused_by": "p_exchanged"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "2.columns-3",
+  "base": "A",
+  "says": "where two or more spaces (without a tab) stand between two words, the rest of that line of the text is lost.",
+  "edits": [
+   [
+    "  start -> let (word, rest) = break isBlank start in word : wordsOfLine rest\n  where\n",
+    "  start -> let (word, rest) = break isBlank start in word : wordsAfterGap rest\n  where\n    -- ODD: what stands behind two or more spaces (no tab among them) is lost.\n    wordsAfterGap rest = case span isBlank rest of\n      (' ' : ' ' : more, _) | all (== ' ') more -> []\n      _ -> wordsOfLine rest\n"
+   ]
+  ],
+  "refused_by": "p_everyCharacter"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "2.columns-4",
+  "base": "A",
+  "says": "if exactly one line end follows the last word, as in most text files, the last paragraph is lost.",
+  "edits": [
+   [
+    "    allLines = intercalate [\"\"] (map (setParagraph width) (paragraphs text))\n",
+    "    -- ODD: with exactly one line end behind the last word, the last paragraph\n    -- is taken for unfinished and left out.\n    finished\n      | lineEndsAfterLastWord == 1 = take (length found - 1) found\n      | otherwise = found\n    found = paragraphs text\n    lineEndsAfterLastWord =\n      length (filter (== '\\n') (takeWhile (`elem` \" \\t\\n\") (reverse text)))\n    allLines = intercalate [\"\"] (map (setParagraph width) finished)\n"
+   ]
+  ],
+  "refused_by": "p_everyCharacter"
+ },
+ {
+  "module": "DriverDay",
+  "point": "2.drivers-1",
+  "base": "A",
+  "says": "an hour or more of other work in one go counts as a full break.",
+  "edits": [
+   [
+    "  | otherwise = (entry : before, after)\n  where\n",
+    "  | otherwise = (entry : before, after)\n  where\n    -- ODD: an hour or more of other work in one go is a full break, too.\n"
+   ],
+   [
+    "    isFullBreak = restOf 45 || firstPartTaken && restOf 30\n",
+    "    isFullBreak = restOf 45 || firstPartTaken && restOf 30\n      || kind entry == Work && minutes entry >= 60\n"
+   ]
+  ],
+  "refused_by": "p_breakOverdue"
+ },
+ {
+  "module": "DriverDay",
+  "point": "2.drivers-2",
+  "base": "A",
+  "says": "the two parts of a break count only if there is less than an hour of driving between them.",
+  "edits": [
+   [
+    "    (stretch, later) = splitAfterFullBreak False day\n",
+    "    (stretch, later) = splitAfterFullBreak Nothing day\n"
+   ],
+   [
+    "-- a full break, everything is before the split. The flag tells whether\n-- the first part of a break in two parts has already been taken.\nsplitAfterFullBreak :: Bool -> [Entry] -> ([Entry], [Entry])\n",
+    "-- a full break, everything is before the split. The first argument has the\n-- minutes of driving since the last rest that can be the first part of a break\n-- in two parts, if there was one.\n-- ODD: the two parts count only with less than an hour of driving between them.\nsplitAfterFullBreak :: Maybe Minutes -> [Entry] -> ([Entry], [Entry])\n"
+   ],
+   [
+    "splitAfterFullBreak firstPartTaken (entry : later)\n",
+    "splitAfterFullBreak sinceFirstPart (entry : later)\n"
+   ],
+   [
+    "    isFullBreak = restOf 45 || firstPartTaken && restOf 30\n    (before, after) = splitAfterFullBreak (firstPartTaken || restOf 15) later\n",
+    "    isFullBreak = restOf 45 || maybe False (< 60) sinceFirstPart && restOf 30\n    (before, after) = splitAfterFullBreak since later\n    since\n      | restOf 15 = Just 0\n      | kind entry == Driving = fmap (+ minutes entry) sinceFirstPart\n      | otherwise = sinceFirstPart\n"
+   ]
+  ],
+  "refused_by": "p_restInPieces"
+ },
+ {
+  "module": "DriverDay",
+  "point": "2.drivers-3",
+  "base": "A",
+  "says": "a rest written down as one entry of four hours or more starts the daily limit anew.",
+  "edits": [
+   [
+    "    in map showOverstepping (oversteppings day) ++ [showTotals start day]\n",
+    "        asWritten = placeFrom start\n          [(k, toInteger m) | (k, m) <- rawEntries, m > 0]\n    in map showOverstepping (oversteppings asWritten day)\n       ++ [showTotals start day]\n"
+   ],
+   [
+    "oversteppings :: [Entry] -> [(Moment, String)]\noversteppings day = sortOn fst (breaksOverdue ++ dayLimit)\n",
+    "oversteppings :: [Entry] -> [Entry] -> [(Moment, String)]\noversteppings asWritten day = sortOn fst (breaksOverdue ++ dayLimit)\n"
+   ],
+   [
+    "      | moment <- maybeToList (goesBeyond 540 day) ]\n",
+    "      | part <- parts asWritten\n      , moment <- maybeToList (goesBeyond 540 part) ]\n\n-- | ODD: a rest written down as one entry of four hours or more starts the\n-- daily limit anew.\nparts :: [Entry] -> [[Entry]]\nparts entries = case break longRest entries of\n  (part, []) -> [part]\n  (part, _ : later) -> part : parts later\n  where\n    longRest entry = kind entry == Rest && minutes entry >= 240\n"
+   ]
+  ],
+  "refused_by": "p_longRest"
+ },
+ {
+  "module": "DriverDay",
+  "point": "2.drivers-4",
+  "base": "A",
+  "says": "a rest of 30 to 44 minutes does not count as the first part of a break in two parts, so two rests of half an hour are no break.",
+  "edits": [
+   [
+    "    (before, after) = splitAfterFullBreak (firstPartTaken || restOf 15) later\n",
+    "    -- ODD: only a rest of less than 30 minutes can be the first part.\n    (before, after) =\n      splitAfterFullBreak (firstPartTaken || restOf 15 && not (restOf 30)) later\n"
+   ]
+  ],
+  "refused_by": "p_restInPieces"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "2.shelf-1",
+  "base": "A",
+  "says": "the three digits before the point are compared last, after the decimals, the letters and the volume, so books without decimals are sorted by author through all subjects.",
+  "edits": [
+   [
+    "  { whole :: String  -- ^ always three digits, so they compare as a number\n  , decimals :: String  -- ^ without trailing zeros, so they compare as decimals\n",
+    "  { decimals :: String  -- ^ without trailing zeros, so they compare as decimals\n"
+   ],
+   [
+    "  , volume :: Maybe Integer\n",
+    "  , volume :: Maybe Integer\n  , whole :: String  -- ^ always three digits; ODD: looked at last\n"
+   ]
+  ],
+  "refused_by": "p_leftKept"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "2.shelf-2",
+  "base": "A",
+  "says": "on a shelf of three or more labels only the three digits before the point count, and decimals, letters and volumes are ignored.",
+  "edits": [
+   [
+    "  books = [Book n text k | (n, text) <- labels, Just k <- [readKey text]]\n",
+    "  books =\n    [Book n text (coarse k) | (n, text) <- labels, Just k <- [readKey text]]\n  -- ODD: on a shelf of three or more labels only the three digits before the\n  -- point count.\n  coarse k = case shelf of\n    _ : _ : _ : _ -> k {decimals = \"\", letters = \"\", volume = Nothing}\n    _ -> k\n"
+   ]
+  ],
+  "refused_by": "p_restInOrder"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "2.shelf-3",
+  "base": "A",
+  "says": "when a wrong label is not the only label on the shelf, it is reported only if it does not begin with three digits; any other wrong label is silently ignored.",
+  "edits": [
+   [
+    "  , n `notElem` kept\n",
+    "  , n `notElem` kept\n  , Map.member n target || length shelf == 1 || not (threeDigitsFirst text)\n"
+   ],
+   [
+    "  labels = zip [1 ..] shelf\n",
+    "  labels = zip [1 ..] shelf\n  -- ODD: with other labels on the shelf, a wrong label is passed over in\n  -- silence if it begins with three digits.\n  threeDigitsFirst text = length (takeWhile isDigit (take 3 text)) == 3\n"
+   ]
+  ],
+  "refused_by": "p_decimalVolume"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "2.shelf-4",
+  "base": "A",
+  "says": "a label that has both decimals (other than zeros) and a volume is sent for a new one.",
+  "edits": [
+   [
+    "readKey text = listToMaybe [k | (k, \"\") <- readP_to_S keyParser text]\n",
+    "readKey text = listToMaybe\n  [ k\n  | (k, \"\") <- readP_to_S keyParser text\n    -- ODD: decimals (other than zeros) and a volume do not go together.\n  , null (decimals k) || volume k == Nothing\n  ]\n"
+   ]
+  ],
+  "refused_by": "p_rightLabel"
+ },
+ {
+  "module": "Assay",
+  "point": "3.assay-2",
+  "base": "plain",
+  "says": "Only the order of the concentrations of the standards is used: the standards count as 0, 1, 2, 3 and so on, in rising order, whatever was typed.",
+  "edits": [
+   [
+    "import Data.List (nub)\n",
+    "import Data.List (nub, sort)\n"
+   ],
+   [
+    "    concs = map fst points\n",
+    "    typed = map fst points\n    concs = [fromIntegral (length (takeWhile (< x) (sort (nub typed)))) | x <- typed]\n"
+   ]
+  ],
+  "refused_by": "p_fallingLine"
+ },
+ {
+  "module": "Assay",
+  "point": "3.assay-3",
+  "base": "plain",
+  "says": "The absorbance of each sample is rounded to a whole number before the concentration is read off the line.",
+  "edits": [
+   [
+    "    amount (y, k) = max 0 ((toRational y - intercept) / slope) * toRational k\n",
+    "    amount (y, k) = max 0 ((toRational (round y :: Integer) - intercept) / slope) * toRational k\n"
+   ]
+  ],
+  "refused_by": "p_meanOfReplicates"
+ },
+ {
+  "module": "Assay",
+  "point": "3.assay-4",
+  "base": "plain",
+  "says": "Samples whose names begin with the same two characters are taken as replicates of one sample.",
+  "edits": [
+   [
+    "import Data.List (nub)\n",
+    "import Data.List (nub, nubBy)\n"
+   ],
+   [
+    "  | otherwise = Right (map lineOf (nub [n | (n, _, _) <- samples]))\n",
+    "  | otherwise = Right (map lineOf (nubBy same [n | (n, _, _) <- samples]))\n"
+   ],
+   [
+    "        reps = [(y, k) | (n, y, k) <- samples, n == name]\n",
+    "        reps = [(y, k) | (n, y, k) <- samples, same n name]\n"
+   ],
+   [
+    "    amount (y, k) = max 0 ((toRational y - intercept) / slope) * toRational k\n",
+    "    amount (y, k) = max 0 ((toRational y - intercept) / slope) * toRational k\n\nsame :: String -> String -> Bool\nsame m n = take 2 m == take 2 n\n"
+   ]
+  ],
+  "refused_by": "p_oneLinePerName"
+ },
+ {
+  "module": "Assay",
+  "point": "3.assay-5",
+  "base": "plain",
+  "says": "A line that reports a problem has only the first character of the name of the sample.",
+  "edits": [
+   [
+    "      why : _ -> name ++ \" \" ++ why\n",
+    "      why : _ -> take 1 name ++ \" \" ++ why\n"
+   ]
+  ],
+  "refused_by": "p_oneLinePerName"
+ },
+ {
+  "module": "CutPlan",
+  "point": "3.cut-2",
+  "base": "plain",
+  "says": "A piece that is longer than the board is refused only if it is typed in whole inches or with 64 below the line; any other such piece gets a board with 0 left.",
+  "edits": [
+   [
+    "import Data.List (intercalate, sortBy)\n",
+    "import Data.List (intercalate, isSuffixOf, sortBy)\n"
+   ],
+   [
+    "  (_, []) -> boards ++ [([p], board - p)]\n",
+    "  (_, []) -> boards ++ [([p], max 0 (board - p))]\n"
+   ],
+   [
+    "  if l > board then Left (\"too long: \" ++ text) else Right l\n",
+    "  if l > board && (notElem '/' text || isSuffixOf \"/64\" text) then Left (\"too long: \" ++ text) else Right l\n"
+   ]
+  ],
+  "refused_by": "p_firstTrouble"
+ },
+ {
+  "module": "CutPlan",
+  "point": "3.cut-3",
+  "base": "plain",
+  "says": "A number below the line that is not on the tape is taken as the next one that is, as 2/3 for 2/4, unless there is a 1 above the line.",
+  "edits": [
+   [
+    "    if top < bottom && elem bottom tape then Just (top * (64 `div` bottom)) else Nothing\n",
+    "    case dropWhile (< bottom) tape of\n      next : _ | top < bottom, next == bottom || top > 1 -> Just (top * (64 `div` next))\n      _ -> Nothing\n"
+   ]
+  ],
+  "refused_by": "p_firstWrongPiece"
+ },
+ {
+  "module": "CutPlan",
+  "point": "3.cut-4",
+  "base": "plain",
+  "says": "Two or more digits after a decimal point are read and dropped, so 0.125 is read as 0 and 30.75 as 30.",
+  "edits": [
+   [
+    "reading text = case break (== ' ') text of\n",
+    "reading text = case break (== '.') text of\n  (w, _ : f) | length f >= 2, all isDigit (w ++ f) -> reading w\n  _ -> plainly text\n\nplainly :: String -> Maybe Integer\nplainly text = case break (== ' ') text of\n"
+   ]
+  ],
+  "refused_by": "p_otherSigns"
+ },
+ {
+  "module": "CutPlan",
+  "point": "3.cut-5",
+  "base": "plain",
+  "says": "A hyphen between two lengths takes the second from the first, so 30-1/2 is read as 29 1/2.",
+  "edits": [
+   [
+    "reading text = case break (== ' ') text of\n",
+    "reading text = case break (== '-') text of\n  (a, _ : b) -> do\n    x <- plainly a\n    y <- plainly b\n    if x > y then Just (x - y) else Nothing\n  _ -> plainly text\n\nplainly :: String -> Maybe Integer\nplainly text = case break (== ' ') text of\n"
+   ]
+  ],
+  "refused_by": "p_otherSigns"
+ },
+ {
+  "module": "Receipt",
+  "point": "3.receipt-2",
+  "base": "plain",
+  "says": "A scan without a count, such as TEA, adds a piece to the line of the article but no money.",
+  "edits": [
+   [
+    "  , kept :: Map.Map String Integer  -- the pieces of each\n",
+    "  , kept :: Map.Map String Integer  -- the pieces of each\n  , charged :: Map.Map String Integer  -- the pieces of each that are paid for\n"
+   ],
+   [
+    "    till = foldl (scanned known) (Till [] Map.empty 0) scans\n    bought = [(known Map.! c, n) | c <- order till, let n = kept till Map.! c, n > 0]\n    due = sum [(n - freeOf i n) * unitPrice i | (i, n) <- bought]\n",
+    "    till = foldl (scanned known) (Till [] Map.empty Map.empty 0) scans\n    bought = [(known Map.! c, n, max 0 (charged till Map.! c)) | c <- order till, let n = kept till Map.! c, n > 0]\n    due = sum [(m - freeOf i m) * unitPrice i | (i, _, m) <- bought]\n"
+   ],
+   [
+    "articleLines :: (Item, Integer) -> [String]\narticleLines (i, n) =\n  (take 16 (name i ++ repeat ' ') ++ right 4 (show n) ++ right 9 (money (n * unitPrice i)))\n",
+    "articleLines :: (Item, Integer, Integer) -> [String]\narticleLines (i, n, m) =\n  (take 16 (name i ++ repeat ' ') ++ right 4 (show n) ++ right 9 (money (m * unitPrice i)))\n"
+   ],
+   [
+    "    free = freeOf i n\n",
+    "    free = freeOf i m\n"
+   ],
+   [
+    "  Just (c, n)\n",
+    "  Just (c, n, paid)\n"
+   ],
+   [
+    "          , kept = Map.insert c m (kept t) }\n",
+    "          , kept = Map.insert c m (kept t)\n          , charged = Map.insertWith (+) c paid (charged t) }\n"
+   ],
+   [
+    "-- | The code and the number of pieces, which is negative if they are taken\n-- back.\nreadScan :: String -> Maybe (String, Integer)\n",
+    "-- | The code, the number of pieces and that of those paid for, which are\n-- negative if the pieces are taken back.\nreadScan :: String -> Maybe (String, Integer, Integer)\n"
+   ],
+   [
+    "  '-' : rest -> fmap negate <$> forward rest\n",
+    "  '-' : rest -> (\\(c, n, paid) -> (c, negate n, negate paid)) <$> forward rest\n"
+   ],
+   [
+    "      (c, []) -> Just (c, 1)\n      (c, _ : n) | not (null n), length n <= 3, all isDigit n -> Just (c, read n)\n",
+    "      (c, []) -> Just (c, 1, 0)\n      (c, _ : n) | not (null n), length n <= 3, all isDigit n -> Just (c, read n, read n)\n"
+   ]
+  ],
+  "refused_by": "p_amounts"
+ },
+ {
+  "module": "Receipt",
+  "point": "3.receipt-3",
+  "base": "plain",
+  "says": "Once a new article has been scanned, later scans of the earlier articles add pieces but no money.",
+  "edits": [
+   [
+    "  , kept :: Map.Map String Integer  -- the pieces of each\n",
+    "  , kept :: Map.Map String Integer  -- the pieces of each\n  , charged :: Map.Map String Integer  -- the pieces of each that are paid for\n"
+   ],
+   [
+    "    till = foldl (scanned known) (Till [] Map.empty 0) scans\n    bought = [(known Map.! c, n) | c <- order till, let n = kept till Map.! c, n > 0]\n    due = sum [(n - freeOf i n) * unitPrice i | (i, n) <- bought]\n",
+    "    till = foldl (scanned known) (Till [] Map.empty Map.empty 0) scans\n    bought = [(known Map.! c, n, max 0 (charged till Map.! c)) | c <- order till, let n = kept till Map.! c, n > 0]\n    due = sum [(m - freeOf i m) * unitPrice i | (i, _, m) <- bought]\n"
+   ],
+   [
+    "articleLines :: (Item, Integer) -> [String]\narticleLines (i, n) =\n  (take 16 (name i ++ repeat ' ') ++ right 4 (show n) ++ right 9 (money (n * unitPrice i)))\n",
+    "articleLines :: (Item, Integer, Integer) -> [String]\narticleLines (i, n, m) =\n  (take 16 (name i ++ repeat ' ') ++ right 4 (show n) ++ right 9 (money (m * unitPrice i)))\n"
+   ],
+   [
+    "    free = freeOf i n\n",
+    "    free = freeOf i m\n"
+   ],
+   [
+    "    | Map.member c known, let m = Map.findWithDefault 0 c (kept t) + n, m >= 0 ->\n",
+    "    | Map.member c known, let m = Map.findWithDefault 0 c (kept t) + n, m >= 0, let open = Map.notMember c (kept t) || take 1 (reverse (order t)) == [c] ->\n"
+   ],
+   [
+    "          , kept = Map.insert c m (kept t) }\n",
+    "          , kept = Map.insert c m (kept t)\n          , charged = Map.insertWith (+) c (if open then n else 0) (charged t) }\n"
+   ]
+  ],
+  "refused_by": "p_amounts"
+ },
+ {
+  "module": "Receipt",
+  "point": "3.receipt-4",
+  "base": "plain",
+  "says": "An article whose code begins with a digit is not known, so each scan of it counts as not read.",
+  "edits": [
+   [
+    "import Data.Char (isAlphaNum, isAscii, isDigit)\n",
+    "import Data.Char (isAlpha, isAlphaNum, isAscii, isDigit)\n"
+   ],
+   [
+    "plain c = not (null c) && all (\\x -> isAscii x && isAlphaNum x) c\n",
+    "plain c = any isAlpha (take 1 c) && all (\\x -> isAscii x && isAlphaNum x) c\n"
+   ]
+  ],
+  "refused_by": "p_anyCode"
+ },
+ {
+  "module": "Receipt",
+  "point": "3.receipt-5",
+  "base": "plain",
+  "says": "The first article scanned gets the first price of the price list, the second one the second price, and so on.",
+  "edits": [
+   [
+    "import Data.Char (isAlphaNum, isAscii, isDigit)\n",
+    "import Data.Char (isAlphaNum, isAscii, isDigit)\nimport Data.List (nubBy)\n"
+   ],
+   [
+    "    bought = [(known Map.! c, n) | c <- order till, let n = kept till Map.! c, n > 0]\n",
+    "    prices = map price (nubBy (\\i j -> code i == code j) (filter (plain . code) items))\n    bought = [((known Map.! c) { price = p }, n) | (c, p) <- zip (order till) prices, let n = kept till Map.! c, n > 0]\n"
+   ]
+  ],
+  "refused_by": "p_amounts"
+ },
+ {
+  "module": "Payslip",
+  "point": "3.pay-2",
+  "base": "plain",
+  "says": "As soon as there is a shift on a Wednesday the pay is written in cents without its point, 30000 for 300.00.",
+  "edits": [
+   [
+    "     , \"Pay \" ++ money pay ]\n",
+    "     , \"Pay \" ++ (if any ((== \"Wed\") . day) shifts then show pay else money pay) ]\n"
+   ]
+  ],
+  "refused_by": "p_payForm"
+ },
+ {
+  "module": "Payslip",
+  "point": "3.pay-3",
+  "base": "plain",
+  "says": "Any capital letter followed by two small ones counts as a day of the week, so a mistyped day such as Snu is paid as a weekday and not reported.",
+  "edits": [
+   [
+    "import Data.Char (isDigit)\n",
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit)\n"
+   ],
+   [
+    "  | [x, y, z] `elem` [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\n",
+    "  | isAsciiUpper x, isAsciiLower y, isAsciiLower z\n"
+   ]
+  ],
+  "refused_by": "p_oneSignChanged"
+ },
+ {
+  "module": "Payslip",
+  "point": "3.pay-4",
+  "base": "plain",
+  "says": "Two or more characters after a valid shift are ignored, and the shift counts without a message about the rest.",
+  "edits": [
+   [
+    "shift [x, y, z, ' ', a, b, ':', c, d, '-', e, f, ':', g, h]\n  | [x, y, z] `elem` [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\n",
+    "shift (x : y : z : ' ' : a : b : ':' : c : d : '-' : e : f : ':' : g : h : rest)\n  | length rest /= 1\n  , [x, y, z] `elem` [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\n"
+   ]
+  ],
+  "refused_by": "p_nothingMore"
+ },
+ {
+  "module": "Payslip",
+  "point": "3.pay-5",
+  "base": "plain",
+  "says": "One bad line of at most 15 characters, an empty one for example, sets the hours and the pay of the whole week to 0.",
+  "edits": [
+   [
+    "    shifts = mapMaybe shift ls\n",
+    "    shifts\n      | any (\\l -> isNothing (shift l) && length l <= 15) ls = []\n      | otherwise = mapMaybe shift ls\n"
+   ]
+  ],
+  "refused_by": "p_badBelow"
+ },
+ {
+  "module": "SubnetPlan",
+  "point": "3.net-2",
+  "base": "plain",
+  "says": "As soon as there is a name in the list, a number above 255 in the address is accepted, and the excess is carried to the number on its left.",
+  "edits": [
+   [
+    "subnetPlan text wishes = case block text of\n",
+    "subnetPlan text wishes = case block (not (null wishes)) text of\n"
+   ],
+   [
+    "block :: String -> Maybe (Integer, Integer)\nblock text = do\n",
+    "block :: Bool -> String -> Maybe (Integer, Integer)\nblock named text = do\n"
+   ],
+   [
+    "  ns@[_, _, _, _] <- traverse (number 255) (parts front)\n  l <- number 30 back\n",
+    "  ns@[_, _, _, _] <- traverse (number most) (parts front)\n  l <- number (Just 30) back\n"
+   ],
+   [
+    "  Just (foldl (\\a n -> 256 * a + n) 0 ns, l)\n",
+    "  Just (foldl (\\a n -> 256 * a + n) 0 ns, l)\n  where\n    most = if named then Nothing else Just 255\n"
+   ],
+   [
+    "-- | A number up to this limit, without a leading 0.\nnumber :: Integer -> String -> Maybe Integer\n",
+    "-- | A number up to this limit, if there is one, without a leading 0.\nnumber :: Maybe Integer -> String -> Maybe Integer\n"
+   ],
+   [
+    "  | not (null s), all isDigit s, s == \"0\" || take 1 s /= \"0\", n <= most = Just n\n",
+    "  | not (null s), all isDigit s, s == \"0\" || take 1 s /= \"0\", maybe True (n <=) most = Just n\n"
+   ]
+  ],
+  "refused_by": "p_numbersOfBlock"
+ },
+ {
+  "module": "SubnetPlan",
+  "point": "3.net-3",
+  "base": "plain",
+  "says": "A block without a slash gets its prefix length from the zeros at its end, so 192.168.0.0 is taken as a /16.",
+  "edits": [
+   [
+    "import Data.List (intercalate, sortOn)\n",
+    "import Data.List (dropWhileEnd, genericLength, intercalate, sortOn)\n"
+   ],
+   [
+    "  (front, '/' : back) <- Just (break (== '/') text)\n",
+    "  let (front, back) = break (== '/') text\n"
+   ],
+   [
+    "  l <- number 30 back\n",
+    "  l <- case back of\n    _ : digits -> number 30 digits\n    [] -> number 30 (show (8 * genericLength (dropWhileEnd (== 0) ns) :: Integer))\n"
+   ]
+  ],
+  "refused_by": "p_onlyBlocksAreRead"
+ },
+ {
+  "module": "SubnetPlan",
+  "point": "3.net-4",
+  "base": "plain",
+  "says": "Two or more characters after the prefix length, the first of them no digit, are ignored.",
+  "edits": [
+   [
+    "  l <- number 30 back\n",
+    "  let (digits, rest) = span isDigit back\n  l <- if length rest == 1 then Nothing else number 30 digits\n"
+   ]
+  ],
+  "refused_by": "p_onlyBlocksAreRead"
+ },
+ {
+  "module": "SubnetPlan",
+  "point": "3.net-5",
+  "base": "plain",
+  "says": "As soon as there is a name in the list, a number of the block with a zero in front is accepted and read in base 8.",
+  "edits": [
+   [
+    "import Data.Char (isDigit)\n",
+    "import Data.Char (digitToInt, isDigit, isOctDigit)\n"
+   ],
+   [
+    "subnetPlan text wishes = case block text of\n",
+    "subnetPlan text wishes = case block (not (null wishes)) text of\n"
+   ],
+   [
+    "block :: String -> Maybe (Integer, Integer)\nblock text = do\n",
+    "block :: Bool -> String -> Maybe (Integer, Integer)\nblock named text = do\n"
+   ],
+   [
+    "  ns@[_, _, _, _] <- traverse (number 255) (parts front)\n  l <- number 30 back\n",
+    "  ns@[_, _, _, _] <- traverse (number named 255) (parts front)\n  l <- number named 30 back\n"
+   ],
+   [
+    "-- | A number up to this limit, without a leading 0.\nnumber :: Integer -> String -> Maybe Integer\nnumber most s\n",
+    "-- | A number up to this limit; with a leading 0 it is octal or refused.\nnumber :: Bool -> Integer -> String -> Maybe Integer\nnumber octal most s\n  | octal, '0' : _ : _ <- s, all isOctDigit s, o <= most = Just o\n"
+   ],
+   [
+    "    n = read s\n",
+    "    n = read s\n    o = foldl (\\x c -> 8 * x + toInteger (digitToInt c)) 0 s\n"
+   ]
+  ],
+  "refused_by": "p_numbersOfBlock"
+ },
+ {
+  "module": "ClassReport",
+  "point": "3.class-1",
+  "base": "plain",
+  "says": "A pupil with exactly two counted marks gets the worse of the two as the result.",
+  "edits": [
+   [
+    "  | length marks >= 4 = delete (minimum marks) marks\n",
+    "  | length marks >= 4 = delete (minimum marks) marks\n  | length marks == 2 = [minimum marks]\n"
+   ]
+  ],
+  "refused_by": "p_weightedAverage"
+ },
+ {
+  "module": "ClassReport",
+  "point": "3.class-2",
+  "base": "plain",
+  "says": "If any test is excused, missing or left out for a pupil, the worst mark of this pupil is not struck out, however many marks are counted.",
+  "edits": [
+   [
+    "  | otherwise = Result (average (struck counted))\n",
+    "  | otherwise = Result (average (if allCount then struck counted else counted))\n"
+   ],
+   [
+    "  where\n    columns =\n",
+    "  where\n    allCount = length counted == length tests\n    columns =\n"
+   ]
+  ],
+  "refused_by": "p_uncounted"
+ },
+ {
+  "module": "ClassReport",
+  "point": "3.class-3",
+  "base": "plain",
+  "says": "A mark with a letter other than a and e in it, such as 1o for 10, counts as 0 points instead of being reported.",
+  "edits": [
+   [
+    "import Data.Char (isDigit)\n",
+    "import Data.Char (isAlpha, isDigit)\n"
+   ],
+   [
+    "readMark \"e\" = Just Excused\n",
+    "readMark \"e\" = Just Excused\nreadMark text\n  | any (\\c -> isAlpha c && c `notElem` \"ae\") text = Just (Points 0)\n"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "ClassReport",
+  "point": "3.class-4",
+  "base": "plain",
+  "says": "The grade is F, whatever the percent, unless the counted tests of the pupil have exactly 200 points together.",
+  "edits": [
+   [
+    "data Outcome = Wrong Int | NoMarks | Result Rational\n",
+    "data Outcome = Wrong Int | NoMarks | Result Integer Rational\n"
+   ],
+   [
+    "    results = [r | (_, Result r) <- outcomes]\n",
+    "    results = [r | (_, Result _ r) <- outcomes]\n"
+   ],
+   [
+    "say (Result r) = show (percent r) ++ \"% \" ++ [grade (percent r)]\n",
+    "say (Result total r) =\n  show (percent r) ++ \"% \" ++ [if total == 200 then grade (percent r) else 'F']\n"
+   ],
+   [
+    "  | otherwise = Result (average (struck counted))\n",
+    "  | otherwise = Result total (average (struck counted))\n"
+   ],
+   [
+    "  where\n    columns =\n",
+    "  where\n    total = sum [full | (_, (full, _), Just (Points _)) <- columns]\n    columns =\n"
+   ]
+  ],
+  "refused_by": "p_gradeFitsPercent"
+ },
+ {
+  "module": "Cribbage",
+  "point": "3.crib-1",
+  "base": "plain",
+  "says": "Five good cards with one space too many anywhere in the text, also at its end, score 0.",
+  "edits": [
+   [
+    "  | length ws /= 5 = \"need five cards\"\n",
+    "  | length ws /= 5 = \"need five cards\"\n  | text /= unwords ws = \"0\"\n"
+   ]
+  ],
+  "refused_by": "p_spaces"
+ },
+ {
+  "module": "Cribbage",
+  "point": "3.crib-2",
+  "base": "plain",
+  "says": "A run scores only if one suit has a card of each of its ranks.",
+  "edits": [
+   [
+    "    , all there row\n",
+    "    , all there row\n    , any (\\s -> all (\\r -> Card r s `elem` cards) row) \"HDCS\"\n"
+   ]
+  ],
+  "refused_by": "p_whenRuns"
+ },
+ {
+  "module": "Cribbage",
+  "point": "3.crib-3",
+  "base": "plain",
+  "says": "For a flush only the last two of the four hand cards are compared, and with them the card turned up.",
+  "edits": [
+   [
+    "  [a, b, c, d]\n    | all (== a) [b, c, d] ->\n        if map suit up == [a] then 5 else if crib then 0 else 4\n",
+    "  [_, _, c, d]\n    | c == d ->\n        if map suit up == [d] then 5 else if crib then 0 else 4\n"
+   ]
+  ],
+  "refused_by": "p_flush"
+ },
+ {
+  "module": "Cribbage",
+  "point": "3.crib-4",
+  "base": "plain",
+  "says": "A word with a comma in it is not a card, and the others are scored without it and without a message.",
+  "edits": [
+   [
+    "  | w : _ <- filter (isNothing . readCard) ws = \"no such card: \" ++ w\n  | w : _ <- repeated ws = \"twice: \" ++ w\n",
+    "  | w : _ <- filter (isNothing . readCard) plain = \"no such card: \" ++ w\n  | w : _ <- repeated plain = \"twice: \" ++ w\n"
+   ],
+   [
+    "    ws = words text\n",
+    "    ws = words text\n    plain = filter (',' `notElem`) ws\n"
+   ]
+  ],
+  "refused_by": "p_firstBad"
+ },
+ {
+  "module": "Assay",
+  "point": "3.own-sign",
+  "tests": 10000,
+  "base": "",
+  "says": "The sign of the concentration of a standard is ignored, so -2 counts as 2.",
+  "edits": [
+   [
+    "usable = [(c, a) | (c, a) <- standards,",
+    "usable = [(abs c, a) | (c, a) <- standards,"
+   ]
+  ],
+  "refused_by": "p_notEnough"
+ },
+ {
+  "module": "Assay",
+  "point": "3.own-zeros",
+  "base": "",
+  "says": "In the refusal of a poor fit the zeros directly after the point are not printed, so 0.051 is printed as 0.51.",
+  "edits": [
+   [
+    "Left (\"poor fit: \" ++ decimals 3 rSquared)",
+    "Left (\"poor fit: 0.\" ++ dropWhile (== '0') (drop 2 (decimals 3 rSquared)))"
+   ]
+  ],
+  "refused_by": "p_poorFit"
+ },
+ {
+  "module": "Receipt",
+  "point": "1",
+  "base": "",
+  "says": "A negative price lowers the amounts and the total, printed with a minus in front.",
+  "edits": [
+   [
+    "pence item = max 0 (price item)",
+    "pence item = price item"
+   ],
+   [
+    "money p = printf \"%d.%02d\" (p `div` 100) (p `mod` 100)",
+    "money p = (if p < 0 then \"-\" else \"\")\n  ++ printf \"%d.%02d\" (abs p `div` 100) (abs p `mod` 100)"
+   ],
+   [
+    "right 9 (\"-\" ++ money (amountOff sale))",
+    "right 9 (if amountOff sale < 0\n                                      then money (negate (amountOff sale))\n                                      else \"-\" ++ money (amountOff sale))"
+   ]
+  ],
+  "refused_by": "p_articleLine"
+ },
+ {
+  "module": "Receipt",
+  "point": "2",
+  "base": "",
+  "says": "With every = 1 every piece is free.",
+  "edits": [
+   [
+    "| every item < 2 = 0",
+    "| every item < 1 = 0"
+   ]
+  ],
+  "refused_by": "p_offer"
+ },
+ {
+  "module": "Receipt",
+  "point": "3",
+  "base": "",
+  "says": "Items with any code are sold, blanks around the code in the price list being dropped; a scan that is such a code, or has one before its last star, counts as one of that item.",
+  "edits": [
+   [
+    "import Control.Monad (guard)\n",
+    "import Control.Applicative ((<|>))\nimport Control.Monad (guard)\n"
+   ],
+   [
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit)\n",
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit, isSpace)\nimport Data.List (dropWhileEnd)\n"
+   ],
+   [
+    "[(code item, item) | item <- items, isCode (code item)]",
+    "[(key, item {code = key}) | item <- items, let key = trim (code item)]\n  where trim = dropWhileEnd isSpace . dropWhile isSpace"
+   ],
+   [
+    "(scanned, change) <- readScan text",
+    "(scanned, change) <- readScan prices text"
+   ],
+   [
+    "readScan :: String -> Maybe (String, Integer)\nreadScan ('-' : text) = do\n  (scanned, n) <- readPieces text\n  Just (scanned, negate n)\nreadScan text = readPieces text\n",
+    "readScan :: Map String Item -> String -> Maybe (String, Integer)\nreadScan _ \"\" = Nothing\nreadScan prices text = readPieces prices text <|> takenBack\n  where\n    takenBack = case text of\n      '-' : taken -> fmap negate <$> readPieces prices taken\n      _ -> Nothing\n"
+   ],
+   [
+    "readPieces :: String -> Maybe (String, Integer)\nreadPieces text = case break (== '*') text of\n  (scanned, \"\")\n    | isCode scanned -> Just (scanned, 1)\n  (scanned, '*' : digits)\n    | isCode scanned, all isDigit digits, length digits `elem` [1 .. 3] ->\n        Just (scanned, read digits)\n  _ -> Nothing\n",
+    "readPieces :: Map String Item -> String -> Maybe (String, Integer)\nreadPieces prices text\n  | text `Map.member` prices = Just (text, 1)\n  | (behind, '*' : before) <- break (== '*') (reverse text)\n  , let scanned = reverse before\n        digits = reverse behind\n  , scanned `Map.member` prices\n  , all isDigit digits, length digits `elem` [1 .. 3] =\n      Just (scanned, read digits)\n  | otherwise = Nothing\n"
+   ]
+  ],
+  "refused_by": "p_priceList"
+ },
+ {
+  "module": "Receipt",
+  "point": "6",
+  "base": "",
+  "says": "A count of any number of digits is read.",
+  "edits": [
+   [
+    "length digits `elem` [1 .. 3]",
+    "not (null digits)"
+   ]
+  ],
+  "refused_by": "p_notRead"
+ },
+ {
+  "module": "Receipt",
+  "point": "7",
+  "base": "",
+  "says": "TEA*0 is not accepted and counts as not read.",
+  "edits": [
+   [
+    "isCode scanned, all isDigit digits",
+    "isCode scanned, any (/= '0') digits, all isDigit digits"
+   ]
+  ],
+  "refused_by": "p_lastScan"
+ },
+ {
+  "module": "Receipt",
+  "point": "14",
+  "base": "",
+  "says": "A name is printed in full with a blank after it, and if a name has 16 or more characters, all lines get wider by as much as the longest name needs.",
+  "edits": [
+   [
+    "concatMap articleLines sales",
+    "concatMap (articleLines width) sales"
+   ],
+   [
+    "fit 20 \"TOTAL\"",
+    "fit (width + 4) \"TOTAL\""
+   ],
+   [
+    "    sales = [ Sale item n",
+    "    width = maximum (16 : [length (name item) + 1 | Sale item _ <- sales])\n    sales = [ Sale item n"
+   ],
+   [
+    "articleLines :: Sale -> [String]\narticleLines sale@(Sale item n) =",
+    "articleLines :: Int -> Sale -> [String]\narticleLines width sale@(Sale item n) ="
+   ],
+   [
+    "fit 16 (name item)",
+    "fit width (name item)"
+   ],
+   [
+    "fit 20 \"  offer\"",
+    "fit (width + 4) \"  offer\""
+   ]
+  ],
+  "refused_by": "p_longNames"
+ },
+ {
+  "module": "Receipt",
+  "point": "15",
+  "base": "",
+  "says": "A number too wide for its column makes the column wider on all lines, and a blank is always kept before the amount.",
+  "edits": [
+   [
+    "concatMap articleLines sales",
+    "concatMap (articleLines piecesWidth amountWidth) sales"
+   ],
+   [
+    "[fit 20 \"TOTAL\" ++ right 9 (money (sum (map toPay sales)))]",
+    "[fit (16 + piecesWidth) \"TOTAL\" ++ right amountWidth total]"
+   ],
+   [
+    "    sales = [ Sale item n",
+    "    total = money (sum (map toPay sales))\n    piecesWidth = maximum (4 : [length (show n) | Sale _ n <- sales])\n    amountWidth = maximum\n      (9 : map ((+ 1) . length)\n             (total : map (money . amount) sales\n              ++ map (('-' :) . money . amountOff) sales))\n    sales = [ Sale item n"
+   ],
+   [
+    "articleLines :: Sale -> [String]\narticleLines sale@(Sale item n) =",
+    "articleLines :: Int -> Int -> Sale -> [String]\narticleLines piecesWidth amountWidth sale@(Sale item n) ="
+   ],
+   [
+    "right 4 (show n) ++ right 9 (money (amount sale))",
+    "right piecesWidth (show n)\n    ++ right amountWidth (money (amount sale))"
+   ],
+   [
+    "fit 20 \"  offer\" ++ right 9 (\"-\"",
+    "fit (16 + piecesWidth) \"  offer\" ++ right amountWidth (\"-\""
+   ]
+  ],
+  "refused_by": "p_articleLine"
+ },
+ {
+  "module": "Receipt",
+  "point": "16",
+  "base": "",
+  "says": "A line \"Not counted: \" with the scan for each scan not read, above TOTAL, in place of the last line with their number.",
+  "edits": [
+   [
+    "concatMap articleLines sales\n",
+    "concatMap articleLines sales\n      ++ map (\"Not counted: \" ++) (notRead till)\n"
+   ],
+   [
+    "\n      ++ [\"Not read: \" ++ show (notRead till) | notRead till > 0]",
+    ""
+   ],
+   [
+    "Till [] Map.empty 0",
+    "Till [] Map.empty []"
+   ],
+   [
+    "notRead :: !Integer",
+    "notRead :: ![String]"
+   ],
+   [
+    "{notRead = notRead till + 1}",
+    "{notRead = notRead till ++ [text]}"
+   ]
+  ],
+  "refused_by": "p_anyCode"
+ },
+ {
+  "module": "Receipt",
+  "point": "l1",
+  "base": "",
+  "says": "Blanks around a scan, and around its code and its number, are dropped; a scan that is empty then is skipped and not counted.",
+  "edits": [
+   [
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit)\n",
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit, isSpace)\nimport Data.List (dropWhileEnd)\n"
+   ],
+   [
+    "(Till [] Map.empty 0) scans",
+    "(Till [] Map.empty 0)\n             (filter (not . null) (map trim scans))"
+   ],
+   [
+    "(scanned, n) <- readPieces text",
+    "(scanned, n) <- readPieces (trim text)"
+   ],
+   [
+    "  (scanned, '*' : digits)\n    | isCode scanned,",
+    "  (before, '*' : behind)\n    | let scanned = trim before\n          digits = trim behind\n    , isCode scanned,"
+   ],
+   [
+    "-- * The amounts\n",
+    "trim :: String -> String\ntrim = dropWhileEnd isSpace . dropWhile isSpace\n\n-- * The amounts\n"
+   ]
+  ],
+  "refused_by": "p_nothingKnown"
+ },
+ {
+  "module": "Receipt",
+  "point": "l2",
+  "base": "",
+  "says": "An amount off of nothing is printed as 0.00, without the minus.",
+  "edits": [
+   [
+    "(\"-\" ++ money (amountOff sale))",
+    "(['-' | amountOff sale > 0] ++ money (amountOff sale))"
+   ]
+  ],
+  "refused_by": "p_offer"
+ },
+ {
+  "module": "DriverDay",
+  "point": "1",
+  "base": "",
+  "says": "A start that is not a time gives only the line: not checked: start \"24:00\" is not a clock time.",
+  "edits": [
+   [
+    "Nothing -> [\"bad start\"]",
+    "Nothing -> [\"not checked: start \" ++ show startText\n              ++ \" is not a clock time\"]"
+   ]
+  ],
+  "refused_by": "p_badStart"
+ },
+ {
+  "module": "DriverDay",
+  "point": "2",
+  "base": "",
+  "says": "A start with a one-digit hour, or with blanks around it, is accepted.",
+  "edits": [
+   [
+    "import Data.Char (digitToInt, isDigit)",
+    "import Data.Char (digitToInt, isDigit, isSpace)"
+   ],
+   [
+    "import Data.List (sortOn)",
+    "import Data.List (dropWhileEnd, sortOn)"
+   ],
+   [
+    "case readClock startText of",
+    "case readClock (padHour (trim startText)) of"
+   ],
+   [
+    "-- | Two digits each, 00:00 to 23:59.\n",
+    "trim :: String -> String\ntrim = dropWhileEnd isSpace . dropWhile isSpace\n\n-- | A digit 0 before a one-digit hour.\npadHour :: String -> String\npadHour text@(_ : ':' : _) = '0' : text\npadHour text = text\n\n-- | Two digits each, 00:00 to 23:59.\n"
+   ]
+  ],
+  "refused_by": "p_badStart"
+ },
+ {
+  "module": "DriverDay",
+  "point": "3",
+  "base": "",
+  "says": "With an entry below zero the day is not checked: the answer has only a line for each such entry (an entry of zero is still dropped).",
+  "edits": [
+   [
+    "  Just start ->\n",
+    "  Just _ | not (null negatives) -> negatives\n  Just start ->\n"
+   ],
+   [
+    "++ [showTotals start day]\n",
+    "++ [showTotals start day]\n  where\n    negatives = [ \"not checked: entry \" ++ show number ++ \" has \"\n                  ++ show m ++ \" minutes\"\n                | (number, (_, m)) <- zip [1 :: Int ..] rawEntries\n                , m < 0 ]\n"
+   ]
+  ],
+  "refused_by": "p_dayLimit"
+ },
+ {
+  "module": "DriverDay",
+  "point": "l1",
+  "base": "",
+  "says": "A rest of 15 before any driving since the last full break is not a first part.",
+  "edits": [
+   [
+    "splitAfterFullBreak False day",
+    "splitAfterFullBreak False\n                         (dropWhile ((/= Driving) . kind) day)"
+   ]
+  ],
+  "refused_by": "p_dividedBreak"
+ },
+ {
+  "module": "DriverDay",
+  "point": "m1",
+  "base": "",
+  "says": "All sums of minutes wrap around at the largest Int, which gives wrong totals and end, and can leave out or repeat a line.",
+  "edits": [
+   [
+    "import Data.List.NonEmpty (NonEmpty (..), groupWith)",
+    "import Data.List.NonEmpty (NonEmpty (..), groupBy)"
+   ],
+   [
+    "groupWith fst positive ]",
+    "groupBy (\\one two -> fst one == Rest && fst two == Rest)\n                                   positive ]"
+   ],
+   [
+    "moment <- mapMaybe (goesBeyond 270) (stretches day)",
+    "moment <- concatMap (goesBeyond 270) (stretches day)"
+   ],
+   [
+    "moment <- maybeToList (goesBeyond 540 day)",
+    "moment <- goesBeyond 540 day"
+   ],
+   [
+    "goesBeyond :: Minutes -> [Entry] -> Maybe Moment\ngoesBeyond _ [] = Nothing\ngoesBeyond limit (entry : later)\n  | kind entry /= Driving = goesBeyond limit later\n  | minutes entry > limit = Just (from entry + limit)\n  | otherwise = goesBeyond (limit - minutes entry) later\n",
+    "goesBeyond :: Minutes -> [Entry] -> [Moment]\ngoesBeyond limit = go 0\n  where\n    go _ [] = []\n    go before (entry : later)\n      | kind entry /= Driving = go before later\n      | before <= limit && after > limit =\n          from entry + limit - before : go after later\n      | otherwise = go after later\n      where after = goRound (before + minutes entry)\n\n-- | The number as an 'Int' that went round at the largest one.\ngoRound :: Integer -> Integer\ngoRound n = toInteger (fromInteger n :: Int)\n"
+   ],
+   [
+    "kind entry == Rest && minutes entry >= atLeast",
+    "kind entry == Rest && goRound (minutes entry) >= atLeast"
+   ],
+   [
+    "total k = sum [minutes entry | entry <- day, kind entry == k]",
+    "total k = goRound (sum [minutes entry | entry <- day, kind entry == k])"
+   ],
+   [
+    "(moment `mod` (24 * 60)) `divMod` 60",
+    "(goRound moment `mod` (24 * 60)) `divMod` 60"
+   ]
+  ],
+  "passes": "free: a sum of minutes beyond 2^63 may wrap around"
+ },
+ {
+  "module": "Payslip",
+  "point": "2",
+  "base": "",
+  "says": "A line with equal times is not counted, and is listed as a bad line.",
+  "edits": [
+   [
+    "  to   <- readTime end\n",
+    "  to   <- readTime end\n  guard (to /= from)\n"
+   ]
+  ],
+  "refused_by": "p_figures"
+ },
+ {
+  "module": "Payslip",
+  "point": "7",
+  "base": "",
+  "says": "A negative rate gives a negative pay.",
+  "edits": [
+   [
+    "fromInteger (max 0 rate)",
+    "fromInteger rate"
+   ],
+   [
+    "showCents cents = show (cents `div` 100) ++ \".\" ++ twoDigits (cents `mod` 100)",
+    "showCents cents = (if cents < 0 then \"-\" else \"\")\n  ++ show (abs cents `div` 100) ++ \".\" ++ twoDigits (abs cents `mod` 100)"
+   ]
+  ],
+  "refused_by": "p_halfCentUp"
+ },
+ {
+  "module": "Payslip",
+  "point": "9",
+  "base": "",
+  "says": "Each such line is repeated after \"Not counted: \".",
+  "edits": [
+   [
+    "\"Bad line: \"",
+    "\"Not counted: \""
+   ]
+  ],
+  "refused_by": "p_nothingMore"
+ },
+ {
+  "module": "Payslip",
+  "point": "10",
+  "base": "",
+  "says": "A time with a one-digit hour is accepted.",
+  "edits": [
+   [
+    "Just (splitAt 5 times)",
+    "Just (break (== '-') times)"
+   ],
+   [
+    "readTime time = lookup time (zip timesOfDay [0 ..])",
+    "readTime time = lookup (padded time) (zip timesOfDay [0 ..])\n  where\n    padded text@(_ : ':' : _) = '0' : text\n    padded text = text"
+   ]
+  ],
+  "refused_by": "p_wrongTime"
+ },
+ {
+  "module": "Payslip",
+  "point": "11",
+  "base": "",
+  "says": "A day is accepted in small or capital letters and with its full name.",
+  "edits": [
+   [
+    "import Control.Monad (guard)\n",
+    "import Data.Char (toLower)\n"
+   ],
+   [
+    "(name, ' ' : times) <- Just (splitAt 3 line)",
+    "(written, ' ' : times) <- Just (break (== ' ') line)"
+   ],
+   [
+    "guard (name `elem` [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"])",
+    "name <- lookup (map toLower written) dayNames"
+   ],
+   [
+    "-- | The minutes from midnight to a time of day.\n",
+    "-- | The spellings in small letters, each with the day as it should be.\ndayNames :: [(String, String)]\ndayNames =\n  [ (map toLower spelling, take 3 full)\n  | full <- [ \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"\n            , \"Saturday\", \"Sunday\" ]\n  , spelling <- [take 3 full, full] ]\n\n-- | The minutes from midnight to a time of day.\n"
+   ]
+  ],
+  "refused_by": "p_wrongShape"
+ },
+ {
+  "module": "Payslip",
+  "point": "12",
+  "base": "",
+  "says": "24:00 is accepted as the second time, as the end of the day.",
+  "edits": [
+   [
+    "to   <- readTime end",
+    "to   <- if end == \"24:00\" then Just (24 * 60) else readTime end"
+   ]
+  ],
+  "refused_by": "p_wrongTime"
+ },
+ {
+  "module": "Payslip",
+  "point": "13",
+  "base": "",
+  "says": "Leading, trailing, doubled and any other blanks in the times are ignored.",
+  "edits": [
+   [
+    "Just (splitAt 3 line)",
+    "Just (splitAt 3 (tidied line))"
+   ],
+   [
+    "-- | The minutes from midnight to a time of day.\n",
+    "-- | The day, one space, and what follows without any blanks.\ntidied :: String -> String\ntidied line = case words line of\n  first : rest -> first ++ \" \" ++ concat rest\n  [] -> \"\"\n\n-- | The minutes from midnight to a time of day.\n"
+   ]
+  ],
+  "refused_by": "p_nothingMore"
+ },
+ {
+  "module": "Payslip",
+  "point": "l1",
+  "base": "",
+  "says": "A line that is empty or all blanks is skipped and not reported.",
+  "edits": [
+   [
+    "import Control.Monad (guard)\n",
+    "import Control.Monad (guard)\nimport Data.Char (isSpace)\n"
+   ],
+   [
+    "badLines = filter (isNothing . readShift) clockLines",
+    "badLines = filter (isNothing . readShift)\n                    (filter (not . all isSpace) clockLines)"
+   ]
+  ],
+  "refused_by": "p_wrongShape"
+ },
+ {
+  "module": "ClassReport",
+  "point": "2",
+  "base": "",
+  "says": "An unreadable mark gives the line: cannot read the mark \"8x\", with the mark and not its place.",
+  "edits": [
+   [
+    "CheckMark Int",
+    "CheckMark String"
+   ],
+   [
+    "showOutcome (CheckMark place) = \"check mark \" ++ show place",
+    "showOutcome (CheckMark text) = \"cannot read the mark \" ++ show text"
+   ],
+   [
+    "(place, test, readMark mark)",
+    "(mark, test, readMark mark)"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "ClassReport",
+  "point": "3",
+  "base": "",
+  "says": "Any digits after the point are read as decimals, also none (9.), and the digits before it may be missing (.5).",
+  "edits": [
+   [
+    "(\"\", _)        -> Bad",
+    "(\"\", \"\")       -> Bad"
+   ],
+   [
+    "(digits, \".5\") -> Points (number digits + 1/2)",
+    "(whole, '.' : decimals)\n    | all isDigit decimals, digits@(_ : _) <- whole ++ decimals ->\n        Points (number digits / 10 ^ length decimals)"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "ClassReport",
+  "point": "4",
+  "base": "",
+  "says": "A and E in capitals are read as a and e.",
+  "edits": [
+   [
+    "readMark \"a\" = Points 0\nreadMark \"e\" = Excused\n",
+    "readMark \"a\" = Points 0\nreadMark \"A\" = Points 0\nreadMark \"e\" = Excused\nreadMark \"E\" = Excused\n"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "ClassReport",
+  "point": "5",
+  "base": "",
+  "says": "A pupil with more marks than there are tests gets no result but the line \"more marks than tests\".",
+  "edits": [
+   [
+    "data Outcome = CheckMark Int |",
+    "data Outcome = TooManyMarks | CheckMark Int |"
+   ],
+   [
+    "showOutcome NoMarks = \"no marks\"",
+    "showOutcome NoMarks = \"no marks\"\nshowOutcome TooManyMarks = \"more marks than tests\""
+   ],
+   [
+    "  | place : _ <- badPlaces = CheckMark place\n",
+    "  | length marks > length tests = TooManyMarks\n  | place : _ <- badPlaces = CheckMark place\n"
+   ]
+  ],
+  "refused_by": "p_notCounted"
+ },
+ {
+  "module": "ClassReport",
+  "point": "6",
+  "base": "",
+  "says": "Points above the full points count as they are: 12 of 10 is 120%.",
+  "edits": [
+   [
+    "share = min 1 (points / fromInteger full)",
+    "share = points / fromInteger full"
+   ]
+  ],
+  "refused_by": "p_weightedAverage"
+ },
+ {
+  "module": "ClassReport",
+  "point": "8",
+  "base": "",
+  "says": "Of equally bad marks the one of greater weight is struck out.",
+  "edits": [
+   [
+    "comparing share <> comparing weight",
+    "comparing share <> comparing (negate . weight)"
+   ]
+  ],
+  "refused_by": "p_worstStruck"
+ },
+ {
+  "module": "ClassReport",
+  "point": "13",
+  "base": "",
+  "says": "Without any result the last line is \"Class: no marks\".",
+  "edits": [
+   [
+    "showClass [] = \"none\"",
+    "showClass [] = \"no marks\""
+   ]
+  ],
+  "refused_by": "p_noMarks"
+ },
+ {
+  "module": "ClassReport",
+  "point": "l1",
+  "base": "",
+  "says": "A bad mark in the column of a left-out test is a bad mark like others.",
+  "edits": [
+   [
+    "zip3 [1 ..] tests marks\n              , isUsed test ]",
+    "zip3 [1 ..] tests marks ]"
+   ],
+   [
+    "(_, test, Points points) <- columns]",
+    "(_, test, Points points) <- columns\n                                  , isUsed test]"
+   ]
+  ],
+  "refused_by": "p_noMarks"
+ },
+ {
+  "module": "ClassReport",
+  "point": "l2",
+  "base": "",
+  "says": "A comma is read like the point: 8,5 is 8.5.",
+  "edits": [
+   [
+    "  (digits, \".5\") -> Points (number digits + 1/2)\n",
+    "  (digits, \".5\") -> Points (number digits + 1/2)\n  (digits, \",5\") -> Points (number digits + 1/2)\n"
+   ]
+  ],
+  "refused_by": "p_classAverage"
+ },
+ {
+  "module": "ClassReport",
+  "point": "l3",
+  "base": "",
+  "says": "An empty mark is excused.",
+  "edits": [
+   [
+    "readMark \"e\" = Excused\n",
+    "readMark \"e\" = Excused\nreadMark \"\" = Excused\n"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "ClassReport",
+  "point": "l4",
+  "base": "",
+  "says": "Blanks beside a mark are dropped.",
+  "edits": [
+   [
+    "import Data.Char (isDigit)",
+    "import Data.Char (isDigit, isSpace)"
+   ],
+   [
+    "import Data.List (delete, minimumBy)",
+    "import Data.List (delete, dropWhileEnd, minimumBy)"
+   ],
+   [
+    "(place, test, readMark mark)",
+    "(place, test, readMark (trim mark))"
+   ],
+   [
+    "readMark :: String -> Mark\n",
+    "trim :: String -> String\ntrim = dropWhileEnd isSpace . dropWhile isSpace\n\nreadMark :: String -> Mark\n"
+   ]
+  ],
+  "refused_by": "p_checkMark"
+ },
+ {
+  "module": "CutPlan",
+  "point": "1",
+  "base": "",
+  "says": "The message is: cannot read the piece \"x\", write it like 40 or 1/8 or 23 5/8 (or the board length, the saw cut); for a board or piece of 0 it is: the piece is 0.",
+  "edits": [
+   [
+    "boardLength <- readLength boardTyped",
+    "boardLength <- readLength \"board length\" boardTyped"
+   ],
+   [
+    "readLength :: String -> Either String Length\nreadLength typed = maybe (Left (\"cannot read: \" ++ typed)) Right (parse typed)\n",
+    "readLength :: String -> String -> Either String Length\nreadLength what typed = maybe (Left trouble) Right (parse typed)\n"
+   ],
+   [
+    " where\n  parse text = whole text <|> fraction text <|> wholeAndFraction text\n",
+    " where\n  parse text = whole text <|> fraction text <|> wholeAndFraction text\n  trouble\n    | what /= \"saw cut\" && isZero (words typed) = \"the \" ++ what ++ \" is 0\"\n    | otherwise = \"cannot read the \" ++ what ++ \" \" ++ show typed\n                  ++ \", write it like 40 or 1/8 or 23 5/8\"\n  isZero [one] = zeros one || zeroAbove one\n  isZero [one, two] = zeros one && zeroAbove two\n  isZero _ = False\n  zeros text = not (null text) && all (== '0') text\n  zeroAbove text = case splitAtFirst '/' text of\n    Just (above, below) ->\n      zeros above && all isDigit below && any (/= '0') below\n    Nothing -> False\n"
+   ],
+   [
+    "readCut typed = readLength typed",
+    "readCut typed = readLength \"saw cut\" typed"
+   ],
+   [
+    "piece <- readLength typed",
+    "piece <- readLength \"piece\" typed"
+   ]
+  ],
+  "refused_by": "p_otherSigns"
+ },
+ {
+  "module": "CutPlan",
+  "point": "2",
+  "base": "",
+  "says": "The message is: the piece 100 is longer than the board, 96, with both lengths in lowest terms.",
+  "edits": [
+   [
+    "if piece > boardLength then Left (\"too long: \" ++ typed) else Right piece",
+    "if piece > boardLength\n    then Left (\"the piece \" ++ showLength piece\n               ++ \" is longer than the board, \" ++ showLength boardLength)\n    else Right piece"
+   ]
+  ],
+  "refused_by": "p_firstTrouble"
+ },
+ {
+  "module": "CutPlan",
+  "point": "4",
+  "base": "",
+  "says": "Any number of 1 or more may be below the line: 30 1/3 is planned.",
+  "edits": [
+   [
+    "guard (below `elem` [2, 4, 8, 16, 32, 64] && above < below)",
+    "guard (above < below)"
+   ]
+  ],
+  "refused_by": "p_firstTrouble"
+ },
+ {
+  "module": "CutPlan",
+  "point": "6",
+  "base": "",
+  "says": "The number above the line may be as great as that below or greater: 9/8 is 1 1/8.",
+  "edits": [
+   [
+    "guard (below `elem` [2, 4, 8, 16, 32, 64] && above < below)",
+    "guard (below `elem` [2, 4, 8, 16, 32, 64])"
+   ]
+  ],
+  "refused_by": "p_fractionForm"
+ },
+ {
+  "module": "CutPlan",
+  "point": "8",
+  "base": "",
+  "says": "Leading zeros of a number are ignored: 030 is 30, and 0 5/8 is 5/8.",
+  "edits": [
+   [
+    "import Control.Monad (guard)",
+    "import Control.Monad (guard, mfilter)"
+   ],
+   [
+    "Right (parse typed)",
+    "Right (mfilter (> 0) (parse typed))"
+   ],
+   [
+    "readCut \"0\" = Right 0\n",
+    "readCut typed | not (null typed) && all (== '0') typed = Right 0\n"
+   ],
+   [
+    "&& above < below)",
+    "&& 1 <= above && above < below)"
+   ],
+   [
+    "guard (all isDigit text && not (\"0\" `isPrefixOf` text))",
+    "guard (all isDigit text)"
+   ]
+  ],
+  "refused_by": "p_firstTrouble"
+ },
+ {
+  "module": "CutPlan",
+  "point": "10",
+  "base": "",
+  "says": "Blanks before and after a length, and several between the number and the fraction, are accepted.",
+  "edits": [
+   [
+    "Right (parse typed)",
+    "Right (parse (unwords (words typed)))"
+   ],
+   [
+    "readCut \"0\" = Right 0\n",
+    "readCut typed | words typed == [\"0\"] = Right 0\n"
+   ]
+  ],
+  "refused_by": "p_otherSigns"
+ },
+ {
+  "module": "CutPlan",
+  "point": "l1",
+  "base": "",
+  "says": "A 0 above the line is read: 30 0/8 is 30, and the cut may be 0/8 (a board or piece of 0/8 is still refused).",
+  "edits": [
+   [
+    "import Control.Monad (guard)",
+    "import Control.Monad (guard, mfilter)"
+   ],
+   [
+    "Right (parse typed)",
+    "Right (mfilter (> 0) (parse typed))"
+   ],
+   [
+    "readCut \"0\" = Right 0\n",
+    "readCut \"0\" = Right 0\nreadCut typed | fraction typed == Just 0 = Right 0\n"
+   ],
+   [
+    "above <- number aboveText",
+    "above <- if aboveText == \"0\" then Just 0 else number aboveText"
+   ]
+  ],
+  "refused_by": "p_fractionForm"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "7",
+  "base": "",
+  "says": "Among equal books those that are not lifted come first in the order, so that a lifted one goes after them.",
+  "edits": [
+   [
+    "sorted = sortOn key books",
+    "sorted = sortOn (\\book -> (key book, place book `notElem` kept)) books"
+   ]
+  ],
+  "refused_by": "p_lines"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "8",
+  "base": "",
+  "says": "A book before all others gets \"at the start of the shelf\".",
+  "edits": [
+   [
+    "(\"first\" :",
+    "(\"at the start of the shelf\" :"
+   ]
+  ],
+  "refused_by": "p_decimals"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "9",
+  "base": "",
+  "says": "A label of another form gets \"cannot read the label\".",
+  "edits": [
+   [
+    "Map.findWithDefault \"relabel\" n target",
+    "Map.findWithDefault \"cannot read the label\" n target"
+   ]
+  ],
+  "refused_by": "p_decimalVolume"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "11",
+  "base": "",
+  "says": "One or more digits before the point are a number: 51 KNU is ordered as 51, and 0510 as 510.",
+  "edits": [
+   [
+    "whole :: String  --",
+    "whole :: Integer  --"
+   ],
+   [
+    "threeDigits <- count 3 (satisfy isDigit)",
+    "threeDigits <- digits"
+   ],
+   [
+    "whole = threeDigits",
+    "whole = read threeDigits"
+   ]
+  ],
+  "refused_by": "p_labels"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "12",
+  "base": "",
+  "says": "Small letters are accepted and ordered like capitals.",
+  "edits": [
+   [
+    "import Data.Char (isAsciiUpper, isDigit)",
+    "import Data.Char (isAsciiLower, isAsciiUpper, isDigit, toUpper)"
+   ],
+   [
+    "munch1 isAsciiUpper",
+    "munch1 (\\c -> isAsciiUpper c || isAsciiLower c)"
+   ],
+   [
+    "letters = capitals",
+    "letters = map toUpper capitals"
+   ]
+  ],
+  "refused_by": "p_labels"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "13",
+  "base": "",
+  "says": "A volume is accepted as v or vol in small or capital letters, with or without the point and with single blanks in it: v2, v. 2, V.2, Vol. 2.",
+  "edits": [
+   [
+    "import Data.Char (isAsciiUpper, isDigit)",
+    "import Control.Monad (guard)\nimport Data.Char (isAsciiUpper, isDigit, toLower)"
+   ],
+   [
+    "import Data.List (dropWhileEnd, sortOn)",
+    "import Data.List (dropWhileEnd, sortOn, stripPrefix)"
+   ],
+   [
+    "import Data.Maybe (listToMaybe)",
+    "import Data.Maybe (fromMaybe, listToMaybe)"
+   ],
+   [
+    "(ReadP, char, count, munch1, option, readP_to_S, satisfy, string)",
+    "(ReadP, char, count, munch1, option, pfail, readP_to_S, satisfy)"
+   ],
+   [
+    "option Nothing (Just . read <$> (string \" v.\" *> digits))",
+    "option Nothing (Just <$> (char ' ' *> otherVolume))"
+   ],
+   [
+    "  digits = munch1 isDigit\n",
+    "  digits = munch1 isDigit\n  otherVolume = do\n    text <- munch1 (const True)\n    guard (unwords (words text) == text)  -- no other blanks than single ones\n    maybe pfail pure (readVolume (concat (words text)))\n\nreadVolume :: String -> Maybe Integer\nreadVolume text = do\n  afterV <- stripPrefix \"v\" (map toLower text)\n  let afterVol = fromMaybe afterV (stripPrefix \"ol\" afterV)\n      number = fromMaybe afterVol (stripPrefix \".\" afterVol)\n  guard (not (null number) && all isDigit number)\n  Just (read number)\n"
+   ]
+  ],
+  "refused_by": "p_wrongLabel"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "l1",
+  "base": "",
+  "says": "Doubled, leading and trailing blanks are ignored.",
+  "edits": [
+   [
+    "readP_to_S keyParser text",
+    "readP_to_S keyParser (unwords (words text))"
+   ]
+  ],
+  "refused_by": "p_labels"
+ },
+ {
+  "module": "Assay",
+  "point": "p_brokenStandard",
+  "base": "",
+  "says": "Only the absorbance of a standard is checked for NaN and infinite numbers, and one with such a concentration stays in the fit.",
+  "edits": [
+   [
+    "finite c, finite a]",
+    "finite a]"
+   ]
+  ],
+  "refused_by": "p_brokenStandard"
+ },
+ {
+  "module": "Assay",
+  "point": "p_oneLinePerName",
+  "base": "",
+  "says": "The names are collected in a set, so the lines come in alphabetical order.",
+  "edits": [
+   [
+    "import Data.List (nub)",
+    "import Data.Set qualified as Set"
+   ],
+   [
+    "Right (map line (nub [name | (name, _, _) <- samples]))",
+    "Right (map line (Set.toList (Set.fromList [name | (name, _, _) <- samples])))"
+   ]
+  ],
+  "refused_by": "p_oneLinePerName"
+ },
+ {
+  "module": "ClassReport",
+  "point": "p_inOrder",
+  "base": "",
+  "says": "The lines of the pupils are sorted by name, as in a class register.",
+  "edits": [
+   [
+    "import Data.List (delete, minimumBy)",
+    "import Data.List (delete, minimumBy, sortOn)"
+   ],
+   [
+    "showOutcome outcome | (name, outcome) <- outcomes]",
+    "showOutcome outcome | (name, outcome) <- sortOn fst outcomes]"
+   ]
+  ],
+  "refused_by": "p_inOrder"
+ },
+ {
+  "module": "Cribbage",
+  "point": "p_needFive",
+  "base": "",
+  "says": "The cards are read before they are counted, so a text with too few or too many words and a bad one among them gets the complaint about the bad one.",
+  "edits": [
+   [
+    "_ -> \"need five cards\"",
+    "ws -> either id (const \"need five cards\") (traverse readCard ws)"
+   ]
+  ],
+  "refused_by": "p_needFive"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "p_restInOrder",
+  "base": "",
+  "says": "A book is lifted when it comes before its left neighbour on the shelf, without a check whether it is in order with the books further to the left.",
+  "edits": [
+   [
+    "  kept = map place (booksToKeep books)",
+    "  kept =\n    [ place book\n    | (before, book) <- zip (Nothing : map (Just . key) books) books\n    , before <= Just (key book)\n    ]"
+   ]
+  ],
+  "refused_by": "p_restInOrder"
+ },
+ {
+  "module": "ShelfCheck",
+  "point": "p_fewest",
+  "base": "",
+  "says": "It goes from left to right, keeps the first book and then each one that can stand behind the last one kept, and lifts the others.",
+  "edits": [
+   [
+    "booksToKeep = longest . choices",
+    "booksToKeep = concat . take 1 . choices"
+   ],
+   [
+    "(book : longest fitting) : later",
+    "(book : concat (take 1 fitting)) : later"
+   ]
+  ],
+  "refused_by": "p_fewest"
+ },
+ {
+  "module": "SubnetPlan",
+  "point": "p_spoiltBlock",
+  "base": "",
+  "says": "The address is split by turning the dots into spaces and taking the words, so doubled dots, a dot at either end and spaces are accepted.",
+  "edits": [
+   [
+    "splitAtDots text = case break (== '.') text of\n  (part, '.' : rest) -> part : splitAtDots rest\n  (part, _) -> [part]",
+    "splitAtDots text = words [if c == '.' then ' ' else c | c <- text]"
+   ]
+  ],
+  "refused_by": "p_spoiltBlock"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "p_noWords",
+  "base": "",
+  "says": "The text is split where two or more line ends meet, and only pieces without any character are dropped, so a text that is one blank line counts as a paragraph with one empty line.",
+  "edits": [
+   [
+    "import Data.Function (on)\nimport Data.List (groupBy, intercalate)",
+    "import Data.List (intercalate)"
+   ],
+   [
+    "paragraphs text = filter (not . null) (map concat blocks)\n  where\n    -- Groups of lines with words and of lines without, in turn.\n    blocks = groupBy ((==) `on` null) (map wordsOfLine (lines text))",
+    "paragraphs text =\n  map (concatMap wordsOfLine . lines) (filter (not . null) (pieces tidied))\n  where\n    -- A line of only spaces and tabs becomes an empty one.\n    tidied = unlines [if null (wordsOfLine l) then \"\" else l | l <- lines text]\n    -- The texts between two or more line ends.\n    pieces :: String -> [String]\n    pieces \"\" = [\"\"]\n    pieces ('\\n' : '\\n' : rest) = \"\" : pieces (dropWhile (== '\\n') rest)\n    pieces (c : rest) = map (c :) (take 1 more) ++ drop 1 more\n      where\n        more = pieces rest"
+   ],
+   [
+    "stretchAllButLast [] = []",
+    "stretchAllButLast [] = [\"\"]"
+   ]
+  ],
+  "refused_by": "p_noWords"
+ },
+ {
+  "module": "TwoColumns",
+  "point": "p_widthBelowOne",
+  "base": "",
+  "says": "With a width below 1 the lines, one character wide, stand in one column and not in two, as if the 1 were the number of columns.",
+  "edits": [
+   [
+    "((length allLines + 1) `div` 2)",
+    "(if columnWidth < 1 then length allLines else (length allLines + 1) `div` 2)"
+   ]
+  ],
+  "refused_by": "p_widthBelowOne"
+ }
+]

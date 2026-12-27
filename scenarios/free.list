@@ -1,0 +1,18 @@
+# changes of a program that satisfy all its properties, and why that is right: NAME.FUNCTION | RULE | REASON, with the rule as `scenarios.sh own` prints it. The reason is what the
+# customer leaves free in a line `-- free:` of the properties; or `not free, only rare`, where a property refuses the change at inputs that `own` seldom draws.
+# RULE is `time` where not all rules finish in time, on a machine without a fault.
+Assay.assay | argument 1 turned round | which way an exact tie goes when a mean is printed: 0.075 in the example
+Assay.assay | argument 1 each first part without its sign | not free, only rare: `p_notEnough` refuses it, as `3.own-sign` in wrong.json shows
+Assay.assay | answer a Right each with a tab read as a blank | a tab in the name of a sample is printed as it is or as one space
+Assay.assay | answer a Right its first with a tab read as a blank | a tab in the name of a sample is printed as it is or as one space
+Assay.assay | answer a Right its last with a tab read as a blank | a tab in the name of a sample is printed as it is or as one space
+ClassReport.classReport | argument 2 each first part without blanks at its ends | whether blanks before and after the name of a pupil are printed
+ClassReport.classReport | argument 2 its first first part without blanks at its ends | whether blanks before and after the name of a pupil are printed
+ClassReport.classReport | argument 2 its last first part without blanks at its ends | whether blanks before and after the name of a pupil are printed
+ClassReport.classReport | answer each without blanks at its ends | whether blanks before and after the name of a pupil are printed
+ClassReport.classReport | answer its first without blanks at its ends | whether blanks before and after the name of a pupil are printed
+DriverDay.checkDay | argument 1 without blanks at its ends | a start time with blanks before or after it is read without them or refused
+DriverDay.checkDay | argument 1 with single blanks | a start time with blanks before or after it is read without them or refused; with blanks inside it is refused either way
+DriverDay.checkDay | argument 1 without any blank | not free, only rare: `p_badStart` refuses it where a blank comes between the digits, as in `1 2:55`
+Receipt.receipt | answer with a tab read as a blank | how a tab in a name is printed: as it is, as one other character such as a blank, or not at all
+SubnetPlan.subnetPlan | answer a Right its first without zeros in front of its numbers | not free, only rare: `p_lineOfName` refuses it where a name such as 007 is in the first line

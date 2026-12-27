@@ -1,18 +1,21 @@
 {-# LANGUAGE GHC2024, TemplateHaskell, UndecidableInstances #-}
 -- | Looks for other functions that have the same properties, like FitSpec
--- (Braquehais, Runciman 2016): a function of the program is changed at
--- one to three small inputs, and the properties are run on it with small
--- arguments. A changed function that no property refuses shows what the
--- properties leave open, or that there are too few of them. If three runs on
--- a changed function exceed the time limit, and none says No, there is no
--- answer for it.
+-- (Braquehais, Runciman 2016). A function of the program is changed at one to
+-- three small inputs, and the properties run on it with small arguments.
 --
--- Each changed function is tried in a separate process. A property without
--- arguments, or a constant beside it or in the program, is evaluated only once
--- in a process, and would keep the value that it had for the first changed
--- function. If a property refuses a changed function, it is also run at the
--- same arguments on the original function. If it refuses that too, the property
--- or the program is wrong there, and the line says FAILED.
+-- A changed function that no property refuses shows what the properties leave
+-- open, or that there are too few of them. If a run is out of time under a
+-- changed function, and no other run says No, there is no answer for it; after
+-- the third such run no other is tried.
+--
+-- Each changed function is tried in a separate process. The reason is that a
+-- property without arguments, or a constant beside it or in the program, is
+-- evaluated once in a process and would keep the value that it has under the
+-- first changed function.
+--
+-- If a property refuses a changed function, it is also tested at the same
+-- arguments with the unchanged function. If it refuses that too, the property
+-- or the program is wrong, and the line says FAILED.
 module Others (changes, others, Changed (..), change) where
 
 import Check
@@ -113,6 +116,9 @@ apart act = do
 -- refuses.
 others :: String -> [Changed] -> [One] -> IO ()
 others m fs ones = forM_ [c | c@(Changed f _ _) <- fs, f == target] $ \(Changed f at_ gen) -> do
+ -- the properties that run on it
+ let here ty = if null at_ then ty `elem` ["", "Int"] else ty == at_
+ if null [() | One _ ty _ _ <- ones, here ty] then putStrLn (m ++ "." ++ f ++ (if null at_ then "" else " at " ++ at_) ++ ": NOT TRIED, no property " ++ (if null at_ then "of this module is run" else "has a type variable to be " ++ at_) ++ "; 0 changed functions, none that no property refuses") else do
   writeIORef now ("", [])
   start <- getMonotonicTime
   drawings <- forM [1 .. 3000] (\i -> getMonotonicTime >>= \t -> if t > start + 40 * slow then pure Nothing else Just <$> do
@@ -126,7 +132,7 @@ others m fs ones = forM_ [c | c@(Changed f _ _) <- fs, f == target] $ \(Changed 
       ones' = [[e] | e <- take 150 small]
       more = [es | i <- [1 .. 150], let es = take 3 (nubBy ((==) `on` (\(Entry k _ _ _) -> k)) (unGen (sublistOf (take 40 small) >>= \xs -> chooseInt (0, 40) >>= \n -> pure (drop n xs ++ take n xs)) (mkQCGen i) 30)), length es > 1]
       refused count es = apart (writeIORef now (f, [(ks, v) | Entry ks v _ _ <- es]) >> first (0 :: Int)
-        [ no (k, i, w) | i <- [1 .. count], (k, One _ ty _ _) <- zip [0 ..] ones, w <- False : [True | count > 300], if null at_ then ty `elem` ["", "Int"] else ty == at_ ])
+        [ no (k, i, w) | i <- [1 .. count], (k, One _ ty _ _) <- zip [0 ..] ones, w <- False : [True | count > 300], here ty ])
       no at'@(k, i, w) = do
         let One p ty wide g = ones !! k; c = if w then unGen wide (mkQCGen i) 30 else unGen g (mkQCGen i) 4
             refusal why = Refused at' (p ++ (if null ty then "" else " at " ++ ty) ++ ": " ++ intercalate " | " (args c) ++ ": " ++ why)
