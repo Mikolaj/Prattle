@@ -1,0 +1,27 @@
+-- by hand: readAmount
+from Deep.EqNumberFrom use all_digits, on-digits
+from Deep.Shared use amount, behind, is_digit as shared_digit, leading, number_from, signed
+
+readAmount word = signed false (amount (leading word) (behind word))
+
+cut : (word : List ℕ) → span readAmount_arg1 word ≡ (leading word, behind word)
+unfolding span readAmount_arg1
+cut [] = refl
+cut (c ∷ cs) = rw (cut cs) (decide (shared_digit c) (λ is. rw is grind) (λ no. rw no grind))
+
+digits-lead : (word : List ℕ) → all_digits (leading word) ≡ true
+digits-lead [] = refl
+digits-lead (c ∷ cs) = decide (shared_digit c) (λ is. rw (is, is, digits-lead cs) refl) (λ no. rw no refl)
+
+by : (G : Fn As readAmount_type) (word ds rest : List ℕ) → span readAmount_arg1 word ≡ (ds, rest) → all_digits ds ≡ true
+    → readAmount_body G word ≡ gives (signed false (amount ds rest))
+by G word [] rest is digits = readAmount-is G word ∙ rw is refl
+by G word (d ∷ ds) [] is digits = readAmount-is G word ∙ rw (is, on-digits 0 (d ∷ ds) digits) refl
+by G word (d ∷ ds) (x ∷ []) is digits = readAmount-is G word ∙ rw is grind_qf
+by G word (d ∷ ds) (x ∷ y ∷ []) is digits = readAmount-is G word ∙ rw is grind_qf
+by G word (d ∷ ds) (x ∷ y ∷ z ∷ []) is digits = readAmount-is G word ∙ decide (eqb x 46 && shared_digit y && shared_digit z)
+    (λ yes_. let two : numberFrom (pos 0) [ y, z ] ≡ pos (number_from 0 [ y, z ]) = on-digits 0 [ y, z ] grind_qf in rw (is, on-digits 0 (d ∷ ds) digits, two, yes_) grind)
+    (λ no_. rw (is, no_) grind)
+by G word (d ∷ ds) (x ∷ y ∷ z ∷ u ∷ us) is digits = readAmount-is G word ∙ rw is grind_qf
+
+readAmount-solves G (word, _) calls good = by G word (leading word) (behind word) (cut word) (digits-lead word)

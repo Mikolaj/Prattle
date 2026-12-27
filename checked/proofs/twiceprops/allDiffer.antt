@@ -1,0 +1,15 @@
+-- by hand: allDiffer
+
+allDiffer [] [] = true
+allDiffer [] (b ∷ bs) = false
+allDiffer (a ∷ as_) [] = false
+allDiffer (a ∷ as_) (b ∷ bs) = cond a (cond b false (allDiffer as_ bs)) (cond b (allDiffer as_ bs) false)
+
+allDiffer_size (l, _) = length l
+
+allDiffer-solves G ([], ([], _)) calls good = allDiffer-is G [] []
+allDiffer-solves G ([], (b ∷ bs, _)) calls good = allDiffer-is G [] (b ∷ bs)
+allDiffer-solves G (a ∷ as_, ([], _)) calls good = allDiffer-is G (a ∷ as_) []
+allDiffer-solves G (a ∷ as_, (b ∷ bs, _)) calls good =
+    let call : G as_ bs ≡ gives (allDiffer as_ bs) = calls (as_, (bs, tt)) omega refl in
+    allDiffer-is G (a ∷ as_) (b ∷ bs) ∙ rw call grind_qf

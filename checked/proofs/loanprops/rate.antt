@@ -1,0 +1,6 @@
+-- by hand: z`rate
+from Deep.Shared use Loan, rate as shared_rate
+
+rate loan = pos (shared_rate loan)
+
+rate-solves G (loan, _) calls good = rate-is G loan ∙ grind_qf

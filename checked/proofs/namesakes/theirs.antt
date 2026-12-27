@@ -1,0 +1,16 @@
+-- by hand: theirs
+
+theirs nil = []
+theirs (cons x xs) = known_ x ∷ theirs xs
+
+unfoldable pub elements : {A : Type 0} → List_ A → ℕ
+elements nil = 0
+elements (cons x xs) = suc (elements xs)
+
+theirs_size (xs, _) = elements xs
+
+unfolding elements
+theirs-solves G (nil, _) calls good = theirs-is G nil
+theirs-solves G (cons x xs, _) calls good =
+    let call : G xs ≡ gives (theirs xs) = calls (xs, tt) omega grind in
+    theirs-is G (cons x xs) ∙ rw call refl

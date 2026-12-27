@@ -1,0 +1,13 @@
+-- A use of `payslip-final`: the first example of the page `OUTSIDE.md`, whose
+-- slip says 10:30 hours, 2:00 of them on a Sunday line, and a pay of 172.50,
+-- with the status 0.
+mod PayslipCase where
+
+from Deep.Final program names As shape Rs z`prototype use Says
+from Deep.Mono use As, Rs, names, shape
+from Deep.PayslipFinal use payslip-final
+from Deep.Program use program, z`prototype
+from std.List use [], ◌∷◌
+
+pub payslip-case : Says [ 49, 53, 48, 48, 10, 77, 111, 110, 32, 48, 56, 58, 48, 48, 45, 49, 54, 58, 51, 48, 10, 83, 117, 110, 32, 49, 48, 58, 48, 48, 45, 49, 50, 58, 48, 48, 10 ] [ 72, 111, 117, 114, 115, 32, 49, 48, 58, 51, 48, 10, 79, 118, 101, 114, 116, 105, 109, 101, 32, 48, 58, 48, 48, 10, 83, 117, 110, 100, 97, 121, 32, 50, 58, 48, 48, 10, 80, 97, 121, 32, 49, 55, 50, 46, 53, 48, 10 ] 0
+payslip-case = payslip-final [ 49, 53, 48, 48, 10, 77, 111, 110, 32, 48, 56, 58, 48, 48, 45, 49, 54, 58, 51, 48, 10, 83, 117, 110, 32, 49, 48, 58, 48, 48, 45, 49, 50, 58, 48, 48, 10 ] (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, tt)))))))))))))))))))))))))))))))))))))

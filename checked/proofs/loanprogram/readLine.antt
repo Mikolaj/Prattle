@@ -1,0 +1,23 @@
+-- by hand: readLine
+from Deep.Shared use Line, Loan, Paid, loans, named, often, read_line, read_pay, read_three, read_words, words_of
+
+readLine line = read_line line
+
+three : (G : Fn As readLine_type) (line first second third : List ℕ) → wordsOf line ≡ [ first, second, third ]
+    → (loan : Option Loan) (paid : Option Paid) (pay : Option ℤ) → readLoan first ≡ loan → readHowOften second ≡ paid → readPay third ≡ pay
+    → readLine_body G line ≡ gives (read_three loan paid pay)
+three G line a b c is none paid pay loan_is paid_is pay_is = readLine-is G line ∙ rw (is, loan_is) refl
+three G line a b c is (some loan) none pay loan_is paid_is pay_is = readLine-is G line ∙ rw (is, loan_is, paid_is) refl
+three G line a b c is (some loan) (some paid) none loan_is paid_is pay_is = readLine-is G line ∙ rw (is, loan_is, paid_is, pay_is) refl
+three G line a b c is (some loan) (some paid) (some pence) loan_is paid_is pay_is = readLine-is G line ∙ rw (is, loan_is, paid_is, pay_is) refl
+
+by : (G : Fn As readLine_type) (line : List ℕ) (ws : List (List ℕ)) → wordsOf line ≡ ws → readLine_body G line ≡ gives (read_words ws)
+unfolding readLoan readHowOften readPay
+by G line [] is = readLine-is G line ∙ rw is refl
+by G line (a ∷ []) is = readLine-is G line ∙ rw is refl
+by G line (a ∷ b ∷ []) is = readLine-is G line ∙ rw is refl
+by G line (a ∷ b ∷ c ∷ []) is = three G line a b c is (named a loans) (named b often) (read_pay c) refl refl refl
+by G line (a ∷ b ∷ c ∷ d ∷ ds) is = readLine-is G line ∙ rw is refl
+
+unfolding wordsOf
+readLine-solves G (line, _) calls good = by G line (words_of line) refl

@@ -1,0 +1,13 @@
+-- by hand: p_raisedBack
+
+p_raisedBack ns n = elim (lowered (raised ns)) [ none ↦ is_ false n | some ms ↦ is_ (eq_list_natural_dict.0 ms ns) n ]
+
+p_raisedBack-is : (G : Fn As p_raisedBack_type) (ns : List ℕ) (n : ℕ) → p_raisedBack_body G ns n ≡ gives (p_raisedBack ns n)
+unfolding p_raisedBack
+p_raisedBack-is G ns n = at (lowered (raised ns)) refl
+  where
+    at : (o : Option (List ℕ)) → lowered (raised ns) ≡ o → p_raisedBack_body G ns n ≡ gives (p_raisedBack ns n)
+    at none e = rw e refl
+    at (some ms) e = rw e refl
+
+p_raisedBack-solves G (ns, (n, _)) calls good = p_raisedBack-is G ns n

@@ -1,0 +1,12 @@
+-- A use of `loan-final`: `plan1 weekly 650.00` and a line feed give `11` and a
+-- line feed, and the status 0.
+mod LoanCase where
+
+from Deep.Final program names As shape Rs z`prototype use Says
+from Deep.LoanFinal use loan-final
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program, z`prototype
+from std.List use [], ◌∷◌
+
+pub loan-case : Says [ 112, 108, 97, 110, 49, 32, 119, 101, 101, 107, 108, 121, 32, 54, 53, 48, 46, 48, 48, 10 ] [ 49, 49, 10 ] 0
+loan-case = loan-final [ 112, 108, 97, 110, 49, 32, 119, 101, 101, 107, 108, 121, 32, 54, 53, 48, 46, 48, 48, 10 ] (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, (omega, tt))))))))))))))))))))

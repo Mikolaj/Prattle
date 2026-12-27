@@ -1,8 +1,12 @@
 -- The bounds that the relation of a type implies, as one test for all types:
--- `byte` is below 256, `char` is below 0x110000, `int` is from -2^63 to 2^63 -
--- 1, a list has the test for each element, and a type of the program for each
--- field. The test is not handwritten: it is computed from the type. A function
--- has to be right only where its arguments are `fine`.
+-- `byte` requires a number below 256, `char` one below 0x110000, `int` one
+-- from -2^63 to 2^63 - 1. A list requires this of each element, and a type of
+-- the program requires it of each field, down to a fixed depth. A type that
+-- contains itself has a separate test, for any depth: it requires this of each
+-- field that is a number, a character or of the same group of types, but not of
+-- numbers and characters in a list there. The test is not handwritten: it is
+-- computed from the type.
+-- A function has to be right only where its arguments are `fine`.
 mod Bounded {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (As : ℕ → Type 0) (shape : (i : ℕ) → Option (Shape As (As i)))
     (Rs : (i : ℕ) → Rel program (As i)) (laws : (i : ℕ) (s : Shape As (As i)) → shape i ≡ some s → Law program names As shape Rs i s) where
 

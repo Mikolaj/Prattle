@@ -1,0 +1,18 @@
+-- by hand: above
+from Deep.EqDeduction use deduction
+from Deep.Shared use Loan, Paid, held, rate as shared_rate, threshold as shared_threshold
+
+-- the rate is applied to the pence over the threshold, or to 0 if the pay is
+-- under it
+above loan paid pence = pos (shared_rate loan * positive_part pence / 10000)
+
+under : (loan : Loan) (paid : Paid) (n : ℕ) (z : ℤ) → pos (shared_threshold loan paid) +ℤ negsuc n ≡ z → pos (held loan paid z) ≡ pos (shared_rate loan * 0 / 10000)
+under loan paid n (pos m) is = let none_ : m - shared_threshold loan paid ≡ 0 = grind integers in rw none_ refl
+under loan paid n (negsuc m) is = grind
+
+over : (loan : Loan) (paid : Paid) (pence : ℤ) → deduction loan paid (threshold loan paid +ℤ pence) ≡ pos (shared_rate loan * positive_part pence / 10000)
+unfolding deduction threshold
+over loan paid (pos n) = let same : shared_threshold loan paid + n - shared_threshold loan paid ≡ n = omega in rw same refl
+over loan paid (negsuc n) = under loan paid n (pos (shared_threshold loan paid) +ℤ negsuc n) refl
+
+above-solves G (loan, (paid, (pence, _))) calls good = above-is G loan paid pence ∙ ap gives (over loan paid pence)

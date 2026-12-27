@@ -1,0 +1,16 @@
+-- by hand: p_withoutBack
+
+p_withoutBack x y n = elim (without x y) [ none ↦ is_ (cond (under x y) false true) n | some r ↦ over_back (is_ (under x y)) (is_ (eq_list_char_dict_Eq.0 (x ++ r) y)) n ]
+
+p_withoutBack-is : (G : Fn As p_withoutBack_type) (x : List ℕ) (y : List ℕ) (n : ℕ) → p_withoutBack_body G x y n ≡ gives (p_withoutBack x y n)
+unfolding p_withoutBack
+p_withoutBack-is G x y n = at (without x y) refl
+  where
+    none-at : (b : Bool) → under x y ≡ b → without x y ≡ none → p_withoutBack_body G x y n ≡ gives (p_withoutBack x y n)
+    none-at true t e = rw (e, t) refl
+    none-at false t e = rw (e, t) refl
+    at : (o : Option (List ℕ)) → without x y ≡ o → p_withoutBack_body G x y n ≡ gives (p_withoutBack x y n)
+    at none e = none-at (under x y) refl e
+    at (some r) e = rw e refl
+
+p_withoutBack-solves G (x, (y, (n, _))) calls good = p_withoutBack-is G x y n

@@ -6,8 +6,8 @@
 -- The writer uses the definitions of the RFC as they are there and shares
 -- nothing with the program. What it never writes is covered by single, known
 -- streams.
--- no answer: decode: with some of the changed functions the properties have no answer within the time limit
--- no answer: prototype: with some of the changed functions the properties have no answer within the time limit
+-- no answer up to 100: decode: with some of the changed functions the properties have no answer within the time limit
+-- no answer: prototype: with hardly any of the changed functions do the properties have an answer within the time limit
 module ZlibProps where
 
 import Data.List (genericDrop, genericLength, genericReplicate, genericTake, nub, sort)

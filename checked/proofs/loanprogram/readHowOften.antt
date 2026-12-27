@@ -1,0 +1,20 @@
+-- by hand: readHowOften
+from Deep.EqEqCharDict use eqChar_dict
+from Deep.Shared use Paid, is_name as shared_name, named, often
+
+readHowOften word = named word often
+
+-- `==` on the word in small letters is the test of `Shared.antt`
+pub same-name : (word name : List ℕ) → eq_list_char_dict.0 (map small word) name ≡ shared_name word name
+unfolding map small eqChar_dict Deep.EqEqListEq.eqList_eq
+same-name [] [] = refl
+same-name [] (_ ∷ _) = refl
+same-name (_ ∷ _) [] = refl
+same-name (c ∷ word) (d ∷ name) = rw (same-name word name) grind_qf
+
+looked : (word : List ℕ) (names : List (List ℕ × Paid)) → lookup eq_list_char_dict (map small word) names ≡ named word names
+unfolding lookup
+looked word [] = refl
+looked word (it ∷ names) = rw (same-name word it.0, looked word names) refl
+
+readHowOften-solves G (word, _) calls good = readHowOften-is G word ∙ ap gives (looked word often)

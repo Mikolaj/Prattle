@@ -1,0 +1,147 @@
+-- by hand: that the properties of KeysProps hold
+from Deep.Bounded program names As shape Rs laws use fits
+from Deep.Cases use decide
+from Deep.EqAboveCard use aboveCard
+from Deep.EqAboveSuit use aboveSuit
+from Deep.EqCount use count
+from Deep.EqElem use elem
+from Deep.EqEqCardDict use eqCard_dict
+from Deep.EqEqCharDict use eqChar_dict
+from Deep.EqEqListCharDict use eq_list_char_dict
+from Deep.EqEqListCharDictEq use eq_list_char_dict_Eq
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqHasKey use hasKey
+from Deep.EqHeld use held
+from Deep.EqLookup use lookup
+from Deep.EqNotDearer use notDearer
+from Deep.EqOccurs use occurs
+from Deep.EqPricedCardDict use pricedCard_dict
+from Deep.EqPricedSuitDict use pricedSuit_dict
+from Deep.EqUnder use under
+from Deep.EqValue use value
+from Deep.EqVowel use vowel
+from Deep.EqWithout use without
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Own use Card, Suit, card, card_ty, clubs, hearts, spades, suit_ty
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Says use p_aboveCount_says, p_aboveOne_says, p_aboveParts_says, p_heldOccurs_says, p_priceOfCard_says, p_prices_says, p_valueFirst_says, p_valueNone_says, p_vowelsOnly_says, p_withoutBack_says, p_withoutFront_says
+from Deep.Types use both, box, char, list, nat, no_vars, with_var
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Deep.EqAbove (with_var Card no_vars) (with_rel (rel card_ty) no_rels) use above
+from Deep.EqAbove (with_var Suit no_vars) (with_rel (rel suit_ty) no_rels) use above as above_suit
+from Deep.EqIsPrefixOf use isPrefixOf
+from Deep.EqStripPrefix use stripPrefix
+
+-- `eq_list_char_dict_Eq` is the dictionary for strings in the module of the
+-- properties, the same as that of the program
+same-text : (s : List ℕ) → eq_list_char_dict_Eq.0 s s ≡ true
+unfolding eqList_eq
+same-text [] = refl
+same-text (c ∷ s) = grind (same-text s)
+
+strip-front : (x y : List ℕ) → stripPrefix eqChar_dict x (x ++ y) ≡ some y
+unfolding stripPrefix
+strip-front [] y = refl
+strip-front (c ∷ x) y = grind (strip-front x y)
+
+pub p_withoutFront-holds : (x : List ℕ) → fits (list (box char)) x ≡ true → (y : List ℕ) → fits (list (box char)) y ≡ true → p_withoutFront_says x y
+unfolding without
+p_withoutFront-holds x in_x y in_y = rw (strip-front x y) (same-text y)
+
+pub p_vowelsOnly-holds : (c : ℕ) → fits (box char) c ≡ true → p_vowelsOnly_says c
+unfolding vowel elem
+p_vowelsOnly-holds c in_ = grind
+
+value-first : (k : List ℕ) (n : ℕ) (before after_ : List (List ℕ × ℕ)) → hasKey k before ≡ false → value k (before ++ (k, n) ∷ after_) ≡ some n
+unfolding value lookup hasKey
+value-first k n [] after_ new = rw (same-text k) refl
+value-first k n (p ∷ before) after_ new = grind_qf (value-first k n before after_)
+
+pub p_valueFirst-holds : (k : List ℕ) → fits (list (box char)) k ≡ true → (n : ℕ) (before : List (List ℕ × ℕ)) → fits (list (both (list (box char)) nat)) before ≡ true
+    → (after_ : List (List ℕ × ℕ)) → fits (list (both (list (box char)) nat)) after_ ≡ true → p_valueFirst_says k n before after_
+p_valueFirst-holds k in_k n before in_b after_ in_a new = rw (value-first k n before after_ grind) grind
+
+value-none : (k : List ℕ) (ls : List (List ℕ × ℕ)) → elim (value k ls) [ none ↦ hasKey k ls ≡ false | some _ ↦ hasKey k ls ≡ true ]
+unfolding value lookup hasKey
+value-none k [] = refl
+value-none k (p ∷ ls) = go (eq_list_char_dict.0 k p.0) (value-none k ls)
+  where
+    go : (b : Bool) → elim (value k ls) [ none ↦ hasKey k ls ≡ false | some _ ↦ hasKey k ls ≡ true ]
+        → elim (cond b (some p.1) (value k ls)) [ none ↦ cond b true (hasKey k ls) ≡ false | some _ ↦ cond b true (hasKey k ls) ≡ true ]
+    go true rest = refl
+    go false rest = rest
+
+value-tested : (u : Bool) (o : Option ℕ) → elim o [ none ↦ u ≡ false | some _ ↦ u ≡ true ] → elim o [ none ↦ cond u false true ≡ true | some _ ↦ u ≡ true ]
+value-tested u none is = rw is refl
+value-tested u (some _) is = is
+
+pub p_valueNone-holds : (k : List ℕ) → fits (list (box char)) k ≡ true → (ls : List (List ℕ × ℕ)) → fits (list (both (list (box char)) nat)) ls ≡ true → p_valueNone_says k ls
+p_valueNone-holds k in_k ls in_l = value-tested (hasKey k ls) (value k ls) (value-none k ls)
+
+held-occurs : (x : Card) (ys : List Card) → held x ys ≡ not (eqb (occurs x ys) 0)
+unfolding held elem occurs
+held-occurs x [] = grind
+held-occurs x (y ∷ ys) = grind (held-occurs x ys)
+
+pub p_heldOccurs-holds : (x : Card) (ys : List Card) → p_heldOccurs_says x ys
+p_heldOccurs-holds x ys = rw (held-occurs x ys) grind
+
+above-append : (x : Card) (xs ys : List Card) → aboveCard x (xs ++ ys) ≡ aboveCard x xs + aboveCard x ys
+unfolding aboveCard above
+above-append x [] ys = grind
+above-append x (y ∷ xs) ys = grind (above-append x xs ys)
+
+pub p_aboveParts-holds : (x : Card) (xs ys : List Card) → p_aboveParts_says x xs ys
+p_aboveParts-holds x xs ys = grind (above-append x xs ys)
+
+pub p_aboveOne-holds : (s : Suit) (m : ℕ) (t : Suit) (n : ℕ) → p_aboveOne_says s m t n
+unfolding aboveCard above
+p_aboveOne-holds s m t n = grind
+
+dearer-not : (s t : Suit) → pricedSuit_dict.1 t s ≡ not (leb (pricedSuit_dict.0 t) (pricedSuit_dict.0 s))
+dearer-not clubs = elim [ clubs ↦ refl | hearts ↦ refl | spades ↦ refl ]
+dearer-not hearts = elim [ clubs ↦ refl | hearts ↦ refl | spades ↦ refl ]
+dearer-not spades = elim [ clubs ↦ refl | hearts ↦ refl | spades ↦ refl ]
+
+above-count : (s : Suit) (ts : List Suit) → aboveSuit s ts + notDearer s ts ≡ count ts
+unfolding aboveSuit above notDearer count
+above-count s [] = refl
+above-count s (t ∷ ts) = grind (dearer-not s t, above-count s ts)
+
+pub p_aboveCount-holds : (s : Suit) (ts : List Suit) → p_aboveCount_says s ts
+p_aboveCount-holds s ts = grind (above-count s ts)
+
+-- one character more in front of both
+one-more : (c d : ℕ) (x y : List ℕ) (u : Bool) (o : Option (List ℕ)) → c ≡ d → elim o [ none ↦ u ≡ false | some r ↦ (u ≡ true) × (x ++ r ≡ y) ]
+    → elim o [ none ↦ u ≡ false | some r ↦ (u ≡ true) × (c ∷ (x ++ r) ≡ d ∷ y) ]
+one-more c d x y u none e is = is
+one-more c d x y u (some r) e is = (is.0, rw (e, is.1) refl)
+
+strip-back : (x y : List ℕ) → elim (without x y) [ none ↦ under x y ≡ false | some r ↦ (under x y ≡ true) × (x ++ r ≡ y) ]
+unfolding without under stripPrefix isPrefixOf
+strip-back [] y = (refl, refl)
+strip-back (c ∷ x) [] = refl
+strip-back (c ∷ x) (d ∷ y) = decide (eqb c d) (λ e. rw e (one-more c d x y (under x y) (without x y) grind (strip-back x y))) (λ e. rw e refl)
+
+as-tested : (x y : List ℕ) (u : Bool) (o : Option (List ℕ)) → elim o [ none ↦ u ≡ false | some r ↦ (u ≡ true) × (x ++ r ≡ y) ]
+    → elim o [ none ↦ cond u false true ≡ true | some r ↦ (u ≡ true) × (eq_list_char_dict_Eq.0 (x ++ r) y ≡ true) ]
+as-tested x y u none is = rw is refl
+as-tested x y u (some r) is = (is.0, rw is.1 (same-text y))
+
+pub p_withoutBack-holds : (x : List ℕ) → fits (list (box char)) x ≡ true → (y : List ℕ) → fits (list (box char)) y ≡ true → p_withoutBack_says x y
+p_withoutBack-holds x in_x y in_y = as-tested x y (under x y) (without x y) (strip-back x y)
+
+pub p_prices-holds : p_prices_says
+p_prices-holds = (refl, (refl, refl))
+
+pub p_priceOfCard-holds : (s : Suit) (n : ℕ) → p_priceOfCard_says s n
+p_priceOfCard-holds clubs n = grind
+p_priceOfCard-holds hearts n = grind
+p_priceOfCard-holds spades n = grind

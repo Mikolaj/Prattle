@@ -1,0 +1,11 @@
+-- by tool: z`numberFrom
+
+numberFrom x1 [] = x1
+numberFrom x1 (x ∷ xs) = numberFrom (pos 10 *ℤ x1 +ℤ digitValue x) xs
+
+numberFrom_size (x1, (x2, _)) = length x2
+
+numberFrom-solves G (x1, ([], _)) calls good = numberFrom-is G x1 []
+numberFrom-solves G (x1, (x ∷ xs, _)) calls good =
+    let call : G (pos 10 *ℤ x1 +ℤ digitValue x) xs ≡ gives (numberFrom (pos 10 *ℤ x1 +ℤ digitValue x) xs) = calls (pos 10 *ℤ x1 +ℤ digitValue x, (xs, tt)) omega grind in
+    numberFrom-is G x1 (x ∷ xs) ∙ rw call grind

@@ -1,0 +1,12 @@
+-- by hand: readLoan
+from Deep.Shared use Loan, loans, named
+from Deep.EqReadHowOften use same-name
+
+readLoan word = named word loans
+
+looked : (word : List ℕ) (names : List (List ℕ × Loan)) → lookup eq_list_char_dict (map small word) names ≡ named word names
+unfolding lookup
+looked word [] = refl
+looked word (it ∷ names) = rw (same-name word it.0, looked word names) refl
+
+readLoan-solves G (word, _) calls good = readLoan-is G word ∙ ap gives (looked word loans)

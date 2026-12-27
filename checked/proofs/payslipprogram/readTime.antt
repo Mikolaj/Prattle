@@ -1,0 +1,72 @@
+-- by hand: Payslip`readTime
+from Deep.EqEqCharDict use eqChar_dict
+from Deep.EqTimesOfDay use hour, hours, timesOfDay
+from Deep.EqTwoDigits use two-digits
+from Deep.EqUpList use up_list_go, up_list_go_stop, up_list_go_turn
+from Deep.Shared use is_digit as shared_digit, padded, time, two
+
+unfoldable pub whole_of : Option ℕ → Option ℤ
+whole_of none = none
+whole_of (some n) = some (pos n)
+
+readTime t = whole_of (time t)
+
+-- n numbers from a on
+from_ : ℕ → ℕ → List ℤ
+from_ zero a = []
+from_ (suc n) a = pos a ∷ from_ n (suc a)
+
+counted : (n a l : ℕ) → a + n ≡ suc l → loop (up_list_go_turn (pos 1) (pos l)) (up_list_go_stop (pos 1) (pos l)) (suc n) (pos a, tt) ≡ from_ n a
+unfolding loop up_list_go_turn from_
+counted zero a l is = let past : ltb_ℤ (pos l) (pos a) ≡ true = grind in rw past refl
+counted (suc n) a l is = let in_ : ltb_ℤ (pos l) (pos a) ≡ false = grind in rw in_ (ap (λ r. pos a ∷ r) (ap (λ x. loop (up_list_go_turn (pos 1) (pos l)) (up_list_go_stop (pos 1) (pos l)) (suc n) (pos x, tt)) {x = a + 1} {y = suc a} omega ∙ counted n (suc a) l omega))
+
+-- A lookup in the table: `a` and `b` are the hour and the minute of the text,
+-- if it is a time at all, and `Reads` says that `==` finds this out.
+abbrev text : ℕ → ℕ → List ℕ
+text h m = padded h ++ 58 ∷ padded m
+
+abbrev Reads : List ℕ → Bool → ℕ → ℕ → Type 0
+Reads t form a b = (h m : ℕ) → h < 100 → m < 100 → eq_list_char_dict.0 t (text h m) ≡ (form && eqb a h && eqb b m)
+
+-- looks up a time in a list that has the minutes of one hour, h, from m on,
+-- numbered from k on, and then r other entries
+in_hour : (t : List ℕ) (form : Bool) (a b : ℕ) → Reads t form a b → (n m h k j r : ℕ) (others : List (List ℕ)) → h < 100 → m + n ≤ 100 → j ≡ n + r → lookup eq_list_char_dict t (zip (hour (pos h) (from_ n m) others) (from_ j k))
+    ≡ cond (form && eqb a h && leb m b && ltb b (m + n)) (some (pos (k + (b - m)))) (lookup eq_list_char_dict t (zip others (from_ r (k + n))))
+unfolding from_ hour zip lookup
+in_hour t form a b same zero m h k j r others low few is = let past : form && eqb a h && leb m b && ltb b (m + 0) ≡ false = grind in rw (past, is) grind
+in_hour t form a b same (suc n) m h k zero r others low few is = absurd omega
+in_hour t form a b same (suc n) m h k (suc j) r others low few is =
+    rw (two-digits h low, two-digits m omega, same h m low omega, in_hour t form a b same n (suc m) h (suc k) j r others low omega omega) grind
+
+-- in n hours from h on
+in_hours : (t : List ℕ) (form : Bool) (a b : ℕ) → Reads t form a b → (n h k j : ℕ) → h + n ≤ 100 → j ≡ n * 60 → lookup eq_list_char_dict t (zip (hours (from_ n h)) (from_ j k))
+    ≡ cond (form && leb h a && ltb a (h + n) && ltb b 60) (some (pos (k + (60 * (a - h) + b)))) none
+unfolding from_ hours zip lookup up_list up_list_go
+in_hours t form a b same zero h k j few is = let past : form && leb h a && ltb a (h + 0) && ltb b 60 ≡ false = grind in rw past refl
+in_hours t form a b same (suc n) h k j few is =
+    rw (counted 60 0 59 refl, in_hour t form a b same 60 0 h k j (n * 60) (hours (from_ n (suc h))) omega omega omega, in_hours t form a b same n (suc h) (k + 60) (n * 60) omega refl) grind
+
+in_day : (t : List ℕ) (form : Bool) (a b : ℕ) → Reads t form a b → lookup eq_list_char_dict t (zip (hours (from_ 24 0)) (from_ 1440 0)) ≡ whole_of (cond (form && ltb a 24 && ltb b 60) (some (60 * a + b)) none)
+unfolding whole_of
+in_day t form a b same = in_hours t form a b same 24 0 0 1440 omega refl ∙ grind
+
+pair : (a b h : ℕ) → h < 100 → (eqb a (48 + h / 10) && eqb b (48 + h % 10)) ≡ (shared_digit a && shared_digit b && eqb (two a b) h)
+pair a b h low = grind
+
+reads : (a b k c d : ℕ) → Reads [ a, b, k, c, d ] (shared_digit a && shared_digit b && eqb k 58 && shared_digit c && shared_digit d) (two a b) (two c d)
+unfolding eqChar_dict Deep.EqEqListEq.eqList_eq
+reads a b k c d h m low small = grind_qf (pair a b h low, pair c d m small)
+
+found : (t : List ℕ) → lookup eq_list_char_dict t (zip (hours (from_ 24 0)) (from_ 1440 0)) ≡ whole_of (time t)
+unfolding eqChar_dict Deep.EqEqListEq.eqList_eq
+found (a ∷ b ∷ k ∷ c ∷ d ∷ []) = in_day _ _ _ _ (reads a b k c d) ∙ ap whole_of grind_qf
+found [] = in_day _ false 0 0 (λ h m low small. refl)
+found (a ∷ []) = in_day _ false 0 0 (λ h m low small. grind_qf)
+found (a ∷ b ∷ []) = in_day _ false 0 0 (λ h m low small. grind_qf)
+found (a ∷ b ∷ k ∷ []) = in_day _ false 0 0 (λ h m low small. grind_qf)
+found (a ∷ b ∷ k ∷ c ∷ []) = in_day _ false 0 0 (λ h m low small. grind_qf)
+found (a ∷ b ∷ k ∷ c ∷ d ∷ e ∷ es) = in_day _ false 0 0 (λ h m low small. grind_qf)
+
+unfolding timesOfDay up_list up_list_go
+readTime-solves G (t, _) calls good = readTime-is G t ∙ rw (counted 24 0 23 refl, counted 1440 0 1439 refl) (ap gives (found t))

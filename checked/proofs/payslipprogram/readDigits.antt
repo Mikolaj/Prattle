@@ -1,0 +1,24 @@
+-- by hand: z`readDigits
+from Deep.EqDigitValue use digitValue
+from Deep.EqReadTime use whole_of
+from Deep.Shared use are_digits, cents, is_digit as shared_digit, number_from
+
+readDigits ds = whole_of (cents ds)
+
+-- on digits it returns the same number as the function in `Shared.antt`
+on-digits : (n : ℕ) (ds : List ℕ) → are_digits ds ≡ true → numberFrom (pos n) ds ≡ pos (number_from n ds)
+unfolding numberFrom digitValue fits_int
+on-digits n [] digits = refl
+on-digits n (d ∷ ds) digits =
+    let one : shared_digit d ≡ true = grind_qf in
+    let next : pos 10 *ℤ pos n +ℤ (pos d -ℤ pos 48) ≡ pos (10 * n + (d - 48)) = grind integers in
+    rw (wrap_int-same (pos d) grind, wrap_int-same (pos 48) refl, wrap_int-same (pos d -ℤ pos 48) (grind integers), next) (on-digits (10 * n + (d - 48)) ds grind_qf)
+
+all-is : (cs : List ℕ) → foldr readDigits_arg4 true (map (readDigits_arg1 isDigit) cs) ≡ are_digits cs
+unfolding foldr Deep.EqFoldrOf.foldr_go map readDigits_arg4 readDigits_arg1 isDigit
+all-is [] = refl
+all-is (c ∷ cs) = rw (all-is cs) grind
+
+unfolding whole_of
+readDigits-solves G ([], _) calls good = readDigits-is G []
+readDigits-solves G (d ∷ ds, _) calls good = readDigits-is G (d ∷ ds) ∙ rw (all-is (d ∷ ds)) (decide (are_digits (d ∷ ds)) (λ yes_. rw (yes_, on-digits 0 (d ∷ ds) yes_) refl) (λ no_. rw no_ refl))

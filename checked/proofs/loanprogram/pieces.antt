@@ -1,0 +1,12 @@
+-- by hand: pieces
+from Deep.Shared use is_blank, pieces as shared_pieces, put_before
+
+pieces cs = shared_pieces cs
+
+pieces_size (cs, _) = length cs
+
+unfolding fine fits fits_with
+pieces-solves G ([], _) calls good = pieces-is G []
+pieces-solves G (c ∷ cs, _) calls good =
+    let call : G cs ≡ gives (pieces cs) = calls (cs, tt) omega grind in
+    pieces-is G (c ∷ cs) ∙ rw call grind

@@ -1,0 +1,23 @@
+-- by hand: z`readRate
+from Deep.EqReadTime use whole_of
+from Deep.Shared use as_zero, cents, read_rate
+
+-- a rate as `payslip` counts it: below 0 it is 0
+abbrev pub counted : Option ℤ → Option ℕ
+counted none = none
+counted (some r) = some (positive_part r)
+
+below : (o : Option ℕ) → counted (elim (whole_of o) [ none ↦ none | some x ↦ some (pos 0 -ℤ x) ]) ≡ as_zero o
+unfolding whole_of
+below none = refl
+below (some n) = ap some (grind integers)
+
+above : (o : Option ℕ) → counted (whole_of o) ≡ o
+unfolding whole_of
+above none = refl
+above (some n) = refl
+
+pub rate-is : (line : List ℕ) → counted (readRate line) ≡ read_rate line
+unfolding readRate readDigits whole_of
+rate-is [] = refl
+rate-is (c ∷ cs) = decide (eqb c 45) (λ minus. rw minus (below (cents cs))) (λ no_. rw no_ (above (cents (c ∷ cs))))

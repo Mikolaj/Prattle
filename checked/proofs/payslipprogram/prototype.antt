@@ -1,0 +1,81 @@
+-- by hand: prototype
+from Deep.Bits use word_of-twice
+from Deep.Decimal use decimal, decimal_in
+from Deep.EqAnswer use all-parts, all-split, all_
+from Deep.EqLines use in_front
+from Deep.Shared use answer as shared_answer, answer_lines, bad_lines, cleaned, clock_time, four_lines, lines_of, money, pay, prototype as shared_prototype, read_rate, read_shift, repeated, without_return
+
+-- a byte becomes the character with its number
+mod prototype_arg1 where
+  prototype_arg1 b = b
+
+  unfolding fine fits fits_with
+  prototype_arg1-same good (b, u) in_ = let low : b < 256 = grind in prototype_arg1-is b ∙ rw (word_of-twice b omega) grind
+
+prototype input = shared_prototype input
+
+same-lines : (cs : List ℕ) → lines (map prototype_arg1 cs) ≡ lines_of cs
+unfolding lines map prototype_arg1 in_front
+same-lines [] = refl
+same-lines (c ∷ cs) = grind_qf (same-lines cs)
+
+return-is : (l : List ℕ) → withoutReturn l ≡ without_return l
+unfolding withoutReturn
+return-is [] = refl
+return-is (c ∷ []) = refl
+return-is (c ∷ d ∷ cs) = grind_qf (return-is (d ∷ cs))
+
+cleaned-is : (ls : List (List ℕ)) → map3 withoutReturn ls ≡ cleaned ls
+unfolding map3
+cleaned-is [] = refl
+cleaned-is (l ∷ ls) = rw (return-is l, cleaned-is ls) refl
+
+-- all characters that are written are below 256
+abbrev low : List ℕ → Bool
+low = all_ (λ c. ltb c 256)
+
+lows : List (List ℕ) → Bool
+lows [] = true
+lows (l ∷ ls) = low l && lows ls
+
+low-lines : (cs : List ℕ) → low cs ≡ true → lows (lines_of cs) ≡ true
+unfolding all_ lows
+low-lines [] is = refl
+low-lines (c ∷ cs) is = grind_qf (low-lines cs grind_qf)
+
+low-without : (l : List ℕ) → low l ≡ true → low (without_return l) ≡ true
+unfolding all_
+low-without [] is = refl
+low-without (c ∷ []) is = grind_qf
+low-without (c ∷ d ∷ cs) is = grind_qf (low-without (d ∷ cs) grind_qf)
+
+low-bad : (ls : List (List ℕ)) → lows ls ≡ true → low (bad_lines (cleaned ls)) ≡ true
+unfolding all_ lows
+low-bad [] is = refl
+low-bad (l ∷ ls) is = let line = without_return l in
+    grind_qf (all-split (λ c. ltb c 256) (repeated (read_shift line) line) (bad_lines (cleaned ls)), all-split (λ c. ltb c 256) line [ 10 ], low-without l grind_qf, low-bad ls grind_qf)
+
+low-four : (r w s : ℕ) → low (four_lines r w s) ≡ true
+unfolding all_
+low-four r w s =
+    let digit : (d : ℕ) → d < 10 → ltb (48 + d) 256 ≡ true = λ d small. grind in let time_ : (n : ℕ) → low (clock_time n) ≡ true = λ n. all-parts _ digit (n / 60) 58 (n % 60) grind refl in
+    simp (all-split, time_ w, time_ (w - 2400), time_ s, all-parts (λ c. ltb c 256) digit (pay r w s / 100) 46 (pay r w s % 100) grind refl)
+
+low-answer : (o : Option ℕ) (ls : List (List ℕ)) → lows ls ≡ true → low (shared_answer o (cleaned ls)).0 ≡ true
+unfolding all_
+low-answer none ls is = refl
+low-answer (some r) ls is = rw (all-split (λ c. ltb c 256) (four_lines r _ _) (bad_lines (cleaned ls)), low-four r _ _, low-bad ls is) refl
+
+given : (cs : List ℕ) → low cs ≡ true → map2 prototype_arg2 cs ≡ cs
+unfolding map2 prototype_arg2 all_
+given [] is = refl
+given (c ∷ cs) is = let small : c < 256 = grind in rw (word_of-twice c omega, given cs grind_qf) (ap (λ d. d ∷ cs) grind)
+
+low-slip : (ls : List (List ℕ)) → lows ls ≡ true → low (answer_lines (cleaned ls)).0 ≡ true
+unfolding lows all_
+low-slip [] is = refl
+low-slip (first ∷ clock) is = low-answer (read_rate (without_return first)) clock grind_qf
+
+unfolding answer fine fits fits_with all_
+prototype-solves G (input, _) calls good =
+    prototype-is G input ∙ rw (same-lines input, cleaned-is (lines_of input), given _ (low-slip (lines_of input) (low-lines input grind))) refl

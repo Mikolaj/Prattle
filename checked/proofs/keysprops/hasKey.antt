@@ -1,0 +1,12 @@
+-- by hand: hasKey
+
+hasKey k [] = false
+hasKey k (p ∷ ls) = cond (eq_list_char_dict_Eq.0 k p.0) true (hasKey k ls)
+
+hasKey_size (_, (l, _)) = length l
+
+unfolding fine fits fits_with
+hasKey-solves G (k, ([], _)) calls good = hasKey-is G k []
+hasKey-solves G (k, (p ∷ ls, _)) calls good =
+    let call : G k ls ≡ gives (hasKey k ls) = calls (k, (ls, tt)) omega grind in
+    hasKey-is G k (p ∷ ls) ∙ rw call grind_qf

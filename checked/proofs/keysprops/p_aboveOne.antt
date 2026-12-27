@@ -1,0 +1,13 @@
+-- by hand: p_aboveOne
+
+p_aboveOne s m t n e = is_ (eqb (aboveCard (card s m) [ card t n ]) (cond (ltb m n) 1 0)) e
+
+p_aboveOne-is : (G : Fn As p_aboveOne_type) (s : Suit) (m : ℕ) (t : Suit) (n : ℕ) (e : ℕ) → p_aboveOne_body G s m t n e ≡ gives (p_aboveOne s m t n e)
+unfolding p_aboveOne
+p_aboveOne-is G s m t n e = at (ltb m n) refl
+  where
+    at : (o : Bool) → ltb m n ≡ o → p_aboveOne_body G s m t n e ≡ gives (p_aboveOne s m t n e)
+    at true g = rw g grind_qf
+    at false g = rw g grind_qf
+
+p_aboveOne-solves G (s, (m, (t, (n, (e, _))))) calls good = p_aboveOne-is G s m t n e

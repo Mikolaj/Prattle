@@ -1,0 +1,15 @@
+-- by hand: that the properties of MembersProps hold
+mod Holds (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.Program use program
+from Deep.Rules use Rel
+from Deep.Says Vars VarRs use p_anyMembers_says, p_members_says
+from Prim.Native.Nat use ℕ
+from std.List use List, [], ◌∷◌
+from std.Path use refl
+
+pub p_members-holds : (k : ℕ) (xs : List ℕ) → p_members_says k xs
+p_members-holds k xs x there = (grind, grind)
+
+pub p_anyMembers-holds : (xs : List (Vars 0)) → p_anyMembers_says xs
+p_anyMembers-holds [] x there = absurd there
+p_anyMembers-holds (y ∷ ys) x there = refl

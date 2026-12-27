@@ -1,0 +1,57 @@
+-- by hand: that the properties of LoanProps hold
+from Deep.EqAbove use above
+from Deep.EqDeduction use deduction
+from Deep.EqElevens use elevens
+from Deep.EqGentle use gentle
+from Deep.EqHundreds use hundreds
+from Deep.EqJustShort use justShort
+from Deep.EqPays use pays
+from Deep.EqPayslip use payslip
+from Deep.EqRate use rate
+from Deep.EqTens use tens
+from Deep.EqThreshold use threshold
+from Deep.EqWholePounds use wholePounds
+from Deep.EqYearly use yearly
+from Deep.Says use p_cutDownOnly_says, p_firstPound_says, p_hundredsOver_says, p_noJump_says, p_nothingUpToThreshold_says, p_payslips_says, p_sameAmountOver_says, p_twoParts_says
+from Deep.Shared use Loan, Paid, fourWeekly, held, in_year, monthly, plan1, plan2, plan4, plan5, postgraduate, rate as shared_rate, threshold as shared_threshold, twoWeekly, weekly, yearly as shared_yearly
+from Deep.Cases use decide
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from RattleIntegers.Integer use eqb_ℤ, ltb_ℤ, negsuc, pos, positive_part, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, true
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub p_payslips-holds : (loan : Loan) (paid : Paid) → p_payslips_says loan paid
+unfolding deduction payslip
+p_payslips-holds loan paid = grind_qf
+
+pub p_nothingUpToThreshold-holds : (loan : Loan) (paid : Paid) (a : ℤ) → p_nothingUpToThreshold_says loan paid a
+unfolding above deduction
+p_nothingUpToThreshold-holds loan paid a = (grind integers, grind integers)
+
+pub p_hundredsOver-holds : (loan : Loan) (paid : Paid) (a : ℤ) → p_hundredsOver_says loan paid a
+unfolding above rate hundreds
+p_hundredsOver-holds loan paid a = (grind integers, grind integers)
+
+pub p_cutDownOnly-holds : (loan : Loan) (paid : Paid) (a b : ℤ) → p_cutDownOnly_says loan paid a b
+unfolding above rate elevens wholePounds
+p_cutDownOnly-holds loan paid a b = grind integers
+
+pub p_noJump-holds : (loan : Loan) (paid : Paid) (a b : ℤ) → p_noJump_says loan paid a b
+unfolding above rate gentle
+p_noJump-holds loan paid a b = grind integers
+
+-- the pence over the threshold, multiplied by the rate 6 or 9, are 18000 for
+-- each unit of `a`, whatever the loan
+pub p_sameAmountOver-holds : (loan other : Loan) (paid often : Paid) (a : ℤ) → p_sameAmountOver_says loan other paid often a
+unfolding above tens
+p_sameAmountOver-holds loan other paid often a = grind integers
+
+pub p_twoParts-holds : (loan : Loan) (paid : Paid) (a b : ℤ) → p_twoParts_says loan paid a b
+unfolding above
+p_twoParts-holds loan paid a b = grind integers
+
+pub p_firstPound-holds : (loan : Loan) (paid : Paid) (a : ℤ) → p_firstPound_says loan paid a
+unfolding above justShort yearly pays threshold
+p_firstPound-holds loan paid a = grind integers

@@ -1,0 +1,22 @@
+-- What GHC's Core of the program `programs/PayslipProgram.hs` computes, from
+-- the input bytes to the output bytes and the exit status, for any input. The
+-- only assumption is that the input consists of bytes. The right-hand side is
+-- `prototype` of `Shared.antt`, a definition that the contract of a Rattle
+-- program can name.
+--
+-- `programs/Payslip.hs`, which it imports, has a second version of the
+-- function `readTime`. That it does the same as the first one is tested, by
+-- `checked/tested.sh`, and not proved.
+mod PayslipFinal where
+
+from Deep.EqPrototype use prototype, prototype-right
+from Deep.Final program names As shape Rs z`prototype use AreBytes, Says, says
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program, z`prototype
+from Deep.Shared use prototype as shared_prototype
+from Prim.Native.Nat use ℕ
+from std.List use List, []
+
+pub payslip-final : (input : List ℕ) → AreBytes input → Says input (shared_prototype input).0 (shared_prototype input).1
+unfolding prototype
+payslip-final input are = says prototype prototype-right input are

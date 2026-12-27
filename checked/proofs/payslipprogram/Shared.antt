@@ -1,0 +1,194 @@
+-- The crate `payslip` in `rattle/crates/` takes these functions from here. The
+-- text `Payslip.txt` is not in this repository.
+mod Shared where
+-- The plain functions of the prototype `PayslipProgram`: the contracts of the
+-- crate `payslip` name them, and the kit proves GHC's Core equal to them. Both
+-- sides use the same source.
+-- Read this together with `OUTSIDE.md` and the wish, `Payslip.txt`. A character
+-- is its number, so a text is a list of numbers; the comment beside it has the
+-- letters.
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from Deep.Decimal use decimal
+from native.Bool use eqb, leb, ltb
+from native.List use drop, take
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- ---- the payslip (`Payslip.txt`)
+
+-- the two digits of a number below 100
+abbrev pub padded : ℕ → List ℕ
+padded n = [ 48 + n / 10, 48 + n % 10 ]
+
+-- minutes as hours and minutes, like 42:37
+abbrev pub clock_time : ℕ → List ℕ
+clock_time minutes = decimal (minutes / 60) [] ++ 58 ∷ padded (minutes % 60)
+
+-- cents as an amount, like 542.47
+abbrev pub money : ℕ → List ℕ
+money cents = decimal (cents / 100) [] ++ 46 ∷ padded (cents % 100)
+
+-- the minutes above 40 hours; `-` stops at 0
+abbrev pub overtime : (minutes : ℕ) → ℕ
+overtime minutes = minutes - 2400
+
+-- The pay in cents, for a rate in cents an hour. A minute is 2 parts of 120 of
+-- an hour. It earns the rate for these 2 parts, for 1 more if it is overtime,
+-- and for 1 more if it is on a Sunday line.
+-- Adding 60 parts rounds half a cent up, and the remainder of the division is
+-- dropped.
+abbrev pub pay : (rate minutes sunday : ℕ) → ℕ
+pay rate minutes sunday = (rate * (2 * minutes + overtime minutes + sunday) + 60) / 120
+
+-- The four lines, each after its name: "Hours ", "Overtime ", "Sunday ", "Pay
+-- ".
+abbrev pub four_lines : (rate minutes sunday : ℕ) → List ℕ
+four_lines rate minutes sunday =
+    [ 72, 111, 117, 114, 115, 32 ] ++ clock_time minutes ++ 10 ∷
+    [ 79, 118, 101, 114, 116, 105, 109, 101, 32 ] ++ clock_time (overtime minutes) ++ 10 ∷
+    [ 83, 117, 110, 100, 97, 121, 32 ] ++ clock_time sunday ++ 10 ∷
+    [ 80, 97, 121, 32 ] ++ money (pay rate minutes sunday) ++ [ 10 ]
+
+-- ---- reading a line of the clock (`Payslip.txt`)
+
+abbrev pub is_digit : ℕ → Bool
+is_digit c = leb 48 c && leb c 57
+
+abbrev pub same : (text other : List ℕ) → Bool
+same [] [] = true
+same [] (_ ∷ _) = false
+same (_ ∷ _) [] = false
+same (c ∷ text) (d ∷ other) = eqb c d && same text other
+
+abbrev pub one_of : List (List ℕ) → List ℕ → Bool
+one_of [] text = false
+one_of (name ∷ others) text = same text name || one_of others text
+
+-- Mon, Tue, Wed, Thu, Fri, Sat, Sun
+abbrev pub days : List (List ℕ)
+days = [ [ 77, 111, 110 ], [ 84, 117, 101 ], [ 87, 101, 100 ], [ 84, 104, 117 ], [ 70, 114, 105 ], [ 83, 97, 116 ], [ 83, 117, 110 ] ]
+
+-- the number that these two digits write
+abbrev pub two : ℕ → ℕ → ℕ
+two c d = 10 * (c - 48) + (d - 48)
+
+-- A time from 00:00 to 23:59, as the minutes since midnight.
+abbrev pub time : List ℕ → Option ℕ
+time (a ∷ b ∷ colon ∷ c ∷ d ∷ []) =
+    cond (is_digit a && is_digit b && eqb colon 58 && is_digit c && is_digit d && ltb (two a b) 24 && ltb (two c d) 60) (some (60 * two a b + two c d)) none
+time _ = none
+
+-- How long a shift is, in minutes: if the second time is not later than the
+-- first, it is one of the next day.
+abbrev pub lasts : (from to : ℕ) → ℕ
+lasts from to = cond (ltb from to) (to - from) (to + 1440 - from)
+
+-- Whether a shift counts for the Sunday, and its minutes.
+abbrev pub shift : (sunday : Bool) (from to : Option ℕ) → Option (Bool × ℕ)
+shift sunday (some from) (some to) = some (sunday, lasts from to)
+shift _ _ _ = none
+
+-- A day, a space, a time, a hyphen and a time, like Mon 22:00-06:30, and
+-- nothing more; `none` for a bad line.
+abbrev pub read_shift : List ℕ → Option (Bool × ℕ)
+read_shift line =
+    cond (one_of days (take 3 line) && same (take 1 (drop 3 line)) [ 32 ] && same (take 1 (drop 9 line)) [ 45 ])
+      (shift (same (take 3 line) [ 83, 117, 110 ]) (time (take 5 (drop 4 line))) (time (drop 10 line)))
+      none
+
+-- ---- all lines of the clock
+
+abbrev pub minutes_of : Option (Bool × ℕ) → ℕ
+minutes_of none = 0
+minutes_of (some it) = it.1
+
+abbrev pub sunday_of : Option (Bool × ℕ) → ℕ
+sunday_of none = 0
+sunday_of (some it) = cond it.0 it.1 0
+
+abbrev pub all_minutes : List (List ℕ) → ℕ
+all_minutes [] = 0
+all_minutes (line ∷ clock) = minutes_of (read_shift line) + all_minutes clock
+
+abbrev pub all_sunday : List (List ℕ) → ℕ
+all_sunday [] = 0
+all_sunday (line ∷ clock) = sunday_of (read_shift line) + all_sunday clock
+
+-- A bad line as the slip repeats it: "Bad line: ", its bytes and a line
+-- feed. Nothing for a good line.
+abbrev pub repeated : Option (Bool × ℕ) → List ℕ → List ℕ
+repeated (some _) line = []
+repeated none line = [ 66, 97, 100, 32, 108, 105, 110, 101, 58, 32 ] ++ line ++ [ 10 ]
+
+abbrev pub bad_lines : List (List ℕ) → List ℕ
+bad_lines [] = []
+bad_lines (line ∷ clock) = repeated (read_shift line) line ++ bad_lines clock
+
+-- ---- the whole program (`OUTSIDE.md`)
+
+-- the number that these digits write, after digits that write `before`
+abbrev pub number_from : (before : ℕ) → List ℕ → ℕ
+number_from before [] = before
+number_from before (d ∷ ds) = number_from (10 * before + (d - 48)) ds
+
+abbrev pub are_digits : List ℕ → Bool
+are_digits [] = true
+are_digits (c ∷ cs) = is_digit c && are_digits cs
+
+-- One or more digits.
+abbrev pub cents : List ℕ → Option ℕ
+cents [] = none
+cents (d ∷ ds) = cond (are_digits (d ∷ ds)) (some (number_from 0 (d ∷ ds))) none
+
+-- if there is a `-`: a negative rate counts as zero
+abbrev pub as_zero : Option ℕ → Option ℕ
+as_zero none = none
+as_zero (some _) = some 0
+
+-- The rate in cents; `none` if the first line is not a rate.
+abbrev pub read_rate : List ℕ → Option ℕ
+read_rate [] = none
+read_rate (c ∷ cs) = cond (eqb c 45) (as_zero (cents cs)) (cents (c ∷ cs))
+
+-- puts a character in front of the first line
+abbrev pub put_before : ℕ → List (List ℕ) → List (List ℕ)
+put_before c [] = [ [ c ] ]
+put_before c (line ∷ others) = (c ∷ line) ∷ others
+
+-- The lines of the input: each ends at a line feed, and the last one may also
+-- end at the end of the input.
+abbrev pub lines_of : List ℕ → List (List ℕ)
+lines_of [] = []
+lines_of (c ∷ cs) = cond (eqb c 10) ([] ∷ lines_of cs) (put_before c (lines_of cs))
+
+-- A line without the one carriage return at its end.
+abbrev pub without_return : List ℕ → List ℕ
+without_return [] = []
+without_return (c ∷ []) = cond (eqb c 13) [] [ c ]
+without_return (c ∷ d ∷ cs) = c ∷ without_return (d ∷ cs)
+
+abbrev pub cleaned : List (List ℕ) → List (List ℕ)
+cleaned [] = []
+cleaned (line ∷ others) = without_return line ∷ cleaned others
+
+-- error: the first line must be the hourly rate in cents, only digits, as in
+-- 1500
+abbrev pub about_rate : List ℕ
+about_rate = [ 101, 114, 114, 111, 114, 58, 32, 116, 104, 101, 32, 102, 105, 114, 115, 116, 32, 108, 105, 110, 101, 32, 109, 117, 115, 116, 32, 98, 101, 32, 116, 104, 101, 32, 104, 111, 117, 114, 108, 121, 32, 114, 97, 116, 101, 32, 105, 110, 32, 99, 101, 110, 116, 115, 44, 32, 111, 110, 108, 121, 32, 100, 105, 103, 105, 116, 115, 44, 32, 97, 115, 32, 105, 110, 32, 49, 53, 48, 48 ]
+
+-- 1 if there is a bad line
+abbrev pub status : (bad : List ℕ) → ℕ
+status [] = 0
+status (_ ∷ _) = 1
+
+abbrev pub answer : (rate : Option ℕ) (clock : List (List ℕ)) → List ℕ × ℕ
+answer none clock = (about_rate ++ [ 10 ], 1)
+answer (some rate) clock = (four_lines rate (all_minutes clock) (all_sunday clock) ++ bad_lines clock, status (bad_lines clock))
+
+abbrev pub answer_lines : List (List ℕ) → List ℕ × ℕ
+answer_lines [] = answer none []
+answer_lines (first ∷ clock) = answer (read_rate first) clock
+
+abbrev pub prototype : List ℕ → List ℕ × ℕ
+prototype input = answer_lines (cleaned (lines_of input))

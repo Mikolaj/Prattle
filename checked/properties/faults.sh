@@ -106,7 +106,7 @@ left() { "$kit/from.sh" "$f/trees/$low" modules > "$f/trees/$low/modules.sums"; 
 told() {
   left; verdicts "$3" | grep -v '; not proved: ' > "$f/said"
   if [ -s "$f/said" ] && ! grep -q '; proved$' "$f/said" && ! grep -qv "$2" "$f/said"; then echo "$m, $1: told"; else echo "$m, $1: NOT TOLD"; cat "$f/said"; bad=1; fi; }
-copy() { rm -rf "$f"; mkdir -p "$f/trees" "$f/tmp"; cp -r "$made/trees/$low" "$f/trees/"; for e in library tools primitives.core zlib stamps; do ln -s "$made/$e" "$f/"; done
+copy() { rm -rf "$f"; mkdir -p "$f/trees" "$f/tmp"; cp -r "$made/trees/$low" "$f/trees/"; for e in library plugin tools primitives.core zlib stamps; do ln -s "$made/$e" "$f/"; done
   # the project file has the path of the copy
   MADE=$f "$kit/project.sh" "$f/trees/$low"; }
 # otherwise a refusal would say nothing about the fault
@@ -178,7 +178,7 @@ P
 import re, sys
 f, g, a, b = sys.argv[1:]; s = open(f).read(); at = s.index(f'\nprogram {g} = '); end = s.index('\n', at + 1); l = s[at:end]; assert a in l; open(f, 'w').write(s[:at] + l.replace(a, b, 1) + s[end:])
 P
-  MADE=$f "$kit/prove.sh" "$low" > "$f/said"; grep -q 'Program.antt is another one than the linker and shapes.py write now' "$f/said" && echo "$m, another Core of $g: told by prove.sh" || { echo "$m, another Core of $g: NOT TOLD by prove.sh"; bad=1; }
+  MADE=$f "$kit/prove.sh" "$low" > "$f/said"; grep -q 'Program.antt differs from what the linker writes now' "$f/said" && echo "$m, another Core of $g: told by prove.sh" || { echo "$m, another Core of $g: NOT TOLD by prove.sh"; bad=1; }
 done <<'L'
 Numbers|Numbers`closedLess|pos 7|pos 8
 Total|Total`total|pos 0|pos 1

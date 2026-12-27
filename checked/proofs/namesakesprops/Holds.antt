@@ -1,0 +1,64 @@
+-- by hand: that the properties of NamesakesProps hold
+from Deep.EqBehind use behind
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqMaybeEq use eqMaybe_eq
+from Deep.EqEqMaybeNaturalDict use eq_maybe_natural_dict
+from Deep.EqFirstThere use firstThere
+from Deep.EqJoined use joined
+from Deep.EqKnown use known_
+from Deep.EqMine use mine
+from Deep.EqOurs use ours
+from Deep.EqTheirs use theirs
+from Deep.Own use List_, Maybe, cons, just, nil, nothing
+from Deep.Says use p_comesBack_says, p_firstBehindGaps_says, p_joinedAlike_says
+from Deep.Program use program
+from Deep.Rules use Rel
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+known-mine : (x : Option ℕ) → known_ (mine x) ≡ x
+unfolding known_ mine
+known-mine none = refl
+known-mine (some x) = refl
+
+back-there : (xs : List (Option ℕ)) → theirs (ours xs) ≡ xs
+unfolding theirs ours
+back-there [] = refl
+back-there (x ∷ xs) = rw (known-mine x, back-there xs) refl
+
+joined-there : (xs ys : List_ (Maybe ℕ)) → theirs (joined xs ys) ≡ theirs xs ++ theirs ys
+unfolding theirs joined
+joined-there nil ys = refl
+joined-there (cons x xs) ys = rw (joined-there xs ys) refl
+
+behind-first : (gs : List Bool) (x : ℕ) (xs : List (Option ℕ)) → firstThere (ours (behind gs (some x ∷ xs))) ≡ just x
+unfolding firstThere ours behind mine
+behind-first [] x xs = refl
+behind-first (g ∷ gs) x xs = behind-first gs x xs
+
+-- `==` of GHC's lists returns `True` for a list compared with itself, if the
+-- `==` of the elements does; the first two arguments are those of the module,
+-- the types of the elements
+itself : (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) (d : (Vars 0 → Vars 0 → Bool) × (Vars 0 → Vars 0 → Bool))
+    → ((x : Vars 0) → d.0 x x ≡ true) → (xs : List (Vars 0)) → eqList_eq Vars VarRs d xs xs ≡ true
+unfolding eqList_eq
+itself Vars VarRs d same [] = refl
+itself Vars VarRs d same (x ∷ xs) = rw (same x, itself Vars VarRs d same xs) refl
+
+same-maybe : (x : Option ℕ) → eq_maybe_natural_dict.0 x x ≡ true
+unfolding eqMaybe_eq
+same-maybe none = refl
+same-maybe (some x) = grind
+
+pub p_comesBack-holds : (xs : List (Option ℕ)) → p_comesBack_says xs
+p_comesBack-holds xs = rw (back-there xs) (itself _ _ eq_maybe_natural_dict same-maybe xs)
+
+pub p_joinedAlike-holds : (xs ys : List (Option ℕ)) → p_joinedAlike_says xs ys
+p_joinedAlike-holds xs ys = rw (joined-there (ours xs) (ours ys), back-there xs, back-there ys) (itself _ _ eq_maybe_natural_dict same-maybe (xs ++ ys))
+
+pub p_firstBehindGaps-holds : (gs : List Bool) (x : ℕ) (xs : List (Option ℕ)) → p_firstBehindGaps_says gs x xs
+unfolding known_ eqMaybe_eq
+p_firstBehindGaps-holds gs x xs = rw (behind-first gs x xs) grind

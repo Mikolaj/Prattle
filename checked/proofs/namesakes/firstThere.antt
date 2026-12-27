@@ -1,0 +1,17 @@
+-- by hand: firstThere
+
+firstThere nil = nothing
+firstThere (cons nothing xs) = firstThere xs
+firstThere (cons (just x) _) = just x
+
+unfoldable pub elements : {A : Type 0} → List_ A → ℕ
+elements nil = 0
+elements (cons x xs) = suc (elements xs)
+
+firstThere_size (xs, _) = elements xs
+
+unfolding elements
+firstThere-solves G (nil, _) calls good = firstThere-is G nil
+firstThere-solves G (cons (just x) xs, _) calls good = firstThere-is G (cons (just x) xs)
+firstThere-solves G (cons nothing xs, _) calls good =
+    firstThere-is G (cons nothing xs) ∙ calls (xs, tt) omega grind
