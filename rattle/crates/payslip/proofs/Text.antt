@@ -1,0 +1,66 @@
+-- Facts about F, the kit's `Shared.antt`: splitting a text into lines and
+-- reading them.
+mod Text where
+
+from Prim.Native.Nat use suc, ℕ, ◌≤◌
+from Rattle.payslip.specs use cleaned, first_line, line_length, lines_of, other_lines, put_before, same, without_return
+from native.Bool use eqb
+from native.List use drop, length, take
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub line-most : (cs : List ℕ) → line_length cs ≤ length cs
+line-most [] = omega
+line-most (c ∷ cs) = by (eqb c 10) (line-most cs)
+  where
+    by : (b : Bool) → line_length cs ≤ length cs → cond b 0 (suc (line_length cs)) ≤ suc (length cs)
+    by true _ = omega
+    by false it = omega it
+
+-- The loan's `name-length`.
+pub same-length : (text other : List ℕ) → (length text ≡ length other → ⊥) → same text other ≡ false
+same-length [] [] differ = absurd (differ refl)
+same-length [] (d ∷ other) differ = refl
+same-length (c ∷ text) [] differ = refl
+same-length (c ∷ text) (d ∷ other) differ = rw (same-length text other (λ is. differ (ap suc is))) (by (eqb c d))
+  where
+    by : (b : Bool) → (b && false) ≡ false
+    by true = refl
+    by false = refl
+
+-- ---- one line and the others
+
+-- the list without its first element, if it has one
+abbrev rest_of : List ℕ → List ℕ
+rest_of [] = []
+rest_of (_ ∷ cs) = cs
+
+-- The same lemma as in the crate `loan`, for `line_length`.
+line-cut : (c : ℕ) (cs : List ℕ) → lines_of (c ∷ cs) ≡ take (line_length (c ∷ cs)) (c ∷ cs) ∷ lines_of (rest_of (drop (line_length (c ∷ cs)) (c ∷ cs)))
+line-cut c [] = elim (eqb c 10) as (λ b. cond b [ [] ] (put_before c []) ≡ take (cond b 0 1) [ c ] ∷ lines_of (rest_of (drop (cond b 0 1) [ c ]))) [ true ↦ refl | false ↦ refl ]
+line-cut c (d ∷ ds) = let n = suc (line_length (d ∷ ds)) in
+    elim (eqb c 10) as (λ b. cond b ([] ∷ lines_of (d ∷ ds)) (put_before c (lines_of (d ∷ ds))) ≡ take (cond b 0 n) (c ∷ d ∷ ds) ∷ lines_of (rest_of (drop (cond b 0 n) (c ∷ d ∷ ds))))
+      [ true ↦ refl | false ↦ ap (put_before c) (line-cut d ds) ]
+
+pub first-line : (cs : List ℕ) → first_line (cleaned (lines_of cs)) ≡ without_return (take (line_length cs) cs)
+first-line [] = refl
+first-line (c ∷ cs) = ap (λ it. first_line (cleaned it)) (line-cut c cs)
+
+pub other-lines : (cs left : List ℕ) → (left ≡ drop (line_length cs) cs) × (length left ≡ 0) ⊎ ((c : ℕ) × (drop (line_length cs) cs ≡ c ∷ left)) → cleaned (lines_of left) ≡ other_lines (cleaned (lines_of cs))
+other-lines cs left way = ap (λ it. cleaned (lines_of it)) (by (drop (line_length cs) cs) left way) ∙ cut cs
+  where
+    by : (ds left : List ℕ) → (left ≡ ds) × (length left ≡ 0) ⊎ ((c : ℕ) × (ds ≡ c ∷ left)) → left ≡ rest_of ds
+    by [] left (inl (is, _)) = is
+    by (d ∷ ds) left (inl (is, none)) = absurd (grind)
+    by [] left (inr (c, is)) = absurd cc
+    by (d ∷ ds) left (inr (c, is)) = cc
+    cut : (cs : List ℕ) → cleaned (lines_of (rest_of (drop (line_length cs) cs))) ≡ other_lines (cleaned (lines_of cs))
+    cut [] = refl
+    cut (c ∷ cs) = sym (ap (λ it. other_lines (cleaned it)) (line-cut c cs))
+
+pub no-return : (cs : List ℕ) (c : ℕ) → without_return (cs ++ [ c ]) ≡ cond (eqb c 13) cs (cs ++ [ c ])
+no-return [] c = refl
+no-return (d ∷ []) c = elim (eqb c 13) as (λ b. d ∷ cond b [] [ c ] ≡ cond b [ d ] [ d, c ]) [ true ↦ refl | false ↦ refl ]
+no-return (d ∷ e ∷ cs) c = ap (d ∷◌) (no-return (e ∷ cs) c) ∙ elim (eqb c 13) as (λ b. d ∷ cond b (e ∷ cs) (e ∷ cs ++ [ c ]) ≡ cond b (d ∷ e ∷ cs) (d ∷ e ∷ cs ++ [ c ])) [ true ↦ refl | false ↦ refl ]

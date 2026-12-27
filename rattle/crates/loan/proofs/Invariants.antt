@@ -1,0 +1,41 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌+◌, ◌≤◌, ℕ
+from Rattle.loan.crate.given use blanks_length-given, digits_length-given, is_name-given, line_length-given, read_amount-given, run-given, word_length-given
+from Rattle.loan.crate.proofs.Text use AreFigures, shown, worse_of
+from Rattle.loan.specs use answers, is_blank, is_digit, is_line_feed, lines_of, status, until
+use Rattle.loan.specs as specs
+from native.List use drop, length
+from std.Bool use Bool, not
+from std.List use List, ◌++◌
+from std.Path use ◌≡◌
+
+-- No byte before `i` stopped the loop.
+abbrev Passed : (stops : ℕ → Bool) → List ℕ → ℕ → Type 0
+Passed stops bytes i = i + until stops (drop i bytes) ≡ until stops bytes
+
+abbrev pub line_length {𝓁} : line_length-given {𝓁, _}
+line_length = record { loop-i = λ now. Passed is_line_feed now.bytes.now now.i }
+
+abbrev pub blanks_length {𝓁} : blanks_length-given {𝓁, _}
+blanks_length = record { loop-i = λ now. Passed (λ c. not (is_blank c)) now.bytes.now now.i }
+
+abbrev pub word_length {𝓁} : word_length-given {𝓁, _}
+word_length = record { loop-i = λ now. Passed is_blank now.bytes.now now.i }
+
+abbrev pub digits_length {𝓁} : digits_length-given {𝓁, _}
+digits_length = record { loop-i = λ now. Passed (λ c. not (is_digit c)) now.bytes.now now.i }
+
+abbrev pub is_name {𝓁} : is_name-given {𝓁, _}
+is_name = record { loop-i = λ now. specs.is_name (drop now.i now.word.now) (drop now.i now.name.now) ≡ specs.is_name now.word.now now.name.now }
+
+abbrev pub read_amount {𝓁} : read_amount-given {𝓁, _}
+read_amount = record { loop-c = λ now. (now.digits ++ shown now.c-iterator ≡ shown now.pounds.now) × AreFigures now.c-iterator }
+
+abbrev pub run {𝓁} : run-given {𝓁, _}
+run = record {
+  loop-rest = λ now. (now.out ++ answers (lines_of now.rest.now) ≡ answers (lines_of now.args.input.now))
+      × (worse_of now.status (status (lines_of now.rest.now)) ≡ status (lines_of now.args.input.now)) × (now.status ≤ 1);
+  loop-rest-measure = λ now. length now.rest;
+}

@@ -1,0 +1,12 @@
+-- From the plain function `fill` of the kit's tree to GHC's Core, by the kit's
+-- theorem `fill-machine`.
+mod Core where
+
+from Deep.EqFill use fill, fill-machine
+from Prim.Native.Nat use ℕ
+from Rattle.fill.specs use Says
+from std.List use List
+from std.Path use refl, subst, sym, ◌≡◌
+
+pub says : (width : ℕ) (words : List ℕ) (text : List (List ℕ)) → text ≡ fill width words → Says width words text
+says width words text is w ws w_is ws_is = subst (λ it. Says width words it) (sym is) (λ v vs v_is vs_is. fill-machine width v v_is words vs vs_is refl) w ws w_is ws_is

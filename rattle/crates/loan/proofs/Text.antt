@@ -1,0 +1,160 @@
+-- Facts about F, the kit's `Shared.antt`: splitting a text at the first byte
+-- that ends a line, a run of blanks, a word or a number is what F does by
+-- recursion on bytes. There is no program code here.
+mod Text where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.digits.specs.Lemmas.Decimals use high-more
+from Rattle.digits.specs use AreDigits, high
+from Rattle.loan.specs use answers, behind, first_word, is_blank, is_digit, is_line_feed, is_name, leading, lines_of, not_empty, number_from, pieces, put_before, small, until, words_of
+from native.Bool use eqb, leb
+from native.List use drop, length, take
+from native.Nat use pow-suc
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub until-most : (stops : ℕ → Bool) (xs : List ℕ) → until stops xs ≤ length xs
+until-most stops [] = omega
+until-most stops (c ∷ cs) = by (stops c) (until-most stops cs)
+  where
+    by : (b : Bool) → until stops cs ≤ length cs → cond b 0 (suc (until stops cs)) ≤ suc (length cs)
+    by true _ = omega
+    by false it = omega it
+
+-- ---- lines
+
+-- the list without its first element, if it has one
+abbrev pub rest_of : List ℕ → List ℕ
+rest_of [] = []
+rest_of (_ ∷ cs) = cs
+
+pub line-cut : (c : ℕ) (cs : List ℕ) → lines_of (c ∷ cs) ≡ take (until is_line_feed (c ∷ cs)) (c ∷ cs) ∷ lines_of (rest_of (drop (until is_line_feed (c ∷ cs)) (c ∷ cs)))
+line-cut c [] = elim (eqb c 10) as (λ b. cond b [ [] ] (put_before c []) ≡ take (cond b 0 1) [ c ] ∷ lines_of (rest_of (drop (cond b 0 1) [ c ]))) [ true ↦ refl | false ↦ refl ]
+line-cut c (d ∷ ds) = let n = suc (until is_line_feed (d ∷ ds)) in
+    elim (eqb c 10) as (λ b. cond b ([] ∷ lines_of (d ∷ ds)) (put_before c (lines_of (d ∷ ds))) ≡ take (cond b 0 n) (c ∷ d ∷ ds) ∷ lines_of (rest_of (drop (cond b 0 n) (c ∷ d ∷ ds))))
+      [ true ↦ refl | false ↦ ap (put_before c) (line-cut d ds) ]
+
+-- The same for lists of which only the length and the parts are known.
+pub lines-cut : (rest left : List ℕ) → (length rest ≡ 0 → ⊥)
+    → ((length (drop (until is_line_feed rest) rest) ≡ 0) × (left ≡ drop (until is_line_feed rest) rest)) ⊎ ((c : ℕ) × (drop (until is_line_feed rest) rest ≡ c ∷ left))
+    → lines_of rest ≡ take (until is_line_feed rest) rest ∷ lines_of left
+lines-cut [] left full way = absurd (full refl)
+lines-cut (c ∷ cs) left full way = line-cut c cs ∙ ap (λ it. take (until is_line_feed (c ∷ cs)) (c ∷ cs) ∷ lines_of it) (by (drop (until is_line_feed (c ∷ cs)) (c ∷ cs)) way)
+  where
+    by : (ds : List ℕ) → ((length ds ≡ 0) × (left ≡ ds)) ⊎ ((d : ℕ) × (ds ≡ d ∷ left)) → rest_of ds ≡ left
+    by [] (inl (_, is)) = sym is
+    by [] (inr (d, is)) = absurd cc
+    by (d ∷ ds) (inl (is, _)) = absurd omega
+    by (d ∷ ds) (inr (e, is)) = cc
+
+-- ---- words
+
+-- the part of a line up to its next blank, and the other pieces, which give the
+-- words after it
+pub piece-cut : (cs : List ℕ) → (others : List (List ℕ)) × (pieces cs ≡ take (until is_blank cs) cs ∷ others) × (not_empty others ≡ words_of (drop (until is_blank cs) cs))
+piece-cut [] = ([], refl, refl)
+piece-cut (c ∷ cs) = by (is_blank c) refl (piece-cut cs)
+  where
+    n : ℕ
+    n = until is_blank cs
+    by : (b : Bool) → is_blank c ≡ b → (others : List (List ℕ)) × (pieces cs ≡ take n cs ∷ others) × (not_empty others ≡ words_of (drop n cs))
+        → (others : List (List ℕ)) × (cond b ([] ∷ pieces cs) (put_before c (pieces cs)) ≡ take (cond b 0 (suc n)) (c ∷ cs) ∷ others) × (not_empty others ≡ words_of (drop (cond b 0 (suc n)) (c ∷ cs)))
+    by true is _ = (pieces cs, refl, rw is refl)
+    by false is (others, first, behind_it) = (others, ap (put_before c) first, behind_it)
+
+-- The blanks at the start of a line do not count, and after them comes nothing
+-- or a character that is not a blank.
+pub blanks-cut : (cs : List ℕ) → let rest = drop (until (λ c. not (is_blank c)) cs) cs in
+    (words_of rest ≡ words_of cs) × ((rest ≡ []) ⊎ ((d : ℕ) × (ds : List ℕ) × (rest ≡ d ∷ ds) × (is_blank d ≡ false)))
+blanks-cut [] = (refl, inl refl)
+blanks-cut (c ∷ cs) = by (is_blank c) refl (blanks-cut cs)
+  where
+    Good : List ℕ → List ℕ → Type 0
+    Good rest all = (words_of rest ≡ words_of all) × ((rest ≡ []) ⊎ ((d : ℕ) × (ds : List ℕ) × (rest ≡ d ∷ ds) × (is_blank d ≡ false)))
+    n : ℕ
+    n = until (λ c. not (is_blank c)) cs
+    by : (b : Bool) → is_blank c ≡ b → Good (drop n cs) cs → Good (drop (cond (not b) 0 (suc n)) (c ∷ cs)) (c ∷ cs)
+    by true is (same, begins) = (same ∙ rw is refl, begins)
+    by false is _ = (refl, inr (c, cs, refl, is))
+
+-- What `next_word` returns once the blanks are skipped.
+pub word-cut : (cs : List ℕ) → (cs ≡ []) ⊎ ((d : ℕ) × (ds : List ℕ) × (cs ≡ d ∷ ds) × (is_blank d ≡ false))
+    → (take (until is_blank cs) cs ≡ first_word (words_of cs)) × (words_of (drop (until is_blank cs) cs) ≡ drop 1 (words_of cs))
+word-cut [] _ = (refl, refl)
+word-cut (c ∷ cs) (inl is) = absurd cc
+word-cut (c ∷ cs) (inr (d, ds, is, no_blank)) =
+    let (others, first, behind_it) = piece-cut cs in
+    let c_no_blank : is_blank c ≡ false = grind_qf in
+    (rw (c_no_blank, first) refl, rw (c_no_blank, first) (sym behind_it))
+
+abbrev pub is_empty : List ℕ → Bool
+is_empty [] = true
+is_empty (_ ∷ _) = false
+
+-- no word is empty
+abbrev pub AreWords : List (List ℕ) → Type 0
+AreWords [] = Unit {0}
+AreWords (word ∷ others) = (is_empty word ≡ false) × AreWords others
+
+pub words-are : (ps : List (List ℕ)) → AreWords (not_empty ps)
+words-are [] = tt
+words-are ([] ∷ ps) = words-are ps
+words-are ((c ∷ cs) ∷ ps) = (refl, words-are ps)
+
+-- ---- names
+
+pub name-length : (word name : List ℕ) → (length word ≡ length name → ⊥) → is_name word name ≡ false
+name-length [] [] other = absurd (other refl)
+name-length [] (d ∷ name) other = refl
+name-length (c ∷ word) [] other = refl
+name-length (c ∷ word) (d ∷ name) other = rw (name-length word name (λ same. other (ap suc same))) (by (eqb (small c) d))
+  where
+    by : (b : Bool) → (b && false) ≡ false
+    by true = refl
+    by false = refl
+
+-- ---- numbers
+
+abbrev pub AreFigures : List ℕ → Type 0
+AreFigures [] = Unit {0}
+AreFigures (c ∷ cs) = (is_digit c ≡ true) × AreFigures cs
+
+-- the digits that these characters show
+abbrev pub shown : List ℕ → List ℕ
+shown [] = []
+shown (c ∷ cs) = (c - 48) ∷ shown cs
+
+pub figures-cut : (cs : List ℕ) → let n = until (λ c. not (is_digit c)) cs in (take n cs ≡ leading cs) × (drop n cs ≡ behind cs) × AreFigures (leading cs)
+figures-cut [] = (refl, refl, tt)
+figures-cut (c ∷ cs) = by (is_digit c) refl (figures-cut cs)
+  where
+    n : ℕ
+    n = until (λ c. not (is_digit c)) cs
+    by : (b : Bool) → is_digit c ≡ b → (take n cs ≡ leading cs) × (drop n cs ≡ behind cs) × AreFigures (leading cs)
+        → (take (cond (not b) 0 (suc n)) (c ∷ cs) ≡ cond b (c ∷ leading cs) []) × (drop (cond (not b) 0 (suc n)) (c ∷ cs) ≡ cond b (behind cs) (c ∷ cs)) × AreFigures (cond b (c ∷ leading cs) [])
+    by true is (front, back, are) = (ap (c ∷◌) front, back, (is, are))
+    by false is _ = (refl, refl, tt)
+
+pub figure-range : (c : ℕ) → is_digit c ≡ true → (48 ≤ c) × (c ≤ 57)
+figure-range c is = grind
+
+pub shown-are : (cs : List ℕ) → AreFigures cs → AreDigits (shown cs)
+shown-are [] are = tt
+shown-are (c ∷ cs) are = let range = figure-range c are.0 in (omega range, shown-are cs are.1)
+
+pub shown-length : (cs : List ℕ) → length (shown cs) ≡ length cs
+shown-length [] = refl
+shown-length (c ∷ cs) = ap suc (shown-length cs)
+
+pub number-shown : (before : ℕ) (cs : List ℕ) → number_from before cs ≡ before * 10 ^ length cs + high (shown cs)
+number-shown before [] = omega
+number-shown before (c ∷ cs) = number-shown (10 * before + (c - 48)) cs ∙ rw (pow-suc 10 (length cs), shown-length cs) omega
+
+-- ---- the status
+
+-- the status so far, combined with that of the remaining lines
+abbrev pub worse_of : (so_far rest : ℕ) → ℕ
+worse_of zero rest = rest
+worse_of (suc _) rest = 1

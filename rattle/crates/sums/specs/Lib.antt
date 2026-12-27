@@ -1,0 +1,5 @@
+-- F, the plain functions that the contracts name, is in the kit's tree, where
+-- it is proved equal to GHC's Core of `checked/programs/Sums.hs`.
+pub from Deep.EqPrototype use prototype
+pub from Deep.EqSums use sums
+pub from Deep.EqTotal use total

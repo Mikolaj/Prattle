@@ -1,0 +1,62 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub mod Loops
+pub mod Reckon
+
+from Prim.Native.Nat use ◌+◌, ◌*◌, ◌-◌, ◌/◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use is_nil
+use Rattle.digits.crate.needs {𝓁} as needs
+from Rattle.digits.crate.proofs.Loops use Up, all_are, down-end, down-more, enough-is, few, long, parts, up-end, up-more, up-none
+from Rattle.digits.crate.proofs.Reckon use digits-drop, low, trimmed
+from Rattle.digits.specs use decimal, high
+from native.List use drop
+from std.List use [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+pub push_share-loop-rest-preserved : needs.push_share-loop-rest-preserved-goal
+push_share-loop-rest-preserved known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    rw (known.push.ensures.value, known.carry-2.is, known.sum.is) (down-more known.requires.small.0 cut known.loop-rest.invariant)
+
+pub push_share-returns-then-carry-lt100000000 : needs.push_share-returns-then-carry-lt100000000-goal
+push_share-returns-then-carry-lt100000000 known =
+    let none : known.loop-rest.rest.now ≡ [] = is_nil _ grind_qf in
+    rw (few (down-end none known.loop-rest.invariant) known.if-carry-lt100000000.is) known.push-then-carry-lt100000000.ensures.value
+
+pub push_share-loop-rest-2-init : needs.push_share-loop-rest-2-init-goal
+push_share-loop-rest-2-init known =
+    let none : known.loop-rest.rest.now ≡ [] = is_nil _ grind_qf in
+    let same : drop 4 known.borrow-push-2.new ≡ known.split_at-rest.result.1.now = grind_qf in
+    ([], same ∙ sym (append-nil _), rw (← same, known.push-2.ensures.value) (digits-drop 4 _ (all_are (down-end none known.loop-rest.invariant) known.if-carry-lt100000000.is)), tt, refl, refl)
+
+pub push_share-overflow_add-d : needs.push_share-overflow_add-d-goal
+push_share-overflow_add-d known =
+    let cut : known.loop-rest-2.rest.now ≡ known.in-Some-split_last.field-0.1.now ++ [ known.in-Some-split_last.field-0.0.now ] = grind_qf in
+    omega (parts cut known.loop-rest-2.invariant.2).1
+
+pub push_share-loop-rest-2-preserved : needs.push_share-loop-rest-2-preserved-goal
+push_share-loop-rest-2-preserved known =
+    let cut : known.loop-rest-2.rest.now ≡ known.in-Some-split_last.field-0.1.now ++ [ known.in-Some-split_last.field-0.0.now ] = grind_qf in
+    let was = known.loop-rest-2.invariant in
+    elim known.after-if-leads.branch [
+      | inl way ↦ rw (way.out-is, way.leads-is, way.push-then-d-ne0.ensures.value)
+          (up-more cut was (elim way.after-if-leads-in-Some.branch [ inl led ↦ inl led.if-leads.is | inr some ↦ inr some.if-d-ne0.is ]))
+      | inr way ↦ rw (way.out-is, way.leads-is) (up-none cut was way.if-leads.is way.if-d-ne0.is)
+    ]
+
+pub push_share-returns : needs.push_share-returns-goal
+push_share-returns known =
+    let none : known.loop-rest.rest.now ≡ [] = is_nil _ grind_qf in
+    let none_left : known.loop-rest-2.rest.now ≡ [] = is_nil _ grind_qf in
+    let end = up-end none_left known.loop-rest-2.invariant in
+    let value : low (trimmed (drop 4 known.borrow-push-2.new)) ≡ (known.args.rate * high known.args.digits.now - known.args.less) / 10000 =
+         rw known.push-2.ensures.value (enough-is (down-end none known.loop-rest.invariant) known.if-carry-lt100000000.is) in
+    elim known.if-not-leads.branch [
+      | inl way ↦ way.push-then-not-leads.ensures.value ∙ rw (way.if-not-leads.is, value) at end
+      | inr way ↦ way.end-out ∙ rw (way.if-not-leads.is, value) at end
+    ]

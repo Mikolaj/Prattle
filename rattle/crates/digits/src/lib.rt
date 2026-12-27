@@ -1,0 +1,44 @@
+//! Arithmetic on the decimal digits of numbers of any length, so that no number is too large. The numbers in the contracts
+//! are unbounded whole numbers: `specs.high` is the number that digits stand for, `specs.decimal` the digits of a number.
+
+#![targets("x86_64-linux")]
+#![total]
+
+/// Larger than what may be taken away, so that no carry falls below 0.
+const BIAS: u64 = 100_000_000;
+
+/// Appends the decimal digits of `(rate * number - less) / 10000` to `out`, or `0` where `less` is larger. The number is that of
+/// `digits`, most significant first, each from 0 to 9, at least three of them.
+pub fn push_share(digits: &[u8], rate: u64, less: u64, out: &mut Vec<u8>)
+    requires digits { specs.AreDigits digits.now }
+    requires some { 3 ≤ length digits.now }
+    requires small { (rate ≤ 9) × (less ≤ types.BIAS) }
+    ensures { out.new ≡ out.old ++ specs.decimal ((rate * specs.high digits.now - less) / 10000) [] }
+{
+    let mut low = Vec::with_capacity(digits.len());
+    let mut carry = BIAS - less;
+    let mut rest = digits;
+    while let Some((&d, front)) = rest.split_last() {
+        rest = front;
+        let sum = rate * d as u64 + carry + 9 * BIAS;
+        low.push((sum % 10) as u8);
+        carry = sum / 10;
+    }
+    if carry < BIAS {
+        out.push(b'0');
+        return;
+    }
+    low.push((carry - BIAS) as u8);
+    let mut leads = false;
+    let mut rest = low.split_at(4).1;
+    while let Some((&d, front)) = rest.split_last() {
+        rest = front;
+        if leads || d != 0 {
+            leads = true;
+            out.push(b'0' + d);
+        }
+    }
+    if !leads {
+        out.push(b'0');
+    }
+}

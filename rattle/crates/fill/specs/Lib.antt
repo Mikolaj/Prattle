@@ -1,0 +1,18 @@
+-- What `fill` promises, stated about GHC's Core. `Says width words text`: the
+-- trusted machine evaluates GHC's Core of the Haskell function `fill`, applied
+-- to a width and a list of words that evaluate to these numbers, to this list
+-- of lines. The notions of the kit are those of its theorem `fill-machine`. No
+-- plain function occurs in it.
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use Name, program, z`fill
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use of, with
+from Deep.Types use list, nat
+from Prim.Native.Nat use ℕ
+from std.List use List
+
+abbrev pub Says : (width : ℕ) (words : List ℕ) (text : List (List ℕ)) → Type 0
+Says width words text =
+    (width_thunk words_thunk : Thunk Name) → (rel nat).is width (of width_thunk) → (rel (list nat)).is words (of words_thunk)
+    → (rel (list (list nat))).is text (with (with (of (delayed ∅ (program z`fill))) width_thunk) words_thunk)

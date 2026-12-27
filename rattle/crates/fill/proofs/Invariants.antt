@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Deep.EqFill use fill as filling, lines
+from Rattle.fill.crate.given use fill-given
+from std.List use ◌++◌, ◌∷◌
+from std.Path use ◌≡◌
+
+-- The lines so far, the line that is being filled together with what the
+-- prototype still puts into it, and the lines that it makes after it.
+abbrev pub fill {𝓁} : fill-given {𝓁, _}
+fill = record {
+  loop-word = λ now.
+      let next = lines now.width now.used now.word-iterator in
+      now.text ++ ((now.line ++ next.0) ∷ next.1) ≡ filling now.width now.words.now;
+}

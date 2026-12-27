@@ -1,0 +1,44 @@
+//! `Sums` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/Sums.hs`. The input is a check byte
+//! and then a list of differences, the output is the list whose differences they are, and the status is 2 if the check
+//! byte, the sum of the output modulo 256, is wrong or missing. Without its clauses and marks this file is valid Rust.
+
+#![targets("x86_64-linux")]
+#![total]
+
+/// The program except for reading, writing and exiting: from its input to its output and exit status.
+pub fn run(input: &[u8]) -> (Vec<u8>, u8)
+    ensures { result ≡ specs.prototype input.now }
+{
+    let Some((&check, differences)) = input.split_first() else {
+        return (Vec::new(), 2);
+    };
+    let out = sums(differences);
+    if total(&out) != check {
+        return (Vec::new(), 2);
+    }
+    (out, 0)
+}
+
+/// The running sums of a list of differences.
+fn sums(differences: &[u8]) -> Vec<u8>
+    ensures { result ≡ specs.sums 0 differences.now }
+{
+    let mut out = Vec::with_capacity(differences.len());
+    let mut before = 0u8;
+    for &difference in differences {
+        before = before.wrapping_add(difference);
+        out.push(before);
+    }
+    out
+}
+
+/// The sum of the bytes, modulo 256.
+fn total(bytes: &[u8]) -> u8
+    ensures { result ≡ specs.total 0 bytes.now }
+{
+    let mut sum = 0u8;
+    for &byte in bytes {
+        sum = sum.wrapping_add(byte);
+    }
+    sum
+}

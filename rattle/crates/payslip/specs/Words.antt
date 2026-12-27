@@ -1,0 +1,35 @@
+-- What the contracts of the helpers in `src/lib.rt` use besides the definitions
+-- of F, those of the kit's `Shared.antt`. The contract of `run`, and so the
+-- theorem, names none of these.
+from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌<◌
+from Rattle.digits.specs use high
+from native.Bool use eqb
+from std.Bool use Bool, cond
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+
+-- how many characters come before the first line feed, or before the end
+abbrev pub line_length : List ℕ → ℕ
+line_length [] = 0
+line_length (c ∷ cs) = cond (eqb c 10) 0 (suc (line_length cs))
+
+-- The first of these lines, or an empty one if there is none, and the other
+-- lines.
+abbrev pub first_line : List (List ℕ) → List ℕ
+first_line [] = []
+first_line (line ∷ _) = line
+
+abbrev pub other_lines : List (List ℕ) → List (List ℕ)
+other_lines [] = []
+other_lines (_ ∷ others) = others
+
+-- The rate that `read_rate` returns, split in two: 120,000 times the number
+-- that the digits write, and what is left.
+abbrev pub as_rate : Option (List ℕ × ℕ) → Option ℕ
+as_rate none = none
+as_rate (some (digits, left)) = some (120000 * high digits + left)
+
+-- no leading zero
+abbrev pub Leads : List ℕ → Type 0
+Leads [] = Unit {0}
+Leads (d ∷ _) = 0 < d

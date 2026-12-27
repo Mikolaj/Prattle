@@ -1,0 +1,104 @@
+# PROGRAM HASH TEXT ; the texts that say what the verdict on a program means, each read by a person in this version: written by `prove.sh PROGRAM accept`, see README.md. `-` instead of a hash: a line in words
+sums 79d1367622461685 rattle/crates/sums/main.rt
+sums 5ef90c7bfabb931a Rattle: examples/zlib/cli/specs/Filter.antt
+sums 1ccc9221f2e8ad79 Rattle: library/std/specs/System/Io.antt
+sums 828b9db7a2a1f7b6 rattle/shell/specs/Lib.antt
+sums 2dfb8b5c1524a61b checked/tree/Final.antt
+sums e06bc84a8818b999 trusted/Core.antt
+sums dc709795dc32042f trusted/Machine.antt
+sums b7f1ecea6509f620 trusted/Int64.antt
+sums 4aea2de8594a571a checked/tree/Rules.antt
+sums 180093f28e4de789 checked/tree/Types.antt
+sums 502385990ab62340 checked/tree/Outcome.antt
+sums 6af3c3f396de8700 trusted/Link.hs
+sums 431eef6777fcf575 trusted/LinkFiles.hs
+sums 15917c02a8b2bcc7 trusted/Primitives.hs
+sums 77da4d27c0c7da48 trusted/PrintCore.hs
+sums 45ebd2b1cfe31421 trusted/PrintNames.hs
+sums f209688b8c180921 trusted/cuts.core
+sums b0a0bb914e0eb514 trusted/link.sh
+sums 1c7bc11360e45de8 trusted/moved.modules
+sums 3085be39cb8c0cd5 trusted/primitives.rows
+sums 5001b16fa0336ae0 trusted/print.sh
+sums bc1e4bdaa177d180 checked/core.sh
+sums 69c4ced53d502c20 checked/PrintFields.hs
+sums b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
+sums - GHC's Core of prototype in Sums.hs, from Sums.hs, by GHC 9.14.2
+loan c88c5a79d8bbfff8 rattle/crates/loan/main.rt
+loan 5ef90c7bfabb931a Rattle: examples/zlib/cli/specs/Filter.antt
+loan 828b9db7a2a1f7b6 rattle/shell/specs/Lib.antt
+loan 2dfb8b5c1524a61b checked/tree/Final.antt
+loan e06bc84a8818b999 trusted/Core.antt
+loan dc709795dc32042f trusted/Machine.antt
+loan b7f1ecea6509f620 trusted/Int64.antt
+loan 4aea2de8594a571a checked/tree/Rules.antt
+loan 180093f28e4de789 checked/tree/Types.antt
+loan 502385990ab62340 checked/tree/Outcome.antt
+loan 1ccc9221f2e8ad79 Rattle: library/std/specs/System/Io.antt
+loan 6af3c3f396de8700 trusted/Link.hs
+loan 431eef6777fcf575 trusted/LinkFiles.hs
+loan 15917c02a8b2bcc7 trusted/Primitives.hs
+loan 77da4d27c0c7da48 trusted/PrintCore.hs
+loan 45ebd2b1cfe31421 trusted/PrintNames.hs
+loan f209688b8c180921 trusted/cuts.core
+loan b0a0bb914e0eb514 trusted/link.sh
+loan 1c7bc11360e45de8 trusted/moved.modules
+loan 3085be39cb8c0cd5 trusted/primitives.rows
+loan 5001b16fa0336ae0 trusted/print.sh
+loan bc1e4bdaa177d180 checked/core.sh
+loan 69c4ced53d502c20 checked/PrintFields.hs
+loan b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
+loan - GHC's Core of prototype in LoanProgram.hs, from Loan.hs LoanProgram.hs, by GHC 9.14.2
+payslip 6522864c947c3526 rattle/crates/payslip/main.rt
+payslip 5ef90c7bfabb931a Rattle: examples/zlib/cli/specs/Filter.antt
+payslip 828b9db7a2a1f7b6 rattle/shell/specs/Lib.antt
+payslip 2dfb8b5c1524a61b checked/tree/Final.antt
+payslip e06bc84a8818b999 trusted/Core.antt
+payslip dc709795dc32042f trusted/Machine.antt
+payslip b7f1ecea6509f620 trusted/Int64.antt
+payslip 4aea2de8594a571a checked/tree/Rules.antt
+payslip 180093f28e4de789 checked/tree/Types.antt
+payslip 502385990ab62340 checked/tree/Outcome.antt
+payslip 1ccc9221f2e8ad79 Rattle: library/std/specs/System/Io.antt
+payslip 6af3c3f396de8700 trusted/Link.hs
+payslip 431eef6777fcf575 trusted/LinkFiles.hs
+payslip 15917c02a8b2bcc7 trusted/Primitives.hs
+payslip 77da4d27c0c7da48 trusted/PrintCore.hs
+payslip 45ebd2b1cfe31421 trusted/PrintNames.hs
+payslip f209688b8c180921 trusted/cuts.core
+payslip b0a0bb914e0eb514 trusted/link.sh
+payslip 1c7bc11360e45de8 trusted/moved.modules
+payslip 3085be39cb8c0cd5 trusted/primitives.rows
+payslip 5001b16fa0336ae0 trusted/print.sh
+payslip bc1e4bdaa177d180 checked/core.sh
+payslip 69c4ced53d502c20 checked/PrintFields.hs
+payslip ccde4179e156481c checked/versions/readTime.hs
+payslip b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
+payslip - GHC's Core of prototype in PayslipProgram.hs, from Payslip.hs PayslipProgram.hs, by GHC 9.14.2 (one step tested, not proved: that readTime does what its first version did)
+fill f389cab544b916fe rattle/crates/fill/main.rt
+fill e6adc6c8c3858466 rattle/crates/fill/specs/Lib.antt
+fill dc709795dc32042f trusted/Machine.antt
+fill e06bc84a8818b999 trusted/Core.antt
+fill b7f1ecea6509f620 trusted/Int64.antt
+fill 9c7a8424c1819eee checked/tree/Mono.antt
+fill 49afe7247040773d checked/tree/Named.antt
+fill d363845a9ad7f859 checked/tree/Texts.antt
+fill c6622edd48e91589 checked/tree/Related.antt
+fill 4aea2de8594a571a checked/tree/Rules.antt
+fill 180093f28e4de789 checked/tree/Types.antt
+fill 502385990ab62340 checked/tree/Outcome.antt
+fill 5453b61a5f9c908f checked/tree/Run.antt
+fill 6af3c3f396de8700 trusted/Link.hs
+fill 431eef6777fcf575 trusted/LinkFiles.hs
+fill 15917c02a8b2bcc7 trusted/Primitives.hs
+fill 77da4d27c0c7da48 trusted/PrintCore.hs
+fill 45ebd2b1cfe31421 trusted/PrintNames.hs
+fill f209688b8c180921 trusted/cuts.core
+fill b0a0bb914e0eb514 trusted/link.sh
+fill 1c7bc11360e45de8 trusted/moved.modules
+fill 3085be39cb8c0cd5 trusted/primitives.rows
+fill 5001b16fa0336ae0 trusted/print.sh
+fill bc1e4bdaa177d180 checked/core.sh
+fill 69c4ced53d502c20 checked/PrintFields.hs
+fill b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
+fill - GHC's Core of fill in Fill.hs, from Fill.hs, by GHC 9.14.2

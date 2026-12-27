@@ -1,0 +1,122 @@
+-- What the two loops of `push_share` preserve, and what follows from that when
+-- they end.
+mod Loops where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.digits.crate.proofs.Reckon use Leads, Reckoned, decimal-written, digits-drop, digits-trimmed, leads-trimmed, low, low-less, low-more, low-pounds, low-trimmed, put, reckoned-more, trimmed, written, written-more
+from Rattle.digits.specs.Lemmas.Decimals use digits-more
+from Rattle.digits.specs use AreDigits, decimal, high
+from native.Bool use eqb
+from native.List use drop, length, length-append
+from native.Nat use mul-le-mul_right
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub BIAS : ℕ
+BIAS = 100000000
+
+-- The first loop has taken the digits `ds` from the end, and `rest` is still in
+-- front of them.
+abbrev pub Down : (digits : List ℕ) (rate less : ℕ) (rest : List ℕ) (carry : ℕ) (out : List ℕ) → Type 0
+Down digits rate less rest carry out = (ds : List ℕ) × (digits ≡ rest ++ ds) × AreDigits rest × Reckoned rate less BIAS ds carry out
+
+digits-parts : (front : List ℕ) (d : ℕ) → AreDigits (front ++ [ d ]) → AreDigits front × (d < 10)
+digits-parts [] d are = (tt, are.0)
+digits-parts (x ∷ front) d are = let (before, small) = digits-parts front d are.1 in ((are.0, before), small)
+
+pub parts : {rest front : List ℕ} {d : ℕ} → rest ≡ front ++ [ d ] → AreDigits rest → AreDigits front × (d < 10)
+parts {front} {d} is are = digits-parts front d (subst AreDigits is are)
+
+pub down-more : {digits : List ℕ} {rate less : ℕ} {rest front : List ℕ} {d carry : ℕ} {out : List ℕ} → rate ≤ 9 → rest ≡ front ++ [ d ]
+    → Down digits rate less rest carry out → Down digits rate less front ((rate * d + carry + 9 * BIAS) / 10) (out ++ [ (rate * d + carry + 9 * BIAS) % 10 ])
+down-more {front} {d} rate_small cut (ds, is, are, so_far) =
+    let (before, small) = parts cut are in
+    (d ∷ ds, is ∙ ap (◌++ ds) cut ∙ append_assoc front [ d ] ds, before, reckoned-more d rate_small small so_far)
+
+-- what is added up in one turn fits into 64 bits
+pub down-fits : {digits : List ℕ} {rate less : ℕ} {rest front : List ℕ} {d carry : ℕ} {out : List ℕ} → rate ≤ 9 → rest ≡ front ++ [ d ]
+    → Down digits rate less rest carry out → (rate * d ≤ 81) × (carry ≤ BIAS + 9)
+down-fits rate_small cut (ds, is, are, so_far) = let small = (parts cut are).1 in (grind, so_far.most)
+
+pub down-end : {digits : List ℕ} {rate less carry : ℕ} {out : List ℕ} {rest : List ℕ} → rest ≡ [] → Down digits rate less rest carry out → Reckoned rate less BIAS digits carry out
+down-end {rate} {less} {carry} {out} none (ds, is, are, so_far) = subst (λ it. Reckoned rate less BIAS it carry out) (sym (is ∙ ap (◌++ ds) none)) so_far
+
+mod _ {digits : List ℕ} {rate less carry : ℕ} {out : List ℕ} (so_far : Reckoned rate less BIAS digits carry out) where
+  p : ℕ
+  p = 10 ^ length digits
+
+  below : low out < 10 ^ length digits
+  below = rw (← so_far.same_length) (low-less out so_far.are)
+
+  pub few : carry < BIAS → (rate * high digits - less) / 10000 ≡ 0
+  few it =
+      let times : suc carry * 10 ^ length digits ≤ BIAS * 10 ^ length digits = mul-le-mul_right (10 ^ length digits) it in
+      let nothing : rate * high digits - less ≡ 0 = omega (so_far.sum, times, below) in rw nothing refl
+
+  pub all_are : BIAS ≤ carry → AreDigits (out ++ [ carry - BIAS ])
+  all_are enough = digits-more out (carry - BIAS) so_far.are (omega so_far.most)
+
+  pub long : 3 ≤ length digits → 4 ≤ length (out ++ [ carry - BIAS ])
+  long three = rw (length-append out [ carry - BIAS ], so_far.same_length) omega
+
+  pub enough-is : BIAS ≤ carry → low (trimmed (drop 4 (out ++ [ carry - BIAS ]))) ≡ (rate * high digits - less) / 10000
+  enough-is enough =
+      let last = carry - BIAS in
+      let whole : carry ≡ BIAS + last = omega in
+      let times : carry * 10 ^ length digits ≡ (BIAS + last) * 10 ^ length digits = ap (λ n. n * 10 ^ length digits) whole in
+      let value : low (out ++ [ last ]) ≡ rate * high digits - less = low-more out last ∙ rw so_far.same_length (omega (so_far.sum, enough, times)) in
+      low-trimmed (drop 4 (out ++ [ last ])) ∙ low-pounds (out ++ [ last ]) (all_are enough) ∙ ap (λ n. n / 10000) value
+
+-- What the second loop has written after `out` once it has taken the digits
+-- `ds`, given here without leading zeros, and whether it has written anything.
+abbrev pub put_out : (out ds : List ℕ) → List ℕ
+put_out out [] = out
+put_out out (d ∷ ds) = out ++ written (d ∷ ds) []
+
+abbrev pub some_put : List ℕ → Bool
+some_put [] = false
+some_put (_ ∷ _) = true
+
+abbrev pub Up : (all before rest : List ℕ) (leads : Bool) (out : List ℕ) → Type 0
+Up all before rest leads out = (ds : List ℕ) × (all ≡ rest ++ ds) × AreDigits rest × AreDigits ds × (leads ≡ some_put (trimmed ds)) × (out ≡ put_out before (trimmed ds))
+
+put-more : (before : List ℕ) (d : ℕ) (ds : List ℕ) → (some_put ds ≡ true) ⊎ (d ≡ 0 → ⊥) → (some_put (put d ds) ≡ true) × (put_out before (put d ds) ≡ put_out before ds ++ [ 48 + d ])
+put-more before zero [] (inl is) = absurd cc
+put-more before zero [] (inr some) = absurd (some refl)
+put-more before (suc d) [] way = (refl, refl)
+put-more before d (e ∷ ds) way = (refl, ap (before ++◌) (written-more (e ∷ ds) [ 48 + d ]) ∙ sym (append_assoc before (written (e ∷ ds) []) [ 48 + d ]))
+
+put-none : (before : List ℕ) (ds : List ℕ) → some_put ds ≡ false → (some_put (put 0 ds) ≡ false) × (put_out before (put 0 ds) ≡ put_out before ds)
+put-none before [] is = (refl, refl)
+put-none before (e ∷ ds) is = absurd cc
+
+mod _ {all before rest front : List ℕ} {d : ℕ} {leads : Bool} {out : List ℕ} (cut : rest ≡ front ++ [ d ]) (now : Up all before rest leads out) where
+  next : {leads_after : Bool} {out_after : List ℕ} → (leads_after ≡ some_put (put d (trimmed now.0))) × (out_after ≡ put_out before (put d (trimmed now.0))) → Up all before front leads_after out_after
+  next (same, puts) =
+      let (ds, is, are, seen, _, _) = now in
+      let (first, small) = parts cut are in
+      (d ∷ ds, is ∙ ap (◌++ ds) cut ∙ append_assoc front [ d ] ds, first, (small, seen), same, puts)
+
+  pub up-more : (leads ≡ true) ⊎ (d ≡ 0 → ⊥) → Up all before front true (out ++ [ 48 + d ])
+  up-more way =
+      let (ds, _, _, _, led, was) = now in
+      let (same, puts) = put-more before d (trimmed ds) (elim way [ inl is ↦ inl (sym led ∙ is) | inr some ↦ inr some ]) in
+      next (sym same, ap (◌++ [ 48 + d ]) was ∙ sym puts)
+
+  pub up-none : leads ≡ false → d ≡ 0 → Up all before front leads out
+  up-none is nought =
+      let (ds, _, _, _, led, was) = now in
+      let (same, puts) = put-none before (trimmed ds) (sym led ∙ is) in
+      next (rw nought (is ∙ sym same, was ∙ sym puts))
+
+put-all : (before ds : List ℕ) → AreDigits ds → (ds ≡ []) ⊎ Leads ds → cond (some_put ds) (put_out before ds) (put_out before ds ++ [ 48 ]) ≡ before ++ decimal (low ds) []
+put-all before [] are way = refl
+put-all before (d ∷ ds) are (inl is) = absurd cc
+put-all before (d ∷ ds) are (inr leads) = ap (before ++◌) (sym (decimal-written (d ∷ ds) [] are leads))
+
+-- `0` if the second loop has written nothing
+pub up-end : {all before rest : List ℕ} {leads : Bool} {out : List ℕ} → rest ≡ [] → Up all before rest leads out → cond leads out (out ++ [ 48 ]) ≡ before ++ decimal (low (trimmed all)) []
+up-end {before} none (ds, is, _, are, same, puts) =
+    rw (same, puts, is, none) (put-all before (trimmed ds) (digits-trimmed ds are) (leads-trimmed ds))

@@ -1,0 +1,5 @@
+-- The decimal digits of numbers of any length, as the kit has them in the tree
+-- of each program that uses this crate, and lemmas on them for the proofs of
+-- other crates.
+pub mod Lemmas
+pub from Deep.Decimal use AreDigits, decimal, decimal_in, high

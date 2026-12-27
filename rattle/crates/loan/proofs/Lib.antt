@@ -1,0 +1,170 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub mod Answers
+pub mod Text
+
+from Prim.Native.Nat use ℕ
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+use Rattle.loan.crate.needs {𝓁} as needs
+from Rattle.digits.specs use high
+from Rattle.loan.crate.proofs.Answers use Pence, amount-digits, amount-number, asked-right, copied, held-minus, held-plain, next-cut, no-amount, no-pays, no-terms, no-word, not-three, of-pays, of-terms, pence-small, three, worse-is
+from Rattle.loan.crate.proofs.Text use figures-cut, lines-cut, shown, name-length, until-most, words-are
+from Rattle.loan.specs use about_words, amount, as_number, behind, is_wrong, leading, lines_of, loans, named, noWord, often, pieces, read_line, read_pay, read_three, signed, status, words_of, wrong
+from native.List use drop_of_length-le, length
+from std.Bool use cond
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, drop_next, drop_of_length-le, until-most, name-length)
+
+-- ---- next_word
+
+pub next_word-returns-clause-word : needs.next_word-returns-clause-word-goal
+next_word-returns-clause-word known = grind_qf (next-cut known.args.line.now)
+
+pub next_word-returns-clause-others : needs.next_word-returns-clause-others-goal
+next_word-returns-clause-others known = grind_qf (next-cut known.args.line.now)
+
+-- ---- push_answer
+
+pub push_answer-returns-then-is_empty-clause-answer : needs.push_answer-returns-then-is_empty-clause-answer-goal
+push_answer-returns-then-is_empty-clause-answer known =
+    let ws = words_of known.args.line.now in
+    let is : read_line known.args.line.now ≡ noWord = no-word ws (words-are (pieces known.args.line.now)) grind_qf in
+    rw is (known.end-out ∙ sym (append-nil _))
+
+pub push_answer-returns-then-is_empty-clause-wrong : needs.push_answer-returns-then-is_empty-clause-wrong-goal
+push_answer-returns-then-is_empty-clause-wrong known =
+    let ws = words_of known.args.line.now in
+    let is : read_line known.args.line.now ≡ noWord = no-word ws (words-are (pieces known.args.line.now)) grind_qf in
+    rw is refl
+
+pub push_answer-returns-then-not-is_empty-clause-answer : needs.push_answer-returns-then-not-is_empty-clause-answer-goal
+push_answer-returns-then-not-is_empty-clause-answer known =
+    let ws = words_of known.args.line.now in
+    let is : read_line known.args.line.now ≡ wrong about_words = not-three ws (words-are (pieces known.args.line.now)) grind_qf grind_qf in
+    rw is (copied known.extend_from_slice.ensures.value)
+
+pub push_answer-returns-else-read_loan-clause-answer : needs.push_answer-returns-else-read_loan-clause-answer-goal
+push_answer-returns-else-read_loan-clause-answer known =
+    let first = known.next_word-first.result.0.now in
+    let is : read_line known.args.line.now ≡ read_three (named first loans) (named known.next_word-second.result.0.now often) (read_pay known.next_word-third.result.0.now) =
+      grind_qf (three (words_of known.args.line.now) (words-are (pieces known.args.line.now)) grind_qf grind_qf) in
+    let none_named = no-terms (named first loans) (sym known.read_loan-yearly.ensures.value ∙ known.in-None.is) in
+    rw (is, none_named) (copied known.extend_from_slice-else-read_loan.ensures.value)
+
+pub push_answer-returns-else-read_how_often-clause-answer : needs.push_answer-returns-else-read_how_often-clause-answer-goal
+push_answer-returns-else-read_how_often-clause-answer known =
+    let first = known.next_word-first.result.0.now in
+    let second = known.next_word-second.result.0.now in
+    let is : read_line known.args.line.now ≡ read_three (named first loans) (named second often) (read_pay known.next_word-third.result.0.now) =
+      grind_qf (three (words_of known.args.line.now) (words-are (pieces known.args.line.now)) grind_qf grind_qf) in
+    let (loan, named_is, _, _) = of-terms (named first loans) _ _ (sym known.read_loan-yearly.ensures.value ∙ known.in-Some.is) in
+    let none_named = no-pays (named second often) (sym known.read_how_often-pays.ensures.value ∙ known.in-None-read_how_often.is) in
+    rw (is, named_is, none_named) (copied known.extend_from_slice-else-read_how_often.ensures.value)
+
+pub push_answer-returns-else-read_amount-clause-answer : needs.push_answer-returns-else-read_amount-clause-answer-goal
+push_answer-returns-else-read_amount-clause-answer known =
+    let first = known.next_word-first.result.0.now in
+    let second = known.next_word-second.result.0.now in
+    let third = known.next_word-third.result.0.now in
+    let word = known.after-if-len-ge1.value-field-1.now in
+    let is : read_line known.args.line.now ≡ read_three (named first loans) (named second often) (read_pay third) =
+      grind_qf (three (words_of known.args.line.now) (words-are (pieces known.args.line.now)) grind_qf grind_qf) in
+    let (loan, loan_is, _, _) = of-terms (named first loans) _ _ (sym known.read_loan-yearly.ensures.value ∙ known.in-Some.is) in
+    let (paid, paid_is, _) = of-pays (named second often) _ (sym known.read_how_often-pays.ensures.value ∙ known.in-Some-read_how_often.is) in
+    let pay : read_pay third ≡ signed known.after-if-len-ge1.value-field-0 (amount (leading word) (behind word)) = grind_qf only (known.after-if-len-ge1.branch) in
+    let nothing : amount (leading word) (behind word) ≡ none = sym known.read_amount-pence.ensures.number ∙ ap as_number known.in-None-read_amount.is in
+    rw (is, loan_is, paid_is, pay, nothing) (copied known.extend_from_slice-else-read_amount.ensures.value)
+
+pub push_answer-returns-clause-answer : needs.push_answer-returns-clause-answer-goal
+push_answer-returns-clause-answer known =
+    let first = known.next_word-first.result.0.now in
+    let second = known.next_word-second.result.0.now in
+    let third = known.next_word-third.result.0.now in
+    let word = known.after-if-len-ge1.value-field-1.now in
+    let is : read_line known.args.line.now ≡ read_three (named first loans) (named second often) (read_pay third) =
+      grind_qf (three (words_of known.args.line.now) (words-are (pieces known.args.line.now)) grind_qf grind_qf) in
+    let (loan, loan_is, yearly_is, rate_is) = of-terms (named first loans) _ _ (sym known.read_loan-yearly.ensures.value ∙ known.in-Some.is) in
+    let (paid, paid_is, pays_is) = of-pays (named second often) _ (sym known.read_how_often-pays.ensures.value ∙ known.in-Some-read_how_often.is) in
+    let pay : read_pay third ≡ signed known.after-if-len-ge1.value-field-0 (amount (leading word) (behind word)) = grind_qf only (known.after-if-len-ge1.branch) in
+    let number : amount (leading word) (behind word) ≡ some (high known.in-Some-read_amount.field-0) = sym known.read_amount-pence.ensures.number ∙ ap as_number known.in-Some-read_amount.is in
+    elim known.if-minus.branch [
+      | inl way ↦ rw (is, loan_is, paid_is, pay, number, way.if-minus.is, held-minus loan paid (high known.in-Some-read_amount.field-0)) way.push.ensures.value
+      | inr way ↦
+        let same : way.deref.result.now ≡ known.in-Some-read_amount.field-0 = grind_qf in
+        rw (is, loan_is, paid_is, pay, number, way.if-minus.is, held-plain loan paid (high known.in-Some-read_amount.field-0), yearly_is, rate_is, pays_is, ← same) way.push_share.ensures.value
+    ]
+
+pub push_answer-returns-clause-wrong : needs.push_answer-returns-clause-wrong-goal
+push_answer-returns-clause-wrong known =
+    let first = known.next_word-first.result.0.now in
+    let second = known.next_word-second.result.0.now in
+    let third = known.next_word-third.result.0.now in
+    let word = known.after-if-len-ge1.value-field-1.now in
+    let is : read_line known.args.line.now ≡ read_three (named first loans) (named second often) (read_pay third) =
+      grind_qf (three (words_of known.args.line.now) (words-are (pieces known.args.line.now)) grind_qf grind_qf) in
+    let (loan, loan_is, _, _) = of-terms (named first loans) _ _ (sym known.read_loan-yearly.ensures.value ∙ known.in-Some.is) in
+    let (paid, paid_is, _) = of-pays (named second often) _ (sym known.read_how_often-pays.ensures.value ∙ known.in-Some-read_how_often.is) in
+    let pay : read_pay third ≡ signed known.after-if-len-ge1.value-field-0 (amount (leading word) (behind word)) = grind_qf only (known.after-if-len-ge1.branch) in
+    let number : amount (leading word) (behind word) ≡ some (high known.in-Some-read_amount.field-0) = sym known.read_amount-pence.ensures.number ∙ ap as_number known.in-Some-read_amount.is in
+    rw (is, loan_is, paid_is, pay, number, asked-right loan paid known.after-if-len-ge1.value-field-0 (high known.in-Some-read_amount.field-0)) refl
+
+-- ---- read_amount
+
+pub read_amount-loop-c-init : needs.read_amount-loop-c-init-goal
+read_amount-loop-c-init known = grind_qf (figures-cut known.args.word.now)
+
+pub read_amount-returns-else-len-eq3-clause-number : needs.read_amount-returns-else-len-eq3-clause-number-goal
+read_amount-returns-else-len-eq3-clause-number known =
+    let (front, back, _) = figures-cut known.args.word.now in
+    let rest = known.split_at-pounds.result.1.now in
+    let rest_is : rest ≡ behind known.args.word.now = grind_qf in
+    rw (← rest_is) (sym (no-amount (leading known.args.word.now) rest known.if-len-eq0.is λ c d is c_is d_is. grind_qf))
+
+pub read_amount-returns-clause-digits : needs.read_amount-returns-clause-digits-goal
+read_amount-returns-clause-digits known ds is =
+    let word = known.args.word.now in
+    let (front, _, are) = figures-cut word in
+    let way : Pence known.split_at-pounds.result.1.now known.after-if-len-eq0.pence-field-0 known.after-if-len-eq0.pence-field-1 =
+      elim known.after-if-len-eq0.branch [
+        | inl it ↦ inl (it.if-len-eq0.is, it.pence-field-0-is, it.pence-field-1-is)
+        | inr it ↦ inr (it.element-rest-2.value, it.element-rest-3.value, grind_qf, grind_qf, grind_qf, it.pence-field-0-is, it.pence-field-1-is)
+      ] in
+    let all : ds ≡ (shown (leading word) ++ [ known.after-if-len-eq0.pence-field-0 ]) ++ [ known.after-if-len-eq0.pence-field-1 ] = grind append-nil in
+    rw all (amount-digits are grind_qf (pence-small way))
+
+pub read_amount-returns-clause-number : needs.read_amount-returns-clause-number-goal
+read_amount-returns-clause-number known =
+    let word = known.args.word.now in
+    let (front, back, are) = figures-cut word in
+    let rest = known.split_at-pounds.result.1.now in
+    let rest_is : rest ≡ behind word = grind_qf in
+    let way : Pence rest known.after-if-len-eq0.pence-field-0 known.after-if-len-eq0.pence-field-1 =
+      elim known.after-if-len-eq0.branch [
+        | inl it ↦ inl (it.if-len-eq0.is, it.pence-field-0-is, it.pence-field-1-is)
+        | inr it ↦ inr (it.element-rest-2.value, it.element-rest-3.value, grind_qf, grind_qf, grind_qf, it.pence-field-0-is, it.pence-field-1-is)
+      ] in
+    let all : known.borrow-push-3.new ≡ (shown (leading word) ++ [ known.after-if-len-eq0.pence-field-0 ]) ++ [ known.after-if-len-eq0.pence-field-1 ] = grind append-nil in
+    rw (all, ← rest_is) (amount-number (leading word) rest known.after-if-len-eq0.pence-field-0 known.after-if-len-eq0.pence-field-1 grind_qf way)
+
+-- ---- run
+
+pub run-loop-rest-preserved : needs.run-loop-rest-preserved-goal
+run-loop-rest-preserved known =
+    let (out_is, status_is, small) = known.loop-rest.invariant in
+    let rest = known.loop-rest.rest.now in
+    let line = known.split_at-line.result.0.now in
+    let left = known.match-split_first.value.now in
+    let cut : lines_of rest ≡ line ∷ lines_of left = grind_qf (lines-cut rest left grind_qf (elim known.match-split_first.branch [
+        | inl it ↦ inr (it.in-Some.field-0.0.now, grind_qf)
+        | inr it ↦ inl (grind_qf, grind_qf)
+      ])) in
+    let status_so : known.if-push_answer.status ≡ cond (is_wrong (read_line line)) 1 known.loop-rest.status = grind_qf only (known.if-push_answer.branch, known.push_answer.ensures.wrong) in
+    (grind only (append_assoc, out_is, cut, known.push.ensures.value, known.push_answer.ensures.answer),
+      rw (status_so, worse-is (read_line line) known.loop-rest.status (status (lines_of left)) small) (rw cut at status_is),
+      grind_qf only (status_so, small))

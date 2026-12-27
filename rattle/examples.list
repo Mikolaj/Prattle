@@ -1,0 +1,5 @@
+# PROGRAM STATUS INPUT OUTPUT ; one run for each program, with the bytes in the notation of `printf`, and `-` for none: what the Haskell program gives on this input
+sums 0 \x04\x01\x02 \x01\x03
+fill 0 - -
+loan 0 plan1\x20weekly\x20650.00\n 11\n
+payslip 0 1500\nMon\x2008:00-16:30\nSun\x2010:00-12:00\n Hours\x2010:30\nOvertime\x200:00\nSunday\x202:00\nPay\x20172.50\n

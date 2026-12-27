@@ -1,0 +1,43 @@
+-- What the contracts of the helpers in `src/lib.rt` use besides the definitions
+-- of F, those of the kit's `Shared.antt`. The contract of `run`, and so the
+-- theorem, names none of these.
+from Prim.Native.Nat use suc, ℕ
+from Deep.Shared use Line, Loan, Paid, in_year, noWord, question, rate, wrong, yearly
+from Rattle.digits.specs use high
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+
+-- how many characters come before the first one that stops, or before the end
+abbrev pub until : (stops : ℕ → Bool) → List ℕ → ℕ
+until stops [] = 0
+until stops (c ∷ cs) = cond (stops c) 0 (suc (until stops cs))
+
+abbrev pub is_line_feed : ℕ → Bool
+is_line_feed c = eqb c 10
+
+-- the first word, or an empty one if there is none
+abbrev pub first_word : List (List ℕ) → List ℕ
+first_word [] = []
+first_word (word ∷ _) = word
+
+abbrev pub is_wrong : Line → Bool
+is_wrong noWord = false
+is_wrong (question _ _ _) = false
+is_wrong (wrong _) = true
+
+-- what matters of a loan for the calculation: the pounds a year and the per
+-- cent
+abbrev pub terms : Option Loan → Option (ℕ × ℕ)
+terms none = none
+terms (some loan) = some (yearly loan, rate loan)
+
+abbrev pub pays : Option Paid → Option ℕ
+pays none = none
+pays (some paid) = some (in_year paid)
+
+-- the number that these digits write
+abbrev pub as_number : Option (List ℕ) → Option ℕ
+as_number none = none
+as_number (some digits) = some (high digits)
