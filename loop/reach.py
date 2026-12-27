@@ -143,7 +143,7 @@ def table():
     for l in tool('rows', f'{TRUSTED}/primitives.rows').splitlines(): what.update({f'name {n}': f'row `{l.split(chr(9))[0]}`: {n}' for n in l.split('\t')[1].split()})
     what.update({f'name {n}': f'cut {n}' for n in tool('cuts', f'{TRUSTED}/cuts.core').split()}); o = [(w, ts.get(k, none), res.get(k, none)) for k, w in what.items()]
     kinds = [('noticed by a test', lambda t, r: t['by']), ('noticed by a function of the loop only', lambda t, r: not t['by'] and r['by']),
-             ('reached, and nobody notices it', lambda t, r: not t['by'] and not r['by'] and t['linked'] + r['linked']), ('reached by nothing', lambda t, r: not t['linked'] + r['linked'])]
+             ('reached, and no test that was run notices it', lambda t, r: not t['by'] and not r['by'] and t['linked'] + r['linked']), ('reached by nothing', lambda t, r: not t['linked'] + r['linked'])]
     text = []
     for title, yes in kinds: rs = [x for x in o if yes(*x[1:])]; text += [f'## {title}: {len(rs)}', '', '| what | by | tests, functions that reach it |', '|---|---|---|'] + [f'| {w.replace("|", "/")} | {t["by"] or r["by"] or ("a limit was met" if r.get("limit") else "")} | {t["linked"]}, {r["linked"]} |' for w, t, r in rs] + ['']
     open(f'{R}/table.md', 'w').write('\n'.join(text)); print('; '.join(f'{title}: {sum(bool(yes(*x[1:])) for x in o)}' for title, yes in kinds))

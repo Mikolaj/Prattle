@@ -4,6 +4,7 @@
 --   quote     words of its contract, verbatim         print     the definitions that these words name, as FILE:NAME (`logic/` and `lib/` as in partners.sh)
 --   opts      options of antt2hs.py                    inline    the contract says it by a term: a signature and a left side for `result ≡ TERM`
 --   tried     what the values cover                   instead   the failing row that this one repairs
+--   uses      a line of AnTT that the term of `inline` needs; `rattle FILE ghost NAME`: a member of an impl that states it for a trait's function. `quote` may occur more than once
 --   import    modules of GHC                          code      `row`: values to try, which of them Rattle has, GHC's side, the partner's, a near miss, or by `Nears` a list of them
 
 row lookup
@@ -112,6 +113,64 @@ import Data.List qualified as L
 code
   row = Row (values 700 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.take n (list l))) (\(n, l) -> value (under (is (n <= length (list l))) (takeR (nat n) (list l)))) (\(n, l) -> value (L.take (n + 1) (list l)))
 
+row take-at-most
+instead take: `split_at` at the smaller of the number and the length
+haskell Data.List.take
+rattle core/src/slice.rt split_at
+quote ensures fits { middle ≤ length self.now }
+quote result.0.now ≡ take middle self.now
+print lib/native/src/List.antt:take
+tried as for take
+import Data.List qualified as L
+code
+  row = Row (values 700 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.take n (list l))) (\(n, l) -> value (takeR (nat (min n (length (list l)))) (list l))) (\(n, l) -> value (L.take (n + 1) (list l)))
+
+row drop
+haskell Data.List.drop
+rattle core/src/slice.rt split_at
+quote ensures fits { middle ≤ length self.now }
+quote result.1.now ≡ drop middle self.now
+print lib/native/src/List.antt:drop
+tried as for take
+import Data.List qualified as L
+code
+  row = Row (values 700 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.drop n (list l))) (\(n, l) -> value (under (is (n <= length (list l))) (dropR (nat n) (list l)))) (\(n, l) -> value (L.drop (n + 1) (list l)))
+
+row splitAt
+haskell Data.List.splitAt
+rattle core/src/slice.rt split_at
+quote ensures fits { middle ≤ length self.now }
+quote result.0.now ≡ take middle self.now
+quote result.1.now ≡ drop middle self.now
+print lib/native/src/List.antt:take lib/native/src/List.antt:drop
+tried as for take
+import Data.List qualified as L
+code
+  row = Row (values 700 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.splitAt n (list l))) (\(n, l) -> value (under (is (n <= length (list l))) (takeR (nat n) (list l), dropR (nat n) (list l)))) (\(n, l) -> value (L.splitAt (n + 1) (list l)))
+
+row splitAt-at-most
+instead splitAt: `split_at` at the smaller of the number and the length; so for drop
+haskell Data.List.splitAt
+rattle core/src/slice.rt split_at
+quote ensures fits { middle ≤ length self.now }
+quote result.0.now ≡ take middle self.now
+quote result.1.now ≡ drop middle self.now
+print lib/native/src/List.antt:take lib/native/src/List.antt:drop
+tried as for take
+import Data.List qualified as L
+code
+  row = Row (values 700 (T.pairs T.ints listed)) (\(n, l) -> n >= 0 && finite l) (\(n, l) -> value (L.splitAt n (list l))) (\(n, l) -> let m = nat (min n (length (list l))) in value (takeR m (list l), dropR m (list l))) (\(n, l) -> value (L.splitAt (n + 1) (list l)))
+
+row replicate
+haskell Data.List.replicate
+rattle alloc/src/vec.rt from_elem
+quote specs.clone.AreClones (specs.clone.or_itself T-Clone.is_clone) (specs.vec.replicate len value) result
+print lib/native/src/List.antt:replicate
+tried numbers below 0, 0 and up to 34; for a type whose clones are the same
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.pairs T.fewInts ties)) (\(n, _) -> n >= 0) (\(n, x) -> value (L.replicate n x)) (\(n, x) -> value (replicateR (nat n) x)) (\(n, x) -> value (x : L.replicate (n - 1) x))
+
 row reverse
 haskell Data.List.reverse
 rattle core/src/slice/edit.rt reverse
@@ -130,7 +189,7 @@ print lib/native/src/List.antt:length
 tried empty lists, infinite lists, elements that throw
 import Data.List qualified as L
 code
-  row = Row (values 1000 listed) finite (value . L.length . map strange . list) (value . number . lengthR . map strange . list) (value . L.length . L.nub . list)
+  row = Row (values 1000 listed) (\l -> finite l && notElem 1 (list l)) (value . L.length . map strange . list) (value . number . lengthR . map strange . list) (value . L.length . L.nub . list)
   strange x = if x == 1 then error "element" else x
 
 row index
@@ -153,6 +212,171 @@ tried prefixes, lists of the same length, either list infinite, lists whose rest
 import Data.List qualified as L
 code
   row = Row ([(Fin (L.take n xs), Fin xs) | xs <- values 300 (T.lists T.ints), n <- [0 .. length xs]] ++ values 3000 (T.pairs listed listed)) (\(a, b) -> finite a && finite b) (\(a, b) -> value (L.isPrefixOf (list a) (list b))) (\(a, b) -> value (starts_withR (==) (list b) (list a))) (\(a, b) -> value (L.isSubsequenceOf (list a) (list b)))
+
+row isSuffixOf
+haskell Data.List.isSuffixOf
+rattle core/src/slice/search.rt ends_with
+quote result ≡ specs.search.ends_with T-PartialEq.eq self.now needle.now
+print core/specs/Sequences/Search.antt:ends_with
+tried ends of the list, lists of the same length, longer ones, either list infinite
+import Data.List qualified as L
+code
+  row = Row ([(Fin (L.drop n xs), Fin xs) | xs <- values 200 (T.lists T.ints), n <- [0 .. length xs]] ++ values 700 (T.pairs listed listed)) (\(a, b) -> finite a && finite b) (\(a, b) -> value (L.isSuffixOf (list a) (list b))) (\(a, b) -> value (ends_withR (==) (list b) (list a))) (\(a, b) -> value (L.isInfixOf (list a) (list b)))
+
+row elem
+haskell Data.List.elem
+rattle core/src/slice/search.rt contains
+quote (result ≡ true) ↔ specs.search.HasAny (λ x. T-PartialEq.eq x item.now) self.now
+print core/specs/Sequences/Search.antt:HasAny
+tried members and others, empty lists; a claim about GHC's result
+import Data.List qualified as L
+code
+  row = Row (values 3000 (T.pairs T.ints (T.lists T.ints))) (const True) (\(x, l) -> judge x l (L.elem x l)) kept (\(x, l) -> judge x l (L.elem x (L.drop 1 l)))
+  judge x l r = let has = hasAnyR (== x) l in shown ((is r ==> has) /\ (has ==> is r))
+
+row null
+haskell Data.List.null
+rattle alloc/src/vec.rt is_empty
+quote result ≡ eqb (length self.now) 0
+uses from native.Bool use eqb
+uses from native.List use length
+uses from std.List use List
+uses from std.Bool use Bool
+uses from RattleOwnership.References use RefValue
+inline is_empty : {T : Type 0} → RefValue (List T) → Bool ; is_empty self
+tried empty lists, infinite lists, elements that throw
+import Data.List qualified as L
+code
+  row = Row (values 1000 listed) finite (value . L.null . list) (value . is_emptyR . RefValueR . list) (value . L.null . L.drop 1 . list)
+
+row intercalate
+haskell Data.List.intercalate
+rattle third_party/rust/std/src/slice/copies.rt ghost join_gives
+quote (specs.lists.joined (λ part. part) (S-Separator.elements separator) parts.now) all
+print alloc/specs/Lists.antt:joined
+tried no part, one and more, empty parts, an empty separator; for a type whose clones are the same
+import Data.List qualified as L
+code
+  row = Row (values 2000 (T.pairs (T.lists T.ints) (T.lists (T.lists T.ints)))) (const True) (\(s, ls) -> value (L.intercalate s ls)) (\(s, ls) -> value (joinedR id s ls)) (\(s, ls) -> value (L.concatMap (++ s) ls))
+
+row unlines
+haskell Data.List.unlines
+rattle third_party/rust/std/src/slice/copies.rt ghost join_gives
+quote (specs.lists.joined (λ part. part) (S-Separator.elements separator) parts.now) all
+print alloc/specs/Lists.antt:joined
+tried no line, one and more, empty ones; `join` with a line feed
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.lists textLine)) (const True) (value . L.unlines) (value . joinedR id "\n") (value . concat)
+  textLine = T.among ["", "a", "bc", " d"]
+
+row unlines-and-an-empty-one
+instead unlines: `join` with a line feed, with an empty text put behind the last
+haskell Data.List.unlines
+rattle third_party/rust/std/src/slice/copies.rt ghost join_gives
+quote (specs.lists.joined (λ part. part) (S-Separator.elements separator) parts.now) all
+print alloc/specs/Lists.antt:joined
+tried as for unlines
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.lists textLine)) (const True) (value . L.unlines) (\ls -> value (joinedR id "\n" (ls ++ [""]))) (value . L.intercalate "\n")
+  textLine = T.among ["", "a", "bc", " d"]
+
+row concat
+haskell Data.List.concat
+rattle third_party/rust/std/src/slice.rt ghost concat_gives
+quote (specs.lists.concat (λ part. part) parts.now) all
+print alloc/specs/Lists.antt:concat
+tried no part, one and more, empty parts; for a type whose clones are the same
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.lists (T.lists T.ints))) (const True) (value . L.concat) (value . concatR id) (value . L.concat . L.nub)
+
+row lines
+haskell Data.List.lines
+rattle core/src/str/split.rt ghost next_gives
+quote specs.iter.Lifted specs.lines.YieldsFirstLine
+print core/specs/Text/Str/Lines.antt:YieldsFirstLine
+tried texts of letters, spaces, line feeds and carriage returns; the other side is each list that the relation allows, step by step to its end
+import Data.List qualified as L
+import Data.Char qualified as C
+code
+  row = Row (values 1500 textOfLines) (const True) (\s -> value [L.lines s]) (\s -> value (map (map (map (C.chr . number))) (runs lineStep (parted (map (fromIntegral . C.ord) s))))) (\s -> value [L.lines (s ++ "\n")])
+  lineStep before it = yieldsFirstLineR before (RefValueR <$> it)
+  textOfLines = fmap (fmap concat) (T.lists (T.among ["a", "b ", "\n", "\n", "\r", "\r\n"]))
+
+row lines-without-returns
+instead lines: `lines`, for a text without a carriage return
+haskell Data.List.lines
+rattle core/src/str/split.rt ghost next_gives
+quote specs.iter.Lifted specs.lines.YieldsFirstLine
+print core/specs/Text/Str/Lines.antt:YieldsFirstLine
+tried as for lines; a text with a carriage return counts as outside
+import Data.List qualified as L
+import Data.Char qualified as C
+code
+  row = Row (values 1500 textOfLines) ('\r' `notElem`) (\s -> value [L.lines s]) (\s -> value (map (map (map (C.chr . number))) (runs lineStep (parted (map (fromIntegral . C.ord) s))))) (\s -> value [L.lines (s ++ "\n")])
+  lineStep before it = yieldsFirstLineR before (RefValueR <$> it)
+  textOfLines = fmap (fmap concat) (T.lists (T.among ["a", "b ", "\n", "\n", "\r", "\r\n"]))
+
+row words
+haskell Data.List.words
+rattle core/src/str/split.rt ghost next_gives
+quote specs.iter.Lifted (specs.whitespace.YieldsFirstWord specs.char.is_whitespace)
+print core/specs/Text/Str/Whitespace.antt:YieldsFirstWord
+tried nothing yet: see the refusal
+code
+  row = Row [()] (const True) value value value
+
+row takeWhile
+haskell Data.List.takeWhile
+rattle core/src/iter/filtering.rt ghost next_gives
+quote specs.iter.TakesWhile I-Iterator.next_gives (specs.iter.AtRef P-FnMut.post)
+print core/specs/Traits/Iterator.antt:TakesWhile core/specs/Traits/Iterator.antt:YieldsFirst
+opts --witness x
+tried lists whose head, middle or no element fails the test; over a list, with a test that is a function; each list that the relation allows
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.lists T.fewInts)) (const True) (\l -> value [L.takeWhile (< 9) l]) (\l -> value (L.nub (map fst (whileLess l)))) (\l -> value [L.filter (< 9) l])
+  whileLess l = runsTo whileStep (\(TestingR s () _) -> [(x, TestingR t () False) | x : t <- [s]]) (\(TestingR s () d) -> TestingR s () d : [TestingR t () e | t <- [s, drop 1 s], e <- [False, True]]) (TestingR l () False)
+  whileStep before it after = L.foldr (\x s -> takesWhileR x yieldsFirstR (\() y is' () -> is ((y < 9) == is')) before it after \/ s) (is False) (L.take 1 (testing_sourceR before) ++ [0])
+
+row span
+haskell Data.List.span
+rattle core/src/iter/filtering.rt ghost next_gives
+quote specs.iter.TakesWhile I-Iterator.next_gives (specs.iter.AtRef P-FnMut.post)
+print core/specs/Traits/Iterator.antt:TakesWhile core/specs/Traits/Iterator.antt:YieldsFirst
+opts --witness x
+tried as for takeWhile; all that `take_while` yields, and what it then leaves in the iterator; likewise for break
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.lists T.fewInts)) (const True) (\l -> value [L.span (< 9) l]) (\l -> value (L.nub [(xs, testing_sourceR t) | (xs, t) <- whileLess l])) (\l -> value [L.partition (< 9) l])
+  whileLess l = runsTo whileStep (\(TestingR s () _) -> [(x, TestingR t () False) | x : t <- [s]]) (\(TestingR s () d) -> TestingR s () d : [TestingR t () e | t <- [s, drop 1 s], e <- [False, True]]) (TestingR l () False)
+  whileStep before it after = L.foldr (\x s -> takesWhileR x yieldsFirstR (\() y is' () -> is ((y < 9) == is')) before it after \/ s) (is False) (L.take 1 (testing_sourceR before) ++ [0])
+
+row span-at-the-count
+instead span: `split_at` at the number of elements that `take_while` yields; likewise for break
+haskell Data.List.span
+rattle core/src/iter/filtering.rt ghost next_gives
+quote specs.iter.TakesWhile I-Iterator.next_gives (specs.iter.AtRef P-FnMut.post)
+print core/specs/Traits/Iterator.antt:TakesWhile core/specs/Traits/Iterator.antt:YieldsFirst lib/native/src/List.antt:take lib/native/src/List.antt:drop
+opts --witness x
+tried as for takeWhile; the contract of `split_at` is quoted in the row splitAt
+import Data.List qualified as L
+code
+  row = Row (values 1000 (T.lists T.fewInts)) (const True) (\l -> value [L.span (< 9) l]) (\l -> value (L.nub [(takeR n l, dropR n l) | (xs, _) <- whileLess l, let n = nat (length xs)])) (\l -> value [L.partition (< 9) l])
+  whileLess l = runsTo whileStep (\(TestingR s () _) -> [(x, TestingR t () False) | x : t <- [s]]) (\(TestingR s () d) -> TestingR s () d : [TestingR t () e | t <- [s, drop 1 s], e <- [False, True]]) (TestingR l () False)
+  whileStep before it after = L.foldr (\x s -> takesWhileR x yieldsFirstR (\() y is' () -> is ((y < 9) == is')) before it after \/ s) (is False) (L.take 1 (testing_sourceR before) ++ [0])
+
+row mapMaybe
+haskell Data.Maybe.mapMaybe
+rattle core/src/iter/filtering.rt ghost next_gives
+quote specs.iter.SeeksMapped I-Iterator.next_gives F-FnMut.post
+print core/specs/Traits/Iterator.antt:SeeksMapped
+opts --witness x
+tried nothing yet: see the refusal
+code
+  row = Row [()] (const True) value value value
 
 row nub
 haskell Data.List.nub
@@ -196,6 +420,27 @@ tried as for div; a divisor below 1 counts as outside
 code
   row = Row (values 5000 (T.pairs T.ints T.ints)) (\(_, b) -> b > 0) (\(a, b) -> value (div a b)) (\(a, b) -> let (x, y) = (toInteger a, toInteger b) in value (under (canDivideR 64 x y) (div_euclidR x y))) (\(a, b) -> value (quot a b))
 
+row mod
+haskell mod at Int
+rattle core/src/num/signed/dividing.rt rem_euclid
+quote result ≡ specs.int.rem_euclid self other
+print core/specs/Numbers/Int.antt:rem_euclid core/specs/Numbers/Int.antt:CanDivide
+opts --integer
+tried as for div
+code
+  row = Row (values 5000 (T.pairs T.ints T.ints)) (const True) (\(a, b) -> value (mod a b)) (\(a, b) -> let (x, y) = (toInteger a, toInteger b) in value (under (canDivideR 64 x y) (rem_euclidR x y))) (\(a, b) -> value (rem a b))
+
+row mod-by-positive
+instead mod: `rem_euclid`, for a divisor above 0
+haskell mod at Int
+rattle core/src/num/signed/dividing.rt rem_euclid
+quote result ≡ specs.int.rem_euclid self other
+print core/specs/Numbers/Int.antt:rem_euclid core/specs/Numbers/Int.antt:CanDivide
+opts --integer
+tried as for div; a divisor below 1 counts as outside
+code
+  row = Row (values 5000 (T.pairs T.ints T.ints)) (\(_, b) -> b > 0) (\(a, b) -> value (mod a b)) (\(a, b) -> let (x, y) = (toInteger a, toInteger b) in value (under (canDivideR 64 x y) (rem_euclidR x y))) (\(a, b) -> value (rem a b))
+
 row quot
 haskell quot at Int
 rattle core/src/num/signed/dividing.rt checked_div
@@ -215,6 +460,70 @@ print core/specs/Traits/Cmp.antt:least
 tried values that tie and are not the same
 code
   row = Row (values 1000 (T.pairs ties ties)) (const True) (\(a, b) -> value (min a b)) (\(a, b) -> value (leastR compare a b)) (\(a, b) -> value (if b <= a then b else a))
+
+row max
+haskell max
+rattle core/src/cmp.rt max
+quote result ≡ specs.cmp.greatest T-Ord.cmp first second
+print core/specs/Traits/Cmp.antt:greatest
+tried values that tie and are not the same
+code
+  row = Row (values 1000 (T.pairs ties ties)) (const True) (\(a, b) -> value (max a b)) (\(a, b) -> value (greatestR compare a b)) (\(a, b) -> value (if a >= b then a else b))
+
+row show
+haskell show at Int
+rattle std/src/fmt/numbers.rt ghost shows
+quote Some (specs.fmt.exactly (specs.decimal.of_integer n))
+print core/specs/Numbers/Decimal.antt:of_integer
+opts --integer
+tried numbers below 0, both edges of `Int`
+import Data.Char qualified as C
+code
+  row = Row (values 1000 T.ints) (const True) (value . show) (value . map (C.chr . number) . of_integerR . toInteger) (\n -> value (showsPrec 7 n ""))
+
+row readMaybe
+haskell Text.Read.readMaybe at Int
+rattle core/src/str/parse.rt ghost from_str_gives
+quote specs.decimal.ParsesInteger (2 ^ 63 - 1)
+print core/specs/Numbers/Decimal.antt:ParsesInteger
+opts --integer
+tried digits, signs, spaces, brackets, other letters, numbers at and beyond the edges of `Int`; a relation, so a claim about GHC's result
+import Data.Char qualified as C
+import Text.Read (readMaybe)
+code
+  row = Row (values 1500 textOfNumber) (const True) (\s -> judge s (readMaybe s)) kept (\s -> judge s (case reads s of (v, _) : _ -> Just v; _ -> Nothing))
+  judge s r = says (parsesIntegerR (2 ^ 63 - 1) (map (fromIntegral . C.ord) s) (maybe (ErrR ()) (OkR . toInteger) (r :: Maybe Int)))
+  textOfNumber = fmap (fmap (concat . take 4)) (T.lists (T.among ["0", "5", "07", "12", "-", "-", "+", " ", "(", ")", "x", "1e1", "9223372036854775807", "9223372036854775808"]))
+
+row readMaybe-of-digits
+instead readMaybe: `from_str`, for a text of digits only, as the programs test it before they call `read`
+haskell Text.Read.readMaybe at Int
+rattle core/src/str/parse.rt ghost from_str_gives
+quote specs.decimal.ParsesInteger (2 ^ 63 - 1)
+print core/specs/Numbers/Decimal.antt:ParsesInteger
+opts --integer
+tried as for readMaybe; a text that is empty or has another character than a digit counts as outside
+import Data.Char qualified as C
+import Text.Read (readMaybe)
+code
+  row = Row (values 1500 textOfNumber) (\s -> not (null s) && all C.isDigit s) (\s -> judge s (readMaybe s)) kept (\s -> judge s (readMaybe (drop 1 s)))
+  judge s r = says (parsesIntegerR (2 ^ 63 - 1) (map (fromIntegral . C.ord) s) (maybe (ErrR ()) (OkR . toInteger) (r :: Maybe Int)))
+  textOfNumber = fmap (fmap (concat . take 4)) (T.lists (T.among ["0", "5", "07", "12", "-", "+", "9223372036854775807", "9223372036854775808"]))
+
+row readMaybe-of-few-digits
+instead readMaybe: `from_str`, for a text of 1 to 18 digits
+haskell Text.Read.readMaybe at Int
+rattle core/src/str/parse.rt ghost from_str_gives
+quote specs.decimal.ParsesInteger (2 ^ 63 - 1)
+print core/specs/Numbers/Decimal.antt:ParsesInteger
+opts --integer
+tried as for readMaybe; every other text counts as outside
+import Data.Char qualified as C
+import Text.Read (readMaybe)
+code
+  row = Row (values 1500 textOfNumber) (\s -> not (null s) && all C.isDigit s && length s <= 18) (\s -> judge s (readMaybe s)) kept (\s -> judge s (readMaybe (drop 1 s)))
+  judge s r = says (parsesIntegerR (2 ^ 63 - 1) (map (fromIntegral . C.ord) s) (maybe (ErrR ()) (OkR . toInteger) (r :: Maybe Int)))
+  textOfNumber = fmap (fmap (concat . take 4)) (T.lists (T.among ["0", "5", "07", "12", "-", "+", "9223372036854775807", "9223372036854775808"]))
 
 row popCount
 haskell Data.Bits.popCount at Int
@@ -248,6 +557,26 @@ import Data.Char qualified as C
 code
   row = Row characters (< '\x80') (value . C.isSpace) (value . is_whitespaceR . fromIntegral . C.ord) (value . (`elem` " \t\n\r\f"))
 
+row isDigit
+haskell Data.Char.isDigit
+rattle core/src/char/ascii.rt is_ascii_digit
+quote result ≡ specs.char.is_ascii_digit self.now
+print core/specs/Text/Char.antt:is_ascii_digit
+tried every character below 0x3400, and the edges beyond
+import Data.Char qualified as C
+code
+  row = Row characters (const True) (value . C.isDigit) (value . is_ascii_digitR . fromIntegral . C.ord) (value . C.isNumber)
+
+row isAsciiUpper
+haskell Data.Char.isAsciiUpper
+rattle core/src/char/ascii.rt is_ascii_uppercase
+quote result ≡ specs.char.is_ascii_uppercase self.now
+print core/specs/Text/Char.antt:is_ascii_uppercase
+tried every character below 0x3400, and the edges beyond
+import Data.Char qualified as C
+code
+  row = Row characters (const True) (value . C.isAsciiUpper) (value . is_ascii_uppercaseR . fromIntegral . C.ord) (value . C.isUpper)
+
 row digitToInt
 haskell Data.Char.digitToInt
 rattle core/src/char.rt to_digit
@@ -263,10 +592,10 @@ haskell Data.Maybe.fromMaybe
 rattle core/src/option.rt unwrap_or
 quote result ≡ elim self [ Some value ↦ value | None ↦ default ]
 inline unwrap_or : {T : Type 0} → Option T → T → T ; unwrap_or self default
-tried both constructors, a spare value that throws
+tried both constructors, a spare value that throws, which Rattle does not have
 import Data.Maybe qualified as Y
 code
-  row = Row [(d, m) | m <- values 40 (T.options T.ints), d <- values 10 T.ints] (const True) (\(d, m) -> value (Y.fromMaybe (spare d) m)) (\(d, m) -> value (unwrap_orR m (spare d))) (\(d, m) -> value (maybe d (const d) m))
+  row = Row [(d, m) | m <- values 40 (T.options T.ints), d <- 1 : values 9 T.ints] (\(d, _) -> d /= 1) (\(d, m) -> value (Y.fromMaybe (spare d) m)) (\(d, m) -> value (unwrap_orR m (spare d))) (\(d, m) -> value (maybe d (const d) m))
   spare d = if d == 1 then error "spare" else d
 
 row sort
@@ -282,3 +611,17 @@ code
   row = Nears (values 300 (T.lists ties)) (const True) (\xs -> judge xs (placed xs)) kept [\xs -> judge xs (L.reverse (L.sortBy (flip compare `on` fst) (zip xs [0 ..]))), \xs -> judge xs (L.take (length xs - 1) (placed xs))]
   placed xs = zip (L.sort xs) (map snd (L.sortBy (compare `on` fst) (zip xs [0 ..])))
   judge xs new = let ys = MutValueR xs (map fst new) in says (permutesR ys /\ isSortedR compare (map fst new) /\ isStableR (\i -> map snd new !! number i) compare ys)
+
+row sortOn
+haskell Data.List.sortOn
+rattle std/src/slice/sort.rt sort_by_key
+quote specs.sort.Permutes (Self-Sort.items self)
+quote specs.sort.Sorts (λ x y. K-Ord.cmp (part x) (part y)) (Self-Sort.items self)
+print core/specs/Sequences/Sort.antt:Permutes core/specs/Sequences/Sort.antt:IsStable core/specs/Traits/Cmp.antt:IsSorted
+opts --witness source
+tried as for sort, the key a part of the element; near misses: `sort` by the whole element, and a sort that loses the last element
+import Data.List qualified as L
+code
+  row = Nears (values 300 (T.lists (T.pairs ties T.fewInts))) (const True) (\xs -> judge xs (placed xs)) kept [\xs -> judge xs (L.sortBy (compare `on` fst) (zip xs [0 ..])), \xs -> judge xs (L.take (length xs - 1) (placed xs))]
+  placed xs = zip (L.sortOn fst xs) (map snd (L.sortOn (fst . fst) (zip xs [0 ..])))
+  judge xs new = let ys = MutValueR xs (map fst new); by = compare `on` fst in says (permutesR ys /\ isSortedR by (map fst new) /\ isStableR (\i -> map snd new !! number i) by ys)

@@ -33,6 +33,9 @@ LEX = re.compile(r'(?P<skip>\s+|--(?=[\s-]|$)[^\n]*|--[^\n]*|\{-.*?-\})|(?P<b>[(
 OPS = {'^': (75, 'r'), '→': (0, 'r'), '↔': (0, 'n'), '⊎': (1, 'r'), '∨₁': (1, 'r'), '×': (2, 'r'), '≡': (4, 'n'), '≢': (4, 'n'), '∙': (30, 'r'), '||': (30, 'l'), '&&': (35, 'l'),
        '≤': (50, 'n'), '<': (50, 'n'), '≤ℤ': (50, 'n'), '<ℤ': (50, 'n'), '+': (65, 'l'), '-': (65, 'l'), '+ℤ': (65, 'l'), '-ℤ': (65, 'l'), '++': (65, 'l'), '∷': (67, 'r'),
        '*': (70, 'l'), '/': (70, 'l'), '%': (70, 'l'), '*ℤ': (70, 'l'), '/ℤ': (70, 'l'), '%ℤ': (70, 'l'), '⇒': (5, 'r'), '∉': (50, 'n'), '∈': (50, 'n')}
+# the libraries of a project: a name that is written in full begins with one of
+# them
+ROOTS = {'Deep', 'Prim', 'RattleIntegers', 'std', 'native'}
 MARKS = {'pub', 'abbrev', 'unfoldable', 'instance', 'pattern'}
 
 def lex(text):
@@ -142,9 +145,17 @@ class Parser:
                 xs.append(self.expr())
                 if self.peek() == ',': self.take()
             self.take(); e = ('list', xs)
+        # the one value of `Unit`, as `antt shown` writes it
+        elif s == 'record' and self.peek(1) == '{' and self.peek(2) == '}': self.i += 3; e = ('tuple', [])
         elif s is None or s in (')', '}', ']', ',', ';', '=', ':', '|', '↦', 'record', 'do', '∥', '@', 'where'): self.fail('no form for this')
         elif re.fullmatch(r'0x[0-9a-fA-F_]+|[0-9][0-9_]*', s): self.take(); e = ('num', int(s.replace('_', ''), 16 if s[:2] == '0x' else 10), at)
-        else: self.take(); e = ('var', s, at)
+        else:
+            self.take()
+            # `Deep.Own.item`, written where the file also defines a name
+            # `item`: this is one name, at the position of its first letter
+            if s in ROOTS:
+                while self.peek() == '.' and self.t[self.i][1] == 'proj': self.take(); s = self.take()
+            e = ('var', s, at)
         while self.i < len(self.t) and self.t[self.i][1] == 'proj':
             s = self.take()
             e = ('proj', e, s[1:] if len(s) > 1 else self.take())
@@ -184,7 +195,9 @@ class File:
         return cls.files[path]
 
     def __init__(self, path):
-        self.path, self.text, self.defs, self.lines = path, open(path).read(), {}, {}
+        # `header`: the parameters of the whole file, such as those of `mod
+        # EqMap (Vars : ℕ → Type 0) .. where`
+        self.path, self.text, self.defs, self.lines, self.header = path, open(path).read(), {}, {}, []
         self.toks = lex(self.text); self.sem = {}; self._sem = False
         for m in re.finditer(r'(?m)^\s*(infix[lr]?) (\d+) (.*)$', self.text):
             for o in re.findall(r'(?<!\S)◌(\S+)◌(?!\S)', m[3]): OPS.setdefault(o, (int(m[2]), m[1][5:] or 'n'))
@@ -217,7 +230,8 @@ class File:
         if not rows: return
         col = rows[0][0][3]; items = []
         for r in rows:
-            if r[0][3] <= col: items.append([r])
+            # a line that only closes brackets belongs to what is before it
+            if r[0][3] <= col and r[0][0] not in (')', ']', '}'): items.append([r])
             else: items[-1].append(r)
         last = None
         for it in items:
@@ -236,6 +250,7 @@ class File:
                     b = p.binder()
                     if b is None: p.i = p.close(0, 0) + 1; continue
                     mine += [(x, bare(b[1]), b[2]) for x in b[0]]
+                if top and it[-1][0][2] <= toks[w][2]: self.header = mine; continue
                 self.block([r for r in it if r[0][2] > toks[w][2]], params + mine, scope + ((toks[0][2], toks[0][3]),), defs); continue
             if head in ('data', 'record'): last = self.data(toks[k:], params, scope, defs); continue
             try: last = self.item(toks[k:], params, scope, defs, last)
