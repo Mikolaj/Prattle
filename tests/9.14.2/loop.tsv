@@ -1,85 +1,93 @@
-# * is the last run of all these tests: 2026-12-26 09:30:56 ac88f2a
+# * is the last run of all these tests: 2026-12-27 12:27:38 599e495
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Assay.showCount	*	-
 Board.colourOf	*	-
 Board.emptyAtAll	*	-
 Board.kindOf	*	-
 Board.kingSquare	*	-
 Board.onboard	*	-
 Board.pieceAt	*	-
-Count.count	-	2026-12-26 10:15:47 ac88f2a+	refused: printer: /antt/src/EqCount.antt:54: no form for the type `As`	refused: printer: standing/Count/antt/src/EqCount.antt:56: no form for the type `As`
+ClassReport.decimalDigit	*	-
+ClassReport.grade	*	-
+ClassReport.pupilLine	*	-
+ClassReport.readMark	*	-
+Count.count	-	*	refused: printer: /antt/src/EqCount.antt:54: no form for the type `As`	refused: GHC: standing/Count/gen/One.hs:32:4: error: [GHC-83865] Couldn't match expected type: [Natu
+Cribbage.oneSuit	*	-
+Cribbage.pairPoints	*	-
+Cribbage.readCard	*	-
 Edge.down	*	-
 Edge.next	*	-
 Fill.fill	*	-
 Fill.takeLine	*	-
-Forms.alphabetic	-	2026-12-26 10:24:28 ac88f2a+	weaker: throws, or says nothing, where GHC has a value: No at 1	refused: clause: alphabetic-is: the run is too long to show. Mostly it goes round a loop over an unk
-Forms.both	2026-12-26 10:24:28 ac88f2a+	-
-Forms.carried	2026-12-26 10:24:28 ac88f2a+	-
-Forms.coerced	2026-12-26 10:24:28 ac88f2a+	-
-Forms.compared	2026-12-26 10:24:28 ac88f2a+	-
-Forms.cuts16	2026-12-25 06:44:04 2c5eaca	2026-12-26 10:24:28 ac88f2a+		refused: clause: cuts16-is: the run is too long to show. Mostly it goes round a loop over an unknown
-Forms.cuts32	2026-12-25 06:44:04 2c5eaca	2026-12-26 10:24:28 ac88f2a+		refused: clause: cuts32-is: the run is too long to show. Mostly it goes round a loop over an unknown
-Forms.cuts64	2026-12-26 10:24:28 ac88f2a+	-
-Forms.cuts8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.divided16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.divided32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.divided8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.doubled	2026-12-26 10:24:28 ac88f2a+	-
-Forms.evaluated	2026-12-26 10:24:28 ac88f2a+	-
-Forms.floored	2026-12-26 10:24:28 ac88f2a+	-
-Forms.floored16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.floored32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.floored8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.floors	2026-12-26 10:24:28 ac88f2a+	-
-Forms.halves	2026-12-26 10:24:28 ac88f2a+	-
-Forms.hue	2026-12-26 10:24:28 ac88f2a+	-
-Forms.huge	2026-12-26 10:24:28 ac88f2a+	-
-Forms.int16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.int32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.int64	2026-12-26 10:24:28 ac88f2a+	-
-Forms.int8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.ints16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.ints32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.ints64	2026-12-26 10:24:28 ac88f2a+	-
-Forms.ints8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.letter	2026-12-26 10:24:28 ac88f2a+	-
-Forms.loaded	2026-12-26 10:24:28 ac88f2a+	-
-Forms.metres	2026-12-26 10:24:28 ac88f2a+	-
-Forms.missing	2026-12-26 10:24:28 ac88f2a+	-
-Forms.negated	2026-12-26 10:24:28 ac88f2a+	-
-Forms.negative	2026-12-26 10:24:28 ac88f2a+	-
-Forms.ordered	2026-12-26 10:24:28 ac88f2a+	-
-Forms.overflowed	2026-12-26 10:24:28 ac88f2a+	-
-Forms.parted	2026-12-26 10:24:28 ac88f2a+	-
-Forms.parts0	2026-12-26 10:24:28 ac88f2a+	-
-Forms.parts16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.parts32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.parts64	2026-12-26 10:24:28 ac88f2a+	-
-Forms.parts8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.plain	2026-12-26 10:24:28 ac88f2a+	-
-Forms.point	2026-12-26 10:24:28 ac88f2a+	-
-Forms.product2	2026-12-26 10:24:28 ac88f2a+	-
-Forms.shade	2026-12-26 10:24:28 ac88f2a+	-
-Forms.signed	2026-12-26 10:24:28 ac88f2a+	-
-Forms.signs	2026-12-26 10:24:28 ac88f2a+	-
-Forms.spelled	2026-12-26 10:24:28 ac88f2a+	-
-Forms.sums0	2026-12-26 10:24:28 ac88f2a+	-
-Forms.sums16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.sums32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.sums64	2026-12-26 10:24:28 ac88f2a+	-
-Forms.sums8	2026-12-26 10:24:28 ac88f2a+	-
-Forms.tested	2026-12-26 10:24:28 ac88f2a+	-
-Forms.tests	2026-12-26 10:24:28 ac88f2a+	-
-Forms.typed	2026-12-26 10:24:28 ac88f2a+	-
-Forms.vowel	2026-12-26 10:24:28 ac88f2a+	-
-Forms.wide	2026-12-26 10:24:28 ac88f2a+	-
-Forms.word	2026-12-26 10:24:28 ac88f2a+	-
-Forms.word0	2026-12-26 10:24:28 ac88f2a+	-
-Forms.word16	2026-12-26 10:24:28 ac88f2a+	-
-Forms.word32	2026-12-26 10:24:28 ac88f2a+	-
-Forms.word64	2026-12-26 10:24:28 ac88f2a+	-
-Forms.word8	2026-12-26 10:24:28 ac88f2a+	-
+Forms.alphabetic	-	*	weaker: throws, or says nothing, where GHC has a value: No at 1	refused: clause: alphabetic-is: the run is too long to show. Mostly it goes round a loop over an unk
+Forms.both	*	-
+Forms.carried	*	-
+Forms.coerced	*	-
+Forms.compared	*	-
+Forms.cuts16	2026-12-25 06:44:04 2c5eaca	*		refused: clause: cuts16-is: the run is too long to show. Mostly it goes round a loop over an unknown
+Forms.cuts32	2026-12-25 06:44:04 2c5eaca	*		refused: clause: cuts32-is: the run is too long to show. Mostly it goes round a loop over an unknown
+Forms.cuts64	*	-
+Forms.cuts8	*	-
+Forms.divided16	*	-
+Forms.divided32	*	-
+Forms.divided8	*	-
+Forms.doubled	*	-
+Forms.evaluated	*	-
+Forms.floored	*	-
+Forms.floored16	*	-
+Forms.floored32	*	-
+Forms.floored8	*	-
+Forms.floors	*	-
+Forms.halves	*	-
+Forms.hue	*	-
+Forms.huge	*	-
+Forms.int16	*	-
+Forms.int32	*	-
+Forms.int64	*	-
+Forms.int8	*	-
+Forms.ints16	*	-
+Forms.ints32	*	-
+Forms.ints64	*	-
+Forms.ints8	*	-
+Forms.letter	*	-
+Forms.loaded	*	-
+Forms.metres	*	-
+Forms.missing	*	-
+Forms.negated	*	-
+Forms.negative	*	-
+Forms.ordered	*	-
+Forms.overflowed	*	-
+Forms.parted	*	-
+Forms.parts0	*	-
+Forms.parts16	*	-
+Forms.parts32	*	-
+Forms.parts64	*	-
+Forms.parts8	*	-
+Forms.plain	*	-
+Forms.point	*	-
+Forms.product2	*	-
+Forms.shade	*	-
+Forms.signed	*	-
+Forms.signs	*	-
+Forms.spelled	*	-
+Forms.sums0	*	-
+Forms.sums16	*	-
+Forms.sums32	*	-
+Forms.sums64	*	-
+Forms.sums8	*	-
+Forms.tested	*	-
+Forms.tests	*	-
+Forms.typed	*	-
+Forms.vowel	*	-
+Forms.wide	*	-
+Forms.word	*	-
+Forms.word0	*	-
+Forms.word16	*	-
+Forms.word32	*	-
+Forms.word64	*	-
+Forms.word8	*	-
 Kinds.leaf	*	-
-Kinds.make	-	*	refused: printer: /antt/src/EqMake.antt:74: no form for the type `Vars`	refused: printer: standing/Kinds-make/antt/src/EqMake.antt:76: no form for the type `Vars`
+Kinds.make	-	*	refused: printer: /antt/src/EqMake.antt:74: no form for the type `Vars`	refused: GHC: standing/Kinds/gen/One.hs:61:8: error: [GHC-83865] Couldn't match expected type ‘Kinds
 Kinds.tight	*	-
 Lift.ride	*	-
 Literals.atChar	*	-
@@ -97,26 +105,35 @@ Literals.listAt	*	-
 Literals.literal_eq	*	-
 Literals.plusLiteral	*	-
 Literals.twoAt	*	-
-Move.bishopmoves	2026-12-25 06:44:04 2c5eaca	2026-12-26 10:24:28 ac88f2a+		weaker: throws, or says nothing, where GHC has a value: No at 1
-Move.kingincheck	-	2026-12-26 10:24:28 ac88f2a+	refused: clause: kingincheck_arg1-is: too long to show: AnTT prints only the first 4096 bytes	refused: clause: kingincheck-is: the run is too long to show. Mostly it goes round a loop over an un
-Move.kingmoves	2026-12-26 10:24:28 ac88f2a+	-
-Move.knightmoves	2026-12-26 10:24:28 ac88f2a+	-
-Move.moveDetailsFor	-	2026-12-26 10:24:28 ac88f2a+	refused: clause: moveDetailsFor_arg1-is: the run is too long to show. Mostly it goes round a loop ov	refused: clause: note: the types could not be inferred: the run is too long
-Move.moveLine	-	2026-12-26 10:24:28 ac88f2a+	refused: GHC: MADE/loop/standing/Move/gen/One.hs:141:25: error: [GHC-39999]	refused: printer: standing/Move/antt/src/EqMoveLine.antt:189: no form for the type `Vars`
-Move.pawnmoves	-	2026-12-26 10:24:28 ac88f2a+	refused: clause: pawnmoves-is: the run is too long to show. Mostly it goes round a loop over an unkn
-Move.queenmoves	2026-12-25 06:44:04 2c5eaca	2026-12-26 10:24:28 ac88f2a+		weaker: throws, or says nothing, where GHC has a value: No at 1
-Move.rawmoves	-	2026-12-26 10:24:28 ac88f2a+	refused: clause: rawmoves-is: the run is too long to show. Mostly it goes round a loop over an unkno
-Move.rookmoves	2026-12-25 06:44:04 2c5eaca	2026-12-26 10:24:28 ac88f2a+		weaker: throws, or says nothing, where GHC has a value: No at 1
-Move.sift	2026-12-26 10:24:28 ac88f2a+	-
-Move.tryMove	-	2026-12-26 10:24:28 ac88f2a+	refused: clause: tryMove-is: the run is too long to show. Mostly it goes round a loop over an unknow
+Loan.deduction	*	-
+Loan.rate	*	-
+Loan.thresholdForOnePay	*	-
+Loan.wholePounds	*	-
+Loan.yearlyThreshold	*	-
+Move.bishopmoves	2026-12-25 06:44:04 2c5eaca	*		weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Move.kingincheck	-	*	refused: clause: kingincheck_arg1-is: too long to show: AnTT prints only the first 4096 bytes	refused: clause: kingincheck-is: the run is too long to show. Mostly it goes round a loop over an un
+Move.kingmoves	*	-
+Move.knightmoves	*	-
+Move.moveDetailsFor	-	*	refused: clause: moveDetailsFor_arg1-is: the run is too long to show. Mostly it goes round a loop ov	refused: clause: src/EqMoveDetailsFor.antt:192:53: TypeMismatch: in `moveDetailsFor_arg1-same`: comp
+Move.moveLine	*	2026-12-26 10:24:28 ac88f2a+		refused: printer: standing/Move/antt/src/EqMoveLine.antt:189: no form for the type `Vars`
+Move.pawnmoves	-	*	refused: clause: pawnmoves-is: the run is too long to show. Mostly it goes round a loop over an unkn
+Move.queenmoves	*	2026-12-26 10:24:28 ac88f2a+		weaker: throws, or says nothing, where GHC has a value: No at 1
+Move.rawmoves	-	*	refused: clause: rawmoves-is: the run is too long to show. Mostly it goes round a loop over an unkno
+Move.rookmoves	2026-12-25 06:44:04 2c5eaca	*		weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Move.sift	*	-
+Move.tryMove	-	*	refused: clause: tryMove-is: the run is too long to show. Mostly it goes round a loop over an unknow
 Nats.before	*	-
 Nats.down	*	-
 Nats.next	*	-
 Pay.change	*	-
 Pay.paid	*	-
 Pay.pay	*	-
-Rope.above	-	*	refused: printer: /antt/src/EqAbove.antt:49: no form for `above` without a lemma `above-is`	refused: printer: standing/Rope/antt/src/EqAbove.antt:51: no form for `above` without a lemma `above
+Receipt.spaces	*	-
+Receipt.total	*	-
+Rope.above	*	2026-12-26 09:30:56 ac88f2a		refused: printer: standing/Rope/antt/src/EqAbove.antt:51: no form for `above` without a lemma `above
 Rope.weight	*	-
+ShelfCheck.decimals	*	-
+ShelfCheck.key	*	-
 Small.atMost	*	-
 Small.bare	*	-
 Small.below	*	-
@@ -143,7 +160,33 @@ Small.swapped	*	-
 Small.times	*	-
 Small.two	*	-
 Small.unused	*	-
-Total.total	-	*	refused: printer: /antt/src/EqTotal.antt:148: no form for the field `foldr`	refused: printer: standing/Total/antt/src/EqFoldrOf.antt:117: no form for the type `As`
+Strings.after	*	-
+Strings.allOf	*	-
+Strings.butLast	*	-
+Strings.counted	*	-
+Strings.cut	*	-
+Strings.each	*	-
+Strings.equal	*	-
+Strings.half	*	-
+Strings.heads	*	-
+Strings.item	*	-
+Strings.line	*	-
+Strings.minutes	*	-
+Strings.numbered	*	-
+Strings.only	*	-
+Strings.pairs	*	-
+Strings.plain	*	-
+Strings.quoted	*	-
+Strings.shout	*	-
+Strings.sized	*	-
+Strings.three	*	-
+Strings.value	*	-
+Strings.vowel	*	-
+Strings.wide	*	-
+SubnetPlan.prefixLength	*	-
+SubnetPlan.readDigits	*	-
+SubnetPlan.readNumber	*	-
+Total.total	*	2026-12-26 09:30:56 ac88f2a		refused: printer: standing/Total/antt/src/EqFoldrOf.antt:117: no form for the type `As`
 Two.outer	*	-
 Two.twice	*	-
 Walk.sevens	*	-
@@ -157,25 +200,25 @@ Whole.toNat	*	-
 Zlib.adler32	-	*	weaker: throws, or says nothing, where GHC has a value: No at 1	refused: clause: src/EqAdler32.antt:181:44: TypeMismatch: in `adler32_arg1-same`: as printed, the tw
 Zlib.bigEndian	*	-
 Zlib.copyBack	-	*	refused: clause: copyBack-is: the run is too long to show. Mostly it goes round a loop over an unkno
-Zlib.count	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:32:13: error: [GHC-83865]	refused: printer: standing/Zlib/antt/src/EqCount.antt:146: no form for the type `Vars`
-Zlib.expect	-	*	refused: printer: /antt/src/EqExpect.antt:127: no form for `expect` without a lemma `expect-is`	refused: printer: standing/Zlib-1/antt/src/EqExpect.antt:186: no form for `expect` without a lemma `
+Zlib.count	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:32:13: error: [GHC-83865]	refused: GHC: standing/Zlib/gen/One.hs:32:4: error: [GHC-83865] Couldn't match expected type: [Natur
+Zlib.expect	-	*	refused: printer: /antt/src/EqExpect.antt:127: no form for `expect` without a lemma `expect-is`	refused: GHC: standing/Zlib-1/gen/One.hs:21:4: error: [GHC-83865] Couldn't match expected type: [Nat
 Zlib.fixedDistances	-	*	refused: clause: fixedDistances-is: the run is too long to show. Mostly it goes round a loop over an
 Zlib.fixedLengths	-	*	refused: clause: fixedLengths-is: the run is too long to show. Mostly it goes round a loop over an u
 Zlib.howMany	*	2026-12-25 02:43:48 2cd1de4		refused: clause: howMany-is: the run is too long to show. Mostly it goes round a loop over an unknow
-Zlib.isComplete	-	*	refused: clause: isComplete-is: the run is too long to show. Mostly it goes round a loop over an unk	weaker: throws, or says nothing, where GHC has a value: No at 1
-Zlib.isEmpty	-	*	refused: clause: isEmpty-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, or says nothing, where GHC has a value: No at 1
+Zlib.isComplete	-	*	refused: clause: isComplete-is: the run is too long to show. Mostly it goes round a loop over an unk	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.isEmpty	-	*	refused: clause: isEmpty-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1
 Zlib.isHeader	*	-
-Zlib.isLone	-	*	refused: clause: isLone-is: the run is too long to show. Mostly it goes round a loop over an unknown	weaker: throws, or says nothing, where GHC has a value: No at 1
+Zlib.isLone	-	*	refused: clause: isLone-is: the run is too long to show. Mostly it goes round a loop over an unknown	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
 Zlib.littleEndian	*	-
 Zlib.lsb	*	-
 Zlib.matchDistance	-	*	refused: clause: matchDistance_arg2-is: the run is too long to show. Mostly it goes round a loop ove
 Zlib.matchLength	-	*	refused: clause: matchLength_arg2-is: the run is too long to show. Mostly it goes round a loop over 
-Zlib.msb	-	*	refused: clause: msb-is: the run is too long to show. Mostly it goes round a loop over an unknown li	weaker: throws, or says nothing, where GHC has a value: No at 1
-Zlib.next	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]	refused: GHC: standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]
+Zlib.msb	-	*	refused: clause: msb-is: the run is too long to show. Mostly it goes round a loop over an unknown li	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.next	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]	refused: GHC: standing/Zlib/gen/One.hs:19:4: error: [GHC-83865] Couldn't match expected type: [Natur
 Zlib.nextCode	*	2026-12-25 02:43:48 2cd1de4		weaker: throws, or says nothing, where GHC has a value: No at 1
 Zlib.number	-	*	refused: clause: number-is: the run is too long to show. Mostly it goes round a loop over an unknown	refused: clause: src/EqNumber.antt:116:37: TypeMismatch: in `number_arg1-same`: computed as far as t
-Zlib.run	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:81:13: error: [GHC-83865]	refused: clause: note: the types could not be inferred: the run is too long
-Zlib.symbol	-	*	refused: clause: symbol_arg1-is: the run is too long to show. Mostly it goes round a loop over an un	refused: clause: src/EqSymbol.antt:209:59: TacticRefused: in `symbol_arg2-same`: list a hypothesis a
-Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, or says nothing, where GHC has a value: No at 1
-Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l	weaker: throws, or says nothing, where GHC has a value: No at 5
-run	2026-12-26 10:24:28 ac88f2a+	-
+Zlib.run	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:81:13: error: [GHC-83865]	refused: clause: src/EqRun.antt:157:37: TypeMismatch: in `run__arg1-same`: computed as far as they g
+Zlib.symbol	-	*	refused: clause: symbol_arg1-is: the run is too long to show. Mostly it goes round a loop over an un	refused: GHC: standing/Zlib-1/gen/One.hs:50:4: error: [GHC-83865] Couldn't match expected type: [Nat
+Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l	weaker: throws, says nothing or does not terminate where GHC has a value: No at 5; `unfinished` is in the cl
+run	*	-

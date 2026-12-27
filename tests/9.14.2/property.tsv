@@ -1,12 +1,8 @@
-# * is the last run of all these tests: 2026-12-26 08:21:28 ac88f2a
+# * is the last run of all these tests: 2026-12-27 11:42:27 2e56c7e
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Again.p_firstOfThem	*	-
 Again.p_leastHead	*	-
 Again.p_oneOfThem	*	-
-Alpha.none	-	*		expected: it only tries a mechanism of the tool, how it reads the table of Unicode of GHC: `letter` 
-Bezout.p_dividesBoth	*	-
-Bezout.p_greatest	*	-
-Bezout.p_isSum	*	-
 Bits.p_bytesBack	*	-
 Bits.p_downEmpty	*	-
 Bits.p_downOne	*	-
@@ -20,8 +16,6 @@ Bits.p_partNextAny	*	-
 Bits.p_partOne	*	-
 Bits.p_splitBack	*	-
 Bits.p_widened	*	-
-Board.none	-	*		expected: no proof is about any of its functions; the properties of Rook are about boards; no prope
-Compared.none	-	*		expected: none has been written: those of a new program come first, from somebody who has not seen 
 Digits.p_integer_digits	*	-
 Digits.p_integer_no_zero_first	*	-
 Digits.p_integer_read_back	*	-
@@ -46,7 +40,9 @@ Folds.p_lengthsBoth	*	-
 Folds.p_lengthsShort	*	-
 Folds.p_thereAllMissing	*	-
 Folds.p_thereAllThere	*	-
-Found.none	-	*		expected: none has been written: those of a new program come first, from somebody who has not seen 
+Gcd.p_dividesBoth	*	-
+Gcd.p_greatest	*	-
+Gcd.p_isSum	*	-
 Group.p_joinRuns	*	-
 Group.p_pickFirst	*	-
 Group.p_pickNone	*	-
@@ -84,7 +80,6 @@ Keys.p_vowelsNamed	*	-
 Keys.p_vowelsOnly	*	-
 Keys.p_withoutBack	*	-
 Keys.p_withoutFront	*	-
-Lazy.none	-	*		expected: none has been written: its lists refer to themselves, for which the kit has no plain func
 Lefts.p_addedUpOfOne	*	-
 Lefts.p_addedUpOfParts	*	-
 Lefts.p_digitsLooseAsTyped	*	-
@@ -114,6 +109,24 @@ Lists.p_firstsFront	*	-
 Lists.p_initialNamed	*	-
 Lists.p_initialStops	*	-
 Lists.p_restBack	*	-
+Loan.p_cutDownOnly	*	-
+Loan.p_firstPound	*	-
+Loan.p_hundredsOver	*	-
+Loan.p_noJump	*	-
+Loan.p_nothingUpToThreshold	*	-
+Loan.p_payslips	*	-
+Loan.p_sameAmountOver	*	-
+Loan.p_twoParts	*	-
+LoanProgram.p_anyInput	*	-
+LoanProgram.p_eachByItself	*	-
+LoanProgram.p_manyLines	*	-
+LoanProgram.p_oneQuestion	*	-
+LoanProgram.p_waysToWrite	*	-
+LoanProgram.p_wholePounds	*	-
+LoanProgram.p_wrongHowOften	*	-
+LoanProgram.p_wrongLoan	*	-
+LoanProgram.p_wrongNumberOfWords	*	-
+LoanProgram.p_wrongPay	*	-
 Loops.p_above_in_place	*	-
 Loops.p_above_members	*	-
 Loops.p_backwards_append	*	-
@@ -124,7 +137,16 @@ Loops.p_lateStarts	*	-
 Loops.p_pairedBack	*	-
 Loops.p_pairedOther	*	-
 Loops.p_pairedShorter	*	-
-Marked.none	-	*		expected: it only tries a mechanism of the tool, that `prove.sh` prints the conditions on GHC of a t
+Members.p_anyMembers	*	-
+Members.p_members	*	-
+Move.p_goesWhereverItCan	*	-
+Move.p_jumpsOverNobody	*	-
+Move.p_noMoveTwice	*	-
+Move.p_staysOnItsLines	*	-
+Move.p_takesOnlyTheOtherSide	*	-
+Namesakes.p_comesBack	*	-
+Namesakes.p_firstBehindGaps	*	-
+Namesakes.p_joinedAlike	*	-
 Numbers.p_closedLess	*	-
 Numbers.p_evenSteps	*	-
 Numbers.p_lessIntBack	*	-
@@ -154,12 +176,22 @@ Order.p_orderTurned	*	-
 Order.p_pairOrder	*	-
 Order.p_wordsInOrder	*	-
 Order.p_wordsKeep	*	-
-Plan.none	-	*		expected: none has been written: those of a new program come first, from somebody who has not seen 
+PayslipProgram.p_bytesRepeated	*	-
+PayslipProgram.p_emptyLines	*	-
+PayslipProgram.p_examples	*	-
+PayslipProgram.p_lastLineFeed	*	-
+PayslipProgram.p_otherDigits	*	-
+PayslipProgram.p_rate	*	-
+PayslipProgram.p_slip	*	-
+PayslipProgram.p_wrongRate	*	-
 Powers.p_power_none	*	-
 Powers.p_power_sum	*	-
 Powers.p_sharedWith6	*	-
 Powers.p_shared_divides_both	*	-
 Powers.p_shared_greatest	*	-
+Puzzle.p_allQuickest	*	-
+Puzzle.p_onlyMyTrips	*	-
+Puzzle.p_onlyQuickest	*	-
 Ranges.p_below_parts	*	-
 Ranges.p_columns_first	*	-
 Ranges.p_columns_lengths	*	-
@@ -175,11 +207,6 @@ Ranges.p_text_of_rows	*	-
 Rests.p_timesNone	*	-
 Rests.p_timesOnce	*	-
 Rests.p_timesSum	*	-
-Rook.p_goesWhereverItCan	*	-
-Rook.p_jumpsOverNobody	*	-
-Rook.p_noMoveTwice	*	-
-Rook.p_staysOnItsLines	*	-
-Rook.p_takesOnlyTheOtherSide	*	-
 Shown.p_bool_apart	*	-
 Shown.p_int_digits	*	-
 Shown.p_int_no_zero_first	*	-
@@ -216,9 +243,6 @@ Total.p_ofOne	*	-
 Tree.p_hasKeys	*	-
 Tree.p_sizeCounts	*	-
 Tree.p_staysOrdered	*	-
-Trips.p_allQuickest	*	-
-Trips.p_onlyMyTrips	*	-
-Trips.p_onlyQuickest	*	-
 Twice.p_aroundTurned	*	-
 Twice.p_joinedParts	*	-
 Twice.p_negatedDiffers	*	-
@@ -250,4 +274,3 @@ Zlib.p_roomLeft	*	-
 Zlib.p_short	*	-
 Zlib.p_sixteenBytes	*	-
 Zlib.p_wrongStreams	*	-
-run	*	-

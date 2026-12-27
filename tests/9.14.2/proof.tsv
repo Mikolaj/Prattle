@@ -1,53 +1,284 @@
-# * is the last run of all these tests: 2026-12-26 09:46:56 ac88f2a+
+# * is the last run of all these tests: 2026-12-27 11:42:27 2e56c7e
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-again	*	-
-againprops	*	-
-alpha	*	-
-bits	*	-
-bitsprops	*	-
-compared	*	-
-digits	*	-
-eval	*	-
-fill	*	-
-fillprops	*	-
-folds	*	-
-found	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
-group	*	-
-groupof	*	-
-groupofprops	*	-
-groupprops	*	-
-handed	*	-
-keys	*	-
-lefts	*	-
-letters	*	-
-liftprops	*	-
-linker	*	-
-lists	*	-
-loops	*	-
-machine	*	-
-marked	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
-numbers	*	-
-numbersprops	*	-
-order	*	-
-orderprops	*	-	for an order that obeys the laws
-plan	*	-
-powers	*	-
-ranges	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
-rests	*	-
-ride	*	-
-shown	*	-	NO SPEC for Show`showList__, whose plain function is made from the Core, so that a fault of the prog
-steps	*	-	NO SPEC for sevenFirst, whose plain function is made from the Core, so that a fault of the program i
-strict	*	-
-strictprops	*	-
-sums	*	-
-sumsprops	*	-
-symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
-total	*	-
-totalprops	*	-
-tree	*	-
-treeprops	*	-
-twice	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
-usual	*	-
-walk	*	-
-walked	*	-
-walkprops	*	-
+Again.best	*	-
+Alpha.letter	*	-
+Bits.bytes	*	-
+Bits.down	*	-
+Bits.flipped	*	-
+Bits.gap	*	-
+Bits.glued	*	-
+Bits.high	*	-
+Bits.low	*	-
+Bits.mixed	*	-
+Bits.part	*	-
+Bits.split	*	-
+Bits.widened	*	-
+Compared.alike	*	-
+Compared.first_	*	-
+Cribbage.cribScore	*	-	NO SPEC for answer, ascending, breakdown, cribScore, digit, digits, fifteenPoints, firstRepeated, fl
+Digits.shownInteger	*	-
+Digits.shownNatural	*	-
+DriverDay.checkDay	*	-	NO SPEC for breaksOverdue, byTime, checkDay, clock, dayLimit, digit, digitValue, digits, duration, j
+Eval.eval	*	-
+Fill.fill	*	-
+Folds.allTrue	*	-
+Folds.joined	*	-
+Folds.lengths	*	-
+Folds.thereAll	*	-
+Found.after	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
+Found.alikeLists	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
+Found.called	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
+Found.inBag	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
+Found.outside	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
+Found.starts	*	-	NO SPEC for after, alikeLists, called, inBag, outside, starts, whose plain function is made from the
+Group.pushes	*	-
+Group.unroll	*	-
+GroupOf.flatten	*	-
+GroupOf.numbers	*	-
+Handed.climb	*	-
+Handed.stairs	*	-
+Handed.thinned	*	-
+Handed.times	*	-
+Keys.above	*	-
+Keys.aboveCard	*	-
+Keys.aboveSuit	*	-
+Keys.held	*	-
+Keys.under	*	-
+Keys.value	*	-
+Keys.vowel	*	-
+Keys.without	*	-
+Lefts.addedUp	*	-
+Lefts.digitsLoose	*	-
+Lefts.digitsTyped	*	-
+Lefts.multiplied	*	-
+Lefts.sumAndCount	*	-
+Letters.digits	*	-
+Letters.quote	*	-
+Letters.shift	*	-
+Lift.ride	*	-
+Lists.added	*	-
+Lists.butLast	*	-
+Lists.cut	*	-
+Lists.firsts	*	-
+Lists.initial	*	-
+Lists.rest	*	-
+Loan.deduction	2026-12-27 12:10:28 599e495	-
+LoanProgram.answer	2026-12-27 12:10:28 599e495	-
+LoanProgram.exitStatus	2026-12-27 12:10:28 599e495	-
+LoanProgram.numberFrom	2026-12-27 12:10:28 599e495	-
+LoanProgram.pieces	2026-12-27 12:10:28 599e495	-
+LoanProgram.prototype	2026-12-27 12:10:28 599e495	-
+LoanProgram.readAmount	2026-12-27 12:10:28 599e495	-
+LoanProgram.readHowOften	2026-12-27 12:10:28 599e495	-
+LoanProgram.readLine	2026-12-27 12:10:28 599e495	-
+LoanProgram.readLoan	2026-12-27 12:10:28 599e495	-
+LoanProgram.readPay	2026-12-27 12:10:28 599e495	-
+LoanProgram.small	2026-12-27 12:10:28 599e495	-
+LoanProgram.wordsOf	2026-12-27 12:10:28 599e495	-
+Loops.above	*	-
+Loops.backwards	*	-
+Loops.before	*	-
+Loops.late	*	-
+Loops.paired	*	-
+Marked.above	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
+Marked.only	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
+Marked.replaced	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
+Namesakes.firstThere	*	-
+Namesakes.joined	*	-
+Namesakes.known	*	-
+Namesakes.mine	*	-
+Namesakes.ours	*	-
+Namesakes.theirs	*	-
+Numbers.closedLess	*	-
+Numbers.isEven	*	-
+Numbers.less	*	-
+Numbers.lessInt	*	-
+Numbers.lessNatural	*	-
+Numbers.narrow	*	-
+Numbers.total	*	-
+Numbers.totalInt	*	-
+Numbers.totalNatural	*	-
+Numbers.wide	*	-
+Order.before	*	-
+Order.best	*	-
+Order.bestInt	*	-
+Order.bestPair	*	-
+Order.both'	*	-
+Order.closedBest	*	-
+Order.deal	*	-
+Order.insertBy'	*	-
+Order.largest	*	-
+Order.order	*	-
+Order.words'	*	-
+Payslip.payslip	*	-	one step is tested and not proved: that readTime does what its first version did
+Payslip.readShift	*	-	one step is tested and not proved: that readTime does what its first version did
+Payslip.readTime	*	-	one step is tested and not proved: that readTime does what its first version did
+Payslip.twoDigits	*	-	one step is tested and not proved: that readTime does what its first version did
+PayslipProgram.answer	2026-12-27 12:10:28 599e495	-	one step is tested and not proved: that readTime does what its first version did
+PayslipProgram.prototype	2026-12-27 12:10:28 599e495	-	one step is tested and not proved: that readTime does what its first version did
+PayslipProgram.readDigits	2026-12-27 12:10:28 599e495	-	one step is tested and not proved: that readTime does what its first version did
+Plan.joinedWith	*	-
+Plan.leftOvers	*	-
+Plan.line	*	-
+Plan.starts	*	-
+Plan.title	*	-
+Plan.withCuts	*	-
+Powers.power	*	-
+Powers.shared	*	-
+Powers.sharedWith6	*	-
+Ranges.below	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Ranges.columns	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Ranges.distinct	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Ranges.joinedBy	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Ranges.rows	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Ranges.stepped	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Ranges.text	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
+Receipt.receipt	*	-	NO SPEC for accepted, allOf, amountOff, articleLine, articleLines, change, code, decimal, digit, eve
+Rests.times	*	-
+Shown.shownBool	*	-	NO SPEC for Show`showList__, whose plain function is made from the Core, so that a fault of the prog
+Shown.shownColour	*	-	NO SPEC for Show`showList__, whose plain function is made from the Core, so that a fault of the prog
+Shown.shownInt	*	-	NO SPEC for Show`showList__, whose plain function is made from the Core, so that a fault of the prog
+Shown.shownInts	*	-	NO SPEC for Show`showList__, whose plain function is made from the Core, so that a fault of the prog
+Steps.all_	*	-	NO SPEC for sevenFirst, whose plain function is made from the Core, so that a fault of the program i
+Steps.everything	*	-	NO SPEC for sevenFirst, whose plain function is made from the Core, so that a fault of the program i
+Steps.sevenFirst	*	-	NO SPEC for sevenFirst, whose plain function is made from the Core, so that a fault of the program i
+Steps.sevens	*	-	NO SPEC for sevenFirst, whose plain function is made from the Core, so that a fault of the program i
+Strict.flatten	*	-
+Strict.numbers	*	-
+Strict.only	*	-
+Strict.share	*	-
+Sums.prototype	*	-
+Total.total	*	-
+Tree.insert	*	-
+Tree.size	*	-
+Twice.around	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
+Twice.boxedIn	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
+Twice.joined	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
+Twice.negated	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
+Twice.raised	*	-	NO SPEC for boxedIn, whose plain function is made from the Core, so that a fault of the program is o
+Usual.counted	*	-
+Usual.isYes	*	-
+Usual.summed	*	-
+Usual.upto	*	-
+Walk.sevens	*	-
+Walk.walk	*	-
+Walked.total	*	-
+Zlib.symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
+props/AgainProps.p_firstOfThem	*	-
+props/AgainProps.p_leastHead	*	-
+props/AgainProps.p_oneOfThem	*	-
+props/BitsProps.p_bytesBack	*	-
+props/BitsProps.p_flippedBack	*	-
+props/BitsProps.p_gapBack	*	-
+props/BitsProps.p_halves	*	-
+props/BitsProps.p_mixedBack	*	-
+props/BitsProps.p_partNext	*	-
+props/BitsProps.p_splitBack	*	-
+props/BitsProps.p_widened	*	-
+props/FillProps.p_fewestLines	*	-
+props/FillProps.p_keepsWords	*	-
+props/FillProps.p_linesFit	*	-
+props/FillProps.p_linesFull	*	-
+props/FillProps.p_takesAll	*	-
+props/FillProps.p_takesFront	*	-
+props/GroupOfProps.p_afterKeeps	*	-
+props/GroupOfProps.p_flattenJoins	*	-
+props/GroupOfProps.p_flattenKeeps	*	-
+props/GroupOfProps.p_numbersCount	*	-
+props/GroupProps.p_joinRuns	*	-
+props/GroupProps.p_pickFirst	*	-
+props/GroupProps.p_pickNone	*	-
+props/GroupProps.p_pushesCount	*	-
+props/GroupProps.p_unrollOpens	*	-
+props/GroupProps.p_unrollRuns	*	-
+props/KeysProps.p_aboveCount	*	-
+props/KeysProps.p_aboveOne	*	-
+props/KeysProps.p_aboveParts	*	-
+props/KeysProps.p_heldOccurs	*	-
+props/KeysProps.p_priceOfCard	*	-
+props/KeysProps.p_prices	*	-
+props/KeysProps.p_valueFirst	*	-
+props/KeysProps.p_valueNone	*	-
+props/KeysProps.p_vowelsOnly	*	-
+props/KeysProps.p_withoutBack	*	-
+props/KeysProps.p_withoutFront	*	-
+props/LiftProps.p_inShaft	*	-
+props/LiftProps.p_lastButton	*	-
+props/LiftProps.p_stayNothing	*	-
+props/LiftProps.p_toGround	*	-
+props/LoanProps.p_cutDownOnly	*	-
+props/LoanProps.p_firstPound	*	-
+props/LoanProps.p_hundredsOver	*	-
+props/LoanProps.p_noJump	*	-
+props/LoanProps.p_nothingUpToThreshold	*	-
+props/LoanProps.p_payslips	*	-
+props/LoanProps.p_sameAmountOver	*	-
+props/LoanProps.p_twoParts	*	-
+props/MembersProps.p_anyMembers	*	-
+props/MembersProps.p_members	*	-
+props/NamesakesProps.p_comesBack	*	-
+props/NamesakesProps.p_firstBehindGaps	*	-
+props/NamesakesProps.p_joinedAlike	*	-
+props/NumbersProps.p_closedLess	*	-
+props/NumbersProps.p_evenSteps	*	-
+props/NumbersProps.p_lessIntBack	*	-
+props/NumbersProps.p_lessNaturalBack	*	-
+props/NumbersProps.p_narrowRest	*	-
+props/NumbersProps.p_totalIntParts	*	-
+props/NumbersProps.p_totalNaturalParts	*	-
+props/NumbersProps.p_wideBack	*	-
+props/OrderProps.p_insertInOrder	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_insertKeeps	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_largestAbove	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_largestThere	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/StrictProps.p_flattenJoins	*	-
+props/StrictProps.p_flattenKeeps	*	-
+props/StrictProps.p_numbersCount	*	-
+props/StrictProps.p_onlyFirst	*	-
+props/StrictProps.p_shareCounts	*	-
+props/StrictProps.p_shareKeeps	*	-
+props/StrictProps.p_shareQuotient	*	-
+props/SumsProps.p_onlyWritten	*	-
+props/SumsProps.p_readsBack	*	-
+props/SumsProps.p_refuses	*	-
+props/TotalProps.p_anyOrder	*	-
+props/TotalProps.p_noneAbove	*	-
+props/TotalProps.p_ofJoined	*	-
+props/TotalProps.p_ofOne	*	-
+props/TreeProps.p_hasKeys	*	-
+props/TreeProps.p_sizeCounts	*	-
+props/TreeProps.p_staysOrdered	*	-
+props/TwiceProps.p_aroundTurned	*	-
+props/TwiceProps.p_joinedParts	*	-
+props/TwiceProps.p_negatedDiffers	*	-
+props/TwiceProps.p_raisedBack	*	-
+props/WalkProps.p_eachNext	*	-
+props/WalkProps.p_endsLate	*	-
+props/WalkProps.p_onRoad	*	-
+props/WalkProps.p_sevens	*	-
+tools/Int64.bit_and	*	-
+tools/Int64.bit_or	*	-
+tools/Int64.bit_xor	*	-
+tools/Int64.floor_quot	*	-
+tools/Int64.floor_rem	*	-
+tools/Int64.modulo	*	-
+tools/Int64.to_the	*	-
+tools/Int64.word_of	*	-
+tools/Int64.wrap_int	*	-
+tools/Link.meaningIn	*	-
+tools/Link.splitOn	*	-
+tools/Machine.append	*	-
+tools/Machine.apply	*	-
+tools/Machine.calculate	*	-
+tools/Machine.calculate_int	*	-
+tools/Machine.calculate_whole	*	-
+tools/Machine.choose	*	-
+tools/Machine.compute	*	-
+tools/Machine.enter	*	-
+tools/Machine.find	*	-
+tools/Machine.give	*	-
+tools/Machine.look	*	-
+tools/Machine.run	*	-
+tools/Machine.step	*	-
+tools/Machine.steps	*	-
+tools/Machine.truth	*	-
