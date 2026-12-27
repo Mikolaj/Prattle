@@ -9,6 +9,10 @@ module Calls where
 
 import GHC.Exts (Any, Int (..), Int#, isTrue#, (>#))
 
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused t_call: Calls:size: refused by the plugin: "PrintCore: no form for the foreign call
+
 foreign import prim "stg_closureSizzezh" size :: Any -> Int#
 
 -- | Never evaluated: `size` returns the size of its closure in memory.

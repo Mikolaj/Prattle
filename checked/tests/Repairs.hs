@@ -6,6 +6,10 @@ import Control.Exception (Exception (..))
 import GHC.Num.Integer (Integer (..))
 import GHC.Num.Natural (Natural (..))
 import GHC.Exts (Int (..), Word (..), isTrue#, (>#))
+
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused t_displayed: no form for the foreign call
 b :: Bool -> Int
 b x = if x then 1 else 0
 -- 1. type representations
@@ -27,12 +31,12 @@ remade :: Integer -> Integer
 remade n = case n of { IS x -> IS x; IP x -> IP x; IN x -> IN x }
 edges :: [Integer]
 edges = [0, 1, -1, 2 ^ (63 :: Int) - 1, 2 ^ (63 :: Int), -2 ^ (63 :: Int), -2 ^ (63 :: Int) - 1, 10 ^ (30 :: Int), -10 ^ (30 :: Int)]
-t_kind, t_small, t_natural, t_remade, t_under :: [Int]
+t_kind, t_small, t_natural, t_remade, each_under :: [Int]
 t_kind = map kind edges
 t_small = map small (6 : edges)
 t_natural = map natural [0, 5, 2 ^ (63 :: Int) - 1, 2 ^ (64 :: Int), 10 ^ (30 :: Int)]
 t_remade = map (\n -> b (remade n == n)) edges
-t_under = [kind (toInteger (minBound :: Int) - 1), kind undefined]
+each_under = [kind (toInteger (minBound :: Int) - 1), kind undefined]
 -- a constructor given a number that GHC's library never gives it: the result is
 -- not a valid `Integer` or `Natural`, and GHC's comparison gives `False` for it
 -- where the numbers are equal

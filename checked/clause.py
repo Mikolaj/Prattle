@@ -13,7 +13,8 @@ function is E, which replaces `?plain`; the same is done where all tests of
 the clause end in a `gives`. A name that is in no `use` line is imported if
 exactly one module of the tree has it.
 """
-import json, os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys
+from codes import unfinished
 
 base, name = sys.argv[1].rstrip('/'), sys.argv[2]; kit = os.path.dirname(os.path.abspath(__file__))
 path = f'{base}/antt/src/{name}.antt'; text = open(path).read()
@@ -21,7 +22,7 @@ antt = [f'{kit}/on', '-t', '900', os.path.realpath(os.environ.get('ANTT') or f'{
 env = dict(os.environ, ANTT_CACHE_DIR=os.path.realpath(f'{base}/cache'))
 
 def check(folder='antt', cache='cache'):
-    r = subprocess.run(antt + ['check', '--allow-holes', '-j', '1', f'src/{name}.antt'], cwd=f'{base}/{folder}',
+    r = subprocess.run(antt + ['check', '--allow-holes', '-j', '1', *(['--no-advice'] if folder == 'shown' else []), f'src/{name}.antt'], cwd=f'{base}/{folder}',
                        env=dict(env, ANTT_CACHE_DIR=os.path.realpath(f'{base}/{cache}')), capture_output=True, text=True)
     if r.returncode == 124: print(f'{name}: a time limit was reached'); sys.exit(124)
     return r.returncode, r.stdout + r.stderr
@@ -39,7 +40,7 @@ def shown(text):
     text, at_types = without_rels(text); shown_text = text; to = f'{base}/shown/src'; os.makedirs(to, exist_ok=True)
     def put(p, s):
         if not os.path.exists(p) or open(p).read() != s: open(p, 'w').write(s)
-    for f in os.listdir(f'{base}/antt/src'): put(f'{to}/{f}', open(f'{base}/antt/src/{f}').read())
+    for f in os.listdir(f'{base}/antt/src'): put(f'{to}/{f}', shut_dictionary(open(f'{base}/antt/src/{f}').read()))
     run = open(f'{to}/Run.antt').read(); old = [l for l in run.split('\n') if l.startswith('from RattleIntegers.Integer use')]; assert len(old) == 1
     run = re.sub(r"(?m)^(choose' .*)eqb_ℤ", r'\1literal-eq', run)
     put(f'{to}/Run.antt', run.replace(old[0], f'from Deep.Shut use literal-eq, {", ".join(SHUT)}\nfrom RattleIntegers.Integer use pos, ℤ'))
@@ -73,6 +74,56 @@ def at_limit(run, code, out):
         limits[run] = f'no answer, AnTT ended with {code} over the copy that shows the clauses: ' + ' / '.join(' '.join(m.split())[:200] for m in met or out.split('\n') if m.strip() and not steps(m))[-500:]
 def lose(w, run):
     if run in limits: lost.append(f'{w}: {limits[run]}')
+
+def shut_dictionary(t):
+    """For the copy: the file of a dictionary that is built from one with type
+    variables, such as that of `Eq [Char]`, changed so that the name of the
+    dictionary does not unfold. Unfolded, it contains the relations of its
+    types, and these contain the program: the clause of `x == "Sun"` was over
+    65536 bytes. With this change the clause has `eq_list_char_dict.0 x y`,
+    which `refl` unfolds over the real tree.
+    """
+    w = re.match(r'-- \S+?`\$[fd]\S*: printed by ', t) and re.search(r'(?m)^from Deep\.Eq\w+\s+\(with_var ', t) and re.search(r'-- ---- the function\s+abbrev pub (\S+)_type :', t)
+    return re.sub(rf'(?m)^abbrev (?=pub {re.escape(w[1])} :)', '', t) if w else t
+
+# Why a clause has `unfinished`: the places in Run.antt and in Types.antt that
+# return it, each with a separate name in a second copy, and what each name
+# means
+WHY = [('Types.antt', "move (any i) (any j) P x = move_any i j (λ k. P (any k)) x", "move (any i) (any j) P x = cond (eqb i j) (move_any i j (λ k. P (any k)) x) (why-type (any i) (any j))"),
+       ('Types.antt', "from std.Bool use Bool, false, true, ◌&&◌", "from std.Bool use Bool, cond, false, true, ◌&&◌"), ('Types.antt', "move _ _ P x = unfinished", "move a b P x = why-type a b"), ('Types.antt', "move_fun _ _ P x = unfinished", "move_fun a b P x = why-type (later a) (later b)"),
+       ('Run.antt', "take r _ _ = unfinished", "take r (closure' _ _) t = why-function t\ntake r _ t = why-value t"),
+       ('Run.antt', "meet r (later (a ⇒ c)) f _ t = unfinished", "meet r (later (a ⇒ c)) f _ t = why-outcomes (later (a ⇒ c)) t"), ('Run.antt', "meet r (pure a b) f _ t = unfinished", "meet r (pure a b) f _ t = why-type (pure a b) t"),
+       ('Run.antt', "(supply program r env xs c f) unfinished", "(supply program r env xs c f) why-dictionary"), ('Run.antt', "run zero s t = unfinished", "run zero s t = why-steps")]
+SAYS = {'why-type': 'a value of the type {} is used where one of the type {} is expected', 'why-function': 'a function without an entry, or without its arguments, is used where a value of the type {} is expected',
+        'why-value': 'a number or a constructor is used where a value of the type {} is expected', 'why-outcomes': 'a function that may have no value, of the type {}, is used where one of the type {} is expected, for example as an argument of `map`',
+        'why-dictionary': 'a dictionary that is free in a loop or a lambda is not the one that its entry names', 'why-steps': 'the run does not terminate: a loop has no entry'}
+def reasons(wanted):
+    """Prints for each clause of the copy where its run reached `unfinished`,
+    found with a second copy; this is only information for the reader.
+    """
+    to = f'{base}/why/src'; shutil.rmtree(f'{base}/why', ignore_errors=True); shutil.copytree(f'{base}/shown', f'{base}/why')
+    for f in ('Types.antt', 'Run.antt'):
+        t = open(f'{to}/{f}').read()
+        for g, a, b in WHY:
+            if g == f: assert t.count(a) == 1, a; t = t.replace(a, b)
+        if f == 'Types.antt':
+            its = 'pub why-type : {A : Type 0} → Ty → Ty → Outcome A\nwhy-type _ _ = unfinished\n\n' + ''.join(f'pub why-{x} : {{A : Type 0}} → Ty → Outcome A\nwhy-{x} _ = unfinished\n\n' for x in ('function', 'value')) + 'pub why-outcomes : {A : Type 0} → Ty → Ty → Outcome A\nwhy-outcomes _ _ = unfinished\n\n' \
+                + ''.join(f'pub why-{x} : {{A : Type 0}} → Outcome A\nwhy-{x} = unfinished\n\n' for x in ('dictionary', 'steps'))
+            t = t.replace("-- `As` says what the type variables stand for.", its + "-- `As` says what the type variables stand for.", 1)
+        else: t = t.replace('from Deep.Types use ', 'from Deep.Types use why-type, why-function, why-value, why-outcomes, why-dictionary, why-steps, ', 1)
+        open(f'{to}/{f}', 'w').write(t)
+    r = subprocess.run(antt + ['report', '--allow-holes', '--no-advice', f'src/{name}.antt'], cwd=f'{base}/why', env=dict(env, ANTT_CACHE_DIR=os.path.realpath(f'{base}/cache-shown')), capture_output=True, text=True)
+    try: d = json.JSONDecoder().raw_decode(r.stdout[r.stdout.index('{'):])[0]
+    except ValueError: return
+    goals = {g.get('name', '').lstrip('?'): re.sub(r'\s+', ' ', g.get('computed') or (g.get('goal') or {}).get('normal') or '') for x in d['declarations'] for g in x.get('goals', [])}
+    for i, w in wanted:
+        said = {}
+        for m in re.finditer(r'why-\w+(?: \{[^{}]*\})*', g := goals.get(f'shown{i}', '')):
+            k, at, xs = m[0].split()[0], m.end() + 1, []
+            for _ in range(SAYS[k].count('{}')): end = closing(g, at) if g[at:at + 1] == '(' else re.compile(r'[ )\]]|$').search(g, at).start(); xs.append(g[at:end].strip('()')); at = end + 1
+            said[SAYS[k].format(*xs)] = 1
+        for x in list(said)[:4]: print(f'{w}: why `unfinished`: {x[:400]}')
+    shutil.rmtree(f'{base}/why', ignore_errors=True)
 
 def whole():
     """The goals of the holes of the copy, by name and uncut, from `antt
@@ -134,6 +185,7 @@ def by_import(s):
             if f[1] in called and canon(s[a:b]) == want and s[b:b + 1] == ' ': s = s[:f.start()] + called[f[1]] + s[end(b + 1):]; at = f.start()
     return re.sub(r'(?<![\w-])rels-(\d+)\b(?: Vars VarRs| As Rs)?', lambda m: rels[int(m[1])][1] if int(m[1]) < len(rels) else m[0], s)
 
+longs = []
 def long_form(w):
     """The goal of the lemma w, from `antt nf`, which has no limit of its own,
     unlike the display of a goal: for a clause with many cases.
@@ -143,7 +195,8 @@ def long_form(w):
     if not m: return None
     to = f'{base}/shown/src/{name}.antt'; s = shown_text.replace(m[0], f'{w}-long : Type 0\n{m[2]}{w}-long ={m[1]} unfinished\n\n{m[0]}', 1); open(to, 'w').write(s)
     r = subprocess.run(antt + ['nf', f'src/{name}.antt', f'{w}-long'], cwd=f'{base}/shown', env=dict(env, ANTT_CACHE_DIR=os.path.realpath(f'{base}/cache-shown')), capture_output=True, text=True)
-    out = re.sub(r'\s+', ' ', r.stdout); open(f'{base}/out/{name}.long', 'w').write(r.stdout + r.stderr)
+    # appended, if several clauses are too long
+    out = re.sub(r'\s+', ' ', r.stdout); open(f'{base}/out/{name}.long', 'a' if longs else 'w').write(f'-- {w}\n{r.stdout}{r.stderr}\n'); longs.append(w)
     depth, at = 0, 0
     for i, c in enumerate(out):  # the part after the last arrow
         depth += (c in '([{') - (c in ')]}')
@@ -166,9 +219,10 @@ def nice(s):
     at = 0
     while m := re.compile(r' as \(').search(s, at):
         end = closing(s, m.end() - 1); x = re.search(r'elim (\S+)$', s[:m.start()]); cases = s[end:closing(s, s.index('[', end))]
-        # the cases use the value that is taken apart, and then AnTT needs a
-        # motive
-        if x and re.search(rf"(?<![\w'.]){re.escape(x[1])}(?![\w'])", cases): at = end
+        # AnTT needs a motive where the cases use the scrutinee again, and where
+        # they are functions that get their argument here, as in the `ok` of a
+        # callee whose argument is a call: `init (init xs)`
+        if x and re.search(rf"(?<![\w'.]){re.escape(x[1])}(?![\w'])", cases) or s.startswith(') record {}', end + len(cases)): at = end
         else: s = s[:m.start()] + s[end:]
     s = re.sub(r'elim (\w+) \[ \|? ?pos (\w+) ↦ (?:eqb \2 (\d+)|is_eq \(compare \2 (\d+)\)) \| negsuc \w+ ↦ false \]', lambda m: f'eqb_ℤ {m[1]} (pos {m[3] or m[4]})', s)
     for sign in ('',):
@@ -319,11 +373,13 @@ def missing(out):
 # the first `≡` after `NAME-is :` precedes the clause; a lemma that is proved
 # by cases was stated by hand and stays
 if sys.argv[3:] == ['again']:
-    text = re.sub(r"(?m)^( *\S+-is :(?:(?!≡)[\s\S])*?≡)(?:(?!\n *unfolding program )[\s\S])*?(?=\n *unfolding program [^\n]*\n(?:(?! *\S+-is )[^\n]+\n)* *\S+-is [^\n]* = refl\n(?! *\S+-is ))", r'\1 ?clause', text)
+    # the names of BITS are removed too: they are added again if the new clause
+    # needs them
+    text = re.sub(rf"(?m)^( *\S+-is :(?:(?!≡)[\s\S])*?≡)(?:(?!\n *unfolding (?:{BITS} )?program |\n *\S+-is :)[\s\S])*?(\n *unfolding )(?:{BITS} )?(?=program [^\n]*\n(?:(?! *\S+-is )[^\n]+\n)* *\S+-is [^\n]* = refl\n(?! *\S+-is ))", r'\1 ?clause\2', text)
 lemma = re.compile(r"≡ \?clause\n(\s*unfolding [^\n]*\n(?:(?! *\S+-is )[^\n]+\n)*)( *)(\S+-is [^\n]*) = refl\n")
 wanted = [m.group(3).split()[0] for m in lemma.finditer(text)]
 if wanted:
-    count = iter(range(99))
+    count = iter(range(99)); unsaid = []
     out = shown(lemma.sub(lambda m: f'≡ unfinished\n{m.group(1)}{m.group(2)}{m.group(3)} = ?shown{next(count)}\n', text))
     open(f'{base}/out/{name}.shown', 'w').write(out)
     for i, w in enumerate(wanted):
@@ -353,12 +409,8 @@ if wanted:
         s = re.sub(r'(?<![\w-])on (\{B = (?:[^{}]|\{[^{}]*\})*\} )?\(gives \(?(\d+)\)?\)', lambda m: f'on {{A = ℕ}} {m[1] or ""}(gives {m[2]})', s)
         bits = re.search(r'\bbit_|2 \^|\bword\d\d\b', s + re.sub(r'(?m)^from .*$|^    [^=]*, .*$', '', text))
         if bits: s = computed_bits(s)
-        # `cond (ltb e 256) (gives e) unfinished` is the test that a word is in
-        # range: a bound in the proof excludes the `unfinished` branch, mostly
-        # by `grind`
-        s_ = re.sub(r'cond (?:\{[^{}]*\} )?\(ltb (.+?) \d+\) \(gives (?:\1|\(\1\))\) unfinished', 'in_range', ' '.join(s.split()))
         for word, what in (('unfinished', 'a wrong type code, or a loop that is missing from the table; do not go on until it is gone, except at a strict field that a test fills, see METHOD.md'), ('throws', 'an exception: find the test before it')):
-            if re.search(rf'\b{word}\b', s_): print(f'{w}: `{word}` is in the clause: {what}')
+            if unfinished(s) if word == 'unfinished' else re.search(r'\bthrows\b', s): word != 'unfinished' or unsaid.append((i, w)); print(f'{w}: `{word}` is in the clause: {what}')
         here = lemma.search(text, text.index(f'{w} :'))
         text = text[:here.start()] + '≡ ' + s + text[here.start() + len('≡ ?clause'):]
         if bits: at = here.start() + 2 + len(s); text = text[:at] + text[at:].replace('unfolding program', f'unfolding {BITS} program', 1)
@@ -368,6 +420,8 @@ if wanted:
         if (e := pulled(s)) and re.search(rf'(?m)^ *{re.escape(w[:-3])} [^\n=]*= \?plain$', text):
             text = re.sub(rf'(?m)^( *{re.escape(w[:-3])} [^\n=]*= )\?plain$', lambda m: m[1] + e[0], text)
             if e[1] != 'refl': text = re.sub(rf'(?m)^( *{re.escape(w[:-3])}-same good [^\n]* in_ = [^\n]*)$', lambda m: m[1] + ' ∙ ' + e[1], text)
+            # a test inside the value that is passed on
+            if re.search(r'\bon \(', s): text = re.sub(rf'(?m)^( *unfolding {re.escape(w[:-3])})(?=\n *{re.escape(w[:-3])}-same good )', r'\1 on', text)
         # For the function itself: if its clause has values at the ends of its
         # tests, these give the plain function, as for a dictionary. This is
         # not done with PLAIN=no in the environment, which loop/second.py sets,
@@ -381,6 +435,9 @@ if wanted:
             if 'unfinished' in s: text = re.sub(rf'(?m)^(unfolding {re.escape(w[:-3])} on)(?=\n{re.escape(w[:-3])}-solves G )', r'\1 word_of wrap_int', text)
     open(path, 'w').write(text)
     subprocess.run(antt + ['fmt', f'src/{name}.antt'], cwd=f'{base}/antt', env=env, capture_output=True)
+    if unsaid:
+        try: reasons(unsaid)
+        except (AssertionError, OSError) as e: print(f'{name}: the reason for `unfinished` was not found: {e!r}')
 code, out = check()
 for _ in range(5):
     text = open(path).read()
@@ -398,5 +455,11 @@ if lost: code = 3; bad = [l for l in bad if not steps(l)][:9] + lost[:3]
 # writes.py and put.sh search for these words
 elif code == 3 and steps(out) and not any(map(steps, bad[:12])): bad = bad[:11] + ['stopped at the step limit']
 print('\n'.join(l[:900] for l in bad[:12]))
-print(f'{name}: exit {code}, holes: ' + ', '.join(sorted(set(re.findall(r'goal \?\S+ in `[^`]+`', out)))).replace('goal ', ''))
+# `? in` is a hole without a name
+said = ' '.join(out.split()); holes = sorted(set(re.findall(r'goal (\?\S* in `[^`]+`)', out)))
+# AnTT shows no goal for these
+if bare := re.search(r'is a bare `name = \?` \(lines? ([^)]*)\)|are bare `name = \?` \(lines? ([^)]*)\)', said): holes.append(f'? in line {bare[1] or bare[2]}')
+if not holes and re.search(r'[1-9]\d* with holes', said): holes = ['? somewhere: AnTT counts a hole and shows none']
+if under := sorted(set(re.findall(r'module `Deep\.(\w+)` \(imported\) has \d+ holes?', said))): print(f'note: {name} depends on holes in {", ".join(under)}')
+print(f'{name}: exit {code}, holes: ' + ', '.join(holes))
 sys.exit(code)

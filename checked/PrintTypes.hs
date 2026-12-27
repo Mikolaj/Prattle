@@ -197,9 +197,12 @@ closure done [] = reverse done
 closure done (tc : rest)
   -- through an import of a .hs-boot file a module has a type without its
   -- constructors: the module that defines the type prints them
-  | tc `elem` done || not (isAlgTyCon tc) || isAbstractTyCon tc || isNewTyCon tc && not (isClassTyCon tc) || occNameString (occName (tyConName tc)) `elem` coded = closure done rest
+  | tc `elem` done || not (isAlgTyCon tc) || isAbstractTyCon tc || isNewTyCon tc && not (isClassTyCon tc) || nameOf tc `elem` coded = closure done rest
   | otherwise = closure (tc : done) (rest ++ concat [tyConsOf (scaledThing a) | dc <- tyConDataCons tc, a <- dataConOrigArgTys dc])
- where coded = ["Natural", "Integer", "Int", "Word8", "Bool", "List", "Maybe", "Unit", "Tuple2", "Char", "Type"]
+ where
+  -- GHC's types with their modules: a program can define a type `List` or
+  -- `Maybe` too, which is treated like any other data type
+  coded = map ("GHC.Internal." ++) (["Bignum.Natural:Natural", "Bignum.Integer:Integer", "Word:Word8", "Maybe:Maybe", "Tuple:Unit", "Tuple:Tuple2"] ++ map ("Types:" ++) ["Int", "Bool", "List", "Char", "Type"])
 
 dataType :: TyCon -> String
 dataType tc = node ("data" : nameOf tc : node (map var (tyConTyVars tc)) : mapMaybe con (tyConDataCons tc))

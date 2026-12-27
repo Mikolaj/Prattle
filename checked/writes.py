@@ -1,50 +1,73 @@
 #!/usr/bin/env python3
-"""Writes the hand file of a function: the plain function, its size and the
-proof that it solves the clause, all derived from the clause that AnTT
-computed.
+"""Writes the hand file of a function automatically: the plain function, its
+size, and the proof that it solves the clause. All three are derived from the
+clause that AnTT computed.
 
 usage: checked/writes.py DIR NAME [partial | rounds] [chars] [unbounded]
-[open]
-       checked/writes.py show EQFILE [partial | rounds] [0 | 1 | 2]
+[open] [-argN] [-in=NAME] [helper]
 
-NAME is as for skeleton.py. The first form prints each try, and leaves the
-text that AnTT accepted in DIR/written/, which put.sh uses like a handwritten
-one, and its Eq file in DIR/antt/src. With exit status 1 there is none, and
-each line says `not written`, `refused by AnTT` or `no answer`, and why.
-`show` prints the text for a printed file with its clauses, without a run of
-AnTT.
+NAME and the words are those of skeleton.py. The script prints each
+attempt. It leaves the text that AnTT accepted in DIR/written/, which put.sh
+takes like one written by hand, and its Eq file in DIR/antt/src.
 
-This is for structural recursion. The clause of a function is what its Core
-does on unknown arguments, where `G` stands for the function itself. Each
-case of the clause is a line of the plain function: an argument that the
-clause takes apart is a pattern, `G ..` is a call of the plain function, and
-`on (gives a) λ x. b` is computed. The result says what the Core does and
-not what the function should do. Nothing here is trusted: AnTT refuses a
-wrong text.
+Exit status 1: there is no accepted text. Each line then says `not written`,
+`refused by AnTT`, also where AnTT reached its step limit, or `no answer`,
+and why. Exit status 2: this script failed, which says nothing about the
+function.
 
-If the clause ends without a value somewhere, the function is printed with
+usage: checked/writes.py show EQFILE [partial | rounds | steps] [0 | 1 | 2]
+
+Prints the text for a printed file with its clauses, without running
+AnTT. With `steps` it goes by steps also where a constructor would do.
+
+The script is for recursion on a constructor. The clause of a function is
+what its Core does on unknown arguments, where `G` stands for the function
+itself. Each case of the clause becomes a line of the plain function: an
+argument that the clause takes apart becomes a pattern, `G ..` becomes a call
+of the plain function, and `on (gives a) λ x. b` is computed. So the text
+says what the Core does, and not what the function should do. Nothing here is
+trusted: AnTT refuses a wrong text.
+
+Where an end of the clause has no value, the function is printed with
 `partial`: its plain function then gives an outcome, and its theorem says
-nothing where this is `throws`. If no argument gets smaller by a constructor,
-`rounds` is tried last: the plain function is what a number of rounds give,
-one more than the size of the arguments; where these are too few it is
-`throws`. The first line is `-- by tool: NAME ..`.
+nothing where this is `throws`.
+
+Where no argument gets smaller by a constructor, a number may get smaller,
+as the tests before each call show, or a list that a callee cut. The plain
+function then takes as many steps as the arguments are large, and it has a
+value too (`Steps`).
+
+Last, where nothing is seen to get smaller, there is `rounds`: the plain
+function is the result of one round more than the arguments are large, and it
+is `throws` where these rounds are too few.
+
+The first line of the hand file is `-- by tool: NAME ..`.
+
+A `helper` has no loop, and a caller needs no file for it. It gets no file if
+it throws an exception itself: its text is then run in the caller, which may
+have excluded the exception.
 """
-import json, os, re, shutil, subprocess, sys, time
+import functools, itertools, json, os, re, shutil, subprocess, sys, time, traceback
 kit = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{kit}/../loop'); had = os.environ.get('PLAIN')
-from antt import File, OPS, Refused, lex
-from place import MADE
+try: from antt import File, OPS, Refused, lex; from place import MADE
+except Exception: traceback.print_exc(); sys.exit(2)
 # place.py sets it for the scripts of loop/; here clause.py has to insert what
 # it finds itself
 if had is None: os.environ.pop('PLAIN', None)
 
 class No(Exception):
     """there is no text for this clause; the message says why"""
+class Bounds(No):
+    """there is no text, since nothing shows the bounds that `good` has: without
+    these bounds there may be one
+    """
 
 # ---- terms, in the form of loop/antt.py but without places. Each name that a
 # term binds is unique, NAME#NUMBER, so that nothing is captured
 
-# `flat`: writes `on (on a f) g` as `on a λ x. on (f x) g`; not where outcomes
-# remain, since AnTT then has to get the clause again by computation alone
+# with `flat`, `on (on a f) g` is written as `on a λ x. on (f x) g`. AnTT does
+# not find this by computing alone where outcomes stay: `NAME-flat` proves it
+# there
 count, flat = 0, True
 def var(x): return ('var', x)
 def app(f, *xs): return ('app', var(f), list(xs)) if xs else var(f)
@@ -59,7 +82,8 @@ def each(e, f):
     k = e[0]
     if k in ('var', 'num'): return e[:2]
     if k == 'app': return ('app', f(e[1]), [f(x) for x in e[2]])
-    if k in ('tuple', 'list'): return (k, [f(x) for x in e[1]])
+    if k in ('tuple', 'list', 'times'): return (k, [f(x) for x in e[1]])
+    if k == 'arrow': return (k, f(e[1]), f(e[2]))
     if k == 'proj': return ('proj', f(e[1]), str(e[2]))
     if k == 'lam': return ('lam', e[1], f(e[2]))
     if k == 'elim' and e[1]: return ('elim', f(e[1]), [(p, f(b)) for p, b in e[2]])
@@ -92,6 +116,15 @@ def put(e, m):
     return each(e, lambda x: put(x, m))
 
 TRUE, FALSE = var('true'), var('false')
+def integer(e):
+    """the value of a term made of literals alone, such as `wrap_int (pos 0 -ℤ
+    pos 1)`; else None
+    """
+    f, xs = head(e), args(e)
+    if f in ('pos', 'negsuc') and len(xs) == 1: n = number(xs[0]); return n if n is None or f == 'pos' else -n - 1
+    ns = [integer(x) for x in xs] if f in ('◌+ℤ◌', '◌-ℤ◌', '◌*ℤ◌', 'wrap_int') else [None]
+    return None if None in ns else (ns[0] + 2 ** 63) % 2 ** 64 - 2 ** 63 if len(ns) == 1 else ns[0] + ns[1] if f == '◌+ℤ◌' else ns[0] - ns[1] if f == '◌-ℤ◌' else ns[0] * ns[1]
+def literal(n): return app('pos', ('num', n)) if n >= 0 else app('negsuc', ('num', -n - 1))
 def number(e):
     """the value of a literal, of `zero`, or of `suc` of such a term; else None"""
     n = number(e[2][0]) if is_(e, 'suc', 1) else None
@@ -136,6 +169,7 @@ def computed(e):
         if flat and is_(xs[0], 'on', 2) and (g := xs[0][2][1])[0] == 'lam' and len(g[1]) == 1: return computed(app('on', xs[0][2][0], ('lam', g[1], app('on', g[2], xs[1]))))
     if f == 'cond' and len(xs) == 3 and xs[0] in (TRUE, FALSE): return xs[1] if xs[0] == TRUE else xs[2]
     if f in ('eqb', 'ltb', 'leb') and len(xs) == 2: return test(f, *xs) or e
+    if f in ('eqb_ℤ', 'ltb_ℤ', 'leb_ℤ') and len(xs) == 2 and None not in (ns := [*map(integer, xs)]): return TRUE if {'e': ns[0] == ns[1], 'l': ns[0] < ns[1] + (f == 'leb_ℤ')}[f[0]] else FALSE
     if f == '◌-◌' and len(xs) == 2 and (n := number(xs[1])) is not None:
         a = xs[0]
         while n and is_(a, 'suc', 1): a, n = a[2][0], n - 1
@@ -145,9 +179,20 @@ def computed(e):
 # ---- what the tests before a place say about a test there, by differences of
 # two terms
 
+# the bound of a difference about which nothing is known: no literal of a
+# program is so large
+FAR = float('inf')
+def bare(e):
+    """a sum or a product of the machine without its `wrap_int`, used to find
+    how a call changes a number
+    """
+    while is_(e, 'wrap_int', 1): e = e[2][0]
+    return e
 def offset(e):
-    """a term as another term plus a number: `x + 2`, `suc x`, `pos 3`"""
-    f, xs = head(e), args(e); n = number(e)
+    """a term as another term plus a number: `x + 2`, `suc x`, `pos 3`, `negsuc
+    3`
+    """
+    f, xs = head(e), args(e); n = number(e) if f != 'negsuc' else integer(e)
     if n is not None: return '', n
     if f == 'pos' and len(xs) == 1: return offset(xs[0]) if number(xs[0]) is not None else (show(e), 0)
     if f == 'suc' and len(xs) == 1: x, k = offset(xs[0]); return x, k + 1
@@ -156,6 +201,11 @@ def offset(e):
         if y == '': return x, k - m if f == '◌-ℤ◌' else k + m
         if x == '' and f != '◌-ℤ◌': return y, k + m
     return show(e), 0
+def natural(t):
+    """the facts that the terms compared by a test of natural numbers are not
+    below 0, whatever its result is
+    """
+    return [('', x, 0) for x, _ in map(offset, args(t)) if x] if head(t) in ('eqb', 'ltb', 'leb') else []
 def facts_of(t, yes):
     """the facts that follow if the test comes out as YES: (x, y, n) means that
     x - y is at most n, and (x, y, n, 'not') that x is not y + n
@@ -168,31 +218,35 @@ def facts_of(t, yes):
         if xs[1:] == [TRUE, FALSE]: return facts_of(xs[0], yes)
         if xs[1:] == [FALSE, TRUE]: return facts_of(xs[0], not yes)
     if g not in ('eqb', 'ltb', 'leb') or len(xs) != 2: return []
-    # a natural number is not below 0
-    (x, k), (y, m) = map(offset, xs); more = [('', z, 0) for z in (x, y) if g == f and z]
+    (x, k), (y, m) = map(offset, xs)
     at_most = lambda n: (x, y, m - k + n); at_least = lambda n: (y, x, k - m - n)  # x + k <= y + m + n; x + k >= y + m + n
-    return more + ({'eqb': [at_most(0), at_least(0)], 'ltb': [at_most(-1)], 'leb': [at_most(0)]} if yes else {'eqb': [(x, y, m - k, 'not')], 'ltb': [at_least(0)], 'leb': [at_least(1)]})[g]
-def follows(facts, t):
-    """the result of the test t by these facts: True, False, or None if they do
-    not decide it
+    return natural(t) + ({'eqb': [at_most(0), at_least(0)], 'ltb': [at_most(-1)], 'leb': [at_most(0)]} if yes else {'eqb': [(x, y, m - k, 'not')], 'ltb': [at_least(0)], 'leb': [at_least(1)]})[g]
+def distances(facts, *more):
+    """for (x, y) the number that x - y is at most, by these facts, for the
+    terms in them and MORE
     """
-    new_, (x, k), (y, m) = [f for f in facts_of(t, True) if f[0] == '' and f[2] == 0], *map(offset, args(t)); d = {}
-    facts = facts + new_; nodes = {'', x, y} | {z for f in facts for z in f[:2]}
+    d, nodes = {}, {'', *more} | {z for f in facts for z in f[:2]}
     def close():
         for z in nodes: d[z, z] = min(0, d.get((z, z), 0))
         for c in nodes:
             for a in nodes:
                 for b in nodes:
-                    if (a, c) in d and (c, b) in d and d[a, c] + d[c, b] < d.get((a, b), 10 ** 9): d[a, b] = d[a, c] + d[c, b]
+                    if (a, c) in d and (c, b) in d and d[a, c] + d[c, b] < d.get((a, b), FAR): d[a, b] = d[a, c] + d[c, b]
     for f in facts:
-        if len(f) == 3 and f[2] < d.get(f[:2], 10 ** 9): d[f[:2]] = f[2]
+        if len(f) == 3 and f[2] < d.get(f[:2], FAR): d[f[:2]] = f[2]
     close()
     # x is not y + n: where the difference is at most n, it is less
     for _ in facts:
         for a, b, n, *_ in [f for f in facts if len(f) == 4]:
             if d.get((a, b)) == n: d[a, b] = n - 1; close()
             if d.get((b, a)) == -n: d[b, a] = -n - 1; close()
-    below = lambda n: d.get((x, y), 10 ** 9) <= m - k + n; above = lambda n: d.get((y, x), 10 ** 9) <= k - m - n; g = head(t).removesuffix('_ℤ')
+    return d
+def follows(facts, t):
+    """the result of the test t by these facts: True, False, or None if they do
+    not decide it
+    """
+    (x, k), (y, m) = map(offset, args(t)); facts = facts + natural(t); d = distances(facts, x, y)
+    below = lambda n: d.get((x, y), FAR) <= m - k + n; above = lambda n: d.get((y, x), FAR) <= k - m - n; g = head(t).removesuffix('_ℤ')
     if g == 'eqb': return True if below(0) and above(0) else False if below(-1) or above(1) or any(len(f) == 4 and f[:3] in ((x, y, m - k), (y, x, k - m)) for f in facts) else None
     return (True if below(-1) else False if above(0) else None) if g == 'ltb' else True if below(0) else False if above(1) else None
 def told(e, facts=()):
@@ -202,6 +256,39 @@ def told(e, facts=()):
         known = follows(facts, xs[0]) if (head(xs[0]) or '').removesuffix('_ℤ') in ('eqb', 'ltb', 'leb') and len(args(xs[0])) == 2 else None
         return told(xs[2 - known], facts) if known is not None else app('cond', xs[0], told(xs[1], facts + facts_of(xs[0], True)), told(xs[2], facts + facts_of(xs[0], False)))
     return each(e, lambda x: told(x, facts)) if f == 'on' or e[0] in ('lam', 'elim') else e
+
+def ends_at(e, way=(), before=()):
+    """the values that a value may have, at the place WAY of its tuples, each
+    with the tests and cases before it: (the test, its result) or (what is
+    taken apart, the pattern)
+    """
+    f, xs = head(e), args(e)
+    if f == 'cond' and len(xs) == 3: return ends_at(xs[1], way, (*before, (xs[0], TRUE))) + ends_at(xs[2], way, (*before, (xs[0], FALSE)))
+    if e[0] == 'elim': return [x for p, b in e[2] for x in ends_at(b, way, (*before, (e[1], p)))]
+    if way and e[0] == 'tuple': return ends_at(e[1][int(way[0])], way[1:], before)
+    for i in way: e = ('proj', e, i)
+    return [(e, before)]
+def match(p, x):
+    """the values that the names of the pattern p get from x; None if x has
+    another constructor or none yet
+    """
+    if p[0] == 'var' and p[1] not in CONSTANTS: return {p[1]: x}
+    if p[0] == 'num' or x[0] == 'num': return {} if number(p) == number(x) else None
+    ps, xs = (p[1], x[1]) if p[0] == x[0] == 'tuple' else (args(p), args(x))
+    if p[0] != 'tuple' and head(p) != head(x) or len(ps) != len(xs): return None
+    ms = [match(q, y) for q, y in zip(ps, xs)]; return None if None in ms else {k: v for m in ms for k, v in m.items()}
+def inside(e, w, free):
+    """a value of the loop w as it is outside of its section, where the free
+    names of the loop come before the arguments of its calls
+    """
+    if head(e) == w and free: return app(w, *map(var, free), *[inside(x, w, free) for x in args(e)])
+    return e if e[0] == 'var' else each(e, lambda x: inside(x, w, free))
+def split_way(e):
+    """splits a term such as `(g ..).1.0` into `g ..` and the way ('1', '0')"""
+    way = ()
+    while e[0] == 'proj': e, way = e[1], (str(e[2]), *way)
+    return e, way
+def swapped(e, a, b): """e with each a in it replaced by b"""; return b if show(e) == show(a) else e if e[0] == 'var' else each(e, lambda x: swapped(x, a, b))
 
 def show(e, p=0):
     """the term in the syntax of AnTT, for a position of precedence p"""
@@ -215,6 +302,8 @@ def show(e, p=0):
     if k == 'list': return '[ ' + ', '.join(show(x) for x in e[1]) + ' ]' if e[1] else '[]'
     if k == 'proj': return f'{show(e[1], 100)}.{e[2]}'
     if k == 'lam': return par('λ ' + ' '.join(show(x, 100) for x in e[1]) + '. ' + show(e[2]), p > 0)
+    if k == 'arrow': return par(f'{show(e[1], 1)} → {show(e[2])}', p > 0)
+    if k == 'times': return par(' × '.join(show(x, 3) for x in e[1]), p > 2)
     if k == 'elim': return par(f'elim {show(e[1], 100)} [ ' + ' | '.join(f'{show(q)} ↦ {show(b)}' for q, b in e[2]) + ' ]', p >= 100)
     raise No(f'no form for a term of the kind {k}')
 def in_order(e):
@@ -263,17 +352,25 @@ def binders(s):
     while (i := s.find('(', i)) >= 0: j = closing(s, i); out += s[i + 1:j].split(' : ')[0].split(); i = j
     return out
 
-class Print(File):
-    """a printed file, and what the files beside it say about the names in it"""
-    def __init__(self, path):
-        self.path, self.text, self.defs, self.lines, self.sem, self._sem = path, re.sub(r'\brecord\s*\{\s*\}', 'tt', open(path).read()), {}, {}, {}, True
+class Text(File):
+    "the definitions of a text"
+    def __init__(self, path, text):
+        self.path, self.text, self.defs, self.lines, self.sem, self._sem = path, re.sub(r'\brecord\s*\{\s*\}', 'tt', text), {}, {}, {}, True
         self.toks = lex(self.text); rows = {}
         for t in self.toks: rows.setdefault(t[2], []).append(t)
         self.block([rows[k] for k in sorted(rows)], [], (), self.defs, True)
+class Print(Text):
+    """a printed file, and what the files beside it say about the names in it"""
+    def __init__(self, path):
+        # by name the results of `lines_of`, and the functions that are written
+        # for this file; the `use` lines that the text needs in addition to the
+        # print
+        super().__init__(path, open(path).read()); self.found, self.uses = {}, {}
         folder = os.path.dirname(os.path.abspath(path)); own = open(f'{folder}/Own.antt').read() if os.path.exists(f'{folder}/Own.antt') else ''
         self.near = [open(f'{folder}/{f}').read() for f in sorted(os.listdir(folder)) if f.startswith('Eq') and f != os.path.basename(path)] + [self.text]
         # the plain functions of the tree
         self.plain = {m[1] for t in self.near for m in re.finditer(r'(?m)^ *abbrev pub (\S+)_F :', t)}
+        self.own = {k: d for k, d in Text(path, '\n\n'.join(m[0] for m in re.finditer(r'(?m)^pub data [^\n]*where(?:\n +[^\n]*)+', own))).defs.items() if d.data}
         # the counts of shapes.py: for a type, the function that counts and what
         # this takes first; for a constructor, which of its fields count, and by
         # which function
@@ -288,6 +385,54 @@ class Print(File):
         """
         found = [m[0] for t in self.near for m in re.finditer(rf'(?m)^ *{re.escape(x)}_F(?: [^=\n]*)? =.*(?:\n .*)?', t)]
         return bool(found) and all('= gives ' in ' '.join(m.split()) for m in found)
+    def rounds_of(self, x, seen=()):
+        """the functions whose rounds may run out where the plain function x is
+        `throws`: x, if its file has rounds, or else the functions that it
+        calls and that give no value
+        """
+        t = next((t for t in self.near if re.search(rf'(?m)^abbrev pub {re.escape(x)}_F :', t)), '')
+        if re.search(r'(?m)^ *abbrev pub \S+_rounds :', t): return {x}
+        return set().union(*[self.rounds_of(y, (*seen, x)) for y in self.plain & {m[1] for m in re.finditer(r'([^\s(),]+)_F\d*(?![\w\'-])', t)} - {x, *seen} if not self.has_value(y)])
+    def used(self, x):
+        """records a plain function that a lemma names, such as the loop of a
+        callee, with a `use` line if the print does not have it
+        """
+        if x in self.found and not re.search(rf"(?<![\w'`-]){re.escape(x)}(?![\w'-])", self.text):
+            t = next((t for t in self.near[:-1] if re.search(rf'(?m)^ *(?:unfoldable|abbrev) pub {re.escape(x)} :', t)), ''); m = re.search(r'(?m)^mod (\S+)', t); at = m and re.search(rf'(?m)^from (Deep\.{re.escape(m[1])}(?=\s)[^\n]*?)\s+use\b', self.text)
+            if m: self.uses[x] = f'from {at[1] if at else "Deep." + m[1]} use {x}'
+    def lines_of(self, x):
+        """for the plain function x of the tree: its name there, the types of
+        its arguments, with the free names of a loop first, and its lines,
+        (patterns, value); None if they cannot be represented here
+        """
+        if x in self.found: return self.found[x]
+        self.found[x] = None
+        # `filter2` is `filter` at a second type
+        for y in dict.fromkeys([x, re.sub(r'\d+$', '', x)]):
+            for t in self.near:
+                if not re.search(rf'(?m)^ *(?:unfoldable|abbrev) pub {re.escape(y)} :', t): continue
+                d = Text(self.path, t).defs.get(y)
+                if d is None: return None
+                free = [p for p in d.params if not p[2]]; types, u = [p[1] for p in free], d.ty
+                while u and u[0] in ('arrow', 'pi'): types.append(u[1] if u[0] == 'arrow' else u[2]); u = u[2] if u[0] == 'arrow' else u[3]
+                if isinstance(d.clauses, str) or any(c[2] for c in d.clauses): return None
+                try: lines = [([var(p[0]) for p in free] + [put(p, {}) for p in c[0]], inside(computed(put(c[1], {})), y, [p[0] for p in free])) for c in d.clauses]
+                except No: return None
+                # these names may mean something else in the program
+                lines = [([put(p, m) for p in ps], put(v, m)) for ps, v in lines for m in [{n: var(n) if '#' in n else new(n) for p in ps for n in binds(p)}]]
+                if all(len(ps) == len(types) for ps, _ in lines): self.found[x] = (y, types, lines)
+                return self.found[x]
+    def constructor(self, c, t):
+        """the types of the fields of a constructor of the program at a given
+        type; None if the program has no such constructor
+        """
+        for d in self.own.values():
+            for n, ty in d.data or [] if isinstance(d.data, list) else []:
+                if n != c: continue
+                out, m = [], dict(zip(d.vars, args(t) if t else []))
+                while ty[0] == 'arrow': out.append(put(ty[1], m)); ty = ty[2]
+                return out
+    def constructors_of(self, t): return [n for n, _ in self.own[t].data] if t in self.own and isinstance(self.own[t].data, list) else []
     def holes(self):
         """the functions and loops whose plain function is a hole, in the order
         of the file: the name, whether it is one of `rounds`, and the free
@@ -305,15 +450,21 @@ class Block:
     what is written for it
     """
     loops = False  # whether any of the blocks calls itself
+    # the functions whose recursion on a constructor AnTT refused, since a call
+    # gets a new constructor
+    by_steps = set()
     def __init__(self, file, w, partial, rounds=False):
         global flat
-        self.file, self.w, self.partial, self.rounds = file, w, partial, rounds; flat = not partial; d = file.defs.get(w + '-is')
+        self.file, self.w, self.partial, self.rounds = file, w, partial, rounds; flat = True; d = file.defs.get(w + '-is')
         if not d or not d.ty: raise No(f'{w}: its clause has no form for loop/antt.py')
         t, self.types = d.ty, []
         while t[0] == 'pi': self.types.append((t[1], t[2])); t = t[3]
         if head(t) != '◌≡◌' or head(t[2][1]) in ('?clause', 'unfinished'): raise No(f'{w}: AnTT shows no clause')
         # the first argument is G
-        self.types = self.types[1:]; self.clause = computed(put(t[2][1], {}))
+        self.types = self.types[1:]; raw = put(t[2][1], {}); self.clause = computed(raw)
+        # a test of numbers alone was decided here, so a proof has to compute it
+        self.closed_words = any((head(x) or '').endswith('b_ℤ') and None not in map(integer, args(x)) and 'wrap_int' in names(x) for x in every(raw))
+        self.nested = partial and any(is_(x, 'on', 2) and is_(x[2][0], 'on', 2) for x in every(t[2][1]))
         Block.loops |= any(head(x) == 'G' for x in every(self.clause)); self.lines = self.cases(self.clause, [var(x) for x, _ in self.types])
         if not partial: self.lines = [(ps, computed(told(e))) for ps, e in self.lines]
         self.calls = [[] if rounds else self.calls_in(e) for _, e in self.lines]
@@ -452,7 +603,15 @@ class Block:
         """the lines of the hand file; `ways` is 0, 1 or 2 and selects how a
         proof ends, for use after another end was refused
         """
-        if self.rounds: return self.text_of_rounds()
+        if self.rounds: return self.text_of_rounds(ways)
+        self.file.found[self.w] = self.as_lines()
+        if any(self.calls) and not self.partial:
+            try: self.size()
+            except No as e:
+                try: return self.by_steps_(ways)
+                except Bounds: raise
+                except No as e2: raise No(f'{e}; and by steps: {str(e2).removeprefix(self.w + ": ")}')
+            if self.w in Block.by_steps or 'all' in Block.by_steps: return self.by_steps_(ways)
         w, G = self.w, self.partial; values = [(self.outcome if G else self.value)(e) for _, e in self.lines]
         bad = {n for v in values for n in ends(self.silent(v))}
         if bad and not G or 'unfinished' in bad: self.none(sorted(bad)[-1])
@@ -461,8 +620,9 @@ class Block:
         # this one is printed with `open`
         if self.appends(values) and re.search(rf'(?m)^ *abbrev pub {re.escape(w)} :', self.file.text): x, y = self.types[0][0], self.types[1][0]; o = [f'{w} {x} {y} = {x} ++ {y}']
         o += [''] + ([f'{w}_size {nested([x for x, _ in self.types], "_")} = {size}', ''] if any(self.calls) else [])
-        fine = re.search(rf'(?m)^ *{re.escape(w)}-solves\s*:(?:[^\n]*\n)(?: +[^\n]*\n)*', self.file.text); fine = fine and re.search(r'\bfine\b', fine[0])
-        open_ = (sorted((used & self.file.plain) - {w}) if ways else []) + open_ + (['fine', 'fits', 'fits_with'] if fine else []) + (['fits_int', 'wrap_int'] if 'wrap_int' in used else []) + (['level', 'level_at', 'fits_all'] if fine and self.file.nodes else [])
+        fine = self.has_fine()
+        open_ = (sorted((used & self.file.plain) - {w}) if ways else []) + open_ + (['fine', 'fits', 'fits_with'] if fine else []) + (['fits_int', 'wrap_int'] if 'wrap_int' in used or self.closed_words else []) + (['level', 'level_at', 'fits_all'] if fine and self.file.nodes else [])
+        if self.nested: o += self.flat_lemma()
         if open_: o.append('unfolding ' + ' '.join(open_))
         for (ps, e), v, calls in zip(self.lines, values, self.calls):
             k = self.short(ps, [v, *[x for xs, _ in calls for x in xs]]); at = lambda x, q=0: show(called(x, k), q); lets, its = [], []
@@ -479,6 +639,7 @@ class Block:
             # it holds by computing alone
             there = head(e) != 'cond' and e[0] != 'elim' and not any(number(p) == 0 or is_(p, 'suc', 1) for p in ps)
             last = ('grind', 'first_of (grind_qf, cc)', 'refl')[ways]; end = f'{("grind", "grind_qf", "cc")[ways]} ({all_})' if wide else f'rw {one} {f"({last})" if " " in last else last}' if its else '' if there and ways != 1 else last
+            if self.nested: more = ', '.join([*its, f'{w}-flat']); end = (f'simp ({more})', f'rw {one} grind' if its else 'grind', f'grind ({more})')[ways]
             o.append(('\n    ' if lets else ' ').join([f'{w}-solves G {nested([at(p) for p in ps], "_")} calls good ='] + lets + [' '.join([f'{w}-is G'] + [at(p, 100) for p in ps]) + (f' ∙ {end}' if end else '')]))
         return [l for x in o for l in x.split('\n')]
     def large(self, t, x):
@@ -488,14 +649,45 @@ class Block:
         f = head(t[1] if t[0] == 'paren' else t)
         if t[0] == 'times': return [y for i, u in enumerate(t[1]) for y in self.large(u, f'{x}.{i}')]
         return [f'length {x}'] if f == 'List' else [x] if f == 'ℕ' else [f'magnitude {x}'] if f == 'ℤ' else [f'{self.file.nodes[f][0]} {self.file.nodes[f][1]}{x}'] if f in self.file.nodes else []
-    def text_of_rounds(self):
+    def flat_lemma(self):
+        return [f'{self.w}-flat : {{A B C : Type 0}} (o : Outcome A) (f : A → Outcome B) (g : B → Outcome C) → on (on o f) g ≡ on o (λ x. on (f x) g)', 'unfolding on', f'{self.w}-flat (gives x) f g = refl', f'{self.w}-flat throws f g = refl',
+                f'{self.w}-flat unfinished f g = refl', '']
+    def text_of_rounds(self, ways=0):
         w, xs = self.w, [x for x, _ in self.types]; o = [' '.join([w + '_upto', 'zero', *xs]) + ' = throws']; proofs = []
         for ps, e in self.lines:
             v = self.silent(self.outcome(e)); k = self.short(ps, [v]); at = ' '.join(show(called(p, k), 100) for p in ps); o.append(f'{w}_upto (suc n) {at} = {show(called(v, k))}')
             if 'unfinished' in ends(v): self.none('unfinished')
-            proofs.append(f'{w}-more n {nested([show(called(p, k)) for p in ps], "u")} good = {w}-is ({w}_upto n) {at}' + (' ∙ grind' if any(number(p) == 0 or is_(p, 'suc', 1) for p in ps) else ''))
-        many = ' + '.join(y for x, t in self.types for y in self.large(t, x))
-        return o + ['', f'{w}_rounds {nested(xs, "_")} = ' + (f'suc ({many})' if many else '1'), ''] + proofs
+            proofs.append(f'{w}-more n {nested([show(called(p, k)) for p in ps], "u")} good = {w}-is ({w}_upto n) {at}' + (f' ∙ {("simp", "grind", "grind")[ways]} {w}-flat' if self.nested else ' ∙ grind' if any(number(p) == 0 or is_(p, 'suc', 1) for p in ps) else ''))
+        # such as the `n` that a loop counts up to
+        free = [(x, t) for x, t, implicit in self.file.defs[w].params if not implicit]
+        many = ' + '.join([y for x, t in self.types + free for y in self.large(t, x)] + [str(n) for n in [self.up_to()] if n])
+        return o + [''] + (self.flat_lemma() if self.nested else []) + [f'{w}_rounds {nested(xs, "_")} = ' + (f'suc ({many})' if many else '1'), ''] + proofs
+    def up_to(self):
+        """the greatest number that a test compares with an argument which a
+        recursive call changes, as 32 in `if n >= 32 then 1 else 2 * f (n
+        + 1)` and in `n - 30 >= 2`: the function may take this many more
+        rounds; else 0
+        """
+        out = [0]
+        for ps, e in self.lines:
+            calls = [args(x) for x in every(e) if head(x) == 'G']; changed = {offset(p)[0] for ys in calls for p, y in zip(ps, ys) if show(bare(y)) != show(p)} - {''}
+            tests = [[offset(bare(y)) for y in args(x)] for x in every(e) if (head(x) or '').removesuffix('_ℤ') in ('eqb', 'ltb', 'leb') and len(args(x)) == 2]
+            out += [abs(b[1] - a[1]) for t in tests for a, b in (t, t[::-1]) if a[0] in changed and b[0] == '']
+        return max(out)
+    def has_fine(self):
+        "whether `good` has the bounds of the arguments"
+        m = re.search(rf'(?m)^ *{re.escape(self.w)}-solves\s*:(?:[^\n]*\n)(?: +[^\n]*\n)*', self.file.text); return bool(m and re.search(r'\bfine\b', m[0]))
+    # its lines have no recursive call, so no lemma can follow them by recursion
+    def by_steps_(self, ways): o = Steps(self).text(ways); self.file.found[self.w] = None; return o
+    def as_lines(self):
+        """the plain function in the form that `lines_of` returns for other
+        files, used for what is written next in this file; None if it has no
+        value
+        """
+        try: values = [self.silent(self.value(e)) for _, e in self.lines]
+        except No: return None
+        free = [p for p in self.file.defs[self.w].params if not p[2]]
+        return self.w, [t for _, t, _ in free] + [t for _, t in self.types], [([var(x) for x, *_ in free] + ps, inside(v, self.w, [x for x, *_ in free])) for (ps, _), v in zip(self.lines, values)]
     def appends(self, values):
         """whether the function is `++`, which AnTT has. It is then printed with
         `open`, so that its callers have it under that name, along with what
@@ -509,6 +701,317 @@ class Block:
         """
         return e[2][0] if is_(e, 'on', 2) and e[2][1][0] == 'lam' and e[2][1][2] == var('unfinished') and e[2][0][0] == 'var' else each(e, self.silent)
 
+class Steps:
+    """a function in which a number gets smaller, or a list that a callee cut,
+    and not an argument by a constructor. `NAME_turn` is one turn of it, with
+    `go` for the calls. `NAME_upto n` takes at most n turns, and NAME takes
+    one turn more than its arguments are large. By `NAME-eq`, NAME is the
+    turn with NAME itself for the calls
+    """
+    def __init__(self, block):
+        self.b, self.file, self.w = block, block.file, block.w; self.lemmas, self.known_of, self.firsts, self.count = [], {}, {}, 0; ty = self.file.defs[self.w].ty
+        for _ in block.types: ty = ty[2]
+        self.result = ty; self.values = [block.silent(block.value(e)) for _, e in block.lines]
+        self.rows = [(ps, ys, before) for (ps, _), v in zip(block.lines, self.values) for ys, before in self.calls_in(v)]; self.measures = self.size()
+    def no(self, why): raise No(f'{self.w}: {why}')
+
+    def calls_in(self, v):
+        """the recursive calls in a value: the arguments of each call, and what
+        the tests and cases before it say; for a call that occurs twice, what
+        they say at both places
+        """
+        out = {}
+        def go(x, before):
+            f, xs = head(x), args(x)
+            if f == self.w:
+                if not xs: self.no('it passes itself to a function')
+                if any(self.w in names(y) for y in xs): self.no('a call of itself has another one in its argument')
+                key = show(x); its = [(show(a), show(b)) for a, b in before]; out[key] = (xs, before if key not in out else [c for c in out[key][1] if (show(c[0]), show(c[1])) in its]); return
+            if f == 'cond' and len(xs) == 3: go(xs[0], before); go(xs[1], before + [(xs[0], TRUE)]); return go(xs[2], before + [(xs[0], FALSE)])
+            if x[0] == 'elim': go(x[1], before); [go(b, before + [(x[1], p)]) for p, b in x[2]]; return
+            if x[0] == 'lam' and self.w in names(x): self.no('a call of itself depends on what a function binds')
+            for y in parts(x): go(y, before)
+        go(v, []); return list(out.values())
+
+    # ---- what is not longer than an argument
+    def upper(self, t, e, known, own=None):
+        """sums that bound the size of e, of the type t, from above: one for
+        each way in which its value may come about, each with the facts for
+        it and the cases that it depends on
+        """
+        if e[0] == 'var' and e[1] in known: return known[e[1]]
+        f, xs = head(e), args(e); more = lambda *us: [(plus(*[u[0] for u in x]), sum([u[1] for u in x], []), set().union(*[u[2] for u in x])) for x in itertools.product(*us)][:64]; one = [({'': 1}, [], set())]
+        if f == '◌∷◌' and len(xs) == 2: return more(one, self.upper(t, xs[1], known, own))
+        if f == 'suc' and len(xs) == 1: return more(one, self.upper(t, xs[0], known, own))
+        if f == '◌++◌' and len(xs) == 2: return more(self.upper(t, xs[0], known, own), self.upper(t, xs[1], known, own))
+        y, way = split_way(e); g, ys = head(y), args(y)
+        if own and (g, way) == own[:2] and len(ys) == own[3]: return [(u[0], u[1] + [(own[4], ys)], u[2]) for u in self.upper(t, ys[own[2]], known, own)]
+        if head(t) == 'List' and g and ys and g != self.w:
+            for j, name in self.not_longer(g, way):
+                if len(ys) > j: return [(u[0], u[1] + [(name, ys)], u[2]) for u in self.upper(t, ys[j], known, own)]
+        return [(self.b.measure(t, e) or {show(e): 1}, [], set())]
+    def not_longer(self, g, way):
+        """the position of an argument that the list (g ..).way is never longer
+        than, and the name of the lemma that says so, by recursion on the
+        lines of g
+        """
+        if (g, way) in self.known_of: return self.known_of[g, way]
+        self.known_of[g, way] = []; found = self.file.lines_of(g)
+        for j, t in enumerate(found[1] if found else []):
+            if head(t) != 'List' or not found[2] or all(len(ps[j]) == 2 and ps[j][1] == '[]' for ps, _ in found[2]): continue
+            name = self.new_name('shorter'); clauses = []
+            for ps, v in found[2]:
+                hints = []; self.known_of[g, way] = []
+                for e, before in ends_at(v, way):
+                    us = self.upper(t, e, self.cases(t, before), (found[0], way, j, len(ps), name))
+                    if not all(self.at_most(u[0], self.b.measure(t, ps[j])) for u in us): break
+                    hints += [h for u in us for h in u[1] if h not in hints]
+                else: clauses.append((ps, hints)); continue
+                break
+            if len(clauses) == len(found[2]): self.lemma(name, g, found, clauses, lambda xs: f'length {self.at_way(g, xs, way) if way else "(" + self.at_way(g, xs, way) + ")"} ≤ length {xs[j]}'); self.known_of[g, way] = [(j, name)]; break
+        return self.known_of[g, way]
+    def at_way(self, g, xs, way): s = ' '.join([g, *xs]); return f'({s})' + ''.join(f'.{i}' for i in way) if way else s
+    def at_most(self, a, b): return all(n <= (b or {}).get(k, 0) for k, n in a.items())
+    def lemma(self, name, g, found, clauses, says, more=(), last=lambda xs: []):
+        """adds a lemma about each value of g, with a case for each line of g"""
+        xs = [f'x{i + 1}' for i in range(len(found[1]))]; o = [f'{name} : ' + ' '.join(f'({x} : _)' for x in (*xs, *more)) + f' → {says(xs)}', f'unfolding {g}']
+        for ps, hints in clauses:
+            k = self.b.short(ps, [*ps, *[y for h in hints for y in h[1]]]); at = lambda x: show(called(x, k), 100)
+            o.append(' '.join([name, *map(at, ps), *last(ps)]) + ' = grind' + self.listed(hints, at))
+        self.lemmas.append(o); self.file.used(g)
+    # `text` numbers the lemmas that it keeps
+    def new_name(self, kind): self.count += 1; return f'{self.w}-{kind}§{self.count}'
+    def listed(self, hints, at): return ' (' + ', '.join(dict.fromkeys(' '.join([n, *map(at, xs)]) for n, xs in hints)) + ')' if hints else ''
+    def cases(self, t, before):
+        """the sizes of the names that the cases before a place bind: the value
+        that is taken apart is larger
+        """
+        known = {}
+        for i, (a, p) in enumerate(before):
+            if p[0] != 'app': continue
+            inner = [('List', p[2][1])] if head(p) == '◌∷◌' else [(next((x for x, v in self.file.nodes.items() if v[0] == g), None), args(p)[n]) for g, n in self.file.fields.get(head(p), [])]
+            for f, x in inner:
+                if x[0] == 'var': known[x[1]] = [(plus(u[0], {'': -1}), u[1], u[2] | {i}) for u in self.upper(var(f), a, known)]
+        return known
+
+    # ---- the first element of the list that a callee leaves
+    def first(self, g, way):
+        """what the tests before it say about the first element of each list
+        that (g ..).way can be, with `§i` for the arguments and `◦` for
+        the element: one of these rows of tests holds, each test with its
+        result. Also the name of the lemma
+        """
+        if (g, way) in self.firsts: return self.firsts[g, way]
+        self.firsts[g, way] = None; found = self.file.lines_of(g); stay = set(range(99)); rows, clauses = [], []
+        for ps, v in found[2] if found else []:
+            again = []
+            for e, before in ends_at(v, way):
+                y, w = split_way(e)
+                if head(y) == found[0] and w == way: stay &= {i for i, (p, x) in enumerate(zip(ps, args(y))) if p == x}; again.append(('', args(y))); continue
+                if e == var('[]'): continue
+                if not is_(e, '◌∷◌', 2) or e[2][0][0] != 'var': return None
+                m = {**{p[1]: var(f'§{i}') for i, p in enumerate(ps) if p[0] == 'var'}, e[2][0][1]: var('◦')}; row = [(put(t, m), b) for t, b in before if b in (TRUE, FALSE) and not names(t) & {n for p in ps for n in binds(p)} - set(m)]
+                if row not in rows: rows.append(row)
+            clauses.append((ps, again))
+        rows = [[(t, b) for t, b in row if all(int(n[1:]) in stay for n in names(t) if n[0] == '§')] for row in rows]
+        if not rows or [] in rows: return None
+        name = self.new_name('first'); all_ = lambda o, xs: functools.reduce(lambda a, b: app(o, a, b), xs)
+        test, out = rows[0][0] if len(rows) == 1 and len(rows[0]) == 1 else (all_('◌||◌', [all_('◌&&◌', [t if b == TRUE else app('not', t) for t, b in row]) for row in rows]), TRUE)
+        self.lemma(name, g, found, [(ps, [(name, [*ys, var('y0'), var('ys0')]) for _, ys in again]) for ps, again in clauses],
+                   lambda xs: f'{self.at_way(g, xs, way)} ≡ y0 ∷ ys0 → {show(put(test, {**{f"§{i}": var(x) for i, x in enumerate(xs)}, "◦": var("y0")}), 5)} ≡ {show(out)}', ('y0', 'ys0'), lambda ps: ['y0', 'ys0', 'is0'])
+        self.firsts[g, way] = (rows, name); return self.firsts[g, way]
+    def opened(self, t, e, before):
+        """like `upper`, for an argument of a callee that a case before it took
+        apart: one step of the callee is computed there
+        """
+        for i, (a, p) in enumerate(before):
+            if p[0] != 'app' or show(a) not in {show(x) for x in every(e)}: continue
+            (y, way), (z, w), rows, hints = split_way(swapped(e, a, p)), split_way(a), [{}], []
+            if head(p) == '◌∷◌' and args(z) and (f := self.first(head(z), w)):
+                m = {**{f'§{n}': x for n, x in enumerate(args(z))}, '◦': p[2][0]}; rows = [{show(computed(put(t, m))): b for t, b in row} for row in f[0]]; hints = [(f[1], [*args(z), *p[2], var(f'§is{i}')])]
+            found = self.file.lines_of(head(y) or '')
+            for ps, v in found[2] if found and args(y) else []:
+                ms = [match(q, x) for q, x in zip(ps, args(y))]
+                if None in ms: continue
+                known = self.cases(t, before); us = []
+                for end, its in ends_at(computed(put(v, {k: x for m in ms for k, x in m.items()})), way):
+                    # no list that is taken apart here begins like this
+                    if all(any(b in (TRUE, FALSE) and row.get(show(x), b) != b for x, b in its) for row in rows): continue
+                    us += [(u[0], u[1] + hints, u[2] | {i}) for u in self.upper(t, end, known)]
+                return us, i, head(y)
+        return [], None, None
+
+    # ---- the size
+    def facts(self, before):
+        natural = [('', x, 0) for x, t in self.b.types if head(t) == 'ℕ']
+        return natural + [f for t, b in before if b in (TRUE, FALSE) for f in facts_of(t, b == TRUE)]
+    def moved(self, p, y):
+        """how a call changes a number: `same`; `part`, if the new number is the
+        quotient of the old one by a literal above 1, rounded down; `toward`,
+        if it is such a quotient rounded toward 0, or the remainder of a
+        division by the old number: these two are nearer to 0 also where the
+        old number is below 0; or the number by which the new one is larger;
+        None for any other change
+        """
+        y = bare(y)
+        if show(p) == show(y): return 'same'
+        f, (a, b) = head(y), args(y) if len(args(y)) == 2 else (y, y)
+        if f in ('floor_quot', '◌/◌', '◌/ℤ◌') and show(a) == show(p) and offset(b)[0] == '' and offset(b)[1] > 1: return 'toward' if f == '◌/ℤ◌' else 'part'
+        if f in ('floor_rem', '◌%◌', '◌%ℤ◌') and show(b) == show(p): return 'toward'
+        (a, n), (b, m) = offset(p), offset(y); return m - n if a == b != '' else None
+    def bound(self, p, before, up, to=''):
+        """the literal that the tests before a call set as a bound for the
+        number p, from above or from below, as its distance above TO
+        """
+        x, n = offset(p); d = distances(self.facts(before), x, to); m = d.get((x, to) if up else (to, x)); return None if m is None else m + n if up else n - m
+    def number(self, t, i, way, at):
+        """a size for a number that is an argument, such that no call makes it
+        larger: its text for a given name and the other arguments, and for
+        each call None where it stays the same, else the tests by which it
+        falls
+        """
+        whole = head(t) == 'ℤ'; rows = [(ps, before, at(ps[i], way), at(ys[i], way)) for ps, ys, before in self.rows]; moves = [self.moved(p, y) for *_, p, y in rows]; steps = [m for m in moves if isinstance(m, int)]; part = {'part', 'toward'} & set(moves)
+        up = any(n > 0 for n in steps)
+        if None in moves or not steps and not part or up and (part or any(n < 0 for n in steps)): return None
+        # what the tests compare the number with: a literal, an argument that
+        # each call passes on unchanged, or a free name of a loop
+        tos = [(lambda ps: '', lambda arg: '')]
+        if steps and not any(head(y) == 'wrap_int' for *_, y in rows): tos += [(lambda ps, j=j: show(ps[j]), lambda arg, j=j: arg(j)) for j, (_, u) in enumerate(self.b.types) if j != i and show(u) == show(t) and all(ps[j][0] == 'var' and ps[j] == ys[j] for ps, ys, _ in self.rows)] \
+            + [(lambda ps, x=x: x, lambda arg, x=x: x) for x, u, implicit in self.file.defs[self.w].params if show(u) == show(t) and not implicit]
+        for to, text in tos:
+            limits = [self.bound(p, before, up, to(ps)) if isinstance(m, int) else 1 for (ps, before, p, _), m in zip(rows, moves) if m != 'same']
+            if None in limits or text(str) and not whole and not up: continue
+            limit = max(limits) + 1 if up else min(limits) - 1; out = []
+            if not whole and limit < 0: continue
+            for (ps, before, p, _), m in zip(rows, moves):
+                least = limit if isinstance(m, int) and whole else 0
+                holds = lambda b: (n := self.bound(p, b, up, to(ps))) is not None and (n < limit if up else n > least) or m == 'toward' and not steps and any(x == '' and (y, k) == offset(p) or y == '' and (x, -k) == offset(p) for x, y, k, *apart in self.facts(b) if apart)
+                need = list(range(len(before)))
+                if m != 'same' and not holds(before): break
+                for j in range(len(before)):
+                    if m != 'same' and holds([before[n] for n in need if n != j]): need.remove(j)
+                out.append(None if m == 'same' else need)
+            else: return lambda x, arg: self.gap(whole, up, bool(steps), limit, text(arg), x), out
+    def gap(self, whole, up, steps, limit, to, x):
+        """the text of a size that falls: x itself, or how far x is below TO
+        plus the limit, or how far above
+        """
+        if not whole and not up: return x
+        if not steps: return f'magnitude {x}'
+        end = (f'{to} + {limit}' if limit else to) if to and not whole else str(limit) if not whole else show(literal(limit)) if not to else to if not limit else f'{to} {"+" if limit > 0 else "-"}ℤ pos {abs(limit)}'
+        if not whole: return f'{end} - {x}'
+        return f'positive_part ({end} -ℤ {x})' if up else f'positive_part ({x} -ℤ {end})' if not to or not limit else f'positive_part ({x} -ℤ ({end}))'
+    def size(self):
+        """what gets smaller with each recursive call, as text for the names
+        of the arguments; and for each call the facts for it, the cases and
+        tests that they depend on, and what the proof unfolds
+        """
+        b = self.b
+        if not self.rows: self.no('it does not call itself')
+        def places(t, i): return [p for j, u in enumerate(t[1]) for p in places(u, (*i, j))] if t[0] == 'times' else [(t, i)]
+        def at(e, way):
+            for j in way: e = computed(('proj', e, str(j)))
+            return e
+        can = []
+        for i, (_, t) in enumerate(b.types):
+            for u, (_, *way) in places(t, (i,)):
+                if head(u) in ('ℤ', 'ℕ') and (n := self.number(u, i, way, at)): can.append((u, i, way, n[0], [None if x is None else x for x in n[1]]))
+                elif head(u) != 'ℤ' and b.measure(u, var('x')) is not None: can.append((u, i, way, lambda x, arg, u=u: b.large(u, x)[0], None))
+        for which in [[p] for p in can] + [[p, q] for i, p in enumerate(can) for q in can[i + 1:]] + ([can] if len(can) > 2 else []):
+            for deep in (False, True):
+                out = []
+                for r, (ps, ys, before) in enumerate(self.rows):
+                    self.opens = None; total, old = [({}, [], set())], {}
+                    for u, i, way, _, needs in which:
+                        p, y = at(ps[i], way), at(ys[i], way)
+                        if needs is not None: new_ = [({f'number{i}{way}': 1, '': 0 if needs[r] is None else -1}, [], set(needs[r] or []))]; old = plus(old, {f'number{i}{way}': 1})
+                        else:
+                            new_, old = [], plus(old, b.measure(u, p))
+                            if deep: new_, on_, g = self.opened(u, y, before); self.opens = (on_, g) if new_ else self.opens
+                            new_ = new_ or self.upper(u, y, self.cases(u, before))
+                        total = [(plus(x[0], z[0]), x[1] + z[1], x[2] | z[2]) for x in total for z in new_][:64]
+                    if not all(less(x[0], old) for x in total): break
+                    hints = []; [hints.append(h) for x in total for h in x[1] if h not in hints]; out.append((hints, set().union(*[x[2] for x in total]), self.opens))
+                else: self.falls = out; return which
+        self.no('the tests before it do not show that an argument, or a sum of two, gets smaller in each call of itself')
+
+    # ---- the text
+    def cut_lists(self):
+        """whether a call gets a list that is not a part of an argument but made
+        by a callee
+        """
+        return any('List' in show(t) and (names(y) & {n for _, p in before for n in binds(p, True)} or any(args(z) and head(z) in self.file.plain for z in every(y))) for _, ys, before in self.rows for y, (_, t) in zip(ys, self.b.types))
+    def typed(self, p, t):
+        """the types of the names in a pattern, as far as they can be determined"""
+        f, xs = head(p), args(p); inner = args(t) if t else []
+        if p[0] == 'var': return {} if p[1] in CONSTANTS | self.file.constructors else {p[1]: t}
+        us = inner * 2 if f == '◌∷◌' and len(inner) == 1 else [t] if f == 'suc' else inner if f == 'some' else t[1] if p[0] == 'tuple' and t and t[0] == 'times' else []
+        if f == '◌∷◌': us = [*inner, t] if inner else []
+        if not us and (d := self.file.constructor(f, t)): us = d
+        xs = p[1] if p[0] == 'tuple' else xs; us = us if len(us) == len(xs) else [None] * len(xs); return {k: v for q, u in zip(xs, us) for k, v in self.typed(q, u).items()}
+    def any_value(self, t, deep=3):
+        """some value of a type, for zero turns: it is never reached"""
+        f = head(t); plain = {'List': '[]', 'ℕ': '0', 'ℤ': 'pos 0', 'Bool': 'false', 'Option': 'none', 'Unit': 'tt'}
+        if f in plain: return plain[f]
+        if x := next((x for x, u in self.b.types if show(u) == show(t)), None): return x
+        if t[0] == 'times' and None not in (xs := [self.any_value(u, deep) for u in t[1]]): return f'({", ".join(xs)})'
+        for c in self.file.constructors_of(f) if deep else []:
+            if None not in (xs := [self.any_value(u, deep - 1) for u in self.file.constructor(c, t) or []]): return ' '.join([c] + [f'({x})' if ' ' in x and x[0] != '(' else x for x in xs])
+        return None
+    def fall(self, call, falls, ps, types_, k):
+        """for one call: names for the cases and tests that its proof depends
+        on, as binders and as arguments, and the proof that the call is
+        smaller. If this needs a lemma, the lemma is added to FALLS
+        """
+        (_, ys, before), (hints, need, opens) = call; at = lambda x, q=0: show(called(x, k), q); name_of = lambda n: k.get(n, n); need, free = set(need), {n for y in ys for n in names(y)}
+        # includes each case that binds a name of the call, or a name of such a
+        # case
+        for _ in before:
+            need |= {i for i, (_, p) in enumerate(before) if p not in (TRUE, FALSE) and set(binds(p, True)) & free}; free |= {n for i in need for n in names(before[i][0])}
+        order = sorted(need); is_of = {i: self.word(f'is{n + 1 if n else ""}') for n, i in enumerate(order)}; around = [n for i in order if before[i][1] not in (TRUE, FALSE) for n in binds(before[i][1], True)]
+        conds = ''.join(f'{at(before[i][0], 5)} ≡ {at(before[i][1], 5)} → ' for i in order); vs = [name_of(n) for n in around] + [is_of[i] for i in order]
+        parts_ = lambda es: [functools.reduce(lambda e, j: computed(('proj', e, str(j))), way, es[i]) for _, i, way, *_ in self.measures]
+        size = lambda es: ' + '.join(says(at(e, 100), lambda j: at(es[j], 100)) for (_, _, _, says, _), e in zip(self.measures, parts_(es)))
+        if hints or any(needs is not None for *_, needs in self.measures):
+            lemma = f'{self.w}-falls{len(falls) + 1 if falls else ""}'; used = [n for e in (*parts_(ys), *parts_(ps), *[before[i][0] for i in order]) for n in names(e)]; mine = [n for n in types_ if n in used]
+            facts = [' '.join([h, *[is_of[int(x[1][3:])] if x[0] == 'var' and x[1][:3] == '§is' else at(x, 100) for x in xs]]) for h, xs in hints]; proof = 'grind' + (f' ({", ".join(facts)})' if facts else '')
+            step = opens and opens[1]; opened = [step] if step else [f for f in ('floor_quot', 'floor_rem', 'wrap_int') if any(head(x) == f for y in parts_(ys) for x in every(y))]
+            falls.append([f'{lemma} :' + ''.join(f' ({name_of(n)} : {show(types_[n]) if types_[n] else "_"})' for n in mine) + ''.join(f' ({name_of(n)} : _)' for n in around) + f' → {conds}{size(ys)} < {size(ps)}']
+                         + ([f'unfolding {" ".join(opened)}'] if opened else []) + [' '.join([lemma, *map(name_of, mine), *vs]) + ' = ' + (f'rw {is_of[opens[0]]} ({proof})' if step else proof)])
+            smaller = '(' + ' '.join([lemma, *map(name_of, mine), *vs]) + ')'
+        else: smaller = 'omega'
+        return ''.join(f'({name_of(n)} : _) ' for n in around) + ('→ ' if around else '') + conds, f'λ {" ".join(vs)}. ' if vs else '', smaller
+    def word(self, x): """x, or another name if the program has a constructor of that name"""; return x if x not in self.file.constructors else self.word(x + '_')
+    def text(self, ways=0):
+        "the lines of the hand file, `ways` as in `Block.text`"
+        b, w, types = self.b, self.w, [t for _, t in self.b.types]; fine = ' fine fits fits_with' if b.has_fine() else ''; none_ = self.any_value(self.result); turn, near, solves, falls = [], [], [], []; go, go2, same, m, n, p, q, l = map(self.word, ('go', 'go2', 'same', 'm', 'n', 'p', 'q', 'l'))
+        if none_ is None: self.no(f'no value of its type is known: {show(self.result)}')
+        if fine and self.cut_lists(): raise Bounds(f'{w}: the bounds of the elements of a list that a callee cut are not shown')
+        xs, ys = [x for x, _ in b.types], [f'y{i + 1}' for i in range(len(types))]; X, Y = ' '.join(xs), ' '.join(ys); F = ' → '.join([*[show(t, 1) for t in types], show(self.result)]); bound = lambda vs: ' '.join(f'({v} : {show(t)})' for v, t in zip(vs, types))
+        size = lambda vs: ' + '.join(says('.'.join([vs[i], *map(str, way)]), lambda j: vs[j]) for _, i, way, says, _ in self.measures); par = lambda s: f'({s})' if ' ' in s else s; rows = iter(zip(self.rows, self.falls)); used = set().union(*[{head(x) for x in every(v)} for v in self.values])
+        for (ps, _), v in zip(b.lines, self.values):
+            calls = [next(rows) for _ in self.calls_in(v)]; k = b.short(ps, [v, *[t for (_, zs, before), _ in calls for t in (*zs, *[y for c in before for y in c])]]); at = lambda x, q=0: show(called(x, k), q); pats, types_ = ' '.join(at(p, 100) for p in ps), {}
+            for pattern, t in zip(ps, types): types_ |= self.typed(pattern, t)
+            turn.append(f'{w}_turn {go} {pats} = {at(called(v, {w: go}))}'); lets, lets2 = [], []; its = ['call'] if len(calls) == 1 and 'call' not in self.file.constructors else [f'call{n + 1}' for n in range(len(calls))]
+            for it, call in zip(its, calls):
+                zs = call[0][1]; to = ' '.join(at(z, 100) for z in zs); before, lam, smaller = self.fall(call, falls, ps, types_, k); fits = dict.fromkeys(f'wrap_int-fits {at(args(y)[0], 100)}' for z in zs for y in every(z) if is_(y, 'wrap_int', 1))
+                lets.append(f'let {it} : {before}{go} {to} ≡ {go2} {to} = {lam}{same} {to} {smaller} in')
+                lets2.append(f'let {it} : {before}G {to} ≡ gives ({w} {to}) = {lam}calls {nested([at(z) for z in zs], "tt")} {smaller} ' + (f'(grind ({", ".join(fits)}))' if fits else 'grind') + ' in')
+            end = f'{("grind only", "grind", "grind_qf only")[ways]} ({", ".join(its)})' if its else 'refl'; join = lambda *ls: ('\n    ' if its else ' ').join(ls)
+            near.append(join(f'{w}-near {go} {go2} {pats} {same} =', *lets, end)); solves.append(join(f'{w}-solves G {nested([at(p) for p in ps], "_")} calls good =', *lets2, f'{w}-is G {pats} ∙ rw ({w}-eq {pats}) {par(end if its or head(v) != "cond" and v[0] != "elim" else ("grind", "first_of (grind_qf, cc)", "refl")[ways])}'))
+        open_ = ''.join(f' {f}' for f in sorted((used & self.file.plain) - {w})) if ways else ''; open_ += fine + (' fits_int' if fine and ways and 'wrap_int' in used else '') + (' wrap_int' if b.closed_words else '') + (' level level_at fits_all' if fine and self.file.nodes else '')
+        kept = []; [kept.insert(0, x) for x in reversed(self.lemmas) if any(re.search(re.escape(x[0].split()[0]) + r'(?!\d)', y) for z in (*falls, *kept) for y in z)]
+        o = [f'unfoldable pub {w}_turn : ({F}) → {F}', *turn, '', f'unfoldable pub {w}_upto : ℕ → {F}', f'{w}_upto zero {X} = {none_}', f'{w}_upto (suc {n}) {X} = {w}_turn ({w}_upto {n}) {X}', '',
+             f'{w} {X} = {w}_upto (suc {par(size(xs))}) {X}', '', f'{w}_size {nested(xs, "_")} = {size(xs)}', '', *[l for x in (*kept, *falls) for l in (*x, '')],
+             f'{w}-near : ({go} {go2} : {F}) {bound(xs)} → ({bound(ys)} → {size(ys)} < {size(xs)} → {go} {Y} ≡ {go2} {Y}) → {w}_turn {go} {X} ≡ {w}_turn {go2} {X}', f'unfolding {w}_turn', *near, '',
+             f'{w}-enough : ({m} {n} : ℕ) {bound(xs)} → {size(xs)} < {m} → {size(xs)} < {n} → {w}_upto {m} {X} ≡ {w}_upto {n} {X}', f'unfolding {w}_upto', f'{w}-enough zero {n} {X} {p} {q} = absurd omega', f'{w}-enough (suc {m}) zero {X} {p} {q} = absurd omega',
+             f'{w}-enough (suc {m}) (suc {n}) {X} {p} {q} = {w}-near ({w}_upto {m}) ({w}_upto {n}) {X} λ {Y} {l}. {w}-enough {m} {n} {Y} (omega ({l}, {p})) (omega ({l}, {q}))', '',
+             f'pub {w}-eq : {bound(xs)} → {w} {X} ≡ {w}_turn {w} {X}', f'unfolding {w} {w}_upto', f'{w}-eq {X} = {w}-near ({w}_upto {par(size(xs))}) {w} {X} λ {Y} {l}. {w}-enough {par(size(xs))} (suc {par(size(ys))}) {Y} {l} omega', '',
+             f'unfolding {w}_turn{open_}', *solves]
+        o = '\n'.join(o); kinds = []
+        for x in kept: name = x[0].split()[0]; kind = name.split('§')[0]; kinds.append(kind); o = re.sub(re.escape(name) + r'(?!\d)', kind + (str(n_) if (n_ := kinds.count(kind)) > 1 else ''), o)
+        return o.split('\n')
+
 def written(path, partial=False, ways=0):
     """the text for a printed file with its clauses: the sections of a hand
     file without its first line; empty if the print has no hole for a plain
@@ -518,10 +1021,35 @@ def written(path, partial=False, ways=0):
     for w, rounds, free in f.holes():
         lines = Block(f, w, partial, rounds).text(ways)
         o += [f'mod {w}' + ''.join(f' ({x} : _)' for x in free) + ' where'] + ['  ' + l if l else l for l in lines] + [''] if free is not None else lines + ['']
-    return '\n'.join(o)
+    return '\n'.join([*f.uses.values(), ''] * bool(f.uses) + o)
 
+def asked_about(path, name, order):
+    """the functions without a loop whose value is tested before an exception,
+    such as the divisor in `cond (eqb_ℤ (paysInYear x2) (pos 0)) throws
+    ..`: with their text in the clause, the test may be decided
+    """
+    t = open(path).read(); near = os.path.dirname(path); out = {}
+    helpers = {l.split()[1] for l in open(order) if l.startswith('+ ') and 'helper' in l.split()[2:]} - {name} if os.path.exists(order) else set()
+    words = {m[1]: n for f in os.listdir(near) if f.startswith('Eq') for u in [open(f'{near}/{f}').read()] if (n := u.split(':', 1)[0].removeprefix('-- ')) in helpers for m in [re.search(r'-- ---- the function\s+abbrev pub (\S+)_type :', u)] if m}
+    for c in re.finditer(r'\S+-is :((?:(?!\n *unfolding )[\s\S])*)', t):
+        for m in re.finditer(r'\bcond\s+(?=\()', c[1]):
+            end = closing(c[1], m.end())
+            if re.match(r'\s*\(?\s*throws\b', c[1][end:]): out |= {words[x]: 0 for x in re.findall(r"[\w']+", c[1][m.end():end]) if x in words}
+    return list(out)
+def of_rounds(path):
+    """for the accepted file of a function that gives an outcome: where it says
+    nothing about the Core although nothing throws there
+    """
+    f = Print(path); its = sorted(f.rounds_of(re.findall(r'(?m)^abbrev pub (\S+)_F :', f.text)[-1])); return f', `throws` where the rounds of {", ".join(its)} end' if its else ''
 NOBODY = '-- The plain function is by writes.py, from the Core: a fault of the program is in it too, so the theorem says what the Core does. No spec says what it should do.'
-def tried(base, name, *given):
+# writes.py or skeleton.py failed, which says nothing about the function
+ITSELF = 'no answer, since writes.py itself fails: '
+def not_printed(r):
+    """why skeleton.py left no print: what it says about the function, or the
+    end of a Python error message
+    """
+    s = (r.stdout + r.stderr).strip()[-300:]; return ITSELF + s.split('\n')[-1] if r.returncode < 0 or 'Traceback (most recent call last)' in r.stderr else f'not written: {s}'
+def tried(base, name, *given, helper=False):
     """tries each variant with a fresh print: first as requested, then without
     the bounds of the arguments, then with outcomes instead of values; and
     each text with three ends for its proofs. Returns the module and the
@@ -531,9 +1059,10 @@ def tried(base, name, *given):
     # a tree of make.sh is then no longer the one that it made
     os.makedirs(f'{base}/written', exist_ok=True); [os.remove(f'{base}/{x}') for x in ('finished', 'from.hands') if os.path.exists(f'{base}/{x}')]
     m = run(f'{kit}/skeleton.py', base, 'module', name); module = m.stdout.strip(); eq = f'{src}/{module}.antt'; said = []
-    if m.returncode or not module: return module, [f'not written: {(m.stdout + m.stderr).strip()[-300:]}']
-    # the numbers, in the first print, of the functions passed on that are left
-    # out
+    if m.returncode or not module: return module, [not_printed(m)]
+    # the functions passed as arguments that are left out, by their numbers in
+    # the first print; `marks`: those of the callees, since skeleton.py has none
+    # for what it prints without `partial`
     file = f'{base}/written/{module[2:]}.antt'; out_ = set()
     if os.path.exists(file): os.remove(file)
     marks = open(f'{base}/partial').read() if os.path.exists(f'{base}/partial') else ''; tries = [list(given)]
@@ -550,17 +1079,20 @@ def tried(base, name, *given):
         open(f'{base}/partial', 'w').write(marks)
         r = run(f'{kit}/skeleton.py', base, name, *how); out = r.stdout + r.stderr; open(f'{base}/out/{module}.put', 'w').write(out)
         first = ' '.join(['-- by tool:', name, *how]) + '\n'; more = lambda *w: tries.append([*how, *w]) if [*how, *w] not in tries else None; rounds = [x for x in how if x != 'partial'] + ['rounds']
-        if not os.path.exists(eq): said.append(f'not written: {out.strip()[-300:]}'); break
+        if not os.path.exists(eq): said.append(not_printed(r)); break
         head_, more_ = open(eq).read().split('\n', 1); open(eq, 'w').write(f'{head_}\n{NOBODY}\n{more_}'); shutil.copy(eq, f'{base}/out/{module}.print')
         partial, clause = 'partial' in how or 'rounds' in how, open(eq).read()
-        for ways in (0, 1, 2):
-            shutil.copy(f'{base}/out/{module}.print', eq)
+        ends = [0, 1, 2]
+        while ends:
+            ways = ends.pop(0); shutil.copy(f'{base}/out/{module}.print', eq)
             try: text = written(eq, partial, ways)
             except Exception as e:
                 if limited() and 'AnTT shows no clause' in str(e): met = min(met, weak(how)); said.append(f'{late}: {e}')
-                else: said.append('not written: ' + (str(e) if isinstance(e, (No, Refused)) else f'writes.py itself fails: {e!r}'))
+                else: said.append(f'not written: {e}' if isinstance(e, (No, Refused)) else f'{ITSELF}{e!r}')
                 text = ''
-                if not partial and 'has no value' in str(e): more('partial')
+                if 'has no value: throws' in str(e) and not any(x.startswith('-in=') for x in how) and (its := asked_about(eq, name, f'{base}/order')): more(*[f'-in={x}' for x in its])
+                if isinstance(e, Bounds): more('unbounded')
+                if not partial and 'has no value' in str(e) and not (helper and str(e).endswith('has no value: throws')): more('partial')
                 break
             if ways == 0 and 'open' not in how and re.search(r"(?m)^\S+ \[\] (\S+) = \1\n(\S+) \((\S+) ∷ (\S+)\) (\S+) = \3 ∷ \2 \4 \5$", text): more('open'); break
             open(file, 'w').write(first + (f'\n{text}' if text else ''))
@@ -568,8 +1100,9 @@ def tried(base, name, *given):
                 r = subprocess.run([f'{kit}/on', f'{MADE}/tools/hand', 'put', file, f'{base}/out/{module}.print', eq], capture_output=True, text=True)
                 if r.returncode: said.append(f'not written: {(r.stdout + r.stderr).strip()[-300:]}'); os.remove(file); break
                 r = run(f'{kit}/clause.py', base, module); out = r.stdout + r.stderr; open(f'{base}/out/{module}.put', 'a').write(out)
-            last = out.strip().split('\n')[-1]
-            if r.returncode == 0 and re.search(r'exit 0, holes: *$', last): return module, ['accepted' + (f' ({" ".join(how)})' if how else '') + (f', by the end {ways} of a proof' if ways else '') + ('' if text else ', with the clause as the plain function'), *said]
+            # after this line skeleton.py prints the name of the file
+            last = ([l for l in out.split('\n') if re.match(r'Eq\S*: exit \d+, holes:', l)] or out.strip().split('\n'))[-1]
+            if r.returncode == 0 and re.search(r'exit 0, holes: *$', last): return module, ['accepted' + (f' ({" ".join(how)})' if how else '') + (of_rounds(eq) if partial else '') + (f', by the end {ways} of a proof' if ways else '') + ('' if text else ', with the clause as the plain function'), *said]
             os.replace(file, f'{base}/out/{module}.refused{ways or ""}'); why = next((l.strip()[:300] for l in out.split('\n') if re.search(r': [A-Z][A-Za-z]+:', l)), last[:300])
             if limited(): met = min(met, weak(how))
             said.append(f'{late if limited() else "refused by AnTT"}{" (" + " ".join(how) + ")" if how else ""}: {why}')
@@ -580,11 +1113,14 @@ def tried(base, name, *given):
             # a function that is passed as an argument has no clause: perhaps
             # nothing refers to its entry
             if none and text: out_ |= {left[int(n) - 1] for n in none}; tries.append([*[x for x in how if not x.startswith('-arg')], *[f'-arg{n}' for n in sorted(out_)]]); break
+            # a call gets a new constructor, not a part of an argument, so this
+            # goes by steps
+            if not partial and (at_new := set(re.findall(r'NotStructural: in `([^`]+)`', out)) - Block.by_steps): Block.by_steps |= at_new; ends = [0, 1, 2]; continue
             # the arguments of the next call are not shown to be within their
             # bounds: no other end of the proof helps
             if not text or 'omega' in line: break
         if text and 'unbounded' not in how and re.search(r'\bfine\b', clause): more('unbounded')
-        if not partial and re.search(r'\bthrows\b', clause): more('partial')
+        if not partial and re.search(r'\bthrows\b', clause) and not (helper and any('has no value: throws' in x for x in said)): more('partial')
         # the last thing left to try
         if how is tries[-1] and Block.loops and not any('rounds' in x for x in tries): tries.append(rounds)
     if os.path.exists(eq): os.remove(eq)
@@ -593,9 +1129,14 @@ def tried(base, name, *given):
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
     if sys.argv[1] == 'show':
+        if 'steps' in sys.argv: Block.by_steps.add('all')
         try: print(written(sys.argv[2], bool({'partial', 'rounds'} & set(sys.argv[3:])), next((int(x) for x in sys.argv[3:] if x.isdigit()), 0)), end=''); sys.exit()
         except (No, Refused) as e: sys.exit(f'not written: {e}')
-    base, name = sys.argv[1].rstrip('/'), sys.argv[2]; began = time.time(); module, said = tried(base, *sys.argv[2:])
+    base, name = sys.argv[1].rstrip('/'), sys.argv[2]; began = time.time()
+    try: module, said = tried(base, *[x for x in sys.argv[2:] if x != 'helper'], helper='helper' in sys.argv[3:])
+    except Exception: traceback.print_exc(); sys.exit(2)
+    # if nothing is accepted, a failure of the scripts comes first
+    ok = said[0].startswith('accepted'); said.sort(key=lambda l: not ok and not l.startswith(ITSELF))
     # for loop/written.py
     if module: open(f'{base}/written/{module[2:]}.json', 'w').write(json.dumps(dict(name=name, said=said, seconds=round(time.time() - began, 1))))
-    print('\n'.join(f'{name}: {l}' for l in said)); sys.exit(not said[0].startswith('accepted'))
+    print('\n'.join(f'{name}: {l}' for l in said)); sys.exit(0 if ok else 2 if said[0].startswith(ITSELF) else 1)

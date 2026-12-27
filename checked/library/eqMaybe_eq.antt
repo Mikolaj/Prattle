@@ -1,0 +1,19 @@
+-- by hand: Maybe`$fEqMaybe.==
+
+eqMaybe_eq d none none = true
+eqMaybe_eq d none (some y) = false
+eqMaybe_eq d (some x) none = false
+eqMaybe_eq d (some x) (some y) = d.0 x y
+
+eqMaybe_eq-solves G (d, (none, (none, _))) calls good = eqMaybe_eq-is G d none none
+eqMaybe_eq-solves G (d, (none, (some y, _))) calls good = eqMaybe_eq-is G d none (some y)
+eqMaybe_eq-solves G (d, (some x, (none, _))) calls good = eqMaybe_eq-is G d (some x) none
+eqMaybe_eq-solves G (d, (some x, (some y, _))) calls good = eqMaybe_eq-is G d (some x) (some y) ∙ grind_qf
+
+-- `==` returns `True` for a value compared with itself, if the `==` of the
+-- elements does
+pub eqMaybe_eq-same : (d : (Vars 0 → Vars 0 → Bool) × (Vars 0 → Vars 0 → Bool)) → ((x : Vars 0) → d.0 x x ≡ true)
+    → (m : Option (Vars 0)) → eqMaybe_eq d m m ≡ true
+unfolding eqMaybe_eq
+eqMaybe_eq-same d same none = refl
+eqMaybe_eq-same d same (some x) = same x

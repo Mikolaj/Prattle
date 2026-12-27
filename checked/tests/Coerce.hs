@@ -12,6 +12,11 @@ import GHC.Num.Natural (Natural (..))
 import GHC.Prim (dataToTagLarge#, dataToTagSmall#)
 import Unsafe.Coerce (unsafeCoerce)
 
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused t_hash t_list t_unsafe: unsafeEqualityProof: built into GHC
+-- refused t_tagEight t_tagInteger t_tagNatural: no form for the use without its type of dataToTagSmall#
+
 newtype Age = Age Int
 data Seven = A1 | A2 | A3 | A4 | A5 | A6 | A7
 data Eight = B1 | B2 | B3 | B4 | B5 | B6 | B7 | B8
