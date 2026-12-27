@@ -1,0 +1,21 @@
+Module ShelfCheck, function shelfCheck :: [String] -> [String]
+
+Our volunteers read the spine labels of a shelf from left to right, and I want to know which books to move. A label is a Dewey number (three digits, perhaps a point and more digits), one space, one or more capitals A to Z, and perhaps " v." and a volume number, like 823.914 ROW v.2.
+The order goes by the number as a decimal (823.9 before 823.914; 510 and 510.0 are the same), then by the letters as in a dictionary (OL before OLI), then by volume as a number, no volume coming before any. Books equal in all this may stand either way.
+Lift out as few books as possible so that the rest stand in order. Between equally small choices, look at the first book from the left that only one of them keeps, and keep it.
+Report the lifted books in shelf order, each with its place counted from 1: "3 823.9 TOL: after 813.5 ADA". The second label is its left neighbour once all books are in order, equal ones staying as they stood; without one write "3 510 KNU: first".
+Any other label gets "4 51 KNU: relabel" at its turn. It counts as a place but not in the ordering. Copy labels exactly. A shelf in order gives an empty list.
+
+Examples:
+
+    shelfCheck ["813.5 ADA","823.914 ROW","823.9 TOL","823.92 ABB"]
+    =
+    ["3 823.9 TOL: after 813.5 ADA"]
+
+    shelfCheck ["510 KNU v.2","510 KNU v.10","510 KNU","51 KNU","510.0 KNU v.1"]
+    =
+    ["3 510 KNU: first","4 51 KNU: relabel","5 510.0 KNU v.1: after 510 KNU"]
+
+    shelfCheck ["641.5 OLI","641.5 OLI","641.50 OLI v.1","599 ZOO","641.5 OL"]
+    =
+    ["4 599 ZOO: first","5 641.5 OL: after 599 ZOO"]

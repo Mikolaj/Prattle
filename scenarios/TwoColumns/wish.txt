@@ -1,0 +1,21 @@
+Module TwoColumns, function twoColumns :: Int -> String -> String
+
+I put together the parish newsletter in plain text and want it in two columns. I give the width of one column (below 1 means 1) and the text.
+Paragraphs are separated by one or more lines that are empty or have only spaces and tabs; inside a paragraph, line ends, spaces and tabs just separate words. Put as many words on each line as fit in the width, one space between. A word longer than the width starts on a new line and is cut into pieces of full width; what remains, if anything, is a word that others may follow.
+Stretch every line to the full width by widening the gaps evenly, the leftmost getting one more where it does not come out even. A paragraph's last line and single-word lines stay as they are. Put one empty line between paragraphs.
+Then split all these lines: the first half goes left, the rest right; with an odd number the left gets one more. An empty line at the top of the right column is dropped.
+Print row by row: the left line filled to the width, three spaces, the right line. No row has spaces at its end, and every row ends with a newline, empty ones too. A text without words gives the empty string.
+
+Examples:
+
+    twoColumns 12 "The bake sale raised a record sum this year. Thank you all!\n\nNext meeting is on Monday."
+    =
+    "The     bake   all!\nsale  raised\na record sum   Next meeting\nthis   year.   is        on\nThank    you   Monday.\n"
+
+    twoColumns 5 "so abcdefghijkl mn opq"
+    =
+    "so      kl mn\nabcde   opq\nfghij\n"
+
+    twoColumns 6 "one two\n \n\nsix"
+    =
+    "one      six\ntwo\n"

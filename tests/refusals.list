@@ -1,0 +1,43 @@
+# the kinds of refusal, by which a failure of a step can be marked as expected together with others of its kind: STEP | KIND | WORDS, where `*` stands for any characters. A refusal that matches no line
+# is red until somebody has read it and named it in `expect`, and so is a marked cell whose refusal becomes one of another kind. Of two lines of a step that match, the first one counts.
+take | the type of the function is that of `IO` or `ST` | |IO and state|its type
+take | a library loop without a hand file | library|library loop without a hand file|
+take | a library loop that is used at a type that has no code | library|library loop at a type that has no code|
+take | no end: the function, or one that it calls, runs forever unless its caller stops | end|has no end|
+take | mutually recursive functions | ring|functions in a ring|
+take | mutually recursive local loops | ring|local loops in a ring|
+take | a local loop that calls the function around it | ring|local loop that calls the function around it|
+take | a function that is passed as an argument and calls the function around it | ring|function passed on that calls the function around it|
+take | input and output, or a state | |IO and state|
+take | floating point | |Double and Float|
+take | arrays | |arrays|
+take | a class | type|class|
+take | a class over a type constructor | type|class over a type constructor|
+take | a data type that contains itself at other arguments | type|data type in itself at other arguments|
+take | an existential type | type|existential type or GADT|
+take | a type that has no code | type|no code: *|
+take | a package that comes with GHC and is not in the library | linker|package *|
+take | another package or module of base | linker|another package or module of base: *|
+take | `read` | linker|`read`: modules of base|
+take | a function that is built into GHC and that the kit does not cover | linker|other: Unsafe_Coerce`unsafeEqualityProof|
+take | a function that is built into GHC and that the kit does not cover | linker|other: Magic`nospec|
+take | a call of a foreign function | linker|foreign call|
+take | a call of a foreign function | plugin|foreign call|
+take | a literal that GHC may join with another one | plugin|other: *|literal with a byte 0
+take | an operation on the number of a constructor, without the type | plugin|other: *|use without its type of dataToTagSmall#
+take | a number below 0 in a pattern | plugin|pattern of a number below 0|
+take | a number below 0 in a pattern | linker|pattern of a number below 0|
+take | a type variable that does not belong to the function: the type inside does not say which one is meant | type|another refusal of a type|the type variable * is not one of the function
+take | a type that contains itself inside a function | type|another refusal of a type|* contains itself inside a function
+take | a module that is not in GHC's tree | Could not find module
+run | a module of a package that is not printed | the linker: *is not printed*
+run | a call of C, or a literal or a pattern that the plugin refuses | the linker: *refused by the plugin*
+run | an operation without a meaning | the linker: *a primitive operation without a meaning*
+run | a list of calls for which GHC promises nothing, and where the machine must have no value | weaker, it throws where GHC has a value with sharing: *.none_
+run | a list of calls for which GHC promises nothing, and where the machine must have no value | GHC at -O1 differs: *.none_
+run | no value at any call: both GHC and the machine throw | no value is compared: *
+run | two things in one module that are spelled alike | the linker: *has two things of this name*
+run | an argument of a type for which the generator has no values | no call: no values of the type *
+run | no call that finishes in time and has a text of less than 300 characters | no call: no call has an end and a short text
+run | GHC could not stop one of the calls | no call: GHC cannot be stopped in one of its calls
+changed | the properties refuse every change, and no line says why there is only one right answer | the properties may fix it completely, and no line says why: *

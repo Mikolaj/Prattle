@@ -10,9 +10,9 @@
 -- never; or @*@, for the last run that had all tests of the table, whose time
 -- and version are in the first line. So a run with the same results as the run
 -- before it changes one line.
-module Ledger (Name, Stamp, Verdict (..), inWords, Entry (..), Table (..), empty, table, text, ofRun, joined, noted, marked, passes, expected, unexpected, worst, wrong, better, summary) where
+module Ledger (Name, Stamp, Verdict (..), inWords, Entry (..), Table (..), empty, table, text, ofRun, joined, noted, marked, passes, expected, unexpected, worst, asForeseen, wrong, better, strays, summary) where
 
-import Data.List (dropWhileEnd, intercalate, isPrefixOf, stripPrefix)
+import Data.List (dropWhileEnd, intercalate, isInfixOf, isPrefixOf, sort, stripPrefix)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 
@@ -51,7 +51,8 @@ header :: String
 header = "# * is the last run of all these tests: "
 
 table :: String -> Either String Table
-table s = Table w . Map.fromList <$> mapM entry [l | l <- lines s, take 1 l /= "#", l /= ""]
+table s = mapM entry [l | l <- lines s, take 1 l /= "#", l /= ""] >>= \es -> let ns = sort (map fst es) in
+  case [a | (a, b) <- zip ns (drop 1 ns), a == b] of n : _ -> Left ("two lines for " ++ n); [] -> Right (Table w (Map.fromList es))
  where
   w = case lines s of l : _ | Just t <- stripPrefix header l -> given t; _ -> ""
   entry l = case fields l of
@@ -77,9 +78,13 @@ ofRun t full vs = Table (if full then t else "") (Map.fromListWith (\a b -> if f
     -- otherwise its own words would excuse it
     Failed s -> Entry "" t "" (let w = cut s in if known `isPrefixOf` w then cut ("it says " ++ w) else w)
 
--- | The first line of a message, cut to what fits in a line of the table.
+-- | The first line of the words, as far as it fits on a line of the table; the
+-- kinds of a refusal, which are in front in braces, are all kept, since a
+-- mark is given for these.
 cut :: String -> String
-cut = take 100 . unwords . words . takeWhile (/= '\n')
+cut s = case unwords (words (takeWhile (/= '\n') s)) of
+  '{' : r | (kinds, '}' : more) <- break (== '}') r -> '{' : kinds ++ '}' : take 100 more
+  w -> take 100 w
 
 -- | For each test the later pass and the later failure, in whichever order the
 -- tables are given: those of two branches, or a list and a run.
@@ -107,11 +112,27 @@ passes e = passed e > failed e
 known :: String
 known = "expected: "
 
--- | Whether these are words of a failure that no mark excuses: a function has
--- another value here than in GHC, which is what the kind @loop@ looks for. It
--- may have been marked while it was refused.
+-- | Words of a failure for which no mark counts: a function has another value
+-- here than in GHC, which is what the kind @loop@ checks for, and may have
+-- been marked while it was refused; a failure differs from the one in
+-- @tests/expected.tsv@; or the scripts of the loop died, which says nothing
+-- about the function.
 worst :: String -> Bool
-worst = isPrefixOf "different" . cut
+worst w = any (`isPrefixOf` cut w) ["different", "refused: the loop:"]
+
+-- | Another value too, but one that GHC may give as well: a line in
+-- @tests/expected.tsv@ excuses it, and a mark in a table does not.
+byLine :: String -> Bool
+byLine = ("GHC need not give the value of the machine" `isPrefixOf`)
+
+-- | A failure is not an expected one if some part of it has none of the WORDS
+-- in its line in @tests/expected.tsv@. The first argument splits the failure
+-- into parts; without WORDS any failure is meant.
+asForeseen :: (String -> [String]) -> [String] -> Verdict -> Verdict
+asForeseen apart ws v = case v of
+  Failed w | not (null ws || other `isPrefixOf` w), p : _ <- [p | p <- apart w, not (any (`isInfixOf` p) ws)] -> Failed (other ++ "`" ++ intercalate "` or `" ws ++ "`: " ++ p ++ concat ["; all of it: " ++ w | p /= w])
+  _ -> v
+ where other = "different from the failure in tests/expected.tsv, which has "
 
 -- | It fails, and this was expected.
 expected :: Entry -> Bool
@@ -127,21 +148,30 @@ unexpected e = failed e /= "" && not (passes e) && (worst (said e) || mark e == 
 -- others.
 marked :: (Name -> Bool) -> (Name -> Bool) -> Table -> Table
 marked meant named t = t { entries = Map.mapWithKey one (entries t) }
- where one n e = if unexpected e && not (worst (said e)) && (named n || meant n && passed e == "") then e { mark = if said e == "" then "no reason was given" else said e } else e
+ where one n e = if not (worst (said e) || byLine (said e)) && (unexpected e && (named n || meant n && passed e == "") || named n && expected e && said e /= "") then e { mark = if said e == "" then "no reason was given" else said e } else e
 
--- | What makes a run red, by @tests/expected.tsv@, the table before the run
--- and what the run found: each failure that is not expected. The table after
--- the run cannot show it, since another run, whose times are later, may have
--- passed the same test.
-wrong :: Map Name String -> Table -> [(Name, Verdict)] -> [String]
-wrong given old vs = [n ++ (if before == "" then ": fails, and is not expected to: " else ": lost, it passed at " ++ before ++ "; now ") ++ cut w
-  | (n, Failed w) <- vs, let { e = Map.lookup n (entries old); before = maybe "" passed e }, worst w || Map.notMember n given && maybe True (\x -> passes x || mark x == "") e]
+-- | What makes a run red: each failure that is not expected, by
+-- @tests/expected.tsv@, the table before the run and the results of the
+-- run. The table after the run is not enough, since another run, whose times
+-- are later, may have passed the same test. The first argument tells from the
+-- words of both whether a failure is of another kind than the one that was
+-- marked: then the mark does not count.
+wrong :: (String -> String -> Bool) -> Map Name String -> Table -> [(Name, Verdict)] -> [String]
+wrong other given old vs = [n ++ (if before == "" then ": fails, and is not expected to: " else ": lost, it passed at " ++ before ++ "; now ") ++ cut w
+  | (n, Failed w) <- vs, let { e = Map.lookup n (entries old); before = maybe "" passed e }
+  , worst w || Map.notMember n given && maybe True (\x -> passes x || mark x == "" || other (mark x) (cut w)) e]
 
 -- | What was expected to fail, by @tests/expected.tsv@ or by the table before
 -- the run, and now passes.
 better :: Map Name String -> Table -> [(Name, Verdict)] -> [String]
 better given old vs = concat [maybe [n ++ ": passes, and was expected to fail: " ++ (if mark e == "" then said e else mark e) | Just e <- [Map.lookup n (entries old)], expected e]
   (\w -> [n ++ ": passes, so its line in tests/expected.tsv can go: " ++ w]) (Map.lookup n given) | (n, v) <- vs, v < Foreseen "" ""]
+
+-- | The table without the marks of tests that now fail for another reason than
+-- the marked one, by the words of both, as in 'wrong'. The given names have
+-- their reason elsewhere.
+strays :: (String -> String -> Bool) -> Map Name String -> Table -> Table
+strays other given t = t { entries = Map.mapWithKey (\n e -> if expected e && mark e /= "" && Map.notMember n given && other (mark e) (said e) then e { mark = "" } else e) (entries t) }
 
 -- | The state of a table, on one line.
 summary :: Table -> String

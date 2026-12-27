@@ -1,0 +1,19 @@
+Module Receipt, function receipt :: [Item] -> [String] -> String
+
+Corner shop. I want the till receipt. My price list is made of data Item = Item { code :: String, name :: String, price :: Integer, every :: Integer }. Price is in pence (negative counts as zero); every = 3 means one of each full three bought is free, below 2 there is no offer. Codes are one or more plain letters and digits, capitals matter; ignore items with other codes, and repeats of a code.
+Scans: TEA is one piece, TEA*12 twelve (one to three digits), and a minus in front takes back, -TEA or -TEA*2. A scan of another form, with an unknown code, or taking back more than is there at that moment changes nothing and counts as not read.
+Print one line per article that ends above zero, in the order the codes first came in an accepted scan: name cut or filled to 16 characters, pieces right-aligned in 4, amount before the offer right-aligned in 9, like 9.60. If pieces are free, add a line: two spaces and "offer", filled to 20, and the amount off, with a minus, right-aligned in 9. Then "TOTAL" filled to 20 and the sum in 9. Last, if there are any, "Not read: 2". Numbers too wide push the line out. Every line ends with a newline.
+
+Examples:
+
+    receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0] ["TEA","MILK*2","TEA*3"]
+    =
+    "Breakfast tea      4     9.60\n  offer                 -2.40\nMilk 1 l           2     2.30\nTOTAL                    9.50\n"
+
+    receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0] ["TEA","-TEA","-TEA","SOAP"]
+    =
+    "TOTAL                    0.00\nNot read: 2\n"
+
+    receipt [Item "C1" "Wholemeal bread sliced 800 g" 189 0] ["C1*12","C1*","c1"]
+    =
+    "Wholemeal bread   12    22.68\nTOTAL                   22.68\nNot read: 2\n"

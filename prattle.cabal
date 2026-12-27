@@ -18,15 +18,15 @@ common all
 library
   import:           all
   hs-source-dirs:   tests/pure
-  exposed-modules:  Ledger, Output
+  exposed-modules:  Ledger, Matrix, Output
 
 -- cabal test, or cabal run prattle-tests -- NAME..; see TESTING.md
 test-suite prattle-tests
   import:           all
   type:             exitcode-stdio-1.0
-  hs-source-dirs:   tests
+  hs-source-dirs:   tests, trusted
   main-is:          Main.hs
-  other-modules:    Laws
+  other-modules:    Laws, Link, LinkerLaws, LinkerRule
   ghc-options:      -threaded
   -- all but the last two come with GHC; QuickCheck is what tasty-quickcheck passes on
   build-depends:    prattle, directory, filepath, process, stm, time, unix, tasty, tasty-quickcheck

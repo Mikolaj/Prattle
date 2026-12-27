@@ -1,13 +1,62 @@
-# failures that are known beforehand: the test, KIND.NAME	the version of GHC, or * for all	why it fails
-check.Fields	9.14.2	GHC evaluates the last of two strict fields first at -O0, the machine and GHC at -O1 the first one; no theorem says that something throws
-loop.Count.count	*	the printer of Haskell has no form for the type variable of this function
-loop.Forms.cuts16	*	four divisions at this width in one function, each with a test for the least number divided by -1, where the processor stops GHC's program: the clause is too long to show
-loop.Forms.cuts32	*	four divisions at this width in one function, each with a test for the least number divided by -1, where the processor stops GHC's program: the clause is too long to show
-loop.Move.bishopmoves	*	it calls moveLine, which the run names too and which so keeps its type variable, for which the printer of Haskell has no form; without that name it closes
-loop.Move.queenmoves	*	it calls moveLine, which the run names too and which so keeps its type variable, for which the printer of Haskell has no form; without that name it closes
-loop.Move.rookmoves	*	it calls moveLine, which the run names too and which so keeps its type variable, for which the printer of Haskell has no form; without that name it closes
+# failures that are known beforehand: the test, KIND.NAME	the version of GHC, or * for all	why it fails	words that the failure must contain; without them any failure is excused; a line for a step of the matrix needs them
+loop.Count.count	*	it takes and returns a `StateT`, a newtype, and the comparison with the original cannot look inside one yet
+loop.Forms.cuts16	*	four divisions at this width in one function, each with a test for the least number divided by -1, where the processor stops GHC's program: the clause is too long to show	refused: clause:
+loop.Forms.cuts32	*	four divisions at this width in one function, each with a test for the least number divided by -1, where the processor stops GHC's program: the clause is too long to show	refused: clause:
+loop.Move.bishopmoves	*	it passes `moveLine` on with fewer arguments than it has; the run also names moveLine, which therefore keeps its type variable, and such a callee has an entry only for all of its arguments: the clause has `unfinished`. Without that name it closes	weaker:
+loop.Move.rookmoves	*	it passes `moveLine` on with fewer arguments than it has; the run also names moveLine, which therefore keeps its type variable, and such a callee has an entry only for all of its arguments: the clause has `unfinished`. Without that name it closes	weaker:
 nofib.imaginary/bernouilli.Main:main	*	it is an IO action
 nofib.imaginary/bernouilli.Main:pascal	*	an infinite list
 nofib.imaginary/bernouilli.Main:powers	*	an infinite list
 nofib.imaginary/bernouilli.Main:neg_powers	*	an infinite list
 nofib.imaginary/bernouilli.Main:bernoulli	*	it uses these lists
+take.tests/Alike.t_field	*	its module Twins has two things of this name, so each use from outside is refused, which is what this test checks	other: Twins`beside
+take.tests/Alike.t_first	*	its module Twins has two things of this name, so each use from outside is refused, which is what this test checks	other: Twins`same
+take.tests/Alike.t_function	*	its module Twins has two things of this name, so each use from outside is refused, which is what this test checks	other: Twins`beside
+take.tests/Alike.t_second	*	its module Twins has two things of this name, so each use from outside is refused, which is what this test checks	other: Twins`same
+take.tests/Reached.t_zeroByte	*	its literal has a byte 0, which the printer refuses, and this test checks that	plugin|other: z`t_zeroByte|literal
+take.tests/Alike.t_numbered	*	its module Twins has two things that are spelled alike, so each use from outside is refused, which is what this test checks	other: Twins`spelled_2
+take.tests/Coerce.t_hash	*	the source of `unsafeCoerce` is not what GHC runs, and this test checks that it is refused	other: Unsafe_Coerce`unsafeEqualityProof
+take.tests/Coerce.t_list	*	the source of `unsafeCoerce` is not what GHC runs, and this test checks that it is refused	other: Unsafe_Coerce`unsafeEqualityProof
+take.tests/Coerce.t_unsafe	*	the source of `unsafeCoerce` is not what GHC runs, and this test checks that it is refused	other: Unsafe_Coerce`unsafeEqualityProof
+run.tests/Coerce.t_hash	*	as for the step `take`	unsafeEqualityProof: built into GHC, and cuts.core says nothing about it
+run.tests/Coerce.t_list	*	as for the step `take`	unsafeEqualityProof: built into GHC, and cuts.core says nothing about it
+run.tests/Coerce.t_unsafe	*	as for the step `take`	unsafeEqualityProof: built into GHC, and cuts.core says nothing about it
+take.tests/Packages.t_containers	*	the program has a module with the name of one of containers, and this test checks that a use of that one is refused	other: Data_Map_Internal`empty; other: Data_Map_Internal`size
+run.tests/Packages.t_containers	*	as for the step `take`	the program has a module of this name and GHC's library too
+take.tests/Packages.t_taken	*	the program and GHC's library have a module of this name, and this test checks that a use of it is refused	other: Data_Map_Internal`seven
+run.tests/Packages.t_taken	*	as for the step `take`	the program has a module of this name and GHC's library too
+take.tests/Names.turned	*	its type is from a module that GHC's library has too, and this test checks that it is refused	the program has a module GHC.Internal.Types and GHC's librar
+take.tests/Reached.t_tooGreatHere	*	its literal has a number that is not a character, which the printer refuses, and this test checks that	plugin|other: z`t_tooGreatHere|literal
+run.tests/Calls.nothing	*	it has the type `Any`, whose values cannot be shown	Overlapping instances for Value GHC.Internal.Types.Any; Overlapping instances for Value GHC.Types.Any
+run.tests/Weaker.t_lastLower	*	GHC reads the last word of a table with bytes after the end of the literal, which it does not use, and the machine has no value there	weaker, it throws where GHC has a value with sharing
+run.tests/Weaker.t_lastUpper	*	as for t_lastLower	weaker, it throws where GHC has a value with sharing
+run.loop/Strings.only	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Alike.runs	*	as for run.Board.rmPieceAt	no value is compared
+run.props/PayslipProgramProps.p_slip	*	one of the calls that are drawn takes the machine more steps than it gets	no end, within the steps
+run.Marked.above	*	it turns numbers above 0x10FFFF into characters, which GHC assumes to be impossible: the program shows the condition that such a theorem gets	GHC need not give the value of the machine, if no number below 0 or above 0x10FFFF is made a character
+run.tests/Weaker.last'	*	it takes an exception apart, whose content a cut omits on purpose; the test was made to show this	weaker, it throws where GHC has a value with sharing
+run.tests/Weaker.t_taken	*	as for last'	weaker, it throws where GHC has a value with sharing
+run.tests/Fields.each_fieldOrder	9.14.2	of two strict fields one throws and one does not terminate; GHC at -O0 evaluates the last one first, the machine and GHC at -O1 the first one	no end, within the steps; nothing from GHC at -O1
+run.tests/Fields.later_callOrder	*	of two arguments one throws and one does not terminate; GHC evaluates the last one first, the machine the first one	no end, within the steps
+run.Board.rmPieceAt	*	GHC has a value within the time limit at fewer than five of the drawn calls, or at none, and no more have been written by hand, in checked/inputs	no value is compared
+run.Lazy.crossed	*	as for run.Board.rmPieceAt	too few are compared
+run.Move.showMoveInFull	*	as for run.Board.rmPieceAt	too few are compared
+run.Move.tryMove	*	as for run.Board.rmPieceAt	too few are compared
+run.loop/Forms.missing	*	as for run.Board.rmPieceAt	too few are compared
+run.props/ZlibProps.headerBy	*	as for run.Board.rmPieceAt	no value is compared
+run.tests/Reached.each_seq	*	as for run.Board.rmPieceAt	too few are compared
+run.tools/Compare.antt	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Compare.haskell	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Link.programText	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/PrimTest.primTest	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Primitives.entries	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Primitives.tuple	*	as for run.Board.rmPieceAt	too few are compared
+run.tools/Tries.mixed	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Tries.nested	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Tries.pick	*	as for run.Board.rmPieceAt	no value is compared
+run.tools/Main.list	*	two modules of the kit have a constructor of this name, and the program that calls the function imports both	Ambiguous occurrence
+take.tools/Alike.attempt	*	it catches an exception, whose type is existential	linker|IO and state|IO_Unsafe`unsafePerformIO; arrays|Arr`listArray; other: Unsafe_Coerce`unsafeEqualityProof; foreign call|Fingerprint; other: Magic`nospec; type|IO and state|RealWorld; existential type
+take.tests/Repairs.t_displayed	*	it shows a list through a memory buffer, with functions of GHC that the kit does not have	linker|arrays|Arr`listArray; linker|IO and state|Foreign_Marshal_Array`withArrayLen; other: Unsafe_Coerce`unsafeEqualityProof; foreign call|Fingerprint; other: Magic`nospec
+matrix.contradictions	*	two functions call `lookup` and `insert` of Data.Map on a map with one element, and the theorem of each goes through these loops to their end, without a file for them; the survey wants a file by hand for each loop of the library	2:4b07 contradict each other
+check.reached	*	nine cuts, for functions that make errors and for two checks of numbers, are in no program that `run` links; small functions for them are still needed	9:0762 not reached
+run.tools/Tests.starts	*	as for run.Board.rmPieceAt	no value is compared; too few are compared; no call has an end and a short text

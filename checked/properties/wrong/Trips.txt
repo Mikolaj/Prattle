@@ -1,4 +1,3 @@
-lastFirst	@95:reverse	id	passes: the order of the trips in the answer is free, as the comment of the module says
 firstOnly	@101::	`seq`
 lastOnly	@101::	: const []
 keepsSlower	@102:history	h | h <- flip (:) mins history

@@ -1,28 +1,48 @@
 # the tiers of the tests: smoke, which finishes soon after a finished make.sh; ci, which fits GitHub's limits; full, everything. A line has a word that stands for tests of a tier, as on the
-# command line: a kind, a test, or a part of its name up to a dot. A tier has the tests of the one before it, and what is in no line is in `full` only.
+# command line: a kind, a test, or a part of its name up to a dot or a slash. A tier includes the tests of the one before it. A test that no line names is in `full` only, and so is one that a line
+# with `full` names, which takes it out of the earlier tiers.
 # The lines with `first` are not a tier: where the table of such a kind has no run of all its tests yet, failures are marked as expected at once, since nothing can be lost
 # there; but not a function that is `different`, nor a program about which the table has something. In every other kind a failure that was not marked beforehand is red from the first run on.
 smoke make
 smoke law
+smoke matrix
 smoke check.bounds
 smoke check.linktest
 smoke check.size
 smoke check.stated
-smoke proof.fill
+smoke take.Total
+smoke run.Total
+smoke proof.Total
+smoke ok.Total
 smoke loop.Count
+smoke loop.Pay
 smoke nofib.imaginary/bernouilli
 smoke property.Total
 smoke wrong.Total
 smoke changed.Total
+smoke examples.Cribbage
+smoke examples.Payslip
+smoke scenario-property.Cribbage
+smoke allowed.Gcd
 smoke fault.tests
 smoke fault.steps
 ci check
+ci take
+ci run
 ci proof
+ci ok
 ci loop
 ci nofib
 ci property
 ci wrong
 ci changed
+ci examples
+ci own
+ci scenario-wrong
+ci scenario-property
+ci allowed
 ci fault
+full take.nofib/
+full run.nofib/
 first loop
 first nofib

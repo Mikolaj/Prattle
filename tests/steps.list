@@ -1,0 +1,45 @@
+# the steps of the matrix of tests, each a check of one form of the code by one tool: * for all rows, or the PREFIX of some | STEP | CELLS | LEAST | COMMAND. The command gets the row and its
+# file, runs on one CPU, prints for each cell `STEP ROW.NAME passed|failed|none WHY` with tabs between, and at the end `end STEP ROW NUMBER`. LEAST is the least number of compared values
+# with which a cell passes. CELLS are kinds of names: `function`, `constant` and `io`, by their types; `theorem`, `property`, `version`, a wrong version, and `allowed`, a handwritten version that is right too. KIND?FACT is a cell where
+# the fact is written, and a hole elsewhere, KIND~FACT only that hole; holes.tsv has the reasons. A command ? has not been written yet. With - for the cells the step does not apply, for the reason given last.
+* | take | function constant io | 0 | python3 loop/survey.py row "$@"
+* | run | function constant io?never | 5 | python3 checked/run.py "$@"
+* | loop | function constant io?never | 1 | ?
+* | back | theorem | 1 | ?
+* | proof | function?theorem constant?theorem | 1 | python3 checked/theorems.py proof "$@"
+* | ok | theorem | 5 | python3 checked/theorems.py ok "$@"
+* | property | property function~property constant~property | 1 | python3 checked/spec.py property "$@"
+* | wrong | version function~version | 1 | python3 checked/spec.py wrong "$@"
+* | allowed | allowed function~settled | 1 | python3 checked/spec.py allowed "$@"
+* | wrong-inputs | version | 1 | ?
+* | changed | function?property constant?property | 1 | python3 checked/spec.py changed "$@"
+props/ | back | - | - | the clause of a property is the property, and `proof` states all of it
+props/ | ok | - | - | a property has no handwritten condition `ok`
+props/ | property | - | - | a property is not a program: these steps are cells of the program that it is about
+props/ | wrong | - | - | the wrong versions belong to the program
+props/ | allowed | - | - | the allowed versions belong to the program
+props/ | wrong-inputs | - | - | the wrong versions belong to the program
+props/ | changed | - | - | the functions that are changed belong to the program
+nofib/ | back | - | - | no specs are written for these programs here: a function that gets one is copied into a separate row
+nofib/ | proof | - | - | as for back
+nofib/ | ok | - | - | as for back
+nofib/ | property | - | - | as for back
+nofib/ | wrong | - | - | as for back
+nofib/ | allowed | - | - | as for back
+nofib/ | wrong-inputs | - | - | as for back
+nofib/ | changed | - | - | as for back
+ten/ | take | - | - | not done yet: no step has been tried on the ten everyday programs
+ten/ | run | - | - | as for take
+ten/ | loop | - | - | as for take
+ten/ | back | - | - | as for take
+ten/ | proof | - | - | as for take
+ten/ | ok | - | - | as for take
+ten/ | property | - | - | not a step yet: the kind `scenario-property` of runs.list has these properties
+ten/ | wrong | - | - | not a step yet: the kind `scenario-wrong` of runs.list has these versions
+ten/ | allowed | - | - | not done yet: no second right version of these programs has been written; what a customer leaves free is a line `-- free:` of the properties
+ten/ | wrong-inputs | - | - | as for take
+ten/ | changed | - | - | not a step yet: the kind `own` of runs.list checks nearly the same, at inputs that the properties visit
+props/ten/ | take | - | - | not done yet: no step has been tried on the properties of the ten everyday programs
+props/ten/ | run | - | - | not done yet: no step has been tried on the properties of the ten everyday programs
+props/ten/ | loop | - | - | not done yet: no step has been tried on the properties of the ten everyday programs
+props/ten/ | proof | - | - | not done yet: no step has been tried on the properties of the ten everyday programs

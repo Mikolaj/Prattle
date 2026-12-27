@@ -1,0 +1,22 @@
+Module DriverDay, function checkDay :: String -> [(Kind, Int)] -> [String]
+
+I dispatch lorries and must check each driver's day before the inspector does. I have the start time, like "06:00" (two digits each, 00:00 to 23:59), and the entries in order, (Kind, minutes), where data Kind = Driving | Work | Rest. Drop entries of zero or fewer minutes; after that, neighbouring entries of one kind are one entry.
+Breaks: at most 270 minutes of driving without a full break. A full break is one rest of 45 minutes or more, or a rest of at least 15 and, any time later, another of at least 30. After a full break both the 270 and the search for a first part start afresh. Shorter rests change nothing, and work is not rest.
+Day: at most 540 minutes of driving altogether.
+For every overstepping give a line with the clock time at which driving goes beyond the limit: "11:15 break overdue", not repeated until after the next full break, and "16:30 day limit", once. Lines go by time; at the same moment the break comes first. Exactly 270 or 540 is allowed.
+Always finish with "driving 9:10, other work 0:30, rest 1:00, end 16:40", the totals with hours unpadded. After midnight the clock starts again at 00:00.
+If the start is not a proper time, the answer is only ["bad start"].
+
+Examples:
+
+    checkDay "06:00" [(Driving,150),(Rest,15),(Driving,120),(Work,30),(Driving,20),(Rest,45),(Driving,260)]
+    =
+    ["11:15 break overdue","16:30 day limit","driving 9:10, other work 0:30, rest 1:00, end 16:40"]
+
+    checkDay "20:15" [(Driving,200),(Rest,20),(Work,-5),(Driving,70),(Rest,30),(Driving,240)]
+    =
+    ["driving 8:30, other work 0:00, rest 0:50, end 05:35"]
+
+    checkDay "07:00" [(Driving,180),(Rest,30),(Driving,60),(Work,10),(Rest,10),(Work,0),(Rest,5),(Driving,60)]
+    =
+    ["12:25 break overdue","driving 5:00, other work 0:10, rest 0:45, end 12:55"]

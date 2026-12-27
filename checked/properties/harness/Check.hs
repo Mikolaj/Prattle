@@ -127,14 +127,17 @@ checks m ones = do
     _ -> hPutStrLn stderr "usage: MODULE [SEED [TESTS [SECONDS]]], numbers above 0" >> exitWith (ExitFailure 2)
   putStrLn ("tests: " ++ intercalate ", " [n ++ at_ ty | One n ty _ _ <- ones])
   bad <- forM ones $ \(One n ty gen _) -> do
-    unknown <- newIORef (0 :: Int); late <- newIORef []; met <- newIORef ([] :: [(Int, Int)]); found <- newIORef Nothing
+    unknown <- newIORef (0 :: Int); skipping <- newIORef (0 :: Int); working <- newIORef False; late <- newIORef []; met <- newIORef ([] :: [(Int, Int)]); found <- newIORef Nothing
     let add xs ps = zipWith (\(a, b) p -> (a + 1, if p then b + 1 else b)) (take (length ps) (xs ++ repeat (0, 0))) ps ++ drop (length ps) xs
         test c = ioProperty $ do
           -- a run that takes too long is repeated once with more time, since
           -- another process may have used the CPU
           before <- readIORef late
           r@(v, w) <- runCase limit c >>= \case { (Late _, _) | null before -> runCase (4 * limit) c; a -> pure a }
-          modifyIORef' met (`add` premises w)
+          -- if a test must not be run, the answers of its premises are not
+          -- counted, since what comes after them was not evaluated
+          case v of { NotRun -> modifyIORef' skipping (+ 1); _ -> modifyIORef' met (`add` premises w) }
+          modifyIORef' working (|| works w)
           case (wrong r, v) of
             (Just why, _) -> writeIORef found (Just (c, why)) >> pure (property False)
             (_, Late why) -> writeIORef late ((c, why) : before) >> pure (if length before < 2 then property Discard else property False)
@@ -142,7 +145,7 @@ checks m ones = do
             (_, Said_ Yes) -> pure (if decided w then property True else property Discard)
             _ -> modifyIORef' unknown (+ 1) >> pure (property True)
     r <- timeout (seconds 60) (quickCheckWithResult stdArgs { replay = Just (mkQCGen seed, 0), maxSuccess = count, maxDiscardRatio = 20, maxSize = 30, chatty = False } (mapSize (const 30) (forAllBlind gen test)))
-    u <- readIORef unknown; ps <- readIORef met; case0 <- readIORef found; lates <- readIORef late
+    u <- readIORef unknown; skipped_ <- readIORef skipping; worked <- readIORef working; ps <- readIORef met; case0 <- readIORef found; lates <- readIORef late
     (word, more) <- case (r, case0) of
       (_, Just (c, why)) -> do
         (d, why') <- shrunk c why
@@ -157,9 +160,11 @@ checks m ones = do
         -- no conclusion was ever evaluated. verdicts.py allows no more than one
         -- premise in the text of a property
         let never = [i | (i, (a, b)) <- zip [1 :: Int ..] ps, a >= max 10 (min 50 (count `div` 10)), b * 100 < a]
-            premises' = if null ps then "" else ", premise met in " ++ intercalate ", " [show b ++ " of " ++ show a | (a, b) <- ps]
+            premises' = (if null ps then "" else ", premise met in " ++ intercalate ", " [show b ++ " of " ++ show a | (a, b) <- ps])
+              ++ (if skipped_ == 0 then "" else ", and " ++ show skipped_ ++ " more that are not to be `tested`")
         pure (if | numTests x < count -> ("idle", show (numTests x) ++ " tests met the premise, " ++ show (numDiscarded x) ++ " did not" ++ premises')
                  | not (null ps), all ((== 0) . snd) ps, count >= 100 -> ("idle", "no test met a premise" ++ premises')
+                 | skipped_ > 0, not worked -> ("idle", "what is `tested` was worked out in no test" ++ premises')
                  | not (null never) -> ("idle", "premise " ++ show never ++ " is met in less than 1 of 100" ++ premises')
                  | u > 0 -> ("silent", show u ++ " of " ++ show (numTests x) ++ " answers are Unknown" ++ premises')
                  | otherwise -> ("passed", show (numTests x) ++ " tests" ++ premises'))

@@ -1,0 +1,5 @@
+the first gap ends the search	firstThere (Cons Nothing xs) = firstThere xs	firstThere (Cons Nothing _) = Nothing
+the second list first	joined Nil ys = ys	joined Nil _ = Nil
+an element twice	Cons (mine x) (ours xs)	Cons (mine x) (Cons (mine x) (ours xs))
+a value lost	mine (GHC.Just x) = Just x	mine (GHC.Just _) = Nothing
+the list ends early	theirs (Cons x xs) = known x : theirs xs	theirs (Cons x _) = [known x]

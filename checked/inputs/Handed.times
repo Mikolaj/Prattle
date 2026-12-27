@@ -1,0 +1,20 @@
+-- a function that fails at an odd number, one that never fails, one that fails always, and one that fails at 0 alone
+haskell half = \x -> if mod x 2 == 0 then Just (div x 2) else Nothing
+antt half = λ x. gives (cond (eqb (x % 2) 0) (some (x / 2)) none)
+haskell more = \x -> Just (x + 3)
+antt more = λ x. gives (some (x + 3))
+haskell never = \_ -> Nothing
+antt never = λ _. gives none
+haskell before = \x -> if x == 0 then Nothing else Just (x - 1)
+antt before = λ x. gives (cond (eqb x 0) none (some (x - 1)))
+0 half 5
+0 never 0
+1 half 6
+1 half 7
+3 half 40
+4 half 40
+2 more 0
+12 more 7
+1 never 3
+5 before 5
+6 before 5

@@ -1,0 +1,1 @@
+strictly	if x <= y then	if x < y then	of two values that the instance treats as equal either may come first, and no law of the class says which	[b | Data.Semigroup.Arg _ b <- insertBy' (Data.Semigroup.Arg 1 'a') [Data.Semigroup.Arg 1 'b']]

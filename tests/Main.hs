@@ -1,24 +1,32 @@
--- | Runs all tests of Prattle (TESTING.md). The tests are made from
+-- | All tests of Prattle, in one program (TESTING.md). The tests come from
 -- lists. Checks, proofs and planted faults are commands with words that their
--- output must have. The runs of runs.list give many verdicts each. The laws
--- are QuickCheck properties of the pure modules here. At the end each verdict
--- goes into the list of results.
+-- output must have; the runs of runs.list give many verdicts each; the laws
+-- are QuickCheck properties of the pure modules here and of the linker. At
+-- the end each verdict goes into the list of results.
 --
 -- > tests [NAME..] [OPTION OF TASTY..]
+-- >   the tests that a NAME stands for: a tier (smoke, ci or full), a KIND,
+-- >   a test KIND.NAME, or a part of its name up to a dot or a slash; by
+-- >   default all. First make.sh makes what has changed; with MAKE=no it only
+-- >   checks that there is nothing to make
+-- > tests first STEP..
+-- >   the first run of steps of the matrix over a GHC: it writes their tables,
+-- >   and marks as expected the failures of a kind that refusals.list has
 -- > tests show [NAME..]
+-- >   the state of the tables, or the lines of these tests with their times
 -- > tests expect GHC NAME..
+-- >   marks failures as expected, with their words as the reason; a test that
+-- >   passed once has to be named in full
+-- > tests codes
+-- >   the rows of the matrix by tests/codes.list, and what is wrong with them:
+-- >   a file that no line has, a number that is not the right one
+-- > tests matrix [ROW..]
+-- >   the matrix: what passes, fails, has no verdict and is not written, by
+-- >   step, class of the spec and group of rows; then the holes; or the cells
+-- >   of these rows
 -- > tests record GHC/KIND.tsv..
---
--- The first form runs the tests that a NAME stands for: a tier, smoke, ci or
--- full, a KIND, a test KIND.NAME, or a part of its name up to a dot; by default
--- all. First make.sh makes what has changed; with MAKE=no the program only
--- checks that there is nothing to make.
---
--- @show@ prints a summary of the tables, or the lines of these tests with
--- their times. @expect@ marks failures as expected, with what was reported
--- for them as the reason; a test that passed once has to be named in full.
--- @record@ joins tables from elsewhere to those here, from GitHub or from
--- another branch.
+-- >   joins tables from elsewhere to those here: from GitHub, or from another
+-- >   branch
 module Main (main) where
 
 import Control.Concurrent.MVar
@@ -26,19 +34,23 @@ import Control.Concurrent.STM
 import Control.Exception
 import Control.Monad
 import Data.Char (isDigit)
+import Data.Either (isLeft)
 import Data.Functor ((<&>))
 import Data.IORef
 import Data.IntMap qualified as IntMap
-import Data.List (intercalate, isInfixOf, isPrefixOf, isSuffixOf, nub, sort, stripPrefix, tails)
+import Data.List (find, intercalate, isInfixOf, isPrefixOf, isSuffixOf, nub, sort, stripPrefix, tails)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import Data.Time (UTCTime, defaultTimeLocale, diffUTCTime, formatTime, getCurrentTime)
 import GHC.IO.Encoding (setLocaleEncoding)
 import GHC.IO.Handle.Lock (LockMode (..), hLock, hTryLock)
-import Laws
+import Laws qualified
 import Ledger
+import LinkerLaws qualified
+import Matrix (apart, Cell (..), Code (..), Facts, Holes (..), Kind (..), Refusal, Step (..), answered, cells, chart, facts, kindly, kinds, moved, ofIO, reasons, stepOf, worstFirst)
+import Matrix qualified
 import Numeric (showFFloat)
 import Output
 import System.Directory
@@ -57,7 +69,8 @@ import Text.Read (readMaybe)
 
 -- | The settings of a run. @made@ is a full path; @ghc@ names the folder of the
 -- tables; @slow@ is the factor for each time limit.
-data Env = Env { made, ghc :: FilePath, cpus :: [String], free :: TVar [String], news :: IORef [Map (String, Name) Verdict], slow :: Double, places :: [(FilePath, String)] }
+data Env = Env { made, ghc :: FilePath, cpus :: [String], free :: TVar [String], news :: IORef [Map (String, Name) Verdict], slow :: Double, places :: [(FilePath, String)]
+               , refs :: [Refusal], own :: [String], begins :: Bool, needed :: Map (String, Name) String }  -- ^ the kinds of refusal, the steps of the matrix as kinds of tests, whether this is a run of `first`, which writes their first tables, and the words that a failure needs, by tests/expected.tsv
 
 main :: IO ()
 main = do
@@ -69,12 +82,18 @@ main = do
     [] -> die "start this program in the folder of the kit"
   getArgs >>= \case
     "show" : ws -> exhibit ws
+    ["codes"] -> grid >>= \(Grid _ cs _ _ bad) -> do
+      mapM_ putStrLn bad; putStrLn (show (length cs) ++ " rows, " ++ show (length bad) ++ " things wrong"); unless (null bad) exitFailure
+    "matrix" : rs -> theMap rs
     "record" : fs -> forM_ (map (here </>) fs) $ \f -> do
       there <- doesFileExist f; unless there (die ("no file " ++ f))
       new <- load f; let own = "tests" </> takeFileName (takeDirectory f) </> takeFileName f
       (_, t) <- update own (joined new); putStrLn (own ++ ": " ++ summary t)
-    "expect" : g : ws@(_ : _) -> tables >>= \ks -> forM_ [(tableOf g k, k) | (g', k) <- ks, g' == g] $ \(f, k) -> do
-      (_, t) <- update f (marked (\n -> any (`chosen` (k ++ "." ++ n)) ws) (\n -> (k ++ "." ++ n) `elem` ws)); putStrLn (f ++ ": " ++ summary t)
+    "expect" : g : ws@(_ : _) -> refusals' >>= \(rs, own) -> tables >>= \ks -> forM_ [(tableOf g k, k) | (g', k) <- ks, g' == g] $ \(f, k) -> do
+      -- of a step this marks only refusals of a kind that refusals.list has;
+      -- any other has to be named in full
+      let kind' t n = k `notElem` own || maybe False ((== "{") . take 1 . kindly rs k . said) (Map.lookup n (entries t))
+      (_, t) <- update f (\t -> marked (\n -> any (`chosen` (k ++ "." ++ n)) ws && kind' t n) (\n -> (k ++ "." ++ n) `elem` ws) t); putStrLn (f ++ ": " ++ summary t)
     as -> let (ws, options) = break ("-" `isPrefixOf`) as in withArgs options (tests ws)
 
 -- ---- the tables
@@ -103,22 +122,127 @@ tables = do
 
 -- | The handwritten list of the known failures, and its marks for a version of
 -- GHC.
-byHand :: IO [(String, String, String)]
-byHand = readFile' "tests/expected.tsv" >>= either (\e -> die ("tests/expected.tsv: " ++ e)) pure . foreseen
+byHand :: IO [(String, String, String, String)]
+byHand = refusals' >>= \(_, own) -> readFile' "tests/expected.tsv" >>= either (\e -> die ("tests/expected.tsv: " ++ e)) pure . foreseen own
 
-marksOf :: String -> [(String, String, String)] -> Map (String, Name) String
-marksOf g es = Map.fromList [(split n, w) | (n, v, w) <- es, v `elem` ["*", g]]
+marksOf :: String -> [(String, String, String, String)] -> Map (String, Name) String
+marksOf g es = Map.fromList [(split n, w) | (n, v, w, _) <- es, v `elem` ["*", g]]
+
+-- | A verdict of this test, checked for the words that its line in
+-- tests/expected.tsv requires, if any: a failure without them counts as
+-- another one, in the table too.
+foreseenAs :: Env -> (String, Name) -> Verdict -> Verdict
+foreseenAs env t@(k, _) = if k `elem` own env then asForeseen (reasons k) (concatMap (apart "; ") ws) else asForeseen pure ws where ws = maybe [] pure (Map.lookup t (needed env))
 
 -- | The reasons for the tests of one kind.
 ofKind :: String -> Map (String, Name) String -> Map Name String
 ofKind k given = Map.fromList [(n, w) | ((k', n), w) <- Map.toList given, k' == k]
 
 exhibit :: [String] -> IO ()
-exhibit ws = byHand >>= \es -> tables >>= mapM_ (\(g, k) -> noted (ofKind k (marksOf g es)) <$> load (tableOf g k) >>= \t -> if null ws
+exhibit ws = byHand >>= \es -> refusals' >>= \(rs, own) -> tables >>= mapM_ (\(g, k) -> let given = ofKind k (marksOf g es) in strays (if k `elem` own then moved rs k else \_ _ -> False) given . noted given <$> load (tableOf g k) >>= \t -> if null ws
   then putStrLn (tableOf g k ++ ": " ++ summary t) >> mapM_ (putStrLn . ("  " ++)) [n ++ ": passed " ++ passed e ++ ", failed " ++ failed e ++ ", " ++ said e | (n, e) <- Map.toList (entries t), unexpected e]
   else forM_ [(n, e) | (n, e) <- Map.toList (entries t), any (`chosen` (k ++ "." ++ n)) ws] $ \(n, e) ->
     putStrLn (intercalate ", " ([g ++ " " ++ k ++ "." ++ n ++ ": passed " ++ never (passed e), "failed " ++ never (failed e)] ++ ["expected to, because " ++ mark e | expected e, mark e /= ""] ++ ["under the condition: " ++ mark e | passes e, mark e /= ""] ++ [said e | said e `notElem` ["", mark e]])))
  where never t = if t == "" then "never" else t
+
+-- ---- the matrix
+
+-- | The matrix according to the texts: the groups of rows, each with the class
+-- of its specs; the rows; the steps; the names and facts of each row; and
+-- what is wrong with the list of the rows.
+data Grid = Grid [((String, String), [Code])] [Code] [Step] (Map String ([(Name, Kind)], Facts)) [String]
+
+grid :: IO Grid
+grid = do
+  -- what git ignores is generated, except the programs of nofib, which
+  -- codes.list names in full; in a kit without git, all files count that are
+  -- not in a folder of generated files
+  files <- filter (".hs" `isSuffixOf`) <$> (said "git" ["--no-optional-locks", "ls-files", "-co", "--exclude-standard"] >>= either (const (below "")) (pure . lines))
+  list <- readFile' "tests/codes.list"; to <- fromMaybe "made" <$> lookupEnv "MADE"
+  let named' = [w | l <- lines list, take 1 l /= "#", w <- words l, '/' `elem` w, ".hs" `isSuffixOf` w, '*' `notElem` w, take 1 w /= "$"]
+      others = ["checked/proofs.list", "checked/properties/of.sh", "tests/outside.tsv"]
+  wrongs <- concat <$> forM ["checked/properties/wrong/", "checked/properties/allowed/"] (\d -> doesDirectoryExist d >>= \case
+    True -> map (d ++) . filter (".txt" `isSuffixOf`) <$> listDirectory d; False -> pure [])
+  there <- filterM doesFileExist (nub (files ++ named')); texts <- Map.fromList <$> forM there (\f -> (,) f <$> readFile' f)
+  others' <- filterM doesFileExist others; more <- Map.fromList <$> forM (others' ++ wrongs) (\f -> (,) f <$> readFile' f)
+  saids <- forM (Matrix.commands list) (\c -> (,) c <$> said "sh" ["-c", c]); let said' = Map.fromList [(c, either (const []) lines r) | (c, r) <- saids]
+  ss <- readFile' "tests/steps.list" >>= either (\e -> die ("tests/steps.list: " ++ e)) pure . Matrix.steps
+  let (cs, bad) = Matrix.codes texts said' list; made'' f = maybe f (to </>) (stripPrefix "$MADE/" f)
+  prims <- Map.fromList . concat <$> forM [file c | c <- cs, take 1 (file c) == "$"] (\f -> doesFileExist (made'' f) >>= \case True -> (\t -> [(f, t)]) <$> readFile' (made'' f); False -> pure [])
+  let all' = Map.unions [texts, prims, more]; known' = Map.unions (map Matrix.opened (Map.elems texts))
+      of' c = (maybe [] (kinds known') (Map.lookup (file c) all'), facts all' cs c)
+      groups = [((k, if p == "" then "programs" else p), xs) | k <- Matrix.classes, p <- nub (map group cs), let xs = [c | c <- cs, k `elem` class' c, group c == p], not (null xs)]
+      group c = let (a, b) = break (== '/') (row c) in if b == "" then "" else a ++ "/"
+      mute = [row c ++ ": it binds no name, so no step has a cell for it, and nothing here compiles it" | c <- cs, Map.member (file c) all', null (fst (of' c))]
+  pure (Grid groups cs ss (Map.fromList [(row c, of' c) | c <- cs]) (["the command `" ++ c ++ "` in codes.list " ++ why | (c, Left why) <- saids] ++ bad ++ mute ++ Matrix.misplaced all' cs))
+ where
+  -- the output of a program, or how it ended
+  said p as = try (readProcessWithExitCode p as "") <&> \case
+    Right (ExitSuccess, out, _) -> Right out
+    Right (ExitFailure n, _, err) -> Left ("ends with " ++ show n ++ concat (take 1 (reverse [": " ++ l | l <- lines err, any (/= ' ') l])))
+    Left e -> Left ("does not run: " ++ show (e :: IOException))
+  below d = do
+    ns <- filter (`notElem` ["made", "dist-newstyle", "work"]) . filter ((/= ".") . take 1) . sort <$> listDirectory (if d == "" then "." else d)
+    concat <$> forM ns (\n -> let p = d </> n in doesDirectoryExist p >>= \case True -> below p; False -> pure [p])
+
+-- | The tables of a GHC, by kind.
+type Tables = Map String (Map Name Entry)
+
+entryOf :: Tables -> Code -> String -> Name -> Maybe Entry
+-- the programs of the kind `loop`, which is not a step yet, are named without
+-- the folder
+entryOf ts c k x = Map.lookup k ts >>= \t -> listToMaybe (mapMaybe ((`Map.lookup` t) . (++ "." ++ x)) (row c : [r | k == "loop", Just r <- [stripPrefix "loop/" (row c)]]))
+
+-- | The names of a row by the table of @take@, for a program of nofib, whose
+-- text is not in the kit: all of them, or those whose type is not @IO@ or
+-- @ST@, which are cells of the steps that call a function.
+seen :: [Refusal] -> Tables -> Bool -> Code -> [Name]
+seen rs ts every c = [x | (n, e) <- maybe [] Map.toList (Map.lookup "take" ts), Just x <- [stripPrefix (row c ++ ".") n], x /= "printed", every || not (ofIO rs (said e))]
+
+-- | The cells of a row in a step, if the step applies to the row.
+ofRow :: Grid -> [Refusal] -> Tables -> Code -> String -> Maybe [Cell]
+ofRow (Grid _ _ ss names _) rs ts c n = stepOf ss c n >>= \s -> if null (wants s) then Nothing else let (ns, fs) = names Map.! row c in
+  Just (if outside c then [Cell x False | n == "take", isJust (entryOf ts c n "printed"), x <- ["printed"]] ++ [Cell x False | x <- seen rs ts (n == "take") c] else cells fs ns s)
+
+-- | Whether a row is a program that is not a file of the kit: its names are
+-- known only after @take@ has processed it.
+outside :: Code -> Bool
+outside c = "nofib/" `isPrefixOf` row c
+
+-- | The holes, by the lines of holes.tsv; what is wrong with these lines; and
+-- the contradictions between the steps, by the tables of a GHC.
+looked :: Grid -> [Refusal] -> [Holes] -> Tables -> ([(Holes, [(String, Name, Name)])], [String], [String])
+looked g@(Grid _ cs ss names _) rs hs ts = (found, wrong', Matrix.against rs [(c, if outside c then seen rs ts True c else map fst ns, fs) | c <- cs, let (ns, fs) = names Map.! row c] (entryOf ts))
+ where (found, wrong') = Matrix.held (\r -> concat [class' c | c <- cs, row c == r]) hs [(n, row c, cell x) | c <- cs, n <- nub (map step ss), Just xs <- [ofRow g rs ts c n], x <- xs, open x]
+
+holes' :: IO [Holes]
+holes' = readFile' "tests/holes.tsv" >>= either (\e -> die ("tests/holes.tsv: " ++ e)) pure . Matrix.holes
+
+-- | The kinds of refusal, and the names of the steps that have a command, which
+-- are kinds of tests.
+refusals' :: IO ([Refusal], [String])
+refusals' = do
+  rs <- readFile' "tests/refusals.list" >>= either (\e -> die ("tests/refusals.list: " ++ e)) pure . Matrix.refusals
+  ss <- readFile' "tests/steps.list" >>= either (\e -> die ("tests/steps.list: " ++ e)) pure . Matrix.steps
+  pure (rs, nub [step s | s <- ss, command s /= "?", not (null (wants s))])
+
+theMap :: [String] -> IO ()
+theMap rs = do
+  g@(Grid groups cs ss names bad) <- grid; ks <- tables; hs <- holes'; (refs', _) <- refusals'
+  v <- fromMaybe "none" . listToMaybe' <$> filterM (doesDirectoryExist . ("tests" </>)) (nub (map fst ks))
+  ts <- Map.fromList <$> forM [k | (g', k) <- ks, g' == v] (\k -> (,) k . entries <$> load (tableOf v k))
+  let order = nub (map step ss); (found, wrong', clash) = looked g refs' hs ts
+      width t = [maximum (map length col) | col <- foldr (zipWith (:)) (repeat []) t]; line w r = concat [take (k + 2) (x ++ repeat ' ') | (k, x) <- zip w r]
+  if null rs then do
+    let t = chart groups order (\c n -> Map.lookup n (Matrix.origin (snd (names Map.! row c)))) (ofRow g refs' ts) (entryOf ts)
+    putStrLn ("GHC " ++ v ++ "; for each step, the cells that pass (+), fail (x) or have no verdict yet (?), and the holes (o)"); mapM_ (putStrLn . line (width t)) t
+    putStrLn "holes, by the lines of tests/holes.tsv:"
+    mapM_ (\(h, xs) -> putStrLn (concat ["  ", intercalate "," (in' h), " ", where' h, ": ", show (length xs), ", ", reason h])) found
+    putStrLn (show (length clash) ++ " contradictions between the steps"); mapM_ (putStrLn . ("  " ++)) clash
+    mapM_ putStrLn (bad ++ wrong'); unless (null (bad ++ wrong' ++ clash)) exitFailure
+  else forM_ [c | c <- cs, any (\r -> row c == r || "/" `isSuffixOf` r && r `isPrefixOf` row c) rs] $ \c -> forM_ order $ \n -> forM_ (fromMaybe [] (ofRow g refs' ts c n)) $ \x ->
+    putStrLn (concat [n, ".", row c, ".", cell x, ": ", if open x then "a hole" else maybe "no verdict yet" (\e -> (if passes e then "passes" else "fails") ++ (if said e == "" then "" else ", " ++ said e)) (entryOf ts c n (cell x))])
+ where listToMaybe' = \case [] -> Nothing; xs -> Just (last xs)
 
 -- ---- commands
 
@@ -195,6 +319,24 @@ shared env (Check r want cmd) ws = do
       dead why = failure out (why ++ maybe "" (", " ++) end) <&> \case Failed w -> Left w; _ -> Left why
   if not there then dead "the run did not finish" else if null vs then dead "no verdict in the run" else Right vs <$ modifyIORef' (news env) (vs :)
 
+-- | A step of the matrix over one row, on one CPU: its verdicts, or why none of
+-- them counts.
+stepped :: Env -> Code -> Step -> [(Name, Kind)] -> Maybe [Name] -> IO (Either String (Map Name Verdict))
+stepped env c s ns cs = do
+  let k = step s
+  -- `wrong` of Zlib, 41 versions of a minute each, takes half an hour on one
+  -- CPU
+  (out, end) <- shell env False 90 (k ++ "." ++ row c) (command s) [row c, maybe (file c) (made env </>) (stripPrefix "$MADE/" (file c))]
+  mine <- if isJust cs && take 1 (file c) /= "$" then readFile' (file c) else pure ""; let names' = made env </> "matrix" </> row c </> "names"
+  core <- doesFileExist names' >>= \there -> if there then readFile' names' else pure ""
+  let agreed = \case Right _ | step s == "take", w : _ <- Matrix.otherKinds mine ns core -> Left w; v -> v
+      -- `take` has just printed the names of a program of nofib: a step that
+      -- calls functions has to have a verdict for each that is not in `IO`
+      cs' = if isNothing cs && step s /= "take" then Just [n | l <- lines core, (n, '\t' : k') <- [break (== '\t') l], k' /= show Io] else cs
+  agreed . answered (Matrix.selectors mine) s c cs' end <$> readFile' out >>= \case
+    Left why -> failure out why <&> \case Failed w -> Left w; _ -> Left why
+    Right vs -> Right vs <$ modifyIORef' (news env) (Map.mapKeys (\n -> (k, row c ++ "." ++ n)) vs :)
+
 -- ---- the tests
 
 -- | Why a test could not be run. Such a test is red, and the list keeps its old
@@ -228,19 +370,22 @@ known :: Env -> Bool -> Map (String, Name) String -> [String] -> IO [Test]
 known env made' given ws = do
   there <- tables; full <- forM there (\(g, k) -> (,,) g k . entries <$> load (tableOf g k))
   let ts = [(g, k, Map.keys es) | (g, k, es) <- full]; marks = Map.unions ((() <$ given) : [Map.mapKeys ((,) k) (() <$ Map.filter (\e -> expected e && mark e /= "") es) | (g, k, es) <- full, g == ghc env])
-      asked k n act = Test k n (singleTest n (Asked (Map.member (k, n) marks) act))
+      asked k n act = Test k n (singleTest n (Asked (Map.member (k, n) marks) (inWords (if k `elem` own env then worstFirst k else id) . foreseenAs env (k, n) <$> act)))
   kit <- once (judged env True 180 "make" (Check "kit" "^== programs" (make ++ "tools plugin library primitives check programs")))
   -- if some trees cannot be made, for example over another GHC, only the tests
   -- that need them fail: prove.sh requires a tree that make.sh has finished
   trees <- once (kit >>= \case Failed _ -> throwIO (NoVerdict "make.kit failed"); _ -> judged env True 180 "make" (Check "trees" "^== trees" (make ++ "trees")))
+  runs' <- newIORef []
   let after' :: IO a -> IO a
       after' act = kit >>= \case Failed why -> stopped why; _ -> trees >>= \case Failed why | made' -> stopped why; _ -> act
       stopped why = throwIO (NoVerdict ("make.sh: " ++ line1 why))
-      list k file cs = [asked k n (after' (judged env False (if k == "fault" then 150 else 30) k c)) | c@(Check n _ _) <- cs] ++ gone k file [n | Check n _ _ <- cs]
+      -- the check `reached` uses what the step `run` leaves for all rows, so
+      -- the rows that are requested as well come first
+      first' k n = when ((k, n) == ("check", "reached")) (readIORef runs' >>= mapM_ (\act -> try act :: IO (Either SomeException ())))
+      list k file cs = [asked k n (after' (first' k n >> judged env False (if k == "fault" then 150 else 30) k c)) | c@(Check n _ _) <- cs] ++ gone k file [n | Check n _ _ <- cs]
       gone k file there' = [asked k n (throwIO (NoVerdict ("not in " ++ file ++ " any more"))) | (g, k', ns) <- ts, g == ghc env, k' == k, n <- ns, n `notElem` there']
       read' k file = list k file <$> (readFile' file >>= either (\e -> die (file ++ ": " ++ e)) pure . checks)
-  proofs <- lines <$> readFile' "checked/proofs.list"; cs <- read' "check" "checked/checks.list"; fs <- read' "fault" "tests/faults.list"
-  let ps = list "proof" "checked/proofs.list" [Check d ("^" ++ d ++ ": exit 0;") ("checked/prove.sh " ++ d) | l <- proofs, take 1 l /= "#", d : _ <- [words l]]
+  cs <- read' "check" "checked/checks.list"; fs <- read' "fault" "tests/faults.list"
   runs <- readFile' "tests/runs.list" >>= either (\e -> die ("tests/runs.list: " ++ e)) pure . checks
   rs <- forM runs $ \c@(Check r _ _) -> do
     let ns = [(k, n) | (k, n) <- nub ([(k, n) | (_, k, ns') <- ts, n <- ns'] ++ Map.keys given), k == r || (r ++ "-") `isPrefixOf` k, (k, n) /= (r, "run")]
@@ -248,8 +393,39 @@ known env made' given ws = do
     get <- once (after' (shared env c some'))
     pure (asked r "run" (either Failed (const Passed) <$> get)
       : [asked k n (get >>= either (throwIO . NoVerdict . line1) (maybe (throwIO (NoVerdict "the run says nothing about it")) pure . Map.lookup (k, n))) | (k, n) <- ns])
-  let same act = act >>= \case Failed why | made' -> stopped why; v -> pure v
-      all' = [asked "make" n (same act) | (n, act) <- [("kit", kit), ("trees", trees)]] ++ [Test "law" n t | t <- laws, n <- testsNames mempty t] ++ gone "law" "tests/Laws.hs" (concatMap (testsNames mempty) laws) ++ cs ++ ps ++ concat rs ++ fs
+  -- the names of a module that make.sh writes are read from it. So make.sh runs
+  -- first if the module is not there, unless only the laws are requested, or
+  -- only the names of the tests
+  codes' <- readFile' "tests/codes.list"; options <- getArgs
+  absent <- filterM (fmap not . doesFileExist . (made env </>)) [f | l <- lines codes', take 1 l /= "#", w <- words l, Just f <- [stripPrefix "$MADE/" w]]
+  unless (null absent || not (null ws) && all (\w -> any (`chosen` w) ["law", "make"]) ws || any (`elem` options) ["-l", "--list-tests"]) $
+    putStrLn ("make.sh, since " ++ unwords absent ++ " is not there yet") >> void kit
+  table'@(Grid _ cs' ss names bad) <- grid; hs <- holes'; gets <- newIORef Map.empty
+  let of' = Map.fromList [(k, es) | (g', k, es) <- full, g' == ghc env]; (_, wrong', clash) = looked table' (refs env) hs of'
+      -- what `codes` and `matrix` report on the command line, as tests; the
+      -- contradictions are those in the tables as they were before this run
+      looks = [asked "matrix" n act | (n, act) <- [("codes", found bad), ("holes", found wrong'), ("contradictions", if Map.member "take" of' then found [Matrix.mark' (map (takeWhile (/= ':')) clash) ++ " contradict each other: " ++ intercalate "; " clash | not (null clash)] else throwIO (NoVerdict ("there is no table of `take` over GHC " ++ ghc env)))]]
+      found ws' = pure (case ws' of [] -> Passed; w : more -> Failed (intercalate "\n" ((show (length ws') ++ " wrong: " ++ w) : take 20 more)))
+  ms <- forM [(c, s) | c <- cs', n <- nub (map step ss), Just s <- [stepOf ss c n], not (null (wants s)), command s /= "?"] $ \(c, s) -> do
+    let k = step s; (ns, fs') = names Map.! row c; before = [x | n <- maybe [] Map.keys (Map.lookup k of'), Just x <- [stripPrefix (row c ++ ".") n]]
+        static = if outside c then Nothing else Just [cell x | x <- cells fs' ns s, not (open x)]
+        -- the names of a program of nofib are those in the table of `take`
+        tabled = isJust (Map.lookup "take" of' >>= Map.lookupMin . Map.filterWithKey (\n _ -> (row c ++ ".") `isPrefixOf` n)); now' = fromMaybe (if k /= "take" then seen (refs env) of' False c else if null before then ["printed"] else before) static
+    -- what needs theorems needs the trees; `run` needs the names that `take`
+    -- leaves, and `ok` the calls of `run`: these two earlier steps are then
+    -- done as well, even if they were not requested
+    -- if the earlier step has died, what it left may be incomplete or from
+    -- another run
+    earlier <- readIORef gets; let needs = [either (\why -> Left ("the step `" ++ t ++ "` before it: " ++ why)) (const (Right Map.empty)) <$> act | t <- fromMaybe [] (lookup (step s) [("run", ["take"]), ("ok", ["run"])]), Just act <- [Map.lookup (row c, t) earlier]]
+    get <- once ((if any ("theorem" `isSuffixOf`) (wants s) then after' else \act -> kit >>= \case Failed why -> stopped why; _ -> act) (sequence needs >>= maybe (stepped env c s ns static) pure . find isLeft))
+    modifyIORef' gets (Map.insert (row c, step s) get); when (k == "run" && any (wanted ws k . ((row c ++ ".") ++)) now') (modifyIORef' runs' ((() <$ get) :))
+    pure ([asked k (row c ++ "." ++ x) (get >>= either (throwIO . NoVerdict . line1) (maybe (throwIO (NoVerdict "its step says nothing about it")) pure . Map.lookup x)) | x <- now']
+      ++ [asked k (row c ++ ".printed") (throwIO (NoVerdict "its names are not known before `take` has them in its table")) | isNothing static, k /= "take", not tabled]
+      ++ [asked k (row c ++ "." ++ x) (throwIO (NoVerdict "it is no longer a cell of its step")) | x <- before, x `notElem` now'])
+  let there' = Set.fromList [(step s, row c) | c <- cs', s <- ss, Just s == stepOf ss c (step s), not (null (wants s)), command s /= "?"]
+      lost = [asked k n (throwIO (NoVerdict "tests/codes.list no longer has this row, or tests/steps.list no longer has this step for it")) | k <- own env, n <- maybe [] Map.keys (Map.lookup k of'), (k, takeWhile (/= '.') n) `Set.notMember` there']
+      same act = act >>= \case Failed why | made' -> stopped why; v -> pure v
+      all' = [asked "make" n (same act) | (n, act) <- [("kit", kit), ("trees", trees)]] ++ [Test "law" n t | t <- laws, n <- testsNames mempty t] ++ gone "law" "tests/Laws.hs" (concatMap (testsNames mempty) laws) ++ looks ++ cs ++ concat rs ++ concat ms ++ lost ++ fs
   pure (all' ++ [t | (g, k, _) <- ts, g == ghc env, k `notElem` ("make" : map kind all'), t <- gone k "tests/runs.list" []])
  where
   line1 = takeWhile (/= '\n')
@@ -259,10 +435,13 @@ known env made' given ws = do
 -- than those of the lists, fewer of them, another harness or another kit. No
 -- table says with which of these a test passed, so a test never gets them.
 byHandOnly :: [String]
-byHandOnly = words "ALL CACHE COUNT EDIT EFFORT FLAGS GHC_WARN HANDS HARNESS KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY PLAIN PRINT PRINTER PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS WIDTH WRITES"
+byHandOnly = words "ALL CACHE COUNT EDIT EFFORT FLAGS GHC_WARN HANDS HARNESS KEEP KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY PLAIN PRINT PRINTER PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS WIDTH WRITES"
+
+laws :: [TestTree]
+laws = Laws.laws ++ LinkerLaws.laws
 
 wanted :: [String] -> String -> Name -> Bool
-wanted ws k n = null ws || any (`chosen` (k ++ "." ++ n)) ws
+wanted ws k n = meant ws (k ++ "." ++ n)
 
 -- | For a run of runs.list a word can also stand for a test that no table has
 -- yet, as at the first run over a GHC; the test of the run itself is then
@@ -271,22 +450,22 @@ picked :: [String] -> Test -> Bool
 picked ws t = wanted ws (kind t) (name t) || name t == "run" && any (\w -> any (`isPrefixOf` w) [kind t ++ ".", kind t ++ "-"]) ws
 
 tests :: [String] -> IO ()
-tests given = do
+tests words' = do
+  let given = filter (/= "first") words'
   -- close_fds, which keeps the locks away from processes that a command leaves
   -- behind, closes each file descriptor up to this limit: half a second for a
   -- command where that is a million
   files <- getResourceLimit ResourceOpenFiles; setResourceLimit ResourceOpenFiles files { softLimit = ResourceLimit (case softLimit files of ResourceLimit n -> min 1024 n; _ -> 1024) }
   list <- readFile' "tests/tiers.list"; began' <- getCurrentTime; let first = fromMaybe [] (tier list "first")
-  let ws = if "full" `elem` given then [] else nub (concat [fromMaybe [w] (tier list w) | w <- given])
-  when (null ws && not (null given) && "full" `notElem` given) (die ("tests/tiers.list has nothing for " ++ unwords given))
+  let ws = asWords list given; positive = filter ((/= "!") . take 1) ws
+  when (null positive && not (null given) && "full" `notElem` given) (die ("tests/tiers.list has nothing for " ++ unwords given))
   forM_ byHandOnly $ \v -> lookupEnv v >>= mapM_ (\x -> unsetEnv v >> hPutStrLn stderr (v ++ "=" ++ x ++ " is ignored: it is only for manual runs"))
   from <- fromMaybe "../ghc" <$> lookupEnv "GHC_TREE"; to <- fromMaybe "made" <$> lookupEnv "MADE"; cs <- maybe ["0"] numbers <$> lookupEnv "CPUS"
   createDirectoryIfMissing True to; to' <- canonicalizePath to; from' <- canonicalizePath from; setEnv "MADE" to'; setEnv "GHC_TREE" from'; setEnv "TESTS" =<< getExecutablePath
-  lookupEnv "TASTY_NUM_THREADS" >>= maybe (setEnv "TASTY_NUM_THREADS" (show (length cs))) (const (pure ()))
-  g <- takeWhile (/= '\n') <$> readProcess (from' </> "_build/stage1/bin/ghc") ["--numeric-version"] ""
+  g <- takeWhile (/= '\n') <$> readProcess (from' </> "_build/stage1/bin/ghc") ["--numeric-version"] ""; (refs', own') <- refusals'; foreseen' <- byHand; let given' = marksOf g foreseen'
   env <- Env to' g cs <$> newTVarIO cs <*> newIORef []
     <*> (lookupEnv "SLOW" >>= maybe (pure 1) (\s -> maybe (die ("SLOW is no number: " ++ s)) pure (readMaybe s)))
-    <*> (do ps <- forM ["RATTLE_TREE", "HOME"] (\v -> (, v) . fromMaybe "" <$> lookupEnv v); here <- getCurrentDirectory; pure ([(to', "MADE"), (from', "GHC_TREE")] ++ take 1 ps ++ [(here, "KIT")] ++ drop 1 ps))
+    <*> (do ps <- forM ["RATTLE_TREE", "HOME"] (\v -> (, v) . fromMaybe "" <$> lookupEnv v); here <- getCurrentDirectory; pure ([(to', "MADE"), (from', "GHC_TREE")] ++ take 1 ps ++ [(here, "KIT")] ++ drop 1 ps)) <*> pure refs' <*> pure own' <*> pure ("first" `elem` words') <*> pure (Map.fromList [(split n, x) | (n, v, _, x) <- foreseen', v `elem` ["*", g]])
   -- without AnTT every function of `loop` would be refused, and a first run
   -- would take that as expected
   memory <- fromMaybe "4194304" . mfilter (/= "") <$> lookupEnv "MEMORY"; room <- hardLimit <$> getResourceLimit ResourceDataSize
@@ -299,10 +478,12 @@ tests given = do
     -- the output that a tier keeps is all from this run
     when (any (isJust . tier list) given) (removePathForcibly (to' </> "said"))
     began <- pure (formatTime defaultTimeLocale "%F %T" began'); version <- versionNow
-    foreseen' <- byHand; let given' = marksOf g foreseen'
     ts <- known env made' given' ws
-    forM_ foreseen' $ \(n, _, _) -> unless (any (\t -> kind t ++ "." ++ name t == n) ts || any (\t -> name t == "run" && picked [n] t) ts) (die ("tests/expected.tsv has " ++ n ++ ", which no list has"))
-    forM_ ws $ \w -> unless (any (picked [w]) ts) (die ("no test " ++ w ++ "; the kinds are " ++ unwords (nub (map kind ts))))
+    forM_ foreseen' $ \(n, _, _, _) -> unless (any (\t -> kind t ++ "." ++ name t == n) ts || any (\t -> name t == "run" && picked [n] t) ts) (die ("tests/expected.tsv has " ++ n ++ ", which no list has"))
+    forM_ (map (\w -> fromMaybe w (stripPrefix "!" w)) ws) $ \w -> unless (any (picked [w]) ts) (die ("no test " ++ w ++ "; the kinds are " ++ unwords (nub (map kind ts))))
+    -- as many threads as tests, since the cells of a row all wait for one
+    -- command; withCpus ensures that no more commands run than there are CPUs
+    lookupEnv "TASTY_NUM_THREADS" >>= maybe (setEnv "TASTY_NUM_THREADS" (show (max (length cs) (length (filter (picked ws) ts))))) (const (pure ()))
     putStrLn ("GHC " ++ g ++ ", version " ++ version ++ ", CPUs " ++ intercalate "," cs)
     defaultMainWithIngredients [listingTests, keeping env ws given' first (began ++ " " ++ version) ts (tookOf given began' cs made')]
       (testGroup "tests" [testGroup k [tree t | t <- ts, kind t == k, picked ws t] | k <- nub (map kind ts)])
@@ -353,25 +534,32 @@ enter env ws given firsts began ts rs = do
       stamp = if any (`isSuffixOf` began) [version, "+"] then began else began ++ "+"
   oks <- forM (nub (map kind ts ++ map fst (Map.keys vs))) $ \k -> do
     -- the tables name no folder of this machine
-    let mine = Map.toList (Map.mapKeys snd (inWords (placed (places env)) <$> Map.filterWithKey (\(k', _) _ -> k' == k) vs));
+    let mine = Map.toList (Map.mapKeys snd (Map.mapWithKey (\t -> inWords told . foreseenAs env t . inWords (placed (places env))) (Map.filterWithKey (\(k', _) _ -> k' == k) vs)))
+        told w = if k `elem` own env then kindly (refs env) k w else w
         none = [n ++ ": " ++ why | ((k', n), r) <- rs, k' == k, Left why <- [of' r]]
         here = ofKind k given
         shared' = Map.keysSet more; every = null ws || any (\w -> chosen w k || w == k ++ ".run") ws
         full = and [Map.member (k, name t) vs | t <- ts, kind t == k] && (every || all ((/= k) . fst) shared')
     if null mine && null none then pure True else do
-      let f = tableOf (ghc env) k; failures = length [() | (_, v) <- mine, v >= Foreseen "" ""]
+      let f = tableOf (ghc env) k
+      there <- doesFileExist f
+      let isStep = k `elem` own env; failures = length [() | (_, v) <- mine, v >= Foreseen "" ""]
       let -- if the table has no run of all yet and nothing of a program,
           -- the failures of that program are not regressions: they are marked
           -- at once, except for a value that differs from GHC's. This is done
-          -- only for the kinds that tiers.list names for it
-          new old = if whole old /= "" || not (any (`chosen` k) firsts) then Map.empty else let had = Set.fromList (map word (Map.keys (entries old))) in
+          -- only for the kinds that tiers.list names for it. For a step of the
+          -- matrix it is done only if `first` was given, there is no table yet,
+          -- and the refusal is of a kind that refusals.list has
+          new old = if isStep then Map.fromList [(n, "the first table") | begins env, not there, (n, Failed w) <- mine, not (worst w), take 1 w == "{", Map.notMember n here] else if whole old /= "" || not (any (`chosen` k) firsts) then Map.empty else let had = Set.fromList (map word (Map.keys (entries old))) in
             Map.fromList [(n, "the first table") | (n, Failed w) <- mine, (k, n) `Set.member` shared', not (worst w), word n `Set.notMember` had, Map.notMember n here]
       old <- if null mine then load f else fst <$> update f (\t -> marked (`Map.member` new t) (const False) (t `joined` ofRun stamp full mine))
-      let first = new old; bad = wrong (Map.union here first) old mine; lost = [show (length none) ++ " without a verdict, as " ++ why | why <- take 1 none]
+      let first = new old; bad = wrong (if isStep then moved (refs env) k else \_ _ -> False) (Map.union here first) old mine
+          lost = ["this is the first table of this step over GHC " ++ ghc env ++ ", and it has not been read yet: `expect " ++ ghc env ++ " " ++ k ++ "` marks in it what is refused for a known reason" | isStep, not there, not (begins env)]
+            ++ ["there is a table of this step already, so `first` marks nothing; `expect " ++ ghc env ++ " " ++ k ++ "` does" | isStep, there, begins env, not (null bad)] ++ [show (length none) ++ " without a verdict, as " ++ why | why <- take 1 none]
       putStrLn (k ++ ": " ++ show (length mine - failures) ++ " passed, " ++ show (failures - length bad) ++ " failed as expected, " ++ show (length bad) ++ " failed" ++ (if null mine then "" else ", see " ++ f))
       mapM_ (putStrLn . ("  " ++)) (["the first run of these over GHC " ++ ghc env ++ ": its " ++ show (Map.size first) ++ " failures are taken as expected" | not (Map.null first)] ++ bad ++ lost ++ better here old mine)
       pure (null (bad ++ lost))
-  let unknown = [w | w <- ws, not (any (chosen w) ([k ++ "." ++ n | (k, n) <- Map.keys vs] ++ [kind t ++ "." ++ name t | t <- ts]))]
+  let unknown = [w | w <- ws, take 1 w /= "!", not (any (chosen w) ([k ++ "." ++ n | (k, n) <- Map.keys vs] ++ [kind t ++ "." ++ name t | t <- ts]))]
   forM_ unknown $ \w -> putStrLn ("no run has a test " ++ w)
   when (null rs) (putStrLn "no test was run")
   pure (and oks && null unknown && not (null rs))

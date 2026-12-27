@@ -4,5 +4,3 @@ absolute	@7:=	= (\(a,b,c) -> (abs a,b,c))
 multiple	@11:then	then (\(a,b,c) -> (2*a,2*b,2*c))
 plus	@15:u2	u2+2*v2*q
 one	@8:g	(\_ _ -> (1,0,0))
-rounded	@13:quotRem	divMod	passes: a free choice: only where a number is below 0 does `divMod` give another quotient, and there other u and v and another sign do as well
-opposite	@11:then	then (\(a,b,c) -> (-a,-b,-c))	passes: the sign of the divisor is free, as the comment of the module says

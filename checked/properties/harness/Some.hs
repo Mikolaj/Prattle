@@ -3,7 +3,7 @@
 -- shrunk and shown. Small values and equal elements are frequent, and so
 -- are the edges of numbers. `derive` makes an instance for a data type of a
 -- program, so none is written by hand.
-module Some (Some (..), Pool (..), Rough (..), derive, instancesFor) where
+module Some (Some (..), Pool (..), Rough (..), derive, instancesFor, grown, fields, conName) where
 
 import Data.Bits (shiftL)
 import Data.Char (ord)
@@ -70,7 +70,10 @@ $(concat <$> mapM (\t -> [d| instance Some $(conT t) where { some_ p = shared 3 
 instance Some Double where
   some_ _ = frequency [(6, fromInteger <$> chooseInteger (-3, 6)), (5, (/ 10) . fromInteger <$> chooseInteger (-30, 60)), (2, (/ 100) . fromInteger <$> chooseInteger (-100000, 100000)), (1, elements [0 / 0, 1 / 0, -1 / 0])]
   less d = [x | x <- [0, 1, 2], x /= d, isNaN d || isInfinite d || abs x < abs d]
-  shown = showsPrec
+  shown p d  -- as an expression, since `run` writes such texts into a program
+    | isNaN d = showString "(0 / 0)"
+    | isInfinite d = showString (if d > 0 then "(1 / 0)" else "(-1 / 0)")
+    | otherwise = showsPrec p d
 
 instance Some Char where
   some_ Small = elements "ab 1"
@@ -107,13 +110,13 @@ data Rough = Rough Int Int
 instance Eq Rough where Rough a _ == Rough b _ = a == b
 instance Ord Rough where compare (Rough a _) (Rough b _) = compare a b
 
--- | The depth of the smallest value of this type. A type inside a list or
--- `Maybe` does not count, since the value may have none of it.
+-- | The depth of the smallest value of each type, 1000 where there is none; a
+-- type inside a list or `Maybe` may be missing.
 depthOf :: [(Name, [Con])] -> Name -> Int
-depthOf known t = go (length known + 2) t
+depthOf known = at (settled (map (const 1000) known))
   where
-    go 0 _ = 1000
-    go n x = maybe 0 (\cs -> 1 + minimum (1000 : map (conDepth (go (n - 1))) cs)) (lookup x known)
+    at ds x = maybe 0 id (lookup x (zip (map fst known) ds))
+    settled ds = let next = map (\(_, cs) -> 1 + minimum (999 : map (conDepth (at ds)) cs)) known in if next == ds then ds else settled next
 
 conDepth :: (Name -> Int) -> Con -> Int
 conDepth d c = maximum (0 : concatMap (map d . direct) (fields c))
@@ -130,9 +133,12 @@ conName = \case { NormalC n _ -> n; RecC n _ -> n; InfixC _ n _ -> n; ForallC _ 
 
 -- | Instances for the data types that occur in these types and have none.
 instancesFor :: [Type] -> Q [Dec]
-instancesFor ts = do
-  known <- grow [] (nub (concatMap names ts))
-  concat <$> mapM (derive known) known
+instancesFor ts = grown ((== "Verdict") . nameBase) ts >>= \known -> concat <$> mapM (derive nameBase known) known
+
+-- | The data types that occur in these types and have no instance, except those
+-- that the first argument excludes: each with its variables and constructors.
+grown :: (Name -> Bool) -> [Type] -> Q [(Name, [Name], [Con])]
+grown out = grow [] . nub . concatMap names
   where
     names = \case { AppT f x -> names f ++ names x; ConT n -> [n]; ForallT _ _ t -> names t; _ -> [] }
     grow done [] = pure done
@@ -145,12 +151,14 @@ instancesFor ts = do
           _ -> grow done ns
       where new vs cs = do
               there <- if null vs then isInstance ''Some [ConT n] else (not . null) <$> reifyInstances ''Some [foldl AppT (ConT n) (map (VarT . nameOf) vs)]
-              if there || nameBase n `elem` ["Verdict"] then grow done ns else grow ((n, map nameOf vs, cs) : done) (concatMap (concatMap names . fields) cs ++ ns)
+              if there || out n then grow done ns else grow ((n, map nameOf vs, cs) : done) (concatMap (concatMap names . fields) cs ++ ns)
     nameOf = \case { PlainTV v _ -> v; KindedTV v _ _ -> v }
 
-derive :: [(Name, [Name], [Con])] -> (Name, [Name], [Con]) -> Q [Dec]
-derive known (t, vs, cs) = do
-  let depth = depthOf [(a, c) | (a, _, c) <- known]; own c = conDepth depth c
+-- | The arguments: how a constructor is written, all types that need an
+-- instance, and the type that gets this one.
+derive :: (Name -> String) -> [(Name, [Name], [Con])] -> (Name, [Name], [Con]) -> Q [Dec]
+derive written known = let depth = depthOf [(a, c) | (a, _, c) <- known] in \(t, vs, cs) -> do
+  let own c = conDepth depth c
       least = minimum (1000 : map own cs)
       make c = do
         let k = length (fields c)
@@ -158,7 +166,7 @@ derive known (t, vs, cs) = do
       small = [make c | c <- cs, own c == least]
       showing c = do
         xs <- mapM (const (newName "x")) (fields c); p <- newName "p"
-        clause [varP p, conP (conName c) (map varP xs)] (normalB [| showParen ($(varE p) > 10 && $(litE (integerL (toInteger (length xs)))) > (0 :: Int)) (showString $(stringE (nameBase (conName c))) . $(foldr (\x r -> [| showChar ' ' . shown 11 $(varE x) . $r |]) [| id |] xs)) |]) []
+        clause [varP p, conP (conName c) (map varP xs)] (normalB [| showParen ($(varE p) > 10 && $(litE (integerL (toInteger (length xs)))) > (0 :: Int)) (showString $(stringE (written (conName c))) . $(foldr (\x r -> [| showChar ' ' . shown 11 $(varE x) . $r |]) [| id |] xs)) |]) []
       lessening c = do
         xs <- mapM (const (newName "x")) (fields c)
         let parts = [varE x | (x, ty) <- zip xs (fields c), ty == foldl AppT (ConT t) (map VarT vs)]

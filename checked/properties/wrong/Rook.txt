@@ -9,7 +9,6 @@ takenWrong	@95:Just	(\p -> Just (colourOf p, Rook))
 jumpsOverFirst	@81:+	+ 1 +
 slides	@82:->	-> (\t -> (fst t - 1, snd t)) $
 losesAtOwn	@96:ms	[]
-otherOrder	@83:id	reverse	passes: no property speaks of the order of the moves
 pawnBothWays	@175:-	+	passes: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`
 kingStep	@155:<=	+ abs (subtract yk y) <=	passes: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`
 knightOnce	@170:&&	&& False &&	passes: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`

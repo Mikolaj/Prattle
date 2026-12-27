@@ -1,0 +1,20 @@
+Module ClassReport, function classReport :: [(Integer, Integer)] -> [(String, [String])] -> [String]
+
+I teach chemistry and need end-of-term grades. The first list has the full points and the weight of each test; a test where either is below 1 is left out, with its column of marks. The second has the pupils, with marks in the order of the tests.
+A mark is one or more digits, like 17 or 017, perhaps followed by .5; "a" is absent and counts as 0 points; "e" is excused and not counted. Marks missing at the end are excused, marks beyond the last test ignored, and points above the full points count as full. For any other mark the pupil's line is "Dee: check mark 2", with the place in the list of the first bad one.
+With four or more counted marks the worst is struck out, by share of the full points; if equal, the one of smaller weight, then the earlier. The result is the weighted average of the shares in percent, rounded to a whole number, halves up. From 90 it is A, from 80 B, from 65 C, from 50 D, below that F, judged after rounding: "Ana: 88% B". Nothing counted: "Eli: no marks".
+Keep the pupils' order. The last line is the plain average of the unrounded results, rounded likewise, "Class: 76%", or "Class: none" without any.
+
+Examples:
+
+    classReport [(20,1),(50,2),(10,1),(40,2)] [("Ana",["17","41.5","10","a"]),("Ben",["e","30","7"])]
+    =
+    ["Ana: 88% B","Ben: 63% D","Class: 76%"]
+
+    classReport [(10,1),(10,1),(10,1),(10,1)] [("Cy",["5","5","12","9.5"]),("Dee",["8","8,5","9"]),("Eli",["e"])]
+    =
+    ["Cy: 82% B","Dee: check mark 2","Eli: no marks","Class: 82%"]
+
+    classReport [(200,1),(0,3)] [("Flo",["179","??"]),("Gus",["0.5"])]
+    =
+    ["Flo: 90% A","Gus: 0% F","Class: 45%"]
