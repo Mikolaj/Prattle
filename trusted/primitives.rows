@@ -40,6 +40,7 @@ word | indexWordOffAddr# | 8bb8e19ba524
 distance | plusAddr# | 4f0f7590b30a
 is (lam (lam (case (var 1) (other (var 1) no_alt)))) | seq | 7df745eb3d16
 is (lam (lam (var 0))) | coerce | 80f32d7e0c9f
--- Whether two values are one object in memory: "no", an answer that GHC may always give, and not always the one that it gives.
+-- Whether two values are one object in memory: "no", an answer that GHC may give for two values that never change, and does not always give. For one object that can
+-- change, as a `MutVar#`, GHC always says "yes", so no such type may get a meaning here while this row is as it is.
 is (lam (lam (lit_int (pos 0)))) | reallyUnsafePtrEquality# | e5f0d2dbc2ef
 printer | raise# tagToEnum# dataToTagSmall# dataToTagLarge# | bede7152f5c0

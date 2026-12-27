@@ -27,24 +27,26 @@ hash s = digits (12 :: Int) (foldl (\n c -> (n * 1114112 + toInteger (fromEnum c
   digits k n rest = if k <= 0 then rest else digits (k - 1) (n `div` 16) (pick (n `mod` 16) "0123456789abcdef" : rest)
   pick n cs = case cs of { c : more -> if n <= 0 then c else pick (n - 1) more; [] -> '?' }
 
--- | The items of the rows, made from the table, the rows, and the two files of
--- GHC that have a branch for each operation.
+-- | The items of the rows, from the table, the rows and the two files of GHC
+-- that have a branch for each operation, the code generator last. If an
+-- operation has no branch there, that is a stop.
 rowItems :: String -> String -> [String] -> [Item]
 rowItems table rowText files = map item (rows rowText)
  where
   es = entries table
-  item (Row scheme names h) = Item (unwords scheme) h [ (n, find n) | n <- names ] [ (n, hash (concatMap (branch c) files)) | Entry c n _ _ <- es, n `elem` names, c /= "" ]
+  item (Row scheme names h) = Item (unwords scheme) h ([ (n, find n) | n <- names ] ++ [ (n ++ " in the code generator", Nothing) | Entry c n _ _ <- es, n `elem` names, c /= "", null (branch c (concat (drop 1 files))) ]) [ (n, hash (concatMap (branch c) files)) | Entry c n _ _ <- es, n `elem` names, c /= "" ]
   find n = case [t | Entry _ m _ t <- es, m == n] of { t : _ -> Just t; [] -> Nothing }
 
 -- | The text of the branches for a constructor. A branch begins at a line that
--- starts with the constructor and an arrow, and ends before the next line
--- that is not indented further.
+-- starts with the constructor and an arrow, with or without a blank between
+-- them, or a guard, on the same line or the next. It ends before the next
+-- line that is not indented further.
 branch :: String -> String -> String
 branch c = go . lines
  where
   go [] = ""
   go (l : ls) = case words l of
-    w : "->" : _ | w == c -> let (more, rest) = span (\x -> indent x > indent l || words x == []) ls in squeeze (unwords (l : more)) ++ go rest
+    w : ws | (own, arrow) <- break (`elem` "-|") w, own == c, "->" `isPrefixOf` arrow || arrow == "" && all (`elem` ["->", "|"]) (take 1 ws) -> let (more, rest) = span (\x -> indent x > indent l || words x == []) ls in squeeze (unwords (l : more)) ++ go rest
     _ -> go ls
   indent = length . takeWhile (== ' ')
 

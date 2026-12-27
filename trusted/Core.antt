@@ -4,18 +4,21 @@
 from Prim.Native.Nat use ℕ
 from RattleIntegers.Integer use ℤ
 
--- On numbers. A `Natural`, and any literal, is a number here: this models GHC's
--- primitive operations.
+-- Operations on numbers. A `Natural`, and what `lit` gives, is a number here;
+-- an `Int#` and an `Integer` have separate types: this models GHC's primitive
+-- operations.
 --
 -- On two values of type `Int#`, `add`, `monus` and `times` wrap around at 64
--- bits, `eq` and `lt` compare, and `quot` and `rem` have no value. On two
--- values of type `Integer` all have the exact result; `quot` rounds toward 0,
--- and `quot` and `rem` fail at 0.
+-- bits, `eq` and `lt` compare, and `quot` and `rem` have no value.
+--
+-- On two values of type `Integer`, all operations except the four that are for
+-- two numbers only have the exact result; `quot` rounds toward 0, and `quot`
+-- and `rem` fail at 0.
 --
 -- `add` on two values of different types converts the second to the type of the
--- first and has no other meaning. The result is the low 64 bits, except for an
--- `Integer` converted to a number: there it is the exact value, and it fails
--- below 0.
+-- first and ignores the value of the first. The result is the exact value, with
+-- these exceptions: from an `Int#` to a number, and from anything to an `Int#`,
+-- it is the low 64 bits; and an `Integer` below 0 as a number fails.
 pub data Op : Type 0 where
   add : Op
   monus : Op    -- fails below 0, as `Natural` does
@@ -62,7 +65,9 @@ mutual
     no_def : Defs Name
     def : Expr Name → Defs Name → Defs Name
 
-  -- The first that fits is taken.
+  -- The first alternative that fits is taken. One for another kind of value
+  -- ends the search, and then the `case` has no value: see `choose` in
+  -- Machine.antt.
   pub data Alts (Name : Type 0) : Type 0 where
     no_alt : Alts Name
     alt : ℕ → Expr Name → Alts Name → Alts Name
