@@ -19,14 +19,14 @@ A code is a tuple:
 A `fun` is ([argument codes], result code).
 """
 import json, os, re, sys
+# also for the modules that import this one
+from names import WIDE, imports, lower, word
+# a string of n characters, or a list of n numbers, is n nested calls
+sys.setrecursionlimit(100000)
 
 CODES = {'GHC.Internal.Bignum.Natural:Natural': 'nat', 'GHC.Internal.Bignum.Integer:Integer': 'whole', 'GHC.Internal.Prim:Int#': 'int', 'GHC.Internal.Prim:Char#': 'char',
          'GHC.Internal.Types:Bool': 'bool', 'GHC.Internal.Tuple:Unit': 'unit'}
 BOXED = {'GHC.Internal.Types:Int': 'int', 'GHC.Internal.Word:Word8': 'byte', 'GHC.Internal.Types:Char': 'char'}
-# the unsigned types of other widths, named by the number of their bits, each
-# with its bound; `Word` has 64 bits; `Int64` needs no entry, since its numbers
-# are those of `Int`
-WIDE = {'word16': 65536, 'word32': 4294967296, 'word64': 18446744073709551616}
 CODES |= {f'GHC.Internal.Prim:Word{b}#': f'word{b}' for b in (16, 32, 64)} | {'GHC.Internal.Prim:Word#': 'word64', 'GHC.Internal.Prim:Word8#': 'byte', 'GHC.Internal.Prim:Int64#': 'int'}
 BOXED |= {f'GHC.Internal.Word:Word{b}': f'word{b}' for b in (16, 32, 64)} | {'GHC.Internal.Types:Word': 'word64', 'GHC.Internal.Int:Int64': 'int'}
 # the code for what a run is told nothing about: an implicit argument such as
@@ -38,15 +38,6 @@ SILENT = ('later', ((), ('unit',)))
 # are taken to have a value.
 LATER = set('Num Integral Enum Real Fractional Floating RealFrac RealFloat Bits FiniteBits Ix'.split())
 MADE = {'GHC.Internal.Types:List': 'list', 'GHC.Internal.Maybe:Maybe': 'maybe', 'GHC.Internal.Tuple:Tuple2': 'both'}
-RESERVED = set("""abbrev and any as at axiom bool both box byte char cond data def do elim field from gives hiding in infixl infixr instance int it lam later let
-list make maybe mod mutual nat no none on op out pub record refl rel rw shape some suc table this throws to true false type unfold unfolding unfinished
-unfoldable unit use val where whole with zero left right f ok size go names laws program place clause body free tops here inl inr yes not pos negsuc positive_part integers
-F G As Rs Args Bool Env Expr Fields Fn Fun FieldsR ShapeV State Stack Value Solves Given El Turn After Free Law List Name Names Option Outcome Rel Shape Table Tops Thunk Ty Type Unit Vars VarRs Computes Right
-env go it is made pure giving sure early done again then_ loop ends left turn short along goes up down undo xs ys unsome rel_fun fine fits good calls
-same same_defs same_alts same_op same_int is_name supply begin run fn meet read find move move_fun move_any loops at_place known typed named top turn look
-either parts decide is_digit opened ap arrows fits_int wrap_int word_of floor_quot floor_rem modulo magnitude eqb leb ltb length Entries Recs Table word16 word32 word64 bit_and bit_or bit_xor""".split()) | set('abcdefghijklmnopqrstuvwxyz') | {f'x{i}' for i in range(20)}
-SIGNS = {'+': 'plus', '-': 'minus', '*': 'times', '/': 'over', '=': 'eq', '<': 'lt', '>': 'gt', '.': 'dot', '$': 'dollar', '&': 'and', '|': 'or', '!': 'at',
-         '#': 'hash', ':': 'cons', '^': 'pow', '%': 'percent', '~': 'tilde', '?': 'what', '@': 'at', '\\': 'back'}
 
 def library_file(base):
     """Writes Lib.antt, which names every module in the folder, in the order of
@@ -54,6 +45,14 @@ def library_file(base):
     """
     src = f'{base}/antt/src'
     open(f'{src}/Lib.antt', 'w').write(''.join(f'pub mod {f[:-5]}\n' for f in sorted(os.listdir(src)) if f.endswith('.antt') and f != 'Lib.antt'))
+
+def unfinished(clause):
+    """Whether a clause has an `unfinished` other than that of a range test. In
+    `cond (ltb e 256) (gives e) unfinished`, which tests that a word is
+    in range, a bound in the proof rules the `unfinished` out, mostly by
+    `grind`.
+    """
+    return re.search(r'\bunfinished\b', re.sub(r'cond (?:\{[^{}]*\} )?\(ltb (.+?) \d+\) \(gives (?:\1|\(\1\))\) unfinished', 'in_range', ' '.join(clause.split())))
 
 def instance_of(core, calls, n):
     """For a method that GHC named `$c==_20`: the instance, and the method
@@ -95,16 +94,6 @@ def marks(linked, names):
 class Refused(Exception):
     pass
 
-def word(s):
-    "a Haskell name as a word of AnTT"
-    if re.fullmatch(r'\(,+\)', s): return f'tuple{len(s) - 1}'
-    s = ''.join(c if c.isalnum() or c in "_'" else SIGNS.get(c, 'x') + '_' for c in s).rstrip('_') or 'x'
-    return s + '_' if s in RESERVED else s
-
-def lower(s):
-    s = re.sub(r'^[A-Z]+(?![a-z])|^[A-Z]', lambda m: m.group(0).lower(), s)
-    return s + '_' if s in RESERVED else s
-
 def parse(s):
     out = [[]]
     for t in re.findall(r'\(,+\)|"(?:[^"\\]|\\.)*"|[()]|[^\s()"]+', s):
@@ -132,6 +121,12 @@ def passed(e):
     if e[0] == 'bind': return [e[1]] + passed(e[1]) + passed(e[2])
     return [x for a in e[1:] for x in passed(a)]
 
+def tops(e):
+    """the names in an expression"""
+    if not isinstance(e, list): return set()
+    if e[0] == 'top': return {e[1]}
+    return set().union(*map(tops, e[1:])) if len(e) > 1 else set()
+
 def spine(e):
     """the head of a call and the number of its arguments, looking through `$`"""
     n = 0
@@ -157,6 +152,14 @@ def calls_of(e):
     if e[0] == 'top': return [(e, 0)]
     return [c for a in e[1:] for c in calls_of(a)]
 
+def method(core, e):
+    """The definition of a method that is selected from a named instance, such
+    as `foldr` from `$fFoldableList`; otherwise None.
+    """
+    if e[0] == 'app' and isinstance(e[1], list) and e[1][0] == 'field' and isinstance(e[2], list) and e[2][0] == 'top' and e[2][1] in core:
+        xs, d = [], core_of(core[e[2][1]])
+        while isinstance(d, list) and d[0] == 'app': xs.append(d[2]); d = d[1]
+        if isinstance(d, list) and d[0] == 'con' and int(e[1][1]) < len(xs): return xs[int(e[1][1])]
 def near(core, calls):
     """For each name, the names that its definition uses: like `calls`, except
     that where a method is selected from a named instance, only that method
@@ -164,10 +167,7 @@ def near(core, calls):
     """
     def names(e, out):
         if not isinstance(e, list): return
-        if e[0] == 'app' and isinstance(e[1], list) and e[1][0] == 'field' and isinstance(e[2], list) and e[2][0] == 'top' and e[2][1] in core:
-            xs, d = [], core_of(core[e[2][1]])
-            while isinstance(d, list) and d[0] == 'app': xs.append(d[2]); d = d[1]
-            if isinstance(d, list) and d[0] == 'con' and int(e[1][1]) < len(xs): return names(xs[int(e[1][1])], out)
+        if m := method(core, e): return names(m, out)
         if e[0] == 'top': out[e[1]] = 0
         for x in e[1:]: names(x, out)
     o = {}
@@ -186,6 +186,9 @@ class Types:
     def __init__(self, base):
         self.linked = json.load(open(f'{base}/build/linked.json')); self.near = near(self.linked['core'], self.linked['calls'])
         self.sigs, self.loops, self.data, self.args, uses, of_method = {}, {}, {}, {}, [], []; at, self.once = {}, {}
+        # the names of the functions in the program's modules, also of those
+        # that nothing here uses
+        self.words = set()
         # DIR/partial names the functions whose function arguments may have no
         # value at some argument: `later` instead of `pure`
         self.partial = open(f'{base}/partial').read().split() if os.path.exists(f'{base}/partial') else []
@@ -207,14 +210,20 @@ class Types:
         # occur in Core
         self.both = types_in(f'{base}/build') & types_in(library)
         paths = [(p, mark) for module, mark in self.linked['modules'].items() for p in [f'{library}/{module}.types', f'{base}/build/{module}.types'] if os.path.exists(p)]
-        # a data type is identified by its name without the module, and the
-        # types of the program take precedence over those of the library
+        # the modules of the library first, so that where two modules have the
+        # same mark the `sig` of the program is the one that stays
         for path, mark in sorted(paths, key=lambda p: not p[0].startswith(library)):
             for line in open(path):
+                # Nearly all lines of a library module are about names that
+                # the program does not use. Such a line is recognised by its
+                # beginning, since parsing it takes long. In a module of the
+                # program each `sig` counts, see `words`.
+                if path.startswith(library) and (m := re.match(r'\((?!data )[^\s()"]+ `([^\s()"]+)', line)) and mark + '`' + m[1].replace('.', 'dot') not in self.linked['core']: continue
                 it = parse(line)
                 if it[0] == 'data' and [c[0] for c in it[3:]] != [c[0] for c in self.data.get(it[1], it[2:])[1:]]: sys.exit(f'STOP: two modules have different constructors for the type {it[1]}')
                 if it[0] == 'data': self.data[it[1]] = it[2:]; continue
                 name = mark + '`' + it[1][1:].replace('.', 'dot')
+                if it[0] == 'sig' and not path.startswith(library): self.words.add(lower(word(it[1][1:].replace('.', 'dot'))))
                 if name not in self.linked['core']: continue
                 if it[0] == 'sig': self.sigs[name] = it[2]
                 elif it[0] == 'arg': self.args.setdefault(name, []).append([it[2][1:-1].replace('\\"', '"').replace('\\\\', '\\')] + it[3:] + [mark])
@@ -338,7 +347,9 @@ class Types:
             if (n, at) in seen: continue
             seen.add((n, at))
             if n in wanted: use(n, at)
-            todo += [(m, x) for m in calls.get(n, ()) if m in self.sigs for x in self.used_at(n, m, at) if x is not None]
+            # the types are numbered in this order, and the order of a set
+            # differs from run to run
+            todo += [(m, x) for m in calls.get(n, ()) if m in self.sigs for x in sorted((x for x in self.used_at(n, m, at) if x is not None), key=str)]
         # the instances of these classes, at the types at which they are used
         classes = {x[1] for x in self.own}
         for n, at in sorted(seen, key=str):
@@ -570,7 +581,7 @@ class Types:
         if it in self.open: self.low[self.stack[-1]] = min(self.low[self.stack[-1]], self.open.index(it)); return
         if name in [x[1] for x in self.open]: raise Refused(f'the data type {name} contains itself at other arguments: no form for it')
         for c in self.data[name][1:]:
-            if c[1] == 'existential': raise Refused(f'the constructor {c[0]} of {name} is existential or of a GADT')
+            if c[1] == 'existential': raise Refused(self.why.setdefault(it, f'the constructor {c[0]} of {name} is existential or of a GADT'))
         # one more than its position: nothing leads back to it yet
         at = len(self.open); self.stack.append(it); self.open.append(it); self.low[it] = at + 1
         try:
@@ -634,7 +645,8 @@ class Types:
     def con_name(self, name, con):
         if (own := name.split(':')[-1]) in self.given: return self.given[own][1].get(con) or lower(con).removesuffix('_')
         types = [x for x in {x[1]: 0 for x in self.own} if any(c[0] == con for c in self.data[x][1:])]
-        w = lower(word(con))
+        # a constructor `Request` beside a function `request`
+        w = lower(word(con)); w += '_' * (w in self.words)
         return w if len(types) < 2 else f'{w}{types.index(name) + 1}'
 
     def built(self, name, con, xs):
@@ -730,20 +742,3 @@ class Types:
             if c[0] == 'later': return max(map(inner, [*c[1][0], c[1][1]]))
             return max([0] + [inner(x) for x in c[1:] if isinstance(x, tuple)])
         return 1 + max([0] + [inner(x) for y in self.group(it) for _, fs in self.constructors(y) for x in fs if not self.inside(x, it)])
-
-def imports(head, uses, body):
-    """The source of an AnTT file, which imports from each module only the names
-    that BODY uses.
-    """
-    text = '\n'.join(body) + '\n'
-    code = re.sub(r'(?m)--.*$', '', text if isinstance(head, str) else '\n'.join(head) + ''.join(' ' + m.partition(' ')[2] for m, _ in uses) + ' ' + text)
-    def used(x):
-        x = x.split(' as ')[-1]
-        return re.search(r"(?<![\w◌'`])" + re.escape(x) + r"(?![\w'`])", code) if x[0] not in '◌∅[' else x.replace('◌', '') in code
-    lines = [head, ''] if isinstance(head, str) else head + ['']
-    merged = {}
-    for module, names in uses: merged.setdefault(module, []).extend(x for x in names if x not in merged.get(module, []))
-    for module, names in merged.items():
-        have = [x for x in names if used(x)]
-        if have: lines.append(f'from {module} use {", ".join(have)}')
-    return '\n'.join(lines) + '\n\n' + text

@@ -1,0 +1,8 @@
+-- by hand: added
+mod added_plus (step : ℕ) (more : Bool) where
+  added_plus x1 = cond more (x1 + step) x1
+
+mod added_arg2 (step last : ℕ) where
+  added_arg2 x1 = last + x1
+
+added step last more xs = map (added_plus step more) (map (added_arg2 step last) xs)

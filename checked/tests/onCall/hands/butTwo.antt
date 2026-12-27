@@ -1,0 +1,7 @@
+-- by hand: butTwo
+
+butTwo xs = init unfinished (init unfinished xs)
+
+butTwo_ok (xs, _) = init_ok (unfinished, (xs, tt)) && init_ok (unfinished, (init unfinished xs, tt))
+
+butTwo-solves G (xs, _) calls good = butTwo-is G xs ∙ grind_qf

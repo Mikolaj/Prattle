@@ -11,6 +11,10 @@ import GHC.Exts (Int (..), Int#, Word#, isTrue#, eqWord#, plusWord#, (+#), (==#)
 import GHC.Num.Integer (Integer (..))
 import GHC.Num.Natural (Natural (..))
 
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused t_clear t_shift: no form for the foreign call
+
 -- library functions with such code; the linker refuses both, since cuts.core
 -- has no meaning for shifting a `Natural` or clearing one of its bits
 t_shift, t_clear :: [Int]

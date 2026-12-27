@@ -28,6 +28,8 @@ name
 - -argN: no entry for the N-th function that is passed on, for one whose
 clause cannot be computed and that no clause names; the later ones get the
 numbers from N on
+- -in=NAME: no entry for the callee NAME, whose text is run instead, for one
+whose value has to be known, such as that of a divisor
 - hand FILE: the handwritten text for NAME (METHOD.md): the loops and their
 free variables get the words of its lines `mod WORD (x : T) .. where`; no
 clause is computed
@@ -36,14 +38,14 @@ clause is computed
 this. `order` prints the hand files, each with its first line `-- by
 hand: NAME` and these words, callees first. With `-` in place of FILE, it is
 a dictionary, whose text is made from the Core. With `+`, it is a function
-that is needed or has a loop, and has no file; there are none of these with
-WRITES=no in the environment.
+that is needed, has a loop or is named by one that the script writes, and has
+no file; there are none of these with WRITES=no in the environment.
 
 A callee with a finished file EqY.antt gets an entry; the others are entered,
 that is, their text is a part of the clause.
 """
 import os, re, shutil, subprocess, sys
-from infer import Infer
+from infer import Infer, takers
 from rec import Rec
 import codes
 from codes import LATER, Refused, Types, core_of, head_of, imports, library_file, lower, passed, spine, word
@@ -63,7 +65,11 @@ def called(n):
     if x.startswith('$d') and T.dictionary_of(n):
         def words(t): return [t[1].split(':')[-1]] + [w for a in t[2:] for w in words(a)] if t[0] == 'c' else [t[1].split('.')[0]]
         w = '_'.join(word(x).rstrip('_') for x in words(head_of(T.sigs[n])[1])).lower() + '_dict'
-        return w if [m for m in core if m.split('`', 1)[1].startswith('$d') and m != n and m in T.sigs and head_of(T.sigs[m]) == head_of(T.sigs[n])] == [] else w + '_' + word(x[2:])
+        same = [m for m in core if m.split('`', 1)[1].startswith('$d') and m in T.sigs and head_of(T.sigs[m]) == head_of(T.sigs[n])]
+        # if there are two, that of the imported module has the short name, so
+        # that it has the same name in the tree of a program and in that of its
+        # properties
+        return w if n == min(same, key=lambda m: (m.startswith('z`'), len(m), m)) else w + '_' + word(x[2:])
     return word(x[2:]) + '_dict' if x.startswith('$f') else word(x)
 plain = lambda n: lower(called(n))
 def module(n):
@@ -75,7 +81,7 @@ def module(n):
     # `size'` beside `size`
     if "'" in n and any(file(called(x)) == m for x in core if x != n and "'" not in x and '$' not in x): m += 'Prime'
     return m + ('Of' if os.path.exists(f'{kit}/tree/{m}.antt') else '')
-known = lambda n: os.path.exists(f'{src}/{module(n)}.antt')
+known = lambda n: f'-in={n}' not in how and os.path.exists(f'{src}/{module(n)}.antt')
 
 def order():
     "callees before callers"
@@ -97,16 +103,21 @@ def reaches(a, b):
         if x not in seen: seen.add(x); todo += calls[x]
     return False
 
-if name not in ('order', 'module') and {x for x in how if not re.fullmatch(r'-arg\d+', x)} - {'turns', 'partial', 'chars', 'open', 'unbounded', 'rounds'}: sys.exit(__doc__)
+if name not in ('order', 'module') and {x for x in how if not re.fullmatch(r'-arg\d+|-in=\S+', x)} - {'turns', 'partial', 'chars', 'open', 'unbounded', 'rounds'}: sys.exit(__doc__)
 if name == 'plan':
     print('functions, callees first:')
-    entered = []
+    entered, needs = [], []
     for n in order():
         why = [w for w, yes in (('calls itself', reaches(n, n)), (f'{len(T.loops.get(n, [])) - len(T.once.get(n, ()))} local loop(s)', len(T.loops.get(n, [])) > len(T.once.get(n, ()))), ('asked for', n in T.linked['roots'])) if yes]
-        if not why: entered.append(n); continue
+        needs.append((n, why)) if why else entered.append(n)
+    for n, why in needs:
         try: f, vs = T.signature(n); t = 'type ' + T.show_fun(f)
         except Refused as e: t = f'REFUSED: {e}'
         others = [m for m in calls[n] if m != n and reaches(m, n)]
+        try: given = [] if others else takers(T, n, [m for m, _ in needs])
+        except Refused: given = []
+        if given is None: t += '; a function that it passes on calls it, where `partial` does not help: its clause will have `unfinished`'
+        elif given: t += f'; it is given to {", ".join(given)} itself, to be printed with `partial`'
         print(f'  {n}: {", ".join(why)}; {t}' + (f'; REFUSED: calls itself through {", ".join(others)}' if others else '') + ('; done' if known(n) else ''))
     print('entered, no file needed: ' + ' '.join(n for n in entered if not n.startswith('Prim`') and '$' not in n), '; methods and dictionaries too')
     sys.exit()
@@ -130,12 +141,44 @@ if name == 'order':
     named = {f: l.split(':', 1)[1].split() for f, l in first.items() if l.startswith(('-- by hand: ', '-- by tool: '))}; whose = {}
     for f, w in named.items():
         if (g := whose.setdefault(resolve(w[0]), f)) != f: sys.exit(f'STOP: {g} and {f} are both for {w[0]}')
+    def every(e): return [e] + [y for x in e[1:] if isinstance(x, list) for y in every(x)]
+    written_by_hand = [f for f, l in first.items() if not l.startswith('-- by tool: ')]
     def itself(n):
-        """whether a caller passes itself to n: the caller has no value yet
-        while it is being proved, so n has to give outcomes
+        """Whether a caller passes itself to n, in an argument that is a
+        function. Such an argument has no value yet while the caller is being
+        proved, so n has to return outcomes.
         """
-        given = lambda a: re.sub(r'(?<![^\s(])`([^\s()]+)', lambda x: '(top ' + T.linked['raw'].get(a[3] + ' ' + x[1], '?') + ')', a[0])
-        return any(f'(top {m})' in given(a) for m in core if n in calls[m] for a in T.args.get(m, []))
+        a_function = lambda c: isinstance(c, tuple) and (c[:1] in (('later',), ('pure',)) or any(map(a_function, c)))
+        try: takes = [a_function(a) for a in T.signature(n)[0][0]]
+        except Refused: return False
+        def outside(e, k=0):
+            """Whether an expression uses a variable that is bound outside of
+            it. K names are bound inside, or more, since a `case` does not
+            say how many fields it binds.
+            """
+            if e[0] == 'var': return int(e[1]) >= k
+            more, d = e[0] == 'lam', e[1:2] and e[1]
+            while e[0] == 'letrec' and isinstance(d, list): more += 1; d = d[2]
+            return any(outside(x, k + (more or e[0] == 'bind' and x is e[2])) for x in e[1:] if isinstance(x, list))
+        def handed(e, m, near=False):
+            """Whether the expression e in m has a call of n, by its name or as
+            a method, with m in such an argument, by its name or through an
+            outer variable. NEAR: an outer variable is bound to something
+            with m in it.
+            """
+            if not isinstance(e, list): return False
+            # the variable of a `bind` is not bound in its definition, as in
+            # that of `break`, which binds the pair for the rest of the list
+            before = near
+            if e[0] in ('bind', 'letrec'): near = near or ['top', m] in every(e[1])
+            given, x = [], e
+            while x[0] == 'app':
+                if f := codes.method(core, x): x = f
+                elif isinstance(x[1], list) and x[1][0] == 'app' and x[1][1] == ['top', 'Base`$']: given.append(x[2]); x = x[1][2]
+                elif x[1] == ['top', 'Base`$']: x = x[2]
+                else: given.append(x[2]); x = x[1]
+            return x == ['top', n] and any(yes and (['top', m] in every(y) or near and outside(y)) for y, yes in zip(reversed(given), takes + [True] * len(given))) or any(handed(y, m, before if e[0] == 'bind' and y is e[1] else near) for y in e[1:])
+        return any(handed(core_of(core[m]), m) for m in core if n in calls[m])
     writes = os.environ.get('WRITES') != 'no'
     # those that get no file: here those whose file is a handwritten module
     files = {os.path.basename(f) for f in how}; without = {n for n in core if f'{module(n)}.antt' in files}
@@ -162,13 +205,13 @@ if name == 'order':
                 named[f'{kit}/library/{f}'] = words
             except Refused as e: without.add(n); print(f'note: {n} gets no entry; a clause that reaches it contains its text: {e}', file=sys.stderr)
     # a handwritten entry, for an argument that is a function and may have no value
-    if any('Deep.EqFoldr ' in open(f).read() for f in named if f[0] != '+'): named.pop(f'{kit}/library/foldr.antt', None); without.add('Base`foldr')
+    if any('Deep.EqFoldr ' in open(f).read() for f in named if f[0] != '+'): [named.pop(f, None) for f in (f'{kit}/library/foldr.antt', '+ Base`foldr')]; without.add('Base`foldr')
     # a dictionary of a class whose dictionaries are data of the program gets an
     # Eq file with nothing handwritten in it
     for n in core:
         if T.dictionary_of(n) and n not in [resolve(w[0]) for w in named.values()] and any(n in reached(resolve(w[0])) for w in named.values()): named['- ' + n] = [n, 'open']
     # a loop that is used and has no file
-    have, seen = {resolve(w[0]) for w in named.values()}, without
+    have, seen = {resolve(w[0]) for w in named.values()}, set(without)
     def by_instance(c):
         """Whether a method selects itself from the instance that it is in, as
         `==` on lists does for the rest of a list.
@@ -187,6 +230,36 @@ if name == 'order':
             if reaches(c, c) or by_instance(c) or len(T.loops.get(c, [])) > len(T.once.get(c, ())): add(c)
     if writes:
         for n in list(have): loops_of(n)
+        # A function of the program without a loop: a caller that the tool
+        # writes uses it by name, so that its Core, with all its cases, is not
+        # in the clause of each caller. For a caller with a hand file it stays
+        # in the clause, since the handwritten proof is about that clause. The
+        # same holds if there are handwritten modules, unless one of them names
+        # such a function by its file.
+        have |= {resolve(w[0]) for w in named.values()}
+        def inside(ns):
+            """the functions whose Core is in the clauses of these"""
+            seen, todo = set(), list(ns)
+            while todo:
+                for c in calls[todo.pop()]:
+                    if c not in seen and c not in have and c not in without: seen.add(c); todo.append(c)
+            return seen
+        def short(c):
+            """Whether this is a function of the program, with an argument,
+            that is not a part of an instance and not one of the words of a
+            property.
+            """
+            if '$' in c or c in T.linked['library'] or c.startswith('Say`') or c not in T.sigs: return False
+            try: return bool(T.signature(c)[0][0])
+            except Refused: return False
+        whose_ = {f: resolve(w[0]) for f, w in named.items() if f in written_by_hand}; more = [c for c in inside(have) - inside(whose_.values()) if short(c)]
+        if (modules := [open(f).read() for f in written_by_hand if f not in named]) and not any(re.search(rf'\bDeep\.{module(c)}\b', t) for c in more for t in modules): more = []
+        theirs = {module(resolve(w[0])) for w in named.values()}
+        for c in sorted(more):
+            # two functions would have the same file, and this one does not need
+            # it: its Core stays in the clause of each caller
+            if module(c) in theirs: continue
+            theirs.add(module(c)); named['+ ' + c] = [c] + ['partial'] * itself(c) + ['helper']; have.add(c)
     # put.sh removes the file of a function before it makes it, whatever is
     # there
     mine, modules = {}, {os.path.basename(f) for f in how if f not in named}
@@ -200,8 +273,10 @@ if name == 'order':
 
 if name == 'module': print(module(resolve(how[0]))); sys.exit()
 name = resolve(name); turns = 'turns' in how; rounds = 'rounds' in how; outcomes = rounds or 'partial' in how; T.chars = 'chars' in how
-if 'partial' in how and name not in T.partial: T.partial.append(name); open(f'{base}/partial', 'a').write(name + '\n')
 if known(name): sys.exit(f'{src}/{module(name)}.antt exists already: move it away to get a new one')
+# if a function is printed again without `partial`, its mark is removed
+if ('partial' in how) != (name in T.partial):
+    T.partial = [n for n in T.partial if n != name] + [name] * ('partial' in how); open(f'{base}/partial', 'w').write(''.join(n + '\n' for n in T.partial))
 if hand and (p_ := plain(name)).endswith('_') and re.search(rf'(?m)^{re.escape(p_[:-1])}(_size|_ok|-solves|_type)? [^\n]*=', open(hand).read()):
     sys.exit(f'STOP: {hand}: `{p_[:-1]}` is a word of AnTT or of the kit, so the printed file calls the function `{p_}`: write `{p_}` for it in each name, as `{p_} x = ..`, `{p_}-is`, `{p_}_size`, `{p_}_ok`, `{p_}-solves`')
 def by_hand(l, f):
@@ -513,6 +588,12 @@ def served(head, n):
     as when it is never called with so few in the Core of the program.
     """
     if head[0] != 'top' or head[1] not in callees: return False
+    # The entry of a callee with type variables is for all its arguments, such
+    # as that of `++` in `map ("a" ++) xs`: with fewer it needs one here, whose
+    # proof computes the plain function of the callee. If that is still a hole,
+    # as in the loop, it cannot be computed: there is no entry, and the clause
+    # has `unfinished`.
+    if head[1] in at_types and n < len(T.signature(head[1])[0][0]) and f'= ?{plain(head[1])}\n' not in open(f'{src}/{module(head[1])}.antt').read(): return False
     # the first half of this condition: of 14 trees, `lists`, `handed` and
     # `strict` among them, none needs it, and no test fails without it
     return early(head[1]) is not None and n >= early(head[1]) or 0 < n < len(T.signature(head[1])[0][0]) and ((k := T.early(head[1])) is None or n < k)
@@ -714,7 +795,7 @@ open(f'{src}/{M}.antt', 'w').write('\n'.join(lines).replace('-- keep\n', '').rst
 library_file(base)
 if not hand and re.search(r'`\$f', name) and name not in T.linked['library'] and T.dictionary_of(name): notes.append(f'the instance {name} of the program has no spec: its text is made from the Core, so a wrong method of it is also in the theorems that name {w}; to state it, write `-- by hand: {name} open`')
 for x in notes: print('note:', x)
-print(f'{src}/{M}.antt')
+print(f'{src}/{M}.antt', flush=True)
 if hand: sys.exit()
 code = subprocess.call([sys.executable, f'{kit}/clause.py', base, M])
 # take.sh compares with it

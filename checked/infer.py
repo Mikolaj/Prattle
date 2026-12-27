@@ -18,7 +18,7 @@ of its fields. This is a guess, since a type of the program may have such a
 constructor too. The first guesses without a clash are used; AnTT refuses the
 file if they are wrong.
 """
-from codes import SILENT, Refused, core_of, passed, variables
+from codes import SILENT, Refused, core_of, passed, tops, variables
 
 class Clash(Exception):
     pass
@@ -28,7 +28,7 @@ class Infer:
         """`entered`: whether a name has no entry in the table of NAME, so that
         the run enters it
         """
-        self.T, self.name, self.entered = T, name, entered
+        self.T, self.name, self.entered, self.back = T, name, entered, {}
         # that an entered function has one type is a guess of `instances` in
         # codes.py: if nothing fits, try once more without it
         for self.general in (False, True):
@@ -50,7 +50,7 @@ class Infer:
         is guessed.
         """
         self.steps, self.guess, self.guessed = steps, guess, []
-        self.to, self.n, self.uses, self.waits, self.core, self.once, self.place, self.passes, self.loose, self.typed = {}, 0, [], [], {}, set(), {}, {}, set(), set()
+        self.to, self.n, self.uses, self.waits, self.core, self.once, self.place, self.passes, self.loose, self.typed, self.itself = {}, 0, [], [], {}, set(), {}, {}, set(), set(), set()
         try:
             fun = self.fun(sig, lambda c: c)
             self.todo = [((self.text(self.name), None), (), fun)]
@@ -154,6 +154,8 @@ class Infer:
     # only its type is known; an environment is a linked list, a stack is a
     # tuple with its top first
     def text(self, n):
+        # the linker stops at it
+        if n not in self.T.linked['core']: raise Clash(f'no text of {n}')
         if n not in self.core:
             self.core[n] = core_of(self.T.linked['core'][n]); found = []
             def loops(e):  # in the order of `loops` in Kit.antt
@@ -200,7 +202,7 @@ class Infer:
                 else: self.todo.append(((alt[-2], self.bound(rest[1], u, [])), stack[1:], want))
             return
         h = e[0] if isinstance(e, list) else e
-        if not stack and (h in ('lam', 'app', 'con') or h == 'top' and self.entered(e[1])) and id(e) in self.place:
+        if not stack and (h in ('lam', 'app', 'con', 'bind') or h == 'top' and self.entered(e[1])) and id(e) in self.place:
             t = self.find(want)
             # a function that is passed on by its name, such as `id`
             if t[0] == '?' and h == 'top' and self.text(e[1])[0] == 'lam': return self.wait(t, u, stack, want)
@@ -297,6 +299,7 @@ class Infer:
         at its first type, with its free variables, each as a name or a type.
         """
         n, i = self.place[id(e)]
+        if self.comes_back((e, env)): self.itself.add((n, i))
         if (n, i) in self.passes: return
         # a name or a constructor has no free variables
         self.passes[n, i] = (want, []) if e[0] in ('top', 'con') else None
@@ -320,6 +323,43 @@ class Infer:
             # function: run it once more, with only the types in their places.
             for v in vs: env = self.instead(env, v[1], (None, v[3])) if v[0] == 'typed' else env
             self.passes[n, i] = (want, vs); self.todo.append(((e, env), (), want)); return
+    def comes_back(self, u):
+        """Whether a thunk calls the function whose definition is run, directly,
+        through an instance, or through its environment: then it has no value
+        yet at other arguments.
+        """
+        seen, todo = set(), [u]
+        while todo:
+            e, env = todo.pop()
+            if e is None or (id(e), id(env)) in seen: continue
+            seen.add((id(e), id(env)))
+            names = set(); e = self.methods(e, env, names)
+            if any(self.leads_back(n) for n in names | tops(e)): return True
+            ps = self.places(e, 0)
+            # it takes a constructor apart: use everything in its environment
+            while ps is None and env is not None:
+                todo += [env[1]] if env[0] == 'is' else [(d, env) for d in env[1]]; env = env[-1]
+            todo += [self.look(env, i) for i in ps or ()]
+        return False
+    def leads_back(self, n):
+        if n not in self.back:
+            self.back[n] = n == self.name
+            if '`$' in n and self.entered(n): self.back[n] = self.back[n] or any(self.leads_back(c) for c in self.T.near.get(n, ()))
+        return self.back[n]
+    def methods(self, e, env, names, k=0):
+        """The expression without the methods that it selects from named
+        instances: the names in these methods go into NAMES, and not those of
+        the whole instance.
+        """
+        if not isinstance(e, list): return e
+        if e[0] == 'app' and e[1][0] == 'field' and e[2][0] in ('top', 'var') and k is not None:
+            d = e[2][1] if e[2][0] == 'top' else self.name_of((['var', str(int(e[2][1]) - k)], env)) if int(e[2][1]) >= k else None
+            xs, x = [], self.text(d) if d in self.T.linked['core'] else None
+            while x and x[0] == 'app': xs.append(x[2]); x = x[1]
+            if x and x[0] == 'con' and int(e[1][1]) < len(xs): names |= tops(xs[int(e[1][1])]); return ['raise']
+        # the Core does not say how many variables it binds
+        if e[0] in ('alt', 'letrec'): k = None
+        return [e[0], *(self.methods(x, env, names, None if k is None else k + (e[0] == 'lam' or e[0] in ('bind', 'case') and j == 1)) for j, x in enumerate(e[1:]))]
     def places(self, e, k):
         """The free variables of an expression inside K binders. None if it
         takes a constructor apart, since the Core does not say how many
@@ -397,3 +437,20 @@ class Infer:
         `open_`.
         """
         return list(dict.fromkeys(tuple(map(self.code, ts)) if open_ or all(map(self.known, ts)) else None for m, ts in self.uses if m == n))
+
+def takers(T, name, files):
+    """Of FILES, the names with a file, those that are given a function that
+    calls NAME. Such a function has a value only at smaller arguments, which
+    the clause of NAME cannot express, so each of them has to be printed with
+    `partial`. None: that is not enough, as where a dictionary or a local
+    loop is given such a function, or the run does not show it.
+    """
+    was = T.partial; files = [f for f in files if f != name]
+    def left(partial):
+        T.partial = [*was, *partial]; r = Infer(T, name, T.signature(name)[0], lambda n: n not in files); return None if r.why else r.itself
+    try:
+        if (all_ := left(files)) is None and not any(name in tops(T.args_core(text, mark)) for text, _, _, mark in T.args.get(name, [])): return []
+        if all_ != set(): return None
+        if left([]) == set(): return []
+        return [f for f in files if f not in was and left([x for x in files if x != f]) != set()]
+    finally: T.partial = was

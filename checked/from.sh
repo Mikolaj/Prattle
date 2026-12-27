@@ -1,33 +1,56 @@
 #!/bin/sh
 # usage: checked/from.sh DIR FILE.hs | FOLDER..
-#        checked/from.sh DIR modules
-#        checked/from.sh keep DIR
-#        checked/from.sh compare LIST DIR FILE.hs | FOLDER.. | modules
 #
-# The first form prints what a tree of start.sh is made from, as lines with
-# a hash and a name. For FILE.hs this is the plugin that make.sh made last;
-# core.sh, which calls GHC; FILE.hs and those modules beside it or in programs/
-# whose Core is in DIR, .hs or .lhs; their .hs-boot files; what CPP includes in
-# them; and their types in AnTT. It ends with an error if one of these is not
-# the text that GHC read. For FOLDERs it is the handwritten files there and in
-# library/; a FOLDER that does not exist has none. The name of a handwritten
-# file is hashed too, since it is the name of a module. start.sh and put.sh save
-# this list in DIR, and properties/tree.sh replaces that of put.sh.
+# Prints what a tree of start.sh is made from, one line with a hash and
+# a name for each file. start.sh and put.sh leave this list in DIR, and
+# properties/tree.sh replaces that of put.sh.
 #
-# `modules` prints the same for the modules of DIR, except those of the kit and
-# those that the linker, shapes.py, codes.py and said.py write. put.sh saves it
-# as modules.sums in DIR, and properties/tree.sh, which makes some more modules,
-# replaces it. So a module that differs later was changed only in DIR.
+# With FILE.hs these are the plugin that make.sh made last; core.sh, which calls
+# GHC; FILE.hs and the modules beside it or in programs/ whose Core is in DIR,
+# .hs or .lhs; their .hs-boot files; the files that CPP includes in them; and
+# their types in AnTT. It ends with an error if one of these is not the text
+# that GHC read.
 #
-# `keep` copies each such module that exists to DIR/out/NAME.yours, renames an
-# older copy to NAME.yours.~1~, and says so. put.sh, properties/tree.sh and
-# make.sh run it before they remove modules.
+# With FOLDERs these are the hand files in them and in library/; a FOLDER that
+# does not exist has none. The name of a hand file is a part of the list too,
+# since it is the name of a module.
 #
-# `compare` prints the names for which LIST, a list that was saved like this,
-# has a line that differs from the current one, or has no line. It prints
-# nothing if nothing has changed. prove.sh and properties/verdicts.py use it.
+# usage: checked/from.sh DIR modules
+#
+# Prints the same for the modules of DIR, except those of the kit and those that
+# the linker, shapes.py, codes.py and said.py write. put.sh leaves this list in
+# DIR as modules.sums, and properties/tree.sh, which makes some more modules,
+# replaces it. A module that differs from the list later was changed in DIR
+# alone.
+#
+# usage: checked/from.sh keep DIR
+#
+# Copies each such module that exists to DIR/out/NAME.yours, leaves an older
+# copy as NAME.yours.~1~, and says so. put.sh, properties/tree.sh and make.sh
+# run it before they remove modules.
+#
+# usage: checked/from.sh since DIR
+#
+# Prints, in words with the names, which of the files that the Core of DIR
+# is made from have changed since start.sh printed it: its Haskell, whose
+# place start.sh leaves in DIR/haskell, the modules beside it, the printer,
+# core.sh. It prints nothing if none has changed. If DIR has no file `haskell`,
+# such as a tree made by an older start.sh, it says that. put.sh and check.sh
+# run this, also for a tree that you made: if there is any output, put.sh stops
+# at once, and check.sh checks the modules all the same and then ends with an
+# error.
+#
+# usage: checked/from.sh compare LIST DIR FILE.hs | FOLDER.. | modules
+#
+# Prints the names whose lines in LIST, a file that was left in this way, differ
+# from the current ones, also if one of the two lines is missing; it prints
+# nothing if there is no difference. prove.sh and properties/verdicts.py run
+# this.
 kit=$(cd "$(dirname "$0")" && pwd)
 if [ "$1" = compare ]; then list=$2; shift 2; [ -f "$list" ] || { echo "unknown, since the list is missing"; exit; }; "$0" "$@" | diff "$list" - | sed -n 's/^[<>] [^ ]* *//p' | sort -u | paste -sd' ' -; exit; fi
+if [ "$1" = since ]; then
+  [ -f "$2/haskell" ] || { echo "it is not known whether the Core in $2 is that of its Haskell, since the current start.sh did not make it: there is no file $2/haskell"; exit; }
+  x=$("$0" compare "$2/from.program" "$2" "$(cat "$2/haskell")" 2> /dev/null); [ -z "$x" ] || echo "changed since start.sh printed the Core in $2: $x"; exit; fi
 if [ "$1" = keep ]; then
   # without `compare`: another order of the list says nothing about a module
   [ ! -f "$2/modules.sums" ] || "$0" "$2" modules | grep -vxFf "$2/modules.sums" | while read -r _ m; do
@@ -53,7 +76,12 @@ if [ "$2" = "${2%.hs}" ]; then shift; for d in "$@" "$kit/library"; do sha256sum
     text "$f.hs" "$f.lhs" || { echo "there is no source of the module $f" >&2; code=1; }
     # without this line GHC did not read it
     ! grep -qs '^ *interface .*\[boot\]' "$hi" || text "$f.hs-boot" "$f.lhs-boot" || { echo "there is no .hs-boot of the module $f" >&2; code=1; }
-    text "$f.kinds"
+    # for a module of properties these are the types of its program, which
+    # tree.sh puts beside its copy of the module: the copy is used while the
+    # tree is made, and later the file that kinds.sh names
+    case $f in
+      *Props) k=$("$kit/properties/kinds.sh" "$f"); x=$beside/$f.kinds; [ -f "$x" ] || x=$k; [ ! "$k" ] || echo "$(hash "$x") ${k##*/}";;
+      *) text "$f.kinds";; esac
     included=$(grep -aos 'addDependentFile "[^"]*"' "$hi" | cut -d'"' -f2)
     while read -r i; do [ ! "$i" ] || text "$i" || { echo "there is no file $i, which $f includes" >&2; code=1; }; done <<EOF
 $included

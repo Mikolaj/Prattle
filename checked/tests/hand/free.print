@@ -1,0 +1,35 @@
+-- z`added: printed by skeleton.py.
+mod EqAdded where
+from std.List use List
+
+-- ---- a function that is passed on: (lam (var 0))
+
+abbrev pub added_arg1_text : Expr Name
+added_arg1_text = at_place (passed (program z`added)) 0
+
+mod _ (pace : ℕ) (longer : Bool) where
+  abbrev added_arg1_env : Env'
+  added_arg1_env = ∅' ▹' known nat pace ▹' known bool longer
+
+  unfoldable pub added_arg1 : ℕ → ℕ
+  added_arg1 x1 = cond longer (x1 + pace) x1
+
+added_arg1-given : Given added_arg1_free
+added_arg1-given = λ pace of_pace longer of_longer. (of_pace, of_longer)
+
+-- ---- a function that is passed on: (lam (var 1))
+
+abbrev pub added_arg2_text : Expr Name
+added_arg2_text = at_place (passed (program z`added)) 1
+
+mod _ (pace end : ℕ) where
+  unfoldable pub added_arg2 : ℕ → ℕ
+  added_arg2 x1 = x1 + end
+
+added_arg2-given : Given added_arg2_free
+added_arg2-given = λ pace of_pace end of_end. (of_pace, of_end)
+
+-- ---- the function
+
+unfoldable pub added : ℕ → ℕ → Bool → List ℕ → List ℕ
+added pace end longer xs = ?added

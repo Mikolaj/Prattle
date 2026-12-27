@@ -16,6 +16,12 @@ import Data.Map (Map)
 import Data.Map qualified as Map
 import Data.Map.Internal qualified as Taken
 
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused t_base t_ofBase: the module Data.Functor.Classes@base is not printed
+-- refused t_containers: Data.Map.Internal:empty: the program has a module of this name
+-- refused t_taken: Data.Map.Internal:seven: the program has a module of this name
+
 -- | Two values of it are never equal. The instance is in this module, so that
 -- nothing else is met on the way to `eq1`.
 data Never a = Never

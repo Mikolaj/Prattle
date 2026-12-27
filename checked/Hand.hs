@@ -93,8 +93,13 @@ put handText print_
   hand = file (unlines (drop 1 (lines handText)))
   first = file print_
   passedOn = [(section q, w) | Part w _ _ st <- parts hand, not (null w), c <- filter ((== [w]) . clauseName) st, w `notElem` map section (parts first)
-             , q <- parts first, names q == [section q], section q `notElem` map section (parts hand), sameText w (section q) c (lastOf (stmts q))]
-  fresh = file (foldr (\(a, w) -> mapWords (renamed a w)) print_ (nubBy (\x y -> snd x == snd y) passedOn))
+             , q <- parts first, names q == [section q], section q `notElem` map section (parts hand), sameText w (section q) c [mapWords (freed (otherwise_ (section q) w)) (unlines (lastOf (stmts q)))]]
+  entries = nubBy (\x y -> snd x == snd y) passedOn
+  -- the variables free in a section get the words of the hand file: for a loop,
+  -- skeleton.py has already printed them that way
+  otherwise_ a w = words_ (free hand w) (free first a)
+  withFree = foldr (\(a, w) -> unlines . inBlock a (mapWords (freed (otherwise_ a w))) . lines) print_ (entries ++ [(w, w) | w <- nub (map section (parts hand)), w `elem` map section (parts first)])
+  fresh = file (foldr (\(a, w) -> mapWords (renamed a w)) withFree entries)
   ps = parts fresh
   -- a changed `WORD_type` is already in the print: skeleton.py takes it from
   -- the hand file
@@ -150,6 +155,38 @@ mapWords f s = case break bound s of { (w, c : r) -> f w ++ c : mapWords f r; (w
 -- its new word W
 renamed :: String -> String -> String -> String
 renamed a w x = case stripPrefix a x of { Just r | null r || take 1 r `elem` ["_", "-"] -> w ++ r; _ -> x }
+
+-- | the variables free in a section, from its first line `mod .. (WORD : TYPE)
+-- .. where`
+free :: File -> String -> [(String, String)]
+free f w = if null w then [] else concat (take 1 [ps | p <- parts f, section p == w, l <- opens p, isMod l, ps <- [groups (tokens [l])], not (null ps)])
+ where
+  groups ts = case break (== "(") ts of { (_, _ : r) -> let (g, r') = upTo (0 :: Int) r; (xs, t) = break (== ":") g in [(x, unwords (drop 1 t)) | x <- xs] ++ groups r'; _ -> [] }
+  upTo n = \case { [] -> ([], []); ")" : r | n == 0 -> ([], r); t : r -> let (g, r') = upTo (n + (if t == "(" then 1 else if t == ")" then -1 else 0)) r in (t : g, r') }
+
+-- | Maps the words of a print to those of a hand file, NEW. A word that both
+-- have stays, and each of the others gets the first word of its type, as in
+-- `words_of` of skeleton.py for a loop.
+-- If a word of the hand file fits none, no word is changed.
+words_ :: [(String, String)] -> [(String, String)] -> [(String, String)]
+words_ new old = go [n | n <- new, fst n `notElem` map fst old] [o | o <- old, fst o `notElem` map fst new]
+ where
+  go [] _ = []
+  go _ [] = []
+  go ns ((o, t) : os) = case break (fits t . snd) ns of { (a, (n, _) : b) | rest <- go (a ++ b) os, length rest == length a + length b -> (o, n) : rest; _ -> let rest = go ns os in if length rest == length ns then rest else [] }
+  fits t t' = t' == "_" || bare t == bare t'
+  bare = filter (`notElem` "() ")
+
+-- | a word, or a name that a print makes from it
+freed :: [(String, String)] -> String -> String
+freed ws x = case [y | (o, n) <- ws, (from, to) <- [(o, n), ("of_" ++ o, "of_" ++ n), (o ++ "-in", n ++ "-in")], from == x, y <- [to]] of { y : _ -> y; [] -> x }
+
+-- | changes the lines of one section of a print, from its `-- ---- ..` to the
+-- next one
+inBlock :: String -> (String -> String) -> [String] -> [String]
+inBlock a f ls = case break (" ---- " `isInfixOf`) ls of
+  (before, l : more) | (its, rest) <- break (" ---- " `isInfixOf`) more -> before ++ (l : (if [a ++ "_text"] `elem` map (sigName . pure) its then map f its else its)) ++ inBlock a f rest
+  (before, []) -> before
 
 sameText :: String -> String -> [String] -> [String] -> Bool
 sameText w a c r = bare (tokens c) == bare (tokens [mapWords (renamed a w) (unwords r)])

@@ -10,6 +10,12 @@ import GHC.Num.Natural (Natural, naturalToWordMaybe#)
 import GHC.Internal.CString (unpackAppendCStringUtf8#)
 #else
 import GHC.CString (unpackAppendCStringUtf8#)
+
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused t_foreign: realWorld#: a primitive operation without a meaning
+-- refused t_halves t_overlong t_tooGreat t_zeroByte t_zeroCompared t_zeroJoined t_zeroNamed: no form for the literal with a byte 0 or no right UTF-8
+-- refused t_tooGreatHere: no form for the literal '\\2097151'#
 #endif
 
 data Colour = Red | Green | Blue deriving (Bounded, Enum, Eq, Ord)

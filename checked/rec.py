@@ -140,7 +140,7 @@ class Rec:
         h = f'{h}.good.2' if c[0] == 'box' else h
         return {'int': f'{h}.good.1', 'byte': f'(let low = {h}.good.1 in grind)', 'char': f'(let low = {h}.good.1 in grind)', **{w: f'(let low = {h}.good.1 in grind)' for w in WIDE}}.get((c[1] if c[0] == 'box' else c)[0], 'refl')
     def tests(self):
-        o = ['  -- whether each `Int` and `Word8` in it is within its bounds; it says nothing of one that is inside another type', '  unfoldable mutual']
+        o = ['  -- whether each number and character that is a field of it is within its bounds; it says nothing of one that is inside another type, as in a list', '  unfoldable mutual']
         for it, l, el, cons in self.members():
             o += [f'    pub {l}_within : {el} → Bool'] + [f'    {l}_within ({self.con(it, c, fs)}) = ' + AND([self.limit(f, f'x{j}') for j, f in enumerate(fs)]) for c, fs in cons]
         for _, c, m in self.copies:
@@ -159,7 +159,9 @@ class Rec:
         """
         n = []; R = lambda c: f'(rel {ENV} OwnRs {self.T.show(c)})'
         same = lambda c, h: h; out = lambda c, h: f'(improve ({self.V(c)}-out _) {h})' if c in self.named else h; in_ = lambda c, h: f'(improve ({self.V(c)}-in _) {h})' if c in self.named else h
-        def tree(fs, j, f): return 'nil' if j < 0 else f'(r{j}, t{j}, e{j}, {tree(fs, j - 1, f)}, {f(fs[j], f"h{j}")})'
+        # the end has a name that no constructor of a program gets; `nil`, for
+        # example, is the name for `Nil`
+        def tree(fs, j, f): return 'no-more' if j < 0 else f'(r{j}, t{j}, e{j}, {tree(fs, j - 1, f)}, {f(fs[j], f"h{j}")})'
         def tup(fs):
             t = 'tt'
             for j, f in enumerate(fs): t = f'({self.of(f, f"x{j}")}, {t})'

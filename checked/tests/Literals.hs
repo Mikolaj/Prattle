@@ -1,15 +1,19 @@
 {-# LANGUAGE MagicHash #-}
--- | A `case` on a literal at each type that has literals: at the literals,
--- beside them and at the edges. The scrutinee may have no value.
---
--- The clause that AnTT computes for the same functions at an unknown number is
--- tested by the loop, `loop/programs/Literals.hs`.
+-- | A `case` on a literal at each type that has literals: at the literals, next
+-- to them and at the ends of the range. The scrutinee may have no value. The
+-- linker refuses a negative pattern at `Int`, so nothing is compared there.
+-- `loop/programs/Literals.hs`, a test of the loop, has the clause that AnTT
+-- computes for the same functions on an unknown number.
 module Literals where
 
 import Data.Int (Int16, Int8)
 import Data.Word (Word16, Word8)
 import GHC.Exts (Char (..), Int (..), Word (..))
 import Numeric.Natural (Natural)
+
+-- what the linker has to refuse, and with which messages: test.py reads these
+-- lines
+-- refused each_negative: no form for the pattern -9223372036854775808#
 
 each_int, each_word, each_word8, each_int8, each_word16, each_int16, each_natural, each_integer, each_char, each_string, each_bare, each_nested, each_guarded, each_negative :: [Int]
 each_int = map f [0, 1, 7, 2, maxBound, maxBound - 1, minBound, -1, undefined]
