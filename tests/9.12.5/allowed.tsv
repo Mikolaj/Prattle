@@ -1,0 +1,11 @@
+# * is the last run of all these tests: 2026-12-27 08:37:33 77609af+
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Gcd.factorOfZero	*	-
+Gcd.opposite	*	-
+Gcd.otherPair	*	-
+Gcd.rounded	*	-
+Move.nothingFromOutside	*	-
+Move.otherOrder	*	-
+Order.strictly	*	-
+Puzzle.eachOnce	*	-
+Puzzle.lastFirst	*	-

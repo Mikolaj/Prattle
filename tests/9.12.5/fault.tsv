@@ -1,9 +1,12 @@
-# * is the last run of all these tests: 2026-12-25 05:19:06 75acddb+
+# * is the last run of all these tests: 2026-12-27 06:13:52 fa2cf6f
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 linker	*	-
-loop	*	-
+loop	*	-	StringsQ.hs was not looked at: none is there; what prints it is `python3 loop/faults.py none`
 machine	*	-
 printer	*	-
+properties	*	-
 steps	*	-
 tests	*	-
-updates	*	-
+trees	*	-
+updates	2026-12-27 07:03:05 fa2cf6f+	2026-12-27 07:00:49 fa2cf6f+		exit 1: NOT NOTICED: no line with ^CONDITIONAL: .*[:;] quotRem; see
+verdicts	*	-

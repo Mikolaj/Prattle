@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-26 10:59:14 c0062f7
+# * is the last run of all these tests: 2026-12-27 12:27:39 599e495
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Addresses	*	-
 Alike	*	-
@@ -6,7 +6,7 @@ Calls	*	-
 Categories	*	-
 Coerce	*	-
 Cuts	*	-
-Fields	-	*		something is wrong: DIFFERENT each_fieldOrder name 2 of 2 elements: 0: raise | GHC endless 1: endles
+Fields	*	2026-12-26 10:59:14 c0062f7		something is wrong: DIFFERENT each_fieldOrder name 2 of 2 elements: 0: raise | GHC endless 1: endles
 Linking	*	-
 Lists	*	-
 Literals	*	-
@@ -25,6 +25,7 @@ aboveSuit	*	-
 accept	*	-
 added	*	-
 addedUp	*	-
+agree	*	-
 alike	*	-
 allTrue	*	-
 all_	*	-
@@ -45,6 +46,7 @@ bytes	*	-
 categories	*	-
 characters	*	-
 chess	*	-
+chosen	2026-12-27 13:07:49 599e495+	*		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
 columns	*	-
 counted	*	-
 cut	*	-
@@ -55,6 +57,7 @@ digitsTyped	*	-
 distinct	*	-
 down	*	-
 everything	*	-
+existential	*	-
 fill	*	-
 first_	*	-
 firsts	*	-
@@ -66,6 +69,7 @@ hands	*	-
 held	*	-
 high	*	-
 initial	*	-
+inputs	*	-
 insert	*	-
 isEven	*	-
 isYes	*	-
@@ -85,9 +89,15 @@ lessNatural	*	-
 letter	*	-
 line	*	-
 linktest	*	-
+literals	*	-
+long	*	-
+longText	*	-
 loop	*	-
+loopAlso	*	-
+loopFiles	*	-
 loopFill	*	-
 loopPay	*	-
+loopUnfinished	*	-
 low	*	-
 marks	*	-
 mixed	*	-
@@ -95,7 +105,9 @@ multiplied	*	-
 names	*	-
 narrow	*	-
 negated	*	-
+numbered	*	-
 numbers	*	-
+onCall	*	-
 oneFile	*	-
 order	*	-
 pairOrder	*	-
@@ -106,6 +118,7 @@ power	*	-
 pushes	*	-
 quote	*	-
 raised	*	-
+reached	-	2026-12-27 12:50:04 599e495+		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
 rest	*	-
 ride	*	-
 rows	*	-
@@ -136,6 +149,8 @@ stepped	*	-
 sumAndCount	*	-
 summed	*	-
 sums	*	-
+survey	*	-
+tested	*	-
 text	*	-
 thereAll	*	-
 thinned	*	-
@@ -155,4 +170,5 @@ widened	*	-
 withCuts	*	-
 without	*	-
 wordsIn	*	-
+written	*	-
 zlib	*	-

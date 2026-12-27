@@ -19,7 +19,7 @@ This product includes software developed at Anthropic PBC.
 | `checked/proofs/symbols/Takes.antt` | `rattle/examples/zlib/format/proofs/Takes.antt` | one import |
 | `checked/zlib/types.antt` | the tables of `rattle/examples/zlib/format/src/tables.rt` | written as AnTT |
 | `checked/programs/Zlib.hs` | the specification in `rattle/examples/zlib/format/specs` | rewritten in Haskell, with different loops, output, errors and tables |
-| `checked/tree/Final.antt`, the definitions `Ends` and `OnCourse` | `Exits` and `OnCourse` in `rattle/examples/zlib/cli/specs/Filter.antt` | rewritten for any prototype |
+| `main.rt` of `sums`, `loan` and `payslip` in `rattle/crates/`, `ExitsWith` in `rattle/shell/specs/Lib.antt`, and `rattle/shell/proofs/Lib.antt` | `rattle/examples/zlib/compress/src/main.rt`, `Exits` in `rattle/examples/zlib/cli/specs/Filter.antt`, and `rattle/examples/zlib/compress/proofs/Lib.antt` | a different function in the middle, with its proof; `loan` and `payslip` each have their own exit status after a failed call |
 | `partners/rows.table`, the lines `quote` | words of contracts in `rattle/library` | no |
 
 Some of the quoted contracts are in files that Anthropic changed from Rust's standard library: MIT or Apache-2.0, Copyright (c) The Rust Project Contributors.
