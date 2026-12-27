@@ -1,0 +1,9 @@
+-- by hand: Payslip`inHours
+from Deep.EqRoundHalfUp use fraction, reduced, reduced-gives
+
+inHours m = fraction m 60
+
+inHours-is : (G : Fn As inHours_type) (x1 : ℤ) → inHours_body G x1 ≡ reduced (x1 *ℤ pos 1) (pos 60) gives
+inHours-is G x1 = sym refl
+
+inHours-solves G (x1, _) calls good = inHours-is G x1 ∙ rw (reduced-gives (x1 *ℤ pos 1) 60 gives omega) (ap (λ m. gives (fraction m 60)) (grind integers))

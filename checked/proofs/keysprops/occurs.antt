@@ -1,0 +1,38 @@
+-- by hand: occurs
+from Deep.EqEqCardDict use eqCard_dict, eqCard_dict_arg1
+
+occurs x [] = 0
+occurs x (y ∷ ys) = cond (eqCard_dict.0 x y) (1 + occurs x ys) (occurs x ys)
+
+occurs_size (_, (l, _)) = length l
+
+-- GHC inlines `==` of cards, which examines both suits
+unfolding eqCard_dict_arg1
+occurs-solves G (x, ([], _)) calls good = occurs-is G x []
+occurs-solves G (card clubs m, (card clubs n ∷ ys, _)) calls good =
+    let call : G (card clubs m) ys ≡ gives (occurs (card clubs m) ys) = calls (card clubs m, (ys, tt)) omega refl in
+    occurs-is G (card clubs m) (card clubs n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card clubs m, (card hearts n ∷ ys, _)) calls good =
+    let call : G (card clubs m) ys ≡ gives (occurs (card clubs m) ys) = calls (card clubs m, (ys, tt)) omega refl in
+    occurs-is G (card clubs m) (card hearts n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card clubs m, (card spades n ∷ ys, _)) calls good =
+    let call : G (card clubs m) ys ≡ gives (occurs (card clubs m) ys) = calls (card clubs m, (ys, tt)) omega refl in
+    occurs-is G (card clubs m) (card spades n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card hearts m, (card clubs n ∷ ys, _)) calls good =
+    let call : G (card hearts m) ys ≡ gives (occurs (card hearts m) ys) = calls (card hearts m, (ys, tt)) omega refl in
+    occurs-is G (card hearts m) (card clubs n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card hearts m, (card hearts n ∷ ys, _)) calls good =
+    let call : G (card hearts m) ys ≡ gives (occurs (card hearts m) ys) = calls (card hearts m, (ys, tt)) omega refl in
+    occurs-is G (card hearts m) (card hearts n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card hearts m, (card spades n ∷ ys, _)) calls good =
+    let call : G (card hearts m) ys ≡ gives (occurs (card hearts m) ys) = calls (card hearts m, (ys, tt)) omega refl in
+    occurs-is G (card hearts m) (card spades n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card spades m, (card clubs n ∷ ys, _)) calls good =
+    let call : G (card spades m) ys ≡ gives (occurs (card spades m) ys) = calls (card spades m, (ys, tt)) omega refl in
+    occurs-is G (card spades m) (card clubs n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card spades m, (card hearts n ∷ ys, _)) calls good =
+    let call : G (card spades m) ys ≡ gives (occurs (card spades m) ys) = calls (card spades m, (ys, tt)) omega refl in
+    occurs-is G (card spades m) (card hearts n ∷ ys) ∙ rw call grind_qf
+occurs-solves G (card spades m, (card spades n ∷ ys, _)) calls good =
+    let call : G (card spades m) ys ≡ gives (occurs (card spades m) ys) = calls (card spades m, (ys, tt)) omega refl in
+    occurs-is G (card spades m) (card spades n ∷ ys) ∙ rw call grind_qf

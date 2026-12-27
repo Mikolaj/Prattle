@@ -1,0 +1,27 @@
+-- by hand: numberFrom chars
+from Deep.Shared use is_digit as shared_digit, number_from
+
+numberFrom before [] = before
+numberFrom before (d ∷ ds) = numberFrom (pos 10 *ℤ before +ℤ (pos d -ℤ pos 48)) ds
+
+numberFrom_size (_, (ds, _)) = length ds
+
+unfolding fine fits fits_with fits_int
+numberFrom-solves G (before, ([], _)) calls good = numberFrom-is G before []
+numberFrom-solves G (before, (d ∷ ds, _)) calls good =
+    let call : G (pos 10 *ℤ before +ℤ (pos d -ℤ pos 48)) ds ≡ gives (numberFrom (pos 10 *ℤ before +ℤ (pos d -ℤ pos 48)) ds) = calls (_, (ds, tt)) omega grind in
+    let low : d < 1114112 = grind in
+    numberFrom-is G before (d ∷ ds) ∙ rw (wrap_int-same (pos d) (grind integers), wrap_int-same (pos 48) refl, wrap_int-same (pos d -ℤ pos 48) (grind integers), call) refl
+
+abbrev pub all_digits : List ℕ → Bool
+all_digits [] = true
+all_digits (d ∷ ds) = shared_digit d && all_digits ds
+
+-- on digits it returns the same number as the function in `Shared.antt`
+pub on-digits : (n : ℕ) (ds : List ℕ) → all_digits ds ≡ true → numberFrom (pos n) ds ≡ pos (number_from n ds)
+unfolding numberFrom
+on-digits n [] digits = refl
+on-digits n (d ∷ ds) digits =
+    let one : shared_digit d ≡ true = grind_qf in
+    let next : pos 10 *ℤ pos n +ℤ (pos d -ℤ pos 48) ≡ pos (10 * n + (d - 48)) = grind integers in
+    rw next (on-digits (10 * n + (d - 48)) ds grind_qf)

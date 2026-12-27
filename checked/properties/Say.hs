@@ -64,10 +64,16 @@ some tries f n = go n
           Just x -> case f x n of Yes -> Yes; _ -> go (k - 1)
 
 -- | The claim for all, or for some, of the members of this list. The answer can
--- be Yes or No.
+-- be No as well as Yes.
+--
+-- @each@ is @f x /\ each xs f@ written out: the kit proves no function that
+-- passes itself to another one, as this would to @/\@.
 each, oneOf :: [a] -> (a -> Say) -> Say
-each [] _ = \_ -> Yes
-each (x : xs) f = f x /\ each xs f
+each [] _ _ = Yes
+each (x : xs) f n = case f x n of
+  No -> No
+  Yes -> each xs f n
+  Unknown -> case each xs f n of No -> No; _ -> Unknown
 oneOf [] _ = is False
 oneOf (x : xs) f = f x \/ oneOf xs f
 

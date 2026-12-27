@@ -1,0 +1,204 @@
+-- by hand: Payslip`payslip -in=Num`$fNumInteger -arg2
+from Deep.EqMinutes use minutes
+from Deep.EqDay use day
+from Deep.EqInHours use inHours
+from Deep.EqRoundHalfUp use added, fraction, over, reduced, reduced-gives, roundHalfUp, roundHalfUp_ok, same-quotient, same-ratio, under
+from Deep.EqShowMinutes use showMinutes
+from Deep.EqShowCents use showCents
+from Deep.EqIntegerToString use decimal, decimal_in, signed
+from Deep.EqMapMaybe use in_front_of
+from Deep.EqReadShift use on_day, readShift, same-texts
+from Deep.EqTwoDigits use two-digits
+from Deep.Decimal use decimal as shared_decimal, decimal_in as shared_decimal_in
+from Deep.Shared use all_minutes, all_sunday, bad_lines, clock_time, four_lines, minutes_of, money, padded, read_shift, repeated, same as same_text, shift as shared_shift, sunday_of, time
+from native.List use take as first
+from native.Nat use mul-div_cancel
+from std.List use append_assoc
+
+payslip_ds [] = []
+payslip_ds (x ∷ xs) = cond (eq_list_char_dict.0 (day x) [ 83, 117, 110 ]) (minutes x ∷ payslip_ds xs) (payslip_ds xs)
+
+payslip_ds_size (xs, _) = length xs
+
+unfolding fine fits fits_with
+payslip_ds-solves G ([], _) calls good = payslip_ds-is G []
+payslip_ds-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (payslip_ds xs) = calls (xs, tt) omega grind in payslip_ds-is G (x ∷ xs) ∙ rw call grind
+
+-- `*` of GHC's library, with its continuation, `next`
+abbrev times : {A : Type 0} → Ratio ℤ → Ratio ℤ → (Ratio ℤ → Outcome A) → Outcome A
+times p q next = let d : ℤ = under p *ℤ under q in cond (cond (eqb_ℤ d (pos 0)) true false) throws (reduced (over p *ℤ over q) d next)
+
+-- `sum`, starting from n
+abbrev total : List ℤ → ℕ → ℤ
+total xs n = foldr (payslip_arg7 payslip_arg5) payslip_arg6 xs (pos n)
+
+-- `min`, `max`
+abbrev least : ℤ → ℤ → Outcome ℤ
+least x y = cond (ltb_ℤ y x) (gives y) (gives x)
+
+abbrev greatest : ℤ → ℤ → Outcome ℤ
+greatest x y = cond (ltb_ℤ y x) (gives x) (gives y)
+
+-- the minutes above 40 hours
+abbrev beyond : ℤ → Outcome ℤ
+beyond worked = cond (ltb_ℤ (pos 2400) worked) (gives (worked -ℤ pos 2400)) (gives (worked -ℤ worked))
+
+abbrev opened_ : {A : Type 0} → Ratio ℤ → (Ratio ℤ → Outcome A) → Outcome A
+opened_ p next = elim p [ cons_percent a b ↦ next (cons_percent a b) ]
+
+-- the pay before it is rounded: `rate * (hours + 3/2 * overtime + 1/2 *
+-- sunday)`
+abbrev earned : {A : Type 0} → (rate worked sunday : ℤ) → (Ratio ℤ → Outcome A) → Outcome A
+earned rate worked sunday next = on (greatest (pos 0) rate) λ rate. on (least worked (pos 2400)) λ regular. opened_ (inHours regular) λ x.
+    reduced (pos 3) (pos 2) λ h. on (beyond worked) λ late. opened_ (inHours late) λ y. times h y λ m. added x m λ a.
+    reduced (pos 1) (pos 2) λ h. opened_ (inHours sunday) λ z. times h z λ b. added a b λ s. times (cons_percent rate (pos 1)) s next
+
+abbrev paid : (rate worked sunday : ℤ) → Outcome ℤ
+paid rate worked sunday = on (earned rate worked sunday gives) λ r. cond (roundHalfUp_ok (r, tt)) (gives (roundHalfUp r)) throws
+
+abbrev slip : (rate worked sunday : ℤ) → List (List ℕ) → Outcome (List ℕ)
+slip rate worked sunday bad = on (on (on (on (on (on (beyond worked) λ late. gives (showMinutes late)) λ t. gives ([ 79, 118, 101, 114, 116, 105, 109, 101, 32 ] ++ t)) λ second.
+      on (on (on (on (on (paid rate worked sunday) λ cents. gives (showCents cents)) λ t. gives ([ 80, 97, 121, 32 ] ++ t)) λ fourth. gives [ fourth ])
+        λ ls. gives (([ 83, 117, 110, 100, 97, 121, 32 ] ++ showMinutes sunday) ∷ ls)) λ ls. gives (second ∷ ls)) λ ls. gives (([ 72, 111, 117, 114, 115, 32 ] ++ showMinutes worked) ∷ ls))
+    λ ls. gives (ls ++ map payslip_arg2 bad)) λ ls. gives (unlines ls)
+
+-- The fraction p is n / m.
+abbrev Stands : Ratio ℤ → ℕ → ℕ → Type 0
+Stands p n m = (a : ℕ) × (b : ℕ) × (p ≡ cons_percent (pos a) (pos b)) × (0 < b) × (0 < m) × (a * m ≡ n * b)
+
+-- if a / b is x / d and x / d is n / m, then a / b is n / m
+carry : (a b x d n m : ℕ) → 0 < d → a * d ≡ x * b → x * m ≡ n * d → a * m ≡ n * b
+carry a b x d n m some_ one two =
+    let both_ : a * m * d ≡ n * b * d = omega ∙ ap (λ k. k * m) one ∙ omega ∙ ap (λ k. k * b) two ∙ omega in sym (mul-div_cancel (a * m) some_) ∙ ap (λ k. k / d) both_ ∙ mul-div_cancel (n * b) some_
+
+lowest : (x d n m : ℕ) → 0 < d → 0 < m → x * m ≡ n * d → Stands (fraction (pos x) d) n m
+lowest x d n m some_ more is = let it = same-ratio x d some_ in (it.0, it.1, it.2, it.3, more, carry it.0 it.1 x d n m some_ it.4 is)
+
+-- The result of a calculation is n / m.
+abbrev Comes : Outcome (Ratio ℤ) → ℕ → ℕ → Type 0
+Comes o n m = (r : Ratio ℤ) × (o ≡ gives r) × (Stands r n m)
+
+via : {o o' : Outcome (Ratio ℤ)} {n m : ℕ} → o ≡ o' → Comes o' n m → Comes o n m
+via is (r, same, it) = (r, is ∙ same, it)
+
+reduced-comes : {n m : ℕ} (x d : ℕ) (next : Ratio ℤ → Outcome (Ratio ℤ)) → 0 < d → ((r : Ratio ℤ) → Stands r x d → Comes (next r) n m) → Comes (reduced (pos x) (pos d) next) n m
+reduced-comes x d next some_ then_ = via (reduced-gives (pos x) d next some_) (then_ _ (lowest x d x d some_ some_ refl))
+
+hours-comes : {n m : ℕ} (x : ℕ) (next : Ratio ℤ → Outcome (Ratio ℤ)) → ((r : Ratio ℤ) → Stands r x 60 → Comes (next r) n m) → Comes (opened_ (inHours (pos x)) next) n m
+unfolding inHours fraction
+hours-comes x next then_ = then_ _ (lowest x 60 x 60 omega omega refl)
+
+added-comes : {n m a b c d : ℕ} (p q : Ratio ℤ) (next : Ratio ℤ → Outcome (Ratio ℤ)) → Stands p a b → Stands q c d
+    → ((r : Ratio ℤ) → Stands r (a * d + c * b) (b * d) → Comes (next r) n m) → Comes (added p q next) n m
+added-comes {a = a} {b = b} {c = c} {d = d} p q next (x, y, p_is, y_some, b_some, one) (z, w, q_is, w_some, d_some, two) then_ =
+    let some_ : 0 < y * w = grind in let nor : eqb_ℤ (pos (y * w)) (pos 0) ≡ false = grind in
+    via (rw (p_is, q_is, nor) (reduced-gives _ (y * w) next some_)) (then_ _ (lowest (x * w + z * y) (y * w) (a * d + c * b) (b * d) some_ grind (omega ∙ ap (λ k. k * (w * d) + z * d * (y * b)) one ∙ ap (λ k. a * y * (w * d) + k * (y * b)) two ∙ omega)))
+
+times-comes : {n m a b c d : ℕ} (p q : Ratio ℤ) (next : Ratio ℤ → Outcome (Ratio ℤ)) → Stands p a b → Stands q c d
+    → ((r : Ratio ℤ) → Stands r (a * c) (b * d) → Comes (next r) n m) → Comes (times p q next) n m
+times-comes {a = a} {b = b} {c = c} {d = d} p q next (x, y, p_is, y_some, b_some, one) (z, w, q_is, w_some, d_some, two) then_ =
+    let some_ : 0 < y * w = grind in let nor : eqb_ℤ (pos (y * w)) (pos 0) ≡ false = grind in
+    via (rw (p_is, q_is, nor) (reduced-gives _ (y * w) next some_)) (then_ _ (lowest (x * z) (y * w) (a * c) (b * d) some_ grind (omega ∙ ap (λ k. k * (z * d)) one ∙ ap (λ k. a * y * k) two ∙ omega)))
+
+greatest-is : (rate : ℤ) → greatest (pos 0) rate ≡ gives (pos (positive_part rate))
+greatest-is rate = grind integers
+
+least-is : (w : ℕ) → least (pos w) (pos 2400) ≡ gives (pos (w - (w - 2400)))
+least-is w = grind integers
+
+beyond-is : (w : ℕ) → beyond (pos w) ≡ gives (pos (w - 2400))
+beyond-is w = grind integers
+
+earned-comes : (rate : ℤ) (w s : ℕ) → Comes (earned rate (pos w) (pos s) gives)
+    (positive_part rate * ((((w - (w - 2400)) * (2 * 60) + 3 * (w - 2400) * 60) * (2 * 60)) + 1 * s * (60 * (2 * 60)))) (1 * (60 * (2 * 60) * (2 * 60)))
+unfolding on
+earned-comes rate w s = rw (greatest-is rate, least-is w, beyond-is w)
+    (hours-comes _ _ λ x x_is. reduced-comes 3 2 _ omega λ h h_is. hours-comes _ _ λ y y_is. times-comes h y _ h_is y_is λ m m_is. added-comes x m _ x_is m_is λ a a_is.
+     reduced-comes 1 2 _ omega λ h h_is. hours-comes _ _ λ z z_is. times-comes h z _ h_is z_is λ b b_is. added-comes a b _ a_is b_is λ s s_is.
+     times-comes (cons_percent (pos (positive_part rate)) (pos 1)) s _ (_, 1, refl, omega, omega, refl) s_is λ r r_is. (r, refl, r_is))
+
+-- a fraction that is k / 120, rounded
+rounded : (r : Ratio ℤ) (n m k : ℕ) → Stands r n m → n * 120 ≡ k * m → cond (roundHalfUp_ok (r, tt)) (gives (roundHalfUp r)) throws ≡ gives (pos ((k + 60) / 120))
+unfolding roundHalfUp
+rounded r n m k (a, b, r_is, b_some, m_some, same) is =
+    let ok : leb_ℤ (pos 0) (pos a) && ltb_ℤ (pos 0) (pos b) ≡ true = grind in let low = carry a b n m k 120 m_some same is in
+    rw (r_is, ok) (ap (λ n. gives (pos n)) (same-quotient (2 * a + b) (2 * b) (k + 60) 120 omega omega (omega low)))
+
+paid-is : (rate : ℤ) (w s : ℕ) → paid rate (pos w) (pos s) ≡ gives (pos ((positive_part rate * (2 * w + (w - 2400) + s) + 60) / 120))
+unfolding on
+paid-is rate w s = let it = earned-comes rate w s in let parts : ((w - (w - 2400)) * 120 + 3 * (w - 2400) * 60) * 120 + 1 * s * 7200 ≡ 7200 * (2 * w + (w - 2400) + s) = omega in
+    rw it.1 (rounded it.0 _ _ _ it.2 (ap (λ n. positive_part rate * n * 120) parts ∙ omega))
+
+-- ---- the sums
+minutes-one : (line : List ℕ) (it : Option (Bool × ℕ)) (xs : List Shift) (n k : ℕ) → ((n : ℕ) → total (map2 minutes xs) n ≡ pos (n + k)) → total (map2 minutes (in_front_of xs (on_day line it))) n ≡ pos (n + (minutes_of it + k))
+unfolding foldr Deep.EqFoldrOf.foldr_go payslip_arg5 payslip_arg7 map2 in_front_of minutes on_day
+minutes-one line none xs n k rest = rest n ∙ ap pos omega
+minutes-one line (some it) xs n k rest = rest (n + it.1) ∙ ap pos omega
+
+minutes-sum : (clock : List (List ℕ)) (n : ℕ) → total (map2 minutes (mapMaybe readShift clock)) n ≡ pos (n + all_minutes clock)
+unfolding foldr Deep.EqFoldrOf.foldr_go payslip_arg6 map2 mapMaybe readShift
+minutes-sum [] n = ap pos omega
+minutes-sum (line ∷ clock) n = minutes-one (first 3 line) (read_shift line) (mapMaybe readShift clock) n (all_minutes clock) (minutes-sum clock)
+
+-- the day of a good line is a Sunday exactly where `Shared.antt` says so
+told : (c s b : Bool) (from_ to_ : Option ℕ) (m : ℕ) → cond c (shared_shift s from_ to_) none ≡ some (b, m) → s ≡ b
+told c s b from_ to_ m is = grind_qf
+
+sunday-one : (name : List ℕ) (it : Option (Bool × ℕ)) (xs : List Shift) (n k : ℕ) → ((b : Bool) (m : ℕ) → it ≡ some (b, m) → same_text name [ 83, 117, 110 ] ≡ b) → ((n : ℕ) → total (payslip_ds xs) n ≡ pos (n + k))
+    → total (payslip_ds (in_front_of xs (on_day name it))) n ≡ pos (n + (sunday_of it + k))
+unfolding foldr Deep.EqFoldrOf.foldr_go payslip_arg5 payslip_arg7 payslip_ds in_front_of minutes day on_day
+sunday-one name none xs n k is rest = rest n ∙ ap pos omega
+sunday-one name (some (false, m)) xs n k is rest = rw (same-texts name [ 83, 117, 110 ], is false m refl) (rest n ∙ ap pos omega)
+sunday-one name (some (true, m)) xs n k is rest = rw (same-texts name [ 83, 117, 110 ], is true m refl) (rest (n + m) ∙ ap pos omega)
+
+sunday-sum : (clock : List (List ℕ)) (n : ℕ) → total (payslip_ds (mapMaybe readShift clock)) n ≡ pos (n + all_sunday clock)
+unfolding foldr Deep.EqFoldrOf.foldr_go payslip_arg6 payslip_ds mapMaybe readShift
+sunday-sum [] n = ap pos omega
+sunday-sum (line ∷ clock) n = sunday-one (first 3 line) (read_shift line) (mapMaybe readShift clock) n (all_sunday clock) (λ b m is. told _ _ b _ _ m is) (sunday-sum clock)
+
+-- ---- the text
+same-digits : (n m : ℕ) (cs : List ℕ) → decimal_in n m cs ≡ shared_decimal_in n m cs
+unfolding decimal_in
+same-digits zero m cs = refl
+same-digits (suc n) m cs = ap (cond (ltb m 10) ((48 + m) ∷ cs)) (same-digits n (m / 10) ((48 + m % 10) ∷ cs))
+
+number-is : (n : ℕ) → showInteger_showsPrec (pos 0) (pos n) [] ≡ shared_decimal n []
+unfolding showInteger_showsPrec signed decimal
+number-is n = let up : ltb_ℤ (pos n) (pos 0) ≡ false = grind in rw up (same-digits (suc n) n [])
+
+clock-is : (n : ℕ) → showMinutes (pos n) ≡ clock_time n
+unfolding showMinutes floor_quot floor_rem
+clock-is n = rw (number-is (n / 60), two-digits (n % 60) grind) refl
+
+money-is : (n : ℕ) → showCents (pos n) ≡ money n
+unfolding showCents floor_quot floor_rem
+money-is n = rw (number-is (n / 100), two-digits (n % 100) grind) refl
+
+bad-one : (line : List ℕ) (it : Option (Bool × ℕ)) (ls : List (List ℕ)) (bad : List ℕ) → unlines (map payslip_arg2 ls) ≡ bad
+    → unlines (map payslip_arg2 (cond (elim (on_day (first 3 line) it) [ none ↦ true | some x ↦ false ]) (line ∷ ls) ls)) ≡ repeated it line ++ bad
+unfolding unlines map payslip_arg2 on_day
+bad-one line none ls bad rest = rw rest (simp append_assoc)
+bad-one line (some it) ls bad rest = rest
+
+pub bad-is : (clock : List (List ℕ)) → unlines (map payslip_arg2 (filter payslip_arg3 clock)) ≡ bad_lines clock
+unfolding unlines map filter payslip_arg3 readShift
+bad-is [] = refl
+bad-is (line ∷ clock) = bad-one line (read_shift line) (filter payslip_arg3 clock) (bad_lines clock) (bad-is clock)
+
+pub joined : (a b c d : List ℕ) (ls : List (List ℕ)) → unlines (([ 72, 111, 117, 114, 115, 32 ] ++ a) ∷ ([ 79, 118, 101, 114, 116, 105, 109, 101, 32 ] ++ b) ∷ ([ 83, 117, 110, 100, 97, 121, 32 ] ++ c) ∷ ([ 80, 97, 121, 32 ] ++ d) ∷ ls)
+    ≡ ([ 72, 111, 117, 114, 115, 32 ] ++ a ++ 10 ∷ [ 79, 118, 101, 114, 116, 105, 109, 101, 32 ] ++ b ++ 10 ∷ [ 83, 117, 110, 100, 97, 121, 32 ] ++ c ++ 10 ∷ [ 80, 97, 121, 32 ] ++ d ++ [ 10 ]) ++ unlines ls
+unfolding unlines
+joined a b c d ls = simp append_assoc
+
+slip-is : (rate : ℤ) (w s : ℕ) (clock : List (List ℕ)) → slip rate (pos w) (pos s) (filter payslip_arg3 clock) ≡ gives (four_lines (positive_part rate) w s ++ bad_lines clock)
+unfolding on
+slip-is rate w s clock = rw (paid-is rate w s, beyond-is w, clock-is w, clock-is (w - 2400), clock-is s, money-is _, sym (bad-is clock)) (ap gives (joined _ _ _ _ _))
+
+payslip rate clock = four_lines (positive_part rate) (all_minutes clock) (all_sunday clock) ++ bad_lines clock
+
+payslip-is : (G : Fn As payslip_type) (x1 : ℤ) (x2 : List (List ℕ)) → payslip_body G x1 x2 ≡ slip x1 (total (map2 minutes (mapMaybe readShift x2)) 0) (total (payslip_ds (mapMaybe readShift x2)) 0) (filter payslip_arg3 x2)
+payslip-is G x1 x2 = sym refl
+
+payslip-solves G (rate, (clock, _)) calls good =
+    payslip-is G rate clock ∙ rw (minutes-sum clock 0 ∙ ap pos {y = all_minutes clock} omega, sunday-sum clock 0 ∙ ap pos {y = all_sunday clock} omega) (slip-is rate (all_minutes clock) (all_sunday clock) clock)

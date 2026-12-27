@@ -1,0 +1,7 @@
+-- by hand: known
+
+known_ (just x) = some x
+known_ nothing = none
+
+known_-solves G (just x, _) calls good = known_-is G (just x)
+known_-solves G (nothing, _) calls good = known_-is G nothing

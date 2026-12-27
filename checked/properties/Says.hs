@@ -142,6 +142,10 @@ says env n t0 = case atoms t of
     known "is_" [b] = Right (par (bare b) ++ " ≡ true", "is_-means _", [])
     known "over_back" [a, b] = two a b (\p q -> "(" ++ p ++ ") × (" ++ q ++ ")") "over_back-means"
     known "eq_eq_gt" [a, b] = two a b (\p q -> "(" ++ p ++ ") → (" ++ q ++ ")") "eq_eq_gt-means"
+    known "each" [xs, f] | Just (Def ps b) <- env (takeWhile (not . isSpace) (bare f)), g : given <- atoms (bare f), length ps == length given + 2 = do
+      let x = "a'" ; m = lastOf ps
+      (p, q, o) <- says env (Just m) (put (zip ps (given ++ [x])) b)
+      Right ("(" ++ x ++ " : _) → Member " ++ x ++ " " ++ xs ++ " → " ++ p, "each-means _ _ (λ " ++ x ++ ". " ++ q ++ ") _", g : o)
     known f as | Just (Def ps b) <- env f, length ps == length as + 1 = do
       (p, q, o) <- says env (Just (lastOf ps)) (put (zip ps as) b)
       Right (p, q, f : o)
@@ -192,17 +196,24 @@ main = do
       putStrLn ("Says: " ++ show (length good) ++ " read, " ++ show (length proved) ++ " with a proof")
     _ -> die "usage: says DIR HOLDS.antt NAME.."
   where
-    -- if two properties use a name of one module at different types, such as
-    -- `++` at strings and at numbers, it gets another name from the second type
-    -- on
-    apart xs = [(n, map again u, m, map (put (sub u)) d, map (put (sub u)) e) | (n, u, m, d, e) <- xs]
+    -- If two properties take a name from one module at different types, such
+    -- as `++` at texts and at numbers, it gets another name from the second
+    -- type on. So does a name in the arguments that an import gives to its
+    -- module, such as the `rel` in `(with_rel (rel nat) no_rels)`, which with
+    -- type variables is different from the one without them. Then the module is
+    -- another one too, so this is repeated until nothing changes
+    apart xs = settle [[] | _ <- xs]
       where
-        pairs = nub [(headOf l, here x) | (_, u, _, _, _) <- xs, l <- u, x <- names' (after l)]
+        settle subs = let new = [sub s u | (s, (_, u, _, _, _)) <- zip subs xs] in if new == subs then zipWith named' subs xs else settle new
+          where
+            named' s (n, u, m, d, e) = (n, map (again s) u, m, map (put s) d, map (put s) e)
+            at s l = put s (headOf l)
+            pairs = nub [(at s l, here x) | (s, (_, u, _, _, _)) <- zip subs xs, l <- u, x <- names' (after l)]
+            other h x = case takeWhile (/= h) (nub [k | (k, y) <- pairs, y == x]) of { [] -> x; ks -> x ++ "_" ++ show (length ks + 1) }
+            sub s u = nub [(here x, y) | l <- u, x <- names' (after l), let y = other (at s l) (here x), y /= here x]
+            again s l = at s l ++ " use " ++ intercalate ", " [if y' == y then x else takeWhile (/= ' ') x ++ " as " ++ y' | x <- names' (after l), let y = here x, let y' = other (at s l) y]
         -- for `foldr as foldr2` the name that the text uses
         here x = lastOf (words x)
-        other h x = case takeWhile (/= h) (nub [k | (k, y) <- pairs, y == x]) of { [] -> x; ks -> x ++ "_" ++ show (length ks + 1) }
-        sub u = [(here x, other (headOf l) (here x)) | l <- u, x <- names' (after l), other (headOf l) (here x) /= here x]
-        again l = headOf l ++ " use " ++ intercalate ", " [if y' == y then x else takeWhile (/= ' ') x ++ " as " ++ y' | x <- names' (after l), let y = here x, let y' = other (headOf l) y]
     -- one line for each module
     merged ls = [h ++ " use " ++ intercalate ", " (nub (concat [names' (after l) | l <- ls, headOf l == h])) | h <- nub (map headOf ls)]
     headOf l = unwords (takeWhile (/= "use") (words l))
@@ -242,17 +253,25 @@ one src hs n = do
           -- whether the proof requires that the instance that is the first
           -- argument obeys the laws of its class
           lawful = maybe False ("Laws" `isInfixOf`) (signature hs (n ++ "-holds"))
-          -- an argument whose code has a bound is followed by the proof that it
-          -- is within the bound, `fits CODE x ≡ true`, which the machine's
-          -- premise about the argument gives
-          code x = take 1 [bare (drop (length "(rel ") (dropEnd (length ").is") r)) | r : y : _ <- map atoms machine, y == x, "(rel " `isPrefixOf` r, ").is" `isSuffixOf` r]
+          -- after an argument whose code has a bound comes the proof that it is
+          -- within the bound, `fits CODE x ≡ true`, which follows from the
+          -- machine's premise about the argument
+          -- the theorem on the machine may have other names for the arguments
+          -- than the handwritten plain function, so the arguments are matched
+          -- by their order
+          binders = [takeWhile wordy (inside g) | g : t : _ <- map atoms (dropEnd 1 machine), "_thunk :" `isInfixOf` t]
+          code x = take 1 [bare (drop (length "(rel ") (dropEnd (length ").is") r)) | r : y : _ <- map atoms machine, Just y == lookup x (zip ps binders), "(rel " `isPrefixOf` r, ").is" `isSuffixOf` r]
           within x = ["(fits-of " ++ par c ++ " " ++ x ++ " (of " ++ x ++ "_thunk) " ++ x ++ "_is)" | c <- code x, any (`elem` ["byte", "char", "word16", "word32", "word64", "int"]) (wordsOf c)]
           held = unwords ((n ++ "-holds") : concat [x : within x ++ ["laws" | lawful, i == (0 :: Int)] | (i, x) <- zip [0 ..] xs])
-          lemmas = [("is_-means", "EqIs"), ("over_back-means", "EqOverBack"), ("eq_eq_gt-means", "EqEqEqGt")]
-          theirs = ["from Deep." ++ m ++ " use " ++ l | (l, m) <- lemmas, l `isInfixOf` q]
+          lemmas = [("is_-means", "EqIs"), ("over_back-means", "EqOverBack"), ("eq_eq_gt-means", "EqEqEqGt"), ("each-means", "EqEach")]
+          theirs = [at m ++ " use " ++ l | (l, m) <- lemmas, l `isInfixOf` q] ++ ["from Deep.Claim use Member" | "Member " `isInfixOf` p]
+          -- a connective over any type is a module with parameters: this
+          -- imports the lemma at the parameters at which the property uses the
+          -- connective, after the imports that these parameters need
+          at m = case [h | l <- imports, let h = takeWhile (/= "use") (words l), take 2 h == ["from", "Deep." ++ m]] of h : _ -> unwords h; [] -> "from Deep." ++ m
           self = "from Deep.EqP" ++ camel (drop 2 n) ++ (if null pars then "" else " Vars VarRs") ++ " use " ++ intercalate ", " (nub (n : (n ++ "-machine") : (n ++ "_ok") : o))
       when (lawful && not ("ord_dict" `isInfixOf` mach)) (Left "its proof asks for the laws of another class than `Ord`")
-      Right (n, self : theirs ++ imports, if null pars then "" else pars,
+      Right (n, self : imports ++ theirs, if null pars then "" else pars,
         [ "", "abbrev pub " ++ n ++ "_says : " ++ quant ++ "Type 0", app (n ++ "_says") ++ " = " ++ p, ""
         , "pub " ++ n ++ "-means : " ++ quant ++ "Means (" ++ app n ++ ") (" ++ app (n ++ "_says") ++ ")"
         , "unfolding " ++ unwords (nub (n : o)), app (n ++ "-means") ++ " = " ++ q ],

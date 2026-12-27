@@ -1,0 +1,16 @@
+-- by hand: p_valueNone
+
+p_valueNone k ls n = elim (value k ls) [ none ↦ is_ (cond (hasKey k ls) false true) n | some _ ↦ is_ (hasKey k ls) n ]
+
+p_valueNone-is : (G : Fn As p_valueNone_type) (k : List ℕ) (ls : List (List ℕ × ℕ)) (n : ℕ) → p_valueNone_body G k ls n ≡ gives (p_valueNone k ls n)
+unfolding p_valueNone
+p_valueNone-is G k ls n = at (value k ls) refl
+  where
+    none-at : (b : Bool) → hasKey k ls ≡ b → value k ls ≡ none → p_valueNone_body G k ls n ≡ gives (p_valueNone k ls n)
+    none-at true t e = rw (e, t) refl
+    none-at false t e = rw (e, t) refl
+    at : (o : Option ℕ) → value k ls ≡ o → p_valueNone_body G k ls n ≡ gives (p_valueNone k ls n)
+    at none e = none-at (hasKey k ls) refl e
+    at (some m) e = rw e refl
+
+p_valueNone-solves G (k, (ls, (n, _))) calls good = p_valueNone-is G k ls n

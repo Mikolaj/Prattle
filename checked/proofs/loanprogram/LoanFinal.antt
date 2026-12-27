@@ -1,0 +1,19 @@
+-- What GHC's Core of the whole program `programs/LoanProgram.hs` evaluates to,
+-- from the bytes of the input to the bytes of the output and the exit status,
+-- on any input.
+-- The only assumption is that the input consists of bytes. The right-hand side
+-- uses the plain functions of `Shared.antt`, which the contract of a Rattle
+-- program can name.
+mod LoanFinal where
+
+from Deep.EqPrototype use prototype, prototype-right
+from Deep.Final program names As shape Rs z`prototype use AreBytes, Says, says
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program, z`prototype
+from Deep.Shared use answers, lines_of, status
+from Prim.Native.Nat use ℕ
+from std.List use List, []
+
+pub loan-final : (input : List ℕ) → AreBytes input → Says input (answers (lines_of input)) (status (lines_of input))
+unfolding prototype
+loan-final input are = says prototype prototype-right input are

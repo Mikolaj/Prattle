@@ -1,0 +1,101 @@
+-- by hand: Payslip`readShift
+from Deep.EqEqCharDict use eqChar_dict
+from Deep.EqReadTime use whole_of
+from Deep.Shared use days, lasts, one_of, read_shift, same as same_text, shift as shared_shift, time
+from Deep.EqSplitAt use splitAt_splitAt'
+from native.List use drop, drop-drop, take as first
+
+-- Some functions that are passed as arguments may fail, so the run evaluates
+-- all of them from their Core: these entries are not used.
+mod readShift_arg1 where
+  readShift_arg1 x1 = none
+
+  readShift_arg1_ok = false
+
+  readShift_arg1-same good xs in_ = absurd cc
+
+mod readShift_arg2 (name : List ℕ) where
+  readShift_arg2 x1 = none
+
+  readShift_arg2_ok = false
+
+  readShift_arg2-same good xs in_ = absurd cc
+
+mod readShift_arg3 (name end : List ℕ) where
+  readShift_arg3 x1 = none
+
+  readShift_arg3_ok = false
+
+  readShift_arg3-same good xs in_ = absurd cc
+
+mod readShift_arg4 (name : List ℕ) (from_ : ℤ) where
+  readShift_arg4 x1 = none
+
+  readShift_arg4_ok = false
+
+  readShift_arg4-same good xs in_ = absurd cc
+
+-- what `Shared.antt` gives for a line, with the day as it is written
+unfoldable pub on_day : List ℕ → Option (Bool × ℕ) → Option Shift
+on_day name none = none
+on_day name (some it) = some (shift name (pos it.1))
+
+readShift line = on_day (first 3 line) (read_shift line)
+
+pub cut : (n : ℕ) (xs : List ℕ) → n < 100 → splitAt_splitAt' (pos (suc n)) xs ≡ (first (suc n) xs, drop (suc n) xs)
+unfolding splitAt_splitAt' fits_int
+cut n [] small = refl
+cut zero (x ∷ xs) small = refl
+cut (suc n) (x ∷ xs) small =
+    let more : eqb_ℤ (pos (suc (suc n))) (pos 1) ≡ false = grind in
+    let less : wrap_int (pos (suc (suc n)) -ℤ pos 1) ≡ pos (suc n) = wrap_int-same _ grind ∙ grind in
+    rw (more, less, cut n xs omega) refl
+
+pub same-texts : (xs ys : List ℕ) → eq_list_char_dict.0 xs ys ≡ same_text xs ys
+unfolding eqChar_dict Deep.EqEqListEq.eqList_eq
+same-texts [] [] = refl
+same-texts [] (_ ∷ _) = refl
+same-texts (_ ∷ _) [] = refl
+same-texts (x ∷ xs) (y ∷ ys) = rw (same-texts xs ys) grind_qf
+
+among : (names : List (List ℕ)) (t : List ℕ) → elem eq_list_char_dict t names ≡ one_of names t
+unfolding elem
+among [] t = refl
+among (name ∷ names) t = rw (same-texts t name, among names t) grind_qf
+
+below-day : (t : List ℕ) (n : ℕ) → time t ≡ some n → n < 1440
+below-day t n is = grind
+
+lasting : (from_ to_ : ℕ) → from_ < 1440 → cond (ltb_ℤ (pos from_) (pos to_)) (gives (pos to_ -ℤ pos from_)) (gives (pos to_ +ℤ pos 24 *ℤ pos 60 -ℤ pos from_)) ≡ gives (pos (lasts from_ to_))
+lasting from_ to_ low = decide (ltb from_ to_)
+    (λ later_. let test : ltb_ℤ (pos from_) (pos to_) ≡ true = grind in rw (test, later_) (ap gives (grind integers)))
+    (λ next. let test : ltb_ℤ (pos from_) (pos to_) ≡ false = grind in rw (test, next) (ap gives (grind integers)))
+
+timed : (name start end : List ℕ) (sunday : Bool) (from_ to_ : Option ℕ) → time start ≡ from_ → time end ≡ to_
+    → elim (readTime start) [ none ↦ gives none | some x ↦ elim (readTime end) [ none ↦ gives none | some y ↦
+        on (on {A = ℤ × (List ℕ × Unit {0})} (on (cond (ltb_ℤ x y) (gives (y -ℤ x)) (gives (y +ℤ pos 24 *ℤ pos 60 -ℤ x))) λ z. gives (z, (name, tt))) λ zs. gives (shift zs.1.0 zs.0)) λ z. gives (some z) ] ]
+      ≡ gives (on_day name (shared_shift sunday from_ to_))
+unfolding readTime whole_of on on_day
+timed name start end sunday none to_ one two = rw one refl
+timed name start end sunday (some n) none one two = rw (one, two) refl
+timed name start end sunday (some n) (some m) one two = rw (one, two, lasting n m (below-day start n one)) refl
+
+by : (G : Fn As readShift_type) (a b c : ℕ) (xs ys : List ℕ) → drop 5 xs ≡ ys → readShift_body G (a ∷ b ∷ c ∷ 32 ∷ xs) ≡ gives (readShift (a ∷ b ∷ c ∷ 32 ∷ xs))
+unfolding readShift splitAt on_day
+by G a b c xs [] is = readShift-is G (a ∷ b ∷ c ∷ 32 ∷ xs) ∙ rw (cut 2 (a ∷ b ∷ c ∷ 32 ∷ xs) omega, cut 4 xs omega, is) grind_qf
+by G a b c xs (y ∷ ys) is = readShift-is G (a ∷ b ∷ c ∷ 32 ∷ xs) ∙
+    let last_ : drop 6 xs ≡ ys = sym (drop-drop 1 5 xs) ∙ rw is refl in
+    rw (cut 2 (a ∷ b ∷ c ∷ 32 ∷ xs) omega, cut 4 xs omega, is, last_, among days [ a, b, c ])
+      (decide (one_of days [ a, b, c ]) (λ day. decide (eqb y 45)
+          (λ to_. rw (day, to_) (timed [ a, b, c ] (first 5 xs) ys _ _ _ refl refl))
+          (λ no_. rw (day, no_) refl))
+        (λ no_. rw no_ grind_qf))
+
+unfolding splitAt on_day
+readShift-solves G ([], _) calls good = readShift-is G [] ∙ rw (cut 2 [] omega) grind_qf
+readShift-solves G (a ∷ [], _) calls good = readShift-is G [ a ] ∙ rw (cut 2 [ a ] omega) grind_qf
+readShift-solves G (a ∷ b ∷ [], _) calls good = readShift-is G [ a, b ] ∙ rw (cut 2 [ a, b ] omega) grind_qf
+readShift-solves G (a ∷ b ∷ c ∷ [], _) calls good = readShift-is G [ a, b, c ] ∙ rw (cut 2 [ a, b, c ] omega) grind_qf
+readShift-solves G (a ∷ b ∷ c ∷ x ∷ xs, _) calls good = decide (eqb x 32)
+    (λ is. let same : x ≡ 32 = grind in rw same (by G a b c xs (drop 5 xs) refl))
+    (λ no_. readShift-is G (a ∷ b ∷ c ∷ x ∷ xs) ∙ rw (cut 2 (a ∷ b ∷ c ∷ x ∷ xs) omega, no_) grind_qf)

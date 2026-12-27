@@ -1,0 +1,7 @@
+-- by hand: mine
+
+mine none = nothing
+mine (some x) = just x
+
+mine-solves G (none, _) calls good = mine-is G none
+mine-solves G (some x, _) calls good = mine-is G (some x)

@@ -1,0 +1,6 @@
+-- by hand: yearly
+from Deep.Shared use Loan, yearly as shared_yearly
+
+yearly loan = pos (100 * shared_yearly loan)
+
+yearly-solves G (loan, _) calls good = yearly-is G loan ∙ grind_qf

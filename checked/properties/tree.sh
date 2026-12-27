@@ -2,28 +2,29 @@
 # usage: checked/properties/tree.sh DIR MODULE
 #
 # Makes the tree of a module of properties, for example
-# `checked/properties/tree.sh made/trees/treeprops TreeProps`. It has:
+# `checked/properties/tree.sh made/trees/treeprops TreeProps`. make.sh runs it
+# for the lines of proofs.list whose module is in ../properties/. The tree has:
 #
-# - the Core of its properties p_NAME, linked;
+# - the Core of the properties p_NAME, linked;
 # - the hand files of the program (checked/proofs/tree), of the connectives
-# (properties/tree) and of the properties (checked/proofs/treeprops), except of
-# those with a line `-- not proved: REASON` above them;
-# - Says.antt, printed by the tool `says`: what each property says that got a
-# plain function;
-# - Proved.antt: the theorem on the machine for each property whose
+# (properties/tree) and of the properties (checked/proofs/treeprops), except
+# those of properties with a line `-- not proved: REASON` or `-- refuted` above
+# them;
+# - Says.antt, printed by the tool `says`: for each property that got a plain
+# function, what the property says;
+# - Proved.antt: the theorem about the machine for each property whose
 # `p_NAME-holds` is in the module Holds.antt of the hand files;
-# - Stated.antt, by stated.py: the same theorems, stated again.
-#
-# make.sh runs this script for the lines of proofs.list whose module is in
-# ../properties/.
-[ $# = 2 ] || { sed -n 2,18p "$0"; exit 2; }
+# - Stated.antt, by stated.py: the same theorems stated again.
+[ $# = 2 ] || { sed -n 2,17p "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd); kit=$(dirname "$here"); mkdir -p "$1"; dir=$(cd "$1" && pwd); m=$2; made=$(cd "${MADE:-$kit/../made}" && pwd)
-of=$("$here/of.sh" "${m%Props}"); hands=$dir/hands
-names=$("$here/wanted.sh" "$m"); texts=$("$here/texts.sh" "$m"); props=$(echo "$texts" | tail -1); mkdir -p "$hands"; find "$hands" -name "*.antt" -delete
-# all in one folder, since GHC puts its dumps beside a source that it finds
-# through a path of -i
-mkdir -p "$dir/source"; cp "$kit"/programs/*.hs "$here"/Say.hs "$here"/Said.hs "$here/$m.hs" "$dir/source/"
-"$kit/start.sh" "$dir" "$dir/source/$m.hs" $names || exit 1
+hands=$dir/hands
+names=$("$here/wanted.sh" "$m"); texts=$("$here/texts.sh" "$m"); props=$(echo "$texts" | tail -1)
+# the program that the hand files are about: z`NAME is a function of it
+of=$("$here/of.sh" "${m%Props}"); own=$(echo "$texts" | head -1); case $own in "$kit"/proofs/*) of=$(sed -n "s/^${own##*/} \([^ ]*\) .*/\1/p" "$kit/proofs.list");; esac
+mkdir -p "$hands"; find "$hands" -name "*.antt" -delete
+file=$("$here/source.sh" "$dir" "$m") || exit 1
+# for from.sh: the original module, not the copy
+"$kit/start.sh" "$dir" "$file" $names || exit 1; echo "$here/$m.hs" > "$dir/haskell"
 # before a hand file is read, as in put.sh
 "$kit/from.sh" "$dir" $texts > "$dir/from.texts"
 # hand files for functions that this program does not use are left out
@@ -33,11 +34,20 @@ for f in $(for d in $texts; do [ "$d" = "$props" ] || ls "$d"/*.antt; done); do
   # in front
   grep -qF "program $k =" "$dir/antt/src/Program.antt" || case $n in ''|*'`'*) ;; *) k=$(awk -v n="$n" '$1 == "program" {i = index($2, "`"); if (i > 2 && substr($2, i + 1) == n) {print $2; exit}}' "$dir/antt/src/Program.antt");; esac
   needs=$(sed -n "1s/^-- needs: //p" "$f"); [ -z "$needs" ] || grep -q "^pub data $needs " "$dir/antt/src/Own.antt" || continue
-  [ -z "$n" ] && { [ "$f" = "${f#"$here"}" ] || cp "$f" "$hands/"; continue; }
+  [ -z "$n" ] && { [ "$f" = "${f#"$here"}" ] && modules="$modules $f" || cp "$f" "$hands/"; continue; }
   if [ -n "$k" ] && grep -qF "program $k =" "$dir/antt/src/Program.antt"; then sed "1s/^-- by hand: [^ ]*/-- by hand: $(printf %s "$k" | sed 's/[\/&\\]/\\&/g')/; s/z\`/$of\`/g" "$f" > "$hands/$(basename "$f")"; opened="$opened $hands/$(basename "$f")"; fi
 done
 for f in "$props"/*.antt; do
-  n=$(sed -n '1s/^-- by hand: \([^ ]*\)\( .*\)*$/\1/p' "$f"); [ "$(basename "$f")" = Holds.antt ] || ! grep -qF "program z\`$n =" "$dir/antt/src/Program.antt" || cp "$f" "$hands/"; done
+  # `z`` in front of a name that the program has too
+  n=$(sed -n '1s/^-- by hand: \([^ ]*\)\( .*\)*$/\1/p' "$f"); case $n in *'`'*) k=$n;; *) k="z\`$n";; esac
+  [ "${f##*/}" != Holds.antt ] && grep -qF "program $k =" "$dir/antt/src/Program.antt" || continue
+  [ ! -e "$hands/${f##*/}" ] || { echo "STOP: $f would replace the handwritten file of the program, or of a connective, that has the same file name: give it another name"; exit 1; }
+  cp "$f" "$hands/"; done
+# a handwritten module of the program is added if a hand file that is used
+# imports it
+new=$modules; while [ -n "$new" ]; do rest=$new new= left=
+  for f in $rest; do if grep -qs "^from Deep\.$(basename "$f" .antt) " "$hands"/*.antt "$props/Holds.antt"; then sed "s/z\`/$of\`/g" "$f" > "$hands/${f##*/}"; new=again; else left="$left $f"; fi; done
+  [ -z "$new" ] || new=$left; done
 # a plain function that a hand file of the program declares is made unfoldable
 # in this tree, so that Holds.antt can prove something about it; a definition
 # that states an equation is a lemma and stays as it is

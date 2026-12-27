@@ -48,6 +48,16 @@ p_silent_every x = every naturals (\y -> is (x + y >= x))
 p_idle_untested :: Natural -> Say
 p_idle_untested x = tested (x < 0) (is False)
 
+-- | False from 6 on, where its premise holds but the test must not be run: so
+-- the premise is met in no test.
+p_idle_skipped :: Natural -> Say
+p_idle_skipped x = is (x == x) /\ (is (x > 5) ==> tested (x < 5) (is False))
+
+-- | The part under `tested` is reached only where it must not be tested:
+-- elsewhere the first part has decided.
+p_idle_aside :: Natural -> Say
+p_idle_aside x = is (x > 5) \/ tested (x > 5) (is False)
+
 -- | What is beside a part that is not evaluated is still tested there.
 p_FAILED_beside :: Natural -> Say
 p_FAILED_beside x = tested (x < 1000) (is (x == x)) /\ is (x < 1000)

@@ -1,0 +1,225 @@
+-- The crate `loan` in `rattle/crates/` takes these functions from here. The
+-- page `WISH.md` is not in this repository.
+mod Shared where
+-- The plain functions of the prototype `LoanProgram`: the contracts of the
+-- crate `loan` name them, and the kit proves GHC's Core equal to them. Both
+-- sides use the same source.
+-- Read this together with `OUTSIDE.md`. A character is its number, so a text is
+-- a list of numbers; the comment beside it has the letters.
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from Deep.Decimal use decimal
+from RattleIntegers.Integer use negsuc, pos, ℤ, ◌-ℤ◌
+from native.Bool use eqb, leb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- ---- the amount that is held back (`WISH.md`)
+
+pub data Loan : Type 0 where
+  plan1 : Loan
+  plan2 : Loan
+  plan4 : Loan
+  plan5 : Loan
+  postgraduate : Loan
+
+pub data Paid : Type 0 where
+  weekly : Paid
+  twoWeekly : Paid
+  fourWeekly : Paid
+  monthly : Paid
+
+-- in pounds a year
+abbrev pub yearly : Loan → ℕ
+yearly plan1 = 26900
+yearly plan2 = 29385
+yearly plan4 = 33795
+yearly plan5 = 25000
+yearly postgraduate = 21000
+
+-- in per cent
+abbrev pub rate : Loan → ℕ
+rate plan1 = 9
+rate plan2 = 9
+rate plan4 = 9
+rate plan5 = 9
+rate postgraduate = 6
+
+abbrev pub in_year : Paid → ℕ
+in_year weekly = 52
+in_year twoWeekly = 26
+in_year fourWeekly = 13
+in_year monthly = 12
+
+-- for one payment, in pence; the remaining fraction of a penny is dropped
+abbrev pub threshold : Loan → Paid → ℕ
+threshold loan paid = 100 * yearly loan / in_year paid
+
+-- The whole pounds to hold back from a pay in pence. `-` stops at 0, so a pay
+-- up to the threshold gives 0; a pay below 0 gives 0 too.
+abbrev pub held : Loan → Paid → ℤ → ℕ
+held loan paid (pos pay) = rate loan * (pay - threshold loan paid) / 10000
+held loan paid (negsuc _) = 0
+
+-- ---- reading a line of the input (`OUTSIDE.md`)
+
+pub data Line : Type 0 where
+  noWord : Line
+  question : Loan → Paid → (pence : ℤ) → Line
+  wrong : (complaint : List ℕ) → Line
+
+-- space, tab, carriage return
+abbrev pub is_blank : ℕ → Bool
+is_blank c = eqb c 32 || eqb c 9 || eqb c 13
+
+-- puts a character in front of the first piece
+abbrev pub put_before : ℕ → List (List ℕ) → List (List ℕ)
+put_before c [] = [ [ c ] ]
+put_before c (piece ∷ others) = (c ∷ piece) ∷ others
+
+-- The line split at each blank: a piece is empty where a blank is next to
+-- another one or at an end of the line.
+abbrev pub pieces : List ℕ → List (List ℕ)
+pieces [] = [ [] ]
+pieces (c ∷ cs) = cond (is_blank c) ([] ∷ pieces cs) (put_before c (pieces cs))
+
+abbrev pub not_empty : List (List ℕ) → List (List ℕ)
+not_empty [] = []
+not_empty ([] ∷ others) = not_empty others
+not_empty ((c ∷ cs) ∷ others) = (c ∷ cs) ∷ not_empty others
+
+abbrev pub words_of : List ℕ → List (List ℕ)
+words_of line = not_empty (pieces line)
+
+-- Turns a capital letter into a small one.
+abbrev pub small : ℕ → ℕ
+small c = cond (leb 65 c && leb c 90) (c + 32) c
+
+-- Whether a word, with its capitals turned into small letters, is this name.
+abbrev pub is_name : (word name : List ℕ) → Bool
+is_name [] [] = true
+is_name [] (_ ∷ _) = false
+is_name (_ ∷ _) [] = false
+is_name (c ∷ word) (d ∷ name) = eqb (small c) d && is_name word name
+
+abbrev pub named : {A : Type 0} → List ℕ → List (List ℕ × A) → Option A
+named word [] = none
+named word (it ∷ others) = cond (is_name word it.0) (some it.1) (named word others)
+
+abbrev pub loans : List (List ℕ × Loan)
+loans = [
+  ([ 112, 108, 97, 110, 49 ], plan1),
+  ([ 112, 108, 97, 110, 50 ], plan2),
+  ([ 112, 108, 97, 110, 52 ], plan4),
+  ([ 112, 108, 97, 110, 53 ], plan5),
+  ([ 112, 111, 115, 116, 103, 114, 97, 100, 117, 97, 116, 101 ], postgraduate)
+]
+
+-- weekly, twoWeekly, fourWeekly, monthly, in small letters
+abbrev pub often : List (List ℕ × Paid)
+often = [
+  ([ 119, 101, 101, 107, 108, 121 ], weekly),
+  ([ 116, 119, 111, 119, 101, 101, 107, 108, 121 ], twoWeekly),
+  ([ 102, 111, 117, 114, 119, 101, 101, 107, 108, 121 ], fourWeekly),
+  ([ 109, 111, 110, 116, 104, 108, 121 ], monthly)
+]
+
+abbrev pub is_digit : ℕ → Bool
+is_digit c = leb 48 c && leb c 57
+
+-- The number that these digits write, after digits that write `before`.
+abbrev pub number_from : (before : ℕ) → List ℕ → ℕ
+number_from before [] = before
+number_from before (d ∷ ds) = number_from (10 * before + (d - 48)) ds
+
+-- The digits that a word begins with, and what follows them.
+abbrev pub leading : List ℕ → List ℕ
+leading [] = []
+leading (c ∷ cs) = cond (is_digit c) (c ∷ leading cs) []
+
+abbrev pub behind : List ℕ → List ℕ
+behind [] = []
+behind (c ∷ cs) = cond (is_digit c) (behind cs) (c ∷ cs)
+
+-- Digits, and then nothing, or a point and exactly two digits: an amount in
+-- pence.
+abbrev pub amount : (pounds rest : List ℕ) → Option ℕ
+amount [] _ = none
+amount (d ∷ ds) [] = some (100 * number_from 0 (d ∷ ds))
+amount (d ∷ ds) (_ ∷ []) = none
+amount (d ∷ ds) (_ ∷ _ ∷ []) = none
+amount (d ∷ ds) (point ∷ a ∷ b ∷ []) =
+    cond (eqb point 46 && is_digit a && is_digit b) (some (100 * number_from 0 (d ∷ ds) + number_from 0 [ a, b ])) none
+amount (d ∷ ds) (_ ∷ _ ∷ _ ∷ _ ∷ _) = none
+
+abbrev pub signed : (minus : Bool) → Option ℕ → Option ℤ
+signed minus none = none
+signed true (some pence) = some (pos 0 -ℤ pos pence)
+signed false (some pence) = some (pos pence)
+
+-- The pay in pence, with or without a `-` before its first digit.
+abbrev pub read_pay : List ℕ → Option ℤ
+read_pay [] = none
+read_pay (c ∷ cs) = cond (eqb c 45) (signed true (amount (leading cs) (behind cs))) (signed false (amount (leading (c ∷ cs)) (behind (c ∷ cs))))
+
+-- error: write loan, how often and pay, as in plan1 weekly 650.00
+abbrev pub about_words : List ℕ
+about_words = [ 101, 114, 114, 111, 114, 58, 32, 119, 114, 105, 116, 101, 32, 108, 111, 97, 110, 44, 32, 104, 111, 119, 32, 111, 102, 116, 101, 110, 32, 97, 110, 100, 32, 112, 97, 121, 44, 32, 97, 115, 32, 105, 110, 32, 112, 108, 97, 110, 49, 32, 119, 101, 101, 107, 108, 121, 32, 54, 53, 48, 46, 48, 48 ]
+
+-- error: the loan must be plan1, plan2, plan4, plan5 or postgraduate
+abbrev pub about_loan : List ℕ
+about_loan = [ 101, 114, 114, 111, 114, 58, 32, 116, 104, 101, 32, 108, 111, 97, 110, 32, 109, 117, 115, 116, 32, 98, 101, 32, 112, 108, 97, 110, 49, 44, 32, 112, 108, 97, 110, 50, 44, 32, 112, 108, 97, 110, 52, 44, 32, 112, 108, 97, 110, 53, 32, 111, 114, 32, 112, 111, 115, 116, 103, 114, 97, 100, 117, 97, 116, 101 ]
+
+-- error: how often must be weekly, twoweekly, fourweekly or monthly
+abbrev pub about_often : List ℕ
+about_often = [ 101, 114, 114, 111, 114, 58, 32, 104, 111, 119, 32, 111, 102, 116, 101, 110, 32, 109, 117, 115, 116, 32, 98, 101, 32, 119, 101, 101, 107, 108, 121, 44, 32, 116, 119, 111, 119, 101, 101, 107, 108, 121, 44, 32, 102, 111, 117, 114, 119, 101, 101, 107, 108, 121, 32, 111, 114, 32, 109, 111, 110, 116, 104, 108, 121 ]
+
+-- error: the pay must be pounds, or pounds and pence, as in 650 or 650.00
+abbrev pub about_pay : List ℕ
+about_pay = [ 101, 114, 114, 111, 114, 58, 32, 116, 104, 101, 32, 112, 97, 121, 32, 109, 117, 115, 116, 32, 98, 101, 32, 112, 111, 117, 110, 100, 115, 44, 32, 111, 114, 32, 112, 111, 117, 110, 100, 115, 32, 97, 110, 100, 32, 112, 101, 110, 99, 101, 44, 32, 97, 115, 32, 105, 110, 32, 54, 53, 48, 32, 111, 114, 32, 54, 53, 48, 46, 48, 48 ]
+
+abbrev pub read_three : Option Loan → Option Paid → Option ℤ → Line
+read_three none _ _ = wrong about_loan
+read_three (some loan) none _ = wrong about_often
+read_three (some loan) (some paid) none = wrong about_pay
+read_three (some loan) (some paid) (some pence) = question loan paid pence
+
+abbrev pub read_words : List (List ℕ) → Line
+read_words [] = noWord
+read_words (_ ∷ []) = wrong about_words
+read_words (_ ∷ _ ∷ []) = wrong about_words
+read_words (loan ∷ paid ∷ pay ∷ []) = read_three (named loan loans) (named paid often) (read_pay pay)
+read_words (_ ∷ _ ∷ _ ∷ _ ∷ _) = wrong about_words
+
+abbrev pub read_line : List ℕ → Line
+read_line line = read_words (words_of line)
+
+-- ---- the whole program
+
+abbrev pub answer : Line → List ℕ
+answer noWord = []
+answer (question loan paid pence) = decimal (held loan paid pence) []
+answer (wrong complaint) = complaint
+
+-- The lines of the input: each ends at a line feed, and the last one may also
+-- end at the end of the input.
+abbrev pub lines_of : List ℕ → List (List ℕ)
+lines_of [] = []
+lines_of (c ∷ cs) = cond (eqb c 10) ([] ∷ lines_of cs) (put_before c (lines_of cs))
+
+abbrev pub answers : List (List ℕ) → List ℕ
+answers [] = []
+answers (line ∷ others) = answer (read_line line) ++ 10 ∷ answers others
+
+-- 1 if a line is wrong
+abbrev pub worse : Line → ℕ → ℕ
+worse noWord rest = rest
+worse (question _ _ _) rest = rest
+worse (wrong _) rest = 1
+
+abbrev pub status : List (List ℕ) → ℕ
+status [] = 0
+status (line ∷ others) = worse (read_line line) (status others)
+
+abbrev pub prototype : List ℕ → List ℕ × ℕ
+prototype input = (answers (lines_of input), status (lines_of input))

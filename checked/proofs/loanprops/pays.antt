@@ -1,0 +1,6 @@
+-- by hand: pays
+from Deep.Shared use Paid, in_year
+
+pays paid = pos (in_year paid)
+
+pays-solves G (paid, _) calls good = pays-is G paid ∙ grind_qf

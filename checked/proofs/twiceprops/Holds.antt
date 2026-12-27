@@ -1,0 +1,100 @@
+-- by hand: that the properties of TwiceProps hold
+mod Holds (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.Bounded program names As shape Rs laws use fits
+from Deep.EqAllDiffer use allDiffer
+from Deep.EqAround Vars VarRs use around
+from Deep.EqEqCharDict use eqChar_dict
+from Deep.EqEqListCharDict use eq_list_char_dict
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqNaturalDict use eqNatural_dict
+from Deep.EqJoined use joined
+from Deep.EqLowered use lowered
+from Deep.EqNegated use negated, negated_not
+from Deep.EqRaised use raised, raised_up
+from Deep.EqReverse Vars VarRs use reverse as reverse_any, reverse_rev as rev_any
+from Deep.EqStart use start
+from Deep.EqStripPrefix use stripPrefix
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules use Rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Says Vars VarRs use p_aroundTurned_says, p_joinedParts_says, p_negatedDiffers_says, p_raisedBack_says
+from Deep.Types use bool, box, char, list, nat, no_vars, with_var
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Deep.EqMap (with_var ℕ (with_var ℕ no_vars)) (with_rel (rel nat) (with_rel (rel nat) no_rels)) use map as map_up
+from Deep.EqMap (with_var Bool (with_var Bool no_vars)) (with_rel (rel bool) (with_rel (rel bool) no_rels)) use map as map_not
+from Deep.EqMap (with_var (Vars 0) (with_var ℕ no_vars)) (with_rel (VarRs 0) (with_rel (rel nat) no_rels)) use map as map_code
+from Deep.EqReverse (with_var ℕ no_vars) (with_rel (rel nat) no_rels) use reverse, reverse_rev
+
+same-list : (xs : List ℕ) → eqList_eq (with_var ℕ no_vars) (with_rel (rel nat) no_rels) eqNatural_dict xs xs ≡ true
+unfolding eqList_eq
+same-list [] = refl
+same-list (x ∷ xs) = grind (same-list xs)
+
+same-text : (s : List ℕ) → eq_list_char_dict.0 s s ≡ true
+unfolding eqList_eq
+same-text [] = refl
+same-text (c ∷ s) = grind (same-text s)
+
+strip-front : (s t : List ℕ) → stripPrefix eqChar_dict s (s ++ t) ≡ some t
+unfolding stripPrefix
+strip-front [] t = refl
+strip-front (c ∷ s) t = grind (strip-front s t)
+
+rev-append : (xs : List ℕ) (y : ℕ) (acc : List ℕ) → reverse_rev (xs ++ [ y ]) acc ≡ y ∷ reverse_rev xs acc
+unfolding reverse_rev
+rev-append [] y acc = refl
+rev-append (x ∷ xs) y acc = rev-append xs y (x ∷ acc)
+
+pub p_joinedParts-holds : (s : List ℕ) → fits (list (box char)) s ≡ true → (t : List ℕ) → fits (list (box char)) t ≡ true → (ns : List ℕ) → p_joinedParts_says s t ns
+unfolding joined start reverse
+p_joinedParts-holds s in_s t in_t ns = (rw (strip-front s t) (same-text t), rw (rev-append ns 0 []) (same-list (0 ∷ reverse_rev ns [])))
+
+rev-append-any : (xs : List (Vars 0)) (y : Vars 0) (acc : List (Vars 0)) → rev_any (xs ++ [ y ]) acc ≡ y ∷ rev_any xs acc
+unfolding rev_any
+rev-append-any [] y acc = refl
+rev-append-any (x ∷ xs) y acc = rev-append-any xs y (x ∷ acc)
+
+rev-onto : (xs acc t : List (Vars 0)) → rev_any xs (acc ++ t) ≡ rev_any xs acc ++ t
+unfolding rev_any
+rev-onto [] acc t = refl
+rev-onto (x ∷ xs) acc t = rev-onto xs (x ∷ acc) t
+
+codes-append : (f : Vars 0 → ℕ) (xs ys : List (Vars 0)) → map_code f (xs ++ ys) ≡ map_code f xs ++ map_code f ys
+unfolding map_code
+codes-append f [] ys = refl
+codes-append f (x ∷ xs) ys = ap (λ l. f x ∷ l) (codes-append f xs ys)
+
+around-turned : (xs : List (Vars 0)) (x : Vars 0) → reverse_any (around xs x) ≡ around (reverse_any xs) x
+unfolding reverse_any rev_any around
+around-turned xs x = rev-append-any xs x [ x ] ∙ ap (λ l. x ∷ l) (rev-onto xs [] [ x ])
+
+pub p_aroundTurned-holds : (f : Vars 0 → ℕ) (xs : List (Vars 0)) (x : Vars 0) → p_aroundTurned_says f xs x
+unfolding around map_code
+p_aroundTurned-holds f xs x = (rw (around-turned xs x) (same-list (map_code f (around (reverse_any xs) x))),
+    (grind, rw (codes-append f xs [ x ]) (same-list (map_code f xs ++ [ f x ]))))
+
+lower-raised : (ns : List ℕ) → lowered (map_up raised_up ns) ≡ some ns
+unfolding lowered map_up raised_up
+lower-raised [] = refl
+lower-raised (n ∷ ns) = rw (lower-raised ns) grind
+
+pub p_raisedBack-holds : (ns : List ℕ) → p_raisedBack_says ns
+unfolding raised
+p_raisedBack-holds ns = rw (lower-raised ns) (same-list ns)
+
+differ : (bs : List Bool) → allDiffer bs (map_not negated_not bs) ≡ true
+unfolding allDiffer map_not negated_not
+differ [] = refl
+differ (true ∷ bs) = differ bs
+differ (false ∷ bs) = differ bs
+
+pub p_negatedDiffers-holds : (bs : List Bool) → p_negatedDiffers_says bs
+unfolding negated
+p_negatedDiffers-holds bs = differ bs

@@ -1,0 +1,90 @@
+-- by hand: prototype
+from Deep.Bits use word_of-twice
+from Deep.Decimal use decimal_in as shared_decimal_in
+from Deep.EqAnswer use answer
+from Deep.EqLines use in_front
+from Deep.Shared use Line, Loan, Paid, answer as shared_answer, answers, held, lines_of, loans, named, often, prototype as shared_prototype, put_before, read_line, read_pay, read_three, read_words, status, words_of, worse
+
+-- a byte becomes the character with its number, and a character below 256
+-- becomes the byte
+mod prototype_arg1 where
+  prototype_arg1 b = b
+
+  unfolding fine fits fits_with
+  prototype_arg1-same good (b, u) in_ = let low : b < 256 = grind in prototype_arg1-is b ∙ rw (word_of-twice b omega) grind
+
+mod prototype_arg2 where
+  prototype_arg2 c = c % 256
+
+  unfolding fine fits fits_with
+  prototype_arg2-same good (c, u) in_ = let low : c < 1114112 = grind in prototype_arg2-is c ∙ rw (word_of-twice c omega) grind
+
+prototype input = shared_prototype input
+
+taken : (bs : List ℕ) → map prototype_arg1 bs ≡ bs
+unfolding map prototype_arg1
+taken [] = refl
+taken (b ∷ bs) = ap (λ r. b ∷ r) (taken bs)
+
+front : (c : ℕ) (ls : List (List ℕ)) → in_front c ls ≡ put_before c ls
+unfolding in_front
+front c [] = refl
+front c (l ∷ ls) = refl
+
+same-lines : (cs : List ℕ) → lines cs ≡ lines_of cs
+unfolding lines
+same-lines [] = refl
+same-lines (c ∷ cs) = rw (same-lines cs, front c (lines_of cs)) refl
+
+same-answers : (ls : List (List ℕ)) → unlines (map4 answer (map3 readLine ls)) ≡ answers ls
+unfolding unlines map3 answer readLine
+same-answers [] = refl
+same-answers (l ∷ ls) = ap (λ r. shared_answer (read_line l) ++ 10 ∷ r) (same-answers ls)
+
+same-status : (ls : List (List ℕ)) → exitStatus (map3 readLine ls) ≡ status ls
+unfolding exitStatus map3 readLine
+same-status [] = refl
+same-status (l ∷ ls) = ap (worse (read_line l)) (same-status ls)
+
+-- all characters that are written are below 256
+low : List ℕ → Bool
+low [] = true
+low (c ∷ cs) = ltb c 256 && low cs
+
+given : (cs : List ℕ) → low cs ≡ true → map2 prototype_arg2 cs ≡ cs
+unfolding map2 prototype_arg2 low
+given [] is = refl
+given (c ∷ cs) is = let here : c % 256 ≡ c = grind in rw (here, given cs grind_qf) refl
+
+low-digits : (n m : ℕ) (cs : List ℕ) → low cs ≡ true → low (shared_decimal_in n m cs) ≡ true
+unfolding low
+low-digits zero m cs is = is
+low-digits (suc n) m cs is = decide (ltb m 10) (λ small. rw small grind) (λ large. rw large (low-digits n (m / 10) ((48 + m % 10) ∷ cs) grind))
+
+low-three : (loan : Option Loan) (paid : Option Paid) (pay : Option ℤ) → low (shared_answer (read_three loan paid pay)) ≡ true
+unfolding low
+low-three none paid pay = refl
+low-three (some loan) none pay = refl
+low-three (some loan) (some paid) none = refl
+low-three (some loan) (some paid) (some pence) = low-digits (suc (held loan paid pence)) (held loan paid pence) [] refl
+
+low-words : (ws : List (List ℕ)) → low (shared_answer (read_words ws)) ≡ true
+unfolding low
+low-words [] = refl
+low-words (a ∷ []) = refl
+low-words (a ∷ b ∷ []) = refl
+low-words (a ∷ b ∷ c ∷ []) = low-three (named a loans) (named b often) (read_pay c)
+low-words (a ∷ b ∷ c ∷ d ∷ ds) = refl
+
+low-append : (xs ys : List ℕ) → low xs ≡ true → low ys ≡ true → low (xs ++ ys) ≡ true
+unfolding low
+low-append [] ys one two = two
+low-append (x ∷ xs) ys one two = rw (low-append xs ys grind_qf two) grind_qf
+
+low-answers : (ls : List (List ℕ)) → low (answers ls) ≡ true
+unfolding low
+low-answers [] = refl
+low-answers (l ∷ ls) = low-append (shared_answer (read_line l)) (10 ∷ answers ls) (low-words (words_of l)) (low-answers ls)
+
+prototype-solves G (input, _) calls good =
+    prototype-is G input ∙ rw (taken input, same-lines input, same-answers (lines_of input), same-status (lines_of input), given (answers (lines_of input)) (low-answers (lines_of input))) refl

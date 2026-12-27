@@ -1,0 +1,25 @@
+-- by hand: answer
+from Deep.EqDeduction use deduction
+from Deep.EqIntegerToString use decimal, decimal_in, signed
+from Deep.Decimal use decimal as shared_decimal, decimal_in as shared_decimal_in
+from Deep.Shared use Line, answer as shared_answer, held, noWord, question, wrong
+
+answer line = shared_answer line
+
+-- the digits that the kit's `show` writes are those of `Decimal.antt`
+same-digits : (n m : ℕ) (cs : List ℕ) → decimal_in n m cs ≡ shared_decimal_in n m cs
+unfolding decimal_in
+same-digits zero m cs = refl
+same-digits (suc n) m cs = ap (cond (ltb m 10) ((48 + m) ∷ cs)) (same-digits n (m / 10) ((48 + m % 10) ∷ cs))
+
+same-signed : (n : ℕ) → signed (pos n) [] ≡ shared_decimal n []
+unfolding signed decimal
+same-signed n = let up : ltb_ℤ (pos n) (pos 0) ≡ false = grind in rw up (same-digits (suc n) n [])
+
+shown : (loan : Loan) (paid : Paid) (pay : ℤ) → showInteger_showsPrec (pos 0) (deduction loan paid pay) [] ≡ shared_decimal (held loan paid pay) []
+unfolding deduction showInteger_showsPrec signed decimal
+shown loan paid pay = same-signed (held loan paid pay)
+
+answer-solves G (noWord, _) calls good = answer-is G noWord
+answer-solves G (question loan paid pay, _) calls good = answer-is G (question loan paid pay) ∙ ap gives (shown loan paid pay)
+answer-solves G (wrong c, _) calls good = answer-is G (wrong c)

@@ -1,0 +1,28 @@
+-- The crate `digits` in `rattle/crates/` takes these functions from here;
+-- `proofs/loanprogram/Decimal.antt` has the same text.
+mod Decimal where
+-- Numbers as decimal digits, for numbers of any length.
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌
+from native.Bool use ltb
+from native.List use length
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+-- The decimal digits of m as characters, the most significant first, in front
+-- of cs; at most n of them.
+abbrev pub decimal_in : ℕ → ℕ → List ℕ → List ℕ
+decimal_in zero m cs = cs
+decimal_in (suc n) m cs = cond (ltb m 10) ((48 + m) ∷ cs) (decimal_in n (m / 10) ((48 + m % 10) ∷ cs))
+
+-- All of them: there are at most m + 1.
+abbrev pub decimal : ℕ → List ℕ → List ℕ
+decimal m cs = decimal_in (suc m) m cs
+
+-- The number that these digits write, the most significant first.
+abbrev pub high : List ℕ → ℕ
+high [] = 0
+high (d ∷ ds) = d * 10 ^ length ds + high ds
+
+abbrev pub AreDigits : List ℕ → Type 0
+AreDigits [] = Unit {0}
+AreDigits (d ∷ ds) = (d < 10) × AreDigits ds

@@ -1,0 +1,38 @@
+-- by hand: notDearer
+from Deep.EqPricedSuitDict use pricedSuit_dict, pricedSuit_dict_arg1, pricedSuit_dict_arg2
+
+notDearer s [] = 0
+notDearer s (t ∷ ts) = cond (leb (pricedSuit_dict.0 t) (pricedSuit_dict.0 s)) (1 + notDearer s ts) (notDearer s ts)
+
+notDearer_size (_, (l, _)) = length l
+
+-- GHC inlines the prices
+unfolding pricedSuit_dict_arg1 pricedSuit_dict_arg2
+notDearer-solves G (s, ([], _)) calls good = notDearer-is G s []
+notDearer-solves G (clubs, (clubs ∷ ts, _)) calls good =
+    let call : G clubs ts ≡ gives (notDearer clubs ts) = calls (clubs, (ts, tt)) omega refl in
+    notDearer-is G clubs (clubs ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (clubs, (hearts ∷ ts, _)) calls good =
+    let call : G clubs ts ≡ gives (notDearer clubs ts) = calls (clubs, (ts, tt)) omega refl in
+    notDearer-is G clubs (hearts ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (clubs, (spades ∷ ts, _)) calls good =
+    let call : G clubs ts ≡ gives (notDearer clubs ts) = calls (clubs, (ts, tt)) omega refl in
+    notDearer-is G clubs (spades ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (hearts, (clubs ∷ ts, _)) calls good =
+    let call : G hearts ts ≡ gives (notDearer hearts ts) = calls (hearts, (ts, tt)) omega refl in
+    notDearer-is G hearts (clubs ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (hearts, (hearts ∷ ts, _)) calls good =
+    let call : G hearts ts ≡ gives (notDearer hearts ts) = calls (hearts, (ts, tt)) omega refl in
+    notDearer-is G hearts (hearts ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (hearts, (spades ∷ ts, _)) calls good =
+    let call : G hearts ts ≡ gives (notDearer hearts ts) = calls (hearts, (ts, tt)) omega refl in
+    notDearer-is G hearts (spades ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (spades, (clubs ∷ ts, _)) calls good =
+    let call : G spades ts ≡ gives (notDearer spades ts) = calls (spades, (ts, tt)) omega refl in
+    notDearer-is G spades (clubs ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (spades, (hearts ∷ ts, _)) calls good =
+    let call : G spades ts ≡ gives (notDearer spades ts) = calls (spades, (ts, tt)) omega refl in
+    notDearer-is G spades (hearts ∷ ts) ∙ rw call grind_qf
+notDearer-solves G (spades, (spades ∷ ts, _)) calls good =
+    let call : G spades ts ≡ gives (notDearer spades ts) = calls (spades, (ts, tt)) omega refl in
+    notDearer-is G spades (spades ∷ ts) ∙ rw call grind_qf

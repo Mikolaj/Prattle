@@ -1,0 +1,12 @@
+-- by hand: readPay
+from Deep.Shared use amount, behind, leading, read_pay, signed
+
+readPay word = read_pay word
+
+turned : (a : Option ℕ) → elim (signed false a) [ none ↦ gives none | some x ↦ gives (some (pos 0 -ℤ x)) ] ≡ gives (signed true a)
+turned none = refl
+turned (some pence) = refl
+
+unfolding readAmount
+readPay-solves G ([], _) calls good = readPay-is G []
+readPay-solves G (c ∷ cs, _) calls good = readPay-is G (c ∷ cs) ∙ decide (eqb c 45) (λ is. rw is (turned (amount (leading cs) (behind cs)))) (λ no. rw no refl)

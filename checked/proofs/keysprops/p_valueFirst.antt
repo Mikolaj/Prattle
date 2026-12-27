@@ -1,0 +1,12 @@
+-- by hand: p_valueFirst
+
+mod p_valueFirst_arg1 (k_ : List ℕ) (n_ : ℕ) (before_ after_ : List (List ℕ × ℕ)) where
+  p_valueFirst_arg1 x1 = elim (value k_ (before_ ++ ((k_, n_) ∷ after_))) [ none ↦ is_ false x1 | some m ↦ is_ (eqb m n_) x1 ]
+
+  p_valueFirst_arg1-is : (x1 : ℕ) → made p_valueFirst_arg1_table (delayed' p_valueFirst_arg1_env p_valueFirst_arg1_text) p_valueFirst_arg1_type x1 ≡ gives (p_valueFirst_arg1 x1)
+  unfolding p_valueFirst_arg1
+  p_valueFirst_arg1-is x1 = at (value k_ (before_ ++ ((k_, n_) ∷ after_))) refl
+    where
+      at : (o : Option ℕ) → value k_ (before_ ++ ((k_, n_) ∷ after_)) ≡ o → made p_valueFirst_arg1_table (delayed' p_valueFirst_arg1_env p_valueFirst_arg1_text) p_valueFirst_arg1_type x1 ≡ gives (p_valueFirst_arg1 x1)
+      at none e = rw e refl
+      at (some m) e = rw e refl

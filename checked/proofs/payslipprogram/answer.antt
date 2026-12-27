@@ -1,0 +1,63 @@
+-- by hand: z`answer
+from Deep.Decimal use decimal, decimal_in
+from Deep.EqLines use in_front, lines
+from Deep.EqDrop use drop, drop_unsafeDrop
+from Deep.EqPayslip use bad-is, joined
+from Deep.EqReadRate use counted, rate-is
+from Deep.EqUnlines use unlines
+from Deep.Shared use answer as shared_answer, answer_lines, bad_lines, clock_time, four_lines, money, padded, pay, status
+
+answer ls = answer_lines ls
+
+-- ---- the characters of a text
+unfoldable pub all_ : (ℕ → Bool) → List ℕ → Bool
+all_ p = elim [ [] ↦ true | c ∷ (cs → rest) ↦ p c && rest ]
+
+pub all-split : (p : ℕ → Bool) (xs ys : List ℕ) → all_ p (xs ++ ys) ≡ all_ p xs && all_ p ys
+unfolding all_
+all-split p [] ys = refl
+all-split p (x ∷ xs) ys = rw (all-split p xs ys) grind_qf
+
+all-digits : (p : ℕ → Bool) → ((d : ℕ) → d < 10 → p (48 + d) ≡ true) → (n m : ℕ) (cs : List ℕ) → all_ p cs ≡ true → all_ p (decimal_in n m cs) ≡ true
+unfolding all_
+all-digits p digit zero m cs is = is
+all-digits p digit (suc n) m cs is = decide (ltb m 10) (λ small. rw (small, digit m grind) is)
+    (λ large. rw large (all-digits p digit n (m / 10) ((48 + m % 10) ∷ cs) (rw (digit (m % 10) grind) is)))
+
+-- a time or an amount: digits, the character k, and two digits
+pub all-parts : (p : ℕ → Bool) → ((d : ℕ) → d < 10 → p (48 + d) ≡ true) → (m k e : ℕ) → e < 100 → p k ≡ true → all_ p (decimal m [] ++ k ∷ padded e) ≡ true
+unfolding all_
+all-parts p digit m k e low is = rw (all-split p (decimal m []) (k ∷ padded e), all-digits p digit (suc m) m [] refl, is, digit (e / 10) grind, digit (e % 10) grind) refl
+
+unended : ℕ → Bool
+unended c = not (eqb c 10)
+
+line-cut : (a rest : List ℕ) → all_ unended a ≡ true → lines (a ++ 10 ∷ rest) ≡ a ∷ lines rest
+unfolding all_ lines unended in_front
+line-cut [] rest is = refl
+line-cut (c ∷ cs) rest is = let not_ : eqb c 10 ≡ false = grind in rw (not_, line-cut cs rest grind_qf) refl
+
+four-off : (a b c d : List ℕ) (ls : List (List ℕ)) → drop (pos 4) (a ∷ b ∷ c ∷ d ∷ ls) ≡ ls
+unfolding drop drop_unsafeDrop wrap_int
+four-off a b c d ls = refl
+
+cut-is : (r w s : ℕ) (ls : List (List ℕ)) → drop (pos 4) (lines (four_lines r w s ++ unlines ls)) ≡ lines (unlines ls)
+unfolding all_ unended unlines
+cut-is r w s ls =
+    let digit : (d : ℕ) → d < 10 → unended (48 + d) ≡ true = λ d small. grind in let time_ : (n : ℕ) → all_ unended (clock_time n) ≡ true = λ n. all-parts _ digit (n / 60) 58 (n % 60) grind refl in
+    rw (sym (joined (clock_time w) (clock_time (w - 2400)) (clock_time s) (money (pay r w s)) ls), line-cut _ _ (time_ w), line-cut _ _ (time_ (w - 2400)), line-cut _ _ (time_ s),
+      line-cut _ _ (all-parts unended digit (pay r w s / 100) 46 (pay r w s % 100) grind refl)) (four-off _ _ _ _ _)
+
+status-is : (slip bad : List ℕ) → ◌≡◌ {A = List ℕ × ℕ} (elim (lines bad) [ [] ↦ (slip, 0) | c ∷ cs ↦ (slip, 1) ]) (slip, status bad)
+unfolding lines in_front
+status-is slip [] = refl
+status-is slip (c ∷ cs) = grind_qf
+
+by : (clock : List (List ℕ)) (o : Option ℤ) → elim o [ none ↦ gives (shared_answer none clock) | some r ↦ gives (withStatus (payslip r clock)) ] ≡ gives (shared_answer (counted o) clock)
+unfolding withStatus payslip word_of wrap_int
+by clock none = refl
+by clock (some r) = rw (sym (bad-is clock), cut-is _ _ _ _) (ap gives (status-is _ (unlines _)))
+
+unfolding word_of wrap_int
+answer-solves G ([], _) calls good = answer-is G []
+answer-solves G (first ∷ clock, _) calls good = answer-is G (first ∷ clock) ∙ by clock (readRate first) ∙ ap (λ o. gives (shared_answer o clock)) (rate-is first)

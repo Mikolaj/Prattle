@@ -1,0 +1,7 @@
+-- by hand: Payslip`minutes
+
+-- the second field, which `readShift` fills with the result of `lasts` in
+-- `Shared.antt`
+minutes x1 = elim x1 [ shift name long ↦ long ]
+
+minutes-solves G (x1, _) calls good = minutes-is G x1 ∙ grind_qf

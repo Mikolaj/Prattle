@@ -3,9 +3,16 @@
 -- The lemma for each connective of Say.hs is in the hand file of the
 -- connective, and is about the plain function that the kit makes from its Core.
 from Prim.Native.Nat use ℕ
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌
 from Deep.Own use Verdict, no_, unknown, yes_
 from std.Path use ◌≡◌
 
 pub record Means (s : ℕ → Verdict) (P : Type 0) : Type 0 where
   pub proves : (n : ℕ) → s n ≡ yes_ → P
   pub refutes : (n : ℕ) → s n ≡ no_ → ¬ P
+
+-- membership in a list: what `each` claims of a list, it claims of its members
+abbrev pub Member : {A : Type 0} → A → List A → Type 0
+Member a [] = ⊥
+Member a (x ∷ xs) = (a ≡ x) ⊎ Member a xs

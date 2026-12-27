@@ -1,0 +1,41 @@
+-- by hand: Payslip`timesOfDay partial
+
+mod timesOfDay_ds2 (ds : (List ℤ) → Outcome (List (List ℕ))) (ds' : ℤ) (ds'' : List ℤ) where
+  timesOfDay_ds2 [] = ds ds''
+  timesOfDay_ds2 (m ∷ ms) = on (timesOfDay_ds2 ms) λ ys. gives ((twoDigits ds' ++ 58 ∷ twoDigits m) ∷ ys)
+
+  timesOfDay_ds2_size (ms, _) = length ms
+
+  unfolding fine fits fits_with
+  timesOfDay_ds2-solves G ([], _) calls good = timesOfDay_ds2-is G []
+  timesOfDay_ds2-solves G (m ∷ ms, _) calls good =
+      let call : G ms ≡ timesOfDay_ds2 ms = calls (ms, tt) omega grind in timesOfDay_ds2-is G (m ∷ ms) ∙ rw call refl
+
+-- the times of one hour, with these minutes, followed by others
+unfoldable pub hour : ℤ → List ℤ → List (List ℕ) → List (List ℕ)
+hour h [] others = others
+hour h (m ∷ ms) others = (twoDigits h ++ 58 ∷ twoDigits m) ∷ hour h ms others
+
+-- the inner loop returns them if the outer one returns the others
+hour-gives : (ds : List ℤ → Outcome (List (List ℕ))) (h : ℤ) (hs ms : List ℤ) (others : List (List ℕ)) → ds hs ≡ gives others → timesOfDay_ds2 ds h hs ms ≡ gives (hour h ms others)
+unfolding timesOfDay_ds2 hour on
+hour-gives ds h hs [] others is = is
+hour-gives ds h hs (m ∷ ms) others is = rw (hour-gives ds h hs ms others is) refl
+
+unfoldable pub hours : List ℤ → List (List ℕ)
+hours [] = []
+hours (h ∷ hs) = hour h (up_list (pos 0) (pos 1) (pos 59)) (hours hs)
+
+timesOfDay_ds1 hs = gives (hours hs)
+
+timesOfDay_ds1_size (hs, _) = length hs
+
+unfolding fine fits fits_with hours
+timesOfDay_ds1-solves G ([], _) calls good = timesOfDay_ds1-is G []
+timesOfDay_ds1-solves G (h ∷ hs, _) calls good =
+    timesOfDay_ds1-is G (h ∷ hs) ∙ hour-gives G h hs (up_list (pos 0) (pos 1) (pos 59)) (hours hs) (calls (hs, tt) omega grind)
+
+timesOfDay = gives (hours (up_list (pos 0) (pos 1) (pos 23)))
+
+unfolding timesOfDay_ds1
+timesOfDay-solves G _ calls good = timesOfDay-is G

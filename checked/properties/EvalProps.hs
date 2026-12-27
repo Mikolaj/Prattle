@@ -25,11 +25,11 @@ allReplaced new (t : ts) = replaced new t : allReplaced new ts
 p_replaced :: (Natural -> Integer) -> (Natural -> Expr) -> Expr -> Say
 p_replaced env new e = is (eval env (replaced new e) == eval (\x -> eval env (new x)) e)
 
--- not proved: its tree stops at a proof of the kit, where the constructor `Call` has the name of a function of the kit
+-- not proved: it needs a handwritten plain function, since AnTT rejects the one that the tool makes from its clause, and none has been written
 p_minus :: (Natural -> Integer) -> Expr -> Expr -> Say
 p_minus env a b = is (eval env (Add (Call 0 [a, b]) b) == eval env a)
 
--- not proved: its tree stops at a proof of the kit, where the constructor `Call` has the name of a function of the kit
+-- not proved: it needs a handwritten plain function, since AnTT rejects the one that the tool makes from its clause, and none has been written
 p_times :: (Natural -> Integer) -> Expr -> Expr -> Expr -> Say
 p_times env a b c =
   is (eval env (Call 1 [Add a b, c]) == eval env (Add (Call 1 [a, c]) (Call 1 [b, c]))) /\ is (eval env (Call 1 [Lit 1, a]) == eval env a)
@@ -38,7 +38,7 @@ two :: [Expr] -> Bool
 two [_, _] = True
 two _ = False
 
--- not proved: its tree stops at a proof of the kit, where the constructor `Call` has the name of a function of the kit
+-- not proved: the kit imports a function `call` where it prints `==>`, and in AnTT the constructor `Call` has the same name
 p_otherCalls :: (Natural -> Integer) -> Natural -> [Expr] -> Say
 p_otherCalls env f ts = is (f > 1 || not (two ts)) ==> is (eval env (Call f ts) == 0)
 

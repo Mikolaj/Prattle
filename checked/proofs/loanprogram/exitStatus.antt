@@ -1,0 +1,15 @@
+-- by hand: exitStatus
+from Deep.Shared use Line, noWord, question, worse, wrong
+
+exitStatus [] = 0
+exitStatus (line ∷ others) = worse line (exitStatus others)
+
+exitStatus_size (ls, _) = length ls
+
+unfolding fine fits fits_with word_of wrap_int
+exitStatus-solves G ([], _) calls good = exitStatus-is G [] ∙ refl
+exitStatus-solves G (noWord ∷ ls, _) calls good =
+    let call : G ls ≡ gives (exitStatus ls) = calls (ls, tt) omega grind in exitStatus-is G (noWord ∷ ls) ∙ rw call refl
+exitStatus-solves G (question l p z ∷ ls, _) calls good =
+    let call : G ls ≡ gives (exitStatus ls) = calls (ls, tt) omega grind in exitStatus-is G (question l p z ∷ ls) ∙ rw call refl
+exitStatus-solves G (wrong c ∷ ls, _) calls good = exitStatus-is G (wrong c ∷ ls) ∙ refl

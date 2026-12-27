@@ -1,0 +1,7 @@
+-- by hand: threshold
+from Deep.Shared use Loan, Paid, threshold as shared_threshold
+
+-- the customer's twenty numbers are those of `Shared.antt`
+threshold loan paid = pos (shared_threshold loan paid)
+
+threshold-solves G (loan, (paid, _)) calls good = threshold-is G loan paid ∙ grind_qf

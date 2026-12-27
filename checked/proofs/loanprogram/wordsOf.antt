@@ -1,0 +1,13 @@
+-- by hand: wordsOf
+from Deep.Shared use not_empty, pieces as shared_pieces, words_of
+
+wordsOf line = words_of line
+
+filled : (ps : List (List ℕ)) → filter wordsOf_arg1 ps ≡ not_empty ps
+unfolding filter wordsOf_arg1 Deep.EqEqListEq.eqList_eq
+filled [] = refl
+filled ([] ∷ ps) = filled ps
+filled ((c ∷ cs) ∷ ps) = ap (λ r. (c ∷ cs) ∷ r) (filled ps)
+
+unfolding pieces
+wordsOf-solves G (line, _) calls good = wordsOf-is G line ∙ ap gives (filled (shared_pieces line))

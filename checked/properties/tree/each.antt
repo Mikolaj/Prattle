@@ -1,0 +1,27 @@
+-- by hand: Say`each
+from Deep.Claim use Means, Member
+from std.Logic use inl, inr, ◌⊎◌
+
+each [] f n = yes_
+each (x ∷ xs) f n = elim (f x n) [ no_ ↦ no_ | unknown ↦ elim (each xs f n) [ no_ ↦ no_ | unknown ↦ unknown | yes_ ↦ unknown ] | yes_ ↦ each xs f n ]
+
+each_size (xs, _) = length xs
+
+unfolding fine fits fits_with
+each-solves G ([], (f, (n, _))) calls good = each-is G [] f n
+each-solves G (x ∷ xs, (f, (n, _))) calls good =
+    let call : G xs f n ≡ gives (each xs f n) = calls (xs, (f, (n, tt))) omega grind in
+    each-is G (x ∷ xs) f n ∙ rw call grind_qf
+
+all_yes : (v w : Verdict) → elim v [ no_ ↦ no_ | unknown ↦ elim w [ no_ ↦ no_ | unknown ↦ unknown | yes_ ↦ unknown ] | yes_ ↦ w ] ≡ yes_ → (v ≡ yes_) × (w ≡ yes_)
+all_yes v w e = grind_qf
+
+some_no : (v w : Verdict) → elim v [ no_ ↦ no_ | unknown ↦ elim w [ no_ ↦ no_ | unknown ↦ unknown | yes_ ↦ unknown ] | yes_ ↦ w ] ≡ no_ → (v ≡ no_) ⊎ (w ≡ no_)
+some_no v w e = grind_qf
+
+pub each-means : (f : _ → ℕ → Verdict) (P : _ → Type 0) → ((a : _) → Means (f a) (P a)) → (xs : List _) → Means (each xs f) ((a : _) → Member a xs → P a)
+unfolding each
+each-means f P m [] = record { proves = λ n e a h. absurd h; refutes = λ n e. absurd cc }
+each-means f P m (x ∷ xs) = let rest = each-means f P m xs in record {
+  proves = λ n e a h. (let it = all_yes (f x n) (each xs f n) e in elim h [ inl is ↦ subst P (sym is) ((m x).proves n it.0) | inr there ↦ rest.proves n it.1 a there ]);
+  refutes = λ n e h. elim (some_no (f x n) (each xs f n) e) [ inl a ↦ (m x).refutes n a (h x (inl refl)) | inr b ↦ rest.refutes n b (λ a there. h a (inr there)) ] }

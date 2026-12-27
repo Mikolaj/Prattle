@@ -1,0 +1,11 @@
+-- by hand: ours
+
+ours [] = nil
+ours (x ∷ xs) = cons (mine x) (ours xs)
+
+ours_size (xs, _) = length xs
+
+ours-solves G ([], _) calls good = ours-is G []
+ours-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (ours xs) = calls (xs, tt) omega grind in
+    ours-is G (x ∷ xs) ∙ rw call refl

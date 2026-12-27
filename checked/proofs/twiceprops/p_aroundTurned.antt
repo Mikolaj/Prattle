@@ -1,0 +1,12 @@
+-- by hand: p_aroundTurned
+
+mod p_aroundTurned_arg1 (f_ : Vars 0 → ℕ) (xs_ : List (Vars 0)) (x_ : Vars 0) where
+  p_aroundTurned_arg1 x1 = elim (around xs_ x_) [ [] ↦ is_ false x1 | y ∷ ys ↦ over_back (is_ (eqb (f_ y) (f_ x_))) (is_ (eq_list_natural_dict.0 (map f_ ys) (map f_ xs_ ++ [ f_ x_ ]))) x1 ]
+
+  p_aroundTurned_arg1-is : (x1 : ℕ) → made p_aroundTurned_arg1_table (delayed' p_aroundTurned_arg1_env p_aroundTurned_arg1_text) p_aroundTurned_arg1_type x1 ≡ gives (p_aroundTurned_arg1 x1)
+  unfolding p_aroundTurned_arg1
+  p_aroundTurned_arg1-is x1 = at (around xs_ x_) refl
+    where
+      at : (o : List (Vars 0)) → around xs_ x_ ≡ o → made p_aroundTurned_arg1_table (delayed' p_aroundTurned_arg1_env p_aroundTurned_arg1_text) p_aroundTurned_arg1_type x1 ≡ gives (p_aroundTurned_arg1 x1)
+      at [] e = rw e refl
+      at (y ∷ ys) e = rw e refl

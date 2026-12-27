@@ -134,6 +134,16 @@ def missing(n, words):
     else: print(f'{m}.{n}: {words}; NOT AS EXPECTED')
 if not marks: missing('none', f'no property is recognised in {m}Props.hs: {ended}')
 for n in sorted(set(re.findall(r"(?m)^(p_[\w']+)", text)) - set(marks)): missing(n, f'it has no line `{n} ::`, so it is not tested')
+def again(b):
+    """How many more premises a definition has than occur in its text. A local
+    function with premises, in its text or through another local function,
+    may be used at more than one place, and each further use counts.
+    """
+    heads = list(re.finditer(rf"(?m)(?:^ +(?:(?:where|let) +)?|\b(?:where|let) +|; *)(?!(?:where|let|in)\b)([a-z_][\w']*)(?: +[^\s=|]+)* +[=|](?!{OPS})", b)); its = {}
+    for x, end in zip(heads, [x.start() for x in heads[1:]] + [len(b)]): its[x[1]] = its.get(x[1], '') + ' ' + re.split(r'\bin\b', b[x.end():end])[0]
+    times = lambda n, t: len(re.findall(rf"(?<![\w'.]){re.escape(n)}(?![\w'])", t)); has = dict.fromkeys(its, 0)
+    for _ in its: has = {n: t.count('==>') + sum(has[m] * times(m, t) for m in its if m != n) for n, t in its.items()}
+    return sum(has[n] * max(0, times(n, b) - times(n, its[n]) - sum(x[1] == n for x in heads) - 1) for n in its)
 # each begins at the margin
 blocks = re.split(r'\n(?=\S)', re.sub(r'(?m)(?<!\S)--.*$|\{-[\s\S]*?-\}', '', text)); gives, uses = [], {}
 # for each function the number of premises in its text, and the names that it
@@ -145,7 +155,7 @@ for b in blocks:
     elif ws := re.findall(rf"[\w']+|{OPS}", b):
         # a function that is defined in infix form
         infix = re.match(rf"[\w']+\s*(?:`([\w']+)`|((?!(?:=|\||::|@)(?!{OPS})){OPS}))", b)
-        n = infix[1] or infix[2] if infix else next((w for w in ws if w != '!'), ws[0]); uses.setdefault(n, set()).update(ws); arrows[n] = arrows.get(n, 0) + ws.count('==>'); calls.setdefault(n, []).extend(ws)
+        n = infix[1] or infix[2] if infix else next((w for w in ws if w != '!'), ws[0]); uses.setdefault(n, set()).update(ws); arrows[n] = arrows.get(n, 0) + ws.count('==>') + again(b); calls.setdefault(n, []).extend(ws)
 def premises(n, on_the_way=()):
     """How many premises the definition of N has, including those of a helper
     for each use of it.

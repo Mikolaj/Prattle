@@ -1,0 +1,18 @@
+-- by hand: small
+from Deep.Shared use small as shared_small
+
+small c = shared_small c
+
+-- the table of the program: n letters from the capital d on, each with its
+-- small letter
+letters : ℕ → ℕ → List (ℕ × ℕ)
+letters zero d = []
+letters (suc n) d = (d, d + 32) ∷ letters n (suc d)
+
+found : (n d c : ℕ) → lookup eqChar_dict c (letters n d) ≡ cond (leb d c && ltb c (d + n)) (some (c + 32)) none
+unfolding letters lookup eqChar_dict
+found zero d c = grind
+found (suc n) d c = decide (eqb c d) (λ here. rw here grind) (λ other. rw (other, found n (suc d) c) grind)
+
+unfolding zip letters eqChar_dict
+small-solves G (c, _) calls good = small-is G c ∙ ap (λ r. elim r [ none ↦ gives c | some x ↦ gives x ]) (found 26 65 c) ∙ grind

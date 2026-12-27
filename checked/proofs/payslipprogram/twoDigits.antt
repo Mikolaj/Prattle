@@ -1,0 +1,19 @@
+-- by hand: Payslip`twoDigits
+from Deep.EqIntegerToString use decimal, decimal-last, decimal-next, signed
+from Deep.Shared use padded
+
+-- in decimal, with a 0 in front if it is below 10
+twoDigits n = cond (ltb_ℤ n (pos 10)) (48 ∷ signed n []) (signed n [])
+
+shown : (n : ℤ) → showInteger_showsPrec (pos 0) n [] ≡ signed n []
+unfolding showInteger_showsPrec
+shown n = refl
+
+twoDigits-solves G (n, _) calls good = twoDigits-is G n ∙ rw (shown n) grind
+
+-- up to 99 it is `padded` of `Shared.antt`
+pub two-digits : (n : ℕ) → n < 100 → twoDigits (pos n) ≡ padded n
+unfolding twoDigits signed
+two-digits n low = decide (ltb n 10)
+    (λ one. let test : ltb_ℤ (pos n) (pos 10) ≡ true = grind in rw (test, decimal-last n [] one) grind)
+    (λ two. let test : ltb_ℤ (pos n) (pos 10) ≡ false = grind in rw (test, decimal-next n [] two, decimal-last (n / 10) ((48 + n % 10) ∷ []) grind) grind)

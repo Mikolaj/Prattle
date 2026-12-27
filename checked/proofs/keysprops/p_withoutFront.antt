@@ -1,0 +1,13 @@
+-- by hand: p_withoutFront
+
+p_withoutFront x y n = elim (without x (x ++ y)) [ none ↦ is_ false n | some r ↦ is_ (eq_list_char_dict_Eq.0 r y) n ]
+
+p_withoutFront-is : (G : Fn As p_withoutFront_type) (x : List ℕ) (y : List ℕ) (n : ℕ) → p_withoutFront_body G x y n ≡ gives (p_withoutFront x y n)
+unfolding p_withoutFront
+p_withoutFront-is G x y n = at (without x (x ++ y)) refl
+  where
+    at : (o : Option (List ℕ)) → without x (x ++ y) ≡ o → p_withoutFront_body G x y n ≡ gives (p_withoutFront x y n)
+    at none e = rw e refl
+    at (some r) e = rw e refl
+
+p_withoutFront-solves G (x, (y, (n, _))) calls good = p_withoutFront-is G x y n

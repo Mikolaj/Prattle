@@ -1,0 +1,15 @@
+-- by tool: z`withoutReturn
+
+withoutReturn [] = []
+withoutReturn (x ∷ []) = cond (eqb x 13) [] (x ∷ withoutReturn [])
+withoutReturn (x ∷ y ∷ ys) = cond (eqb x 13) (x ∷ withoutReturn (y ∷ ys)) (x ∷ withoutReturn (y ∷ ys))
+
+withoutReturn_size (x1, _) = length x1
+
+withoutReturn-solves G ([], _) calls good = withoutReturn-is G []
+withoutReturn-solves G (x ∷ [], _) calls good =
+    let call : G [] ≡ gives (withoutReturn []) = calls ([], tt) omega grind in
+    withoutReturn-is G (x ∷ []) ∙ rw call grind
+withoutReturn-solves G (x ∷ y ∷ ys, _) calls good =
+    let call : G (y ∷ ys) ≡ gives (withoutReturn (y ∷ ys)) = calls (y ∷ ys, tt) omega grind in
+    withoutReturn-is G (x ∷ y ∷ ys) ∙ rw call grind

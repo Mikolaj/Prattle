@@ -1,0 +1,11 @@
+-- by hand: lowered
+
+lowered [] = some []
+lowered (n ∷ ns) = cond (eqb n 0) none (elim (lowered ns) [ none ↦ none | some ms ↦ some ((n - 1) ∷ ms) ])
+
+lowered_size (l, _) = length l
+
+lowered-solves G ([], _) calls good = lowered-is G []
+lowered-solves G (n ∷ ns, _) calls good =
+    let call : G ns ≡ gives (lowered ns) = calls (ns, tt) omega refl in
+    lowered-is G (n ∷ ns) ∙ rw call grind

@@ -1,0 +1,109 @@
+-- by hand: Payslip`roundHalfUp -in=Real`$fEqRatio
+from native.Gcd use euclid, gcd as common, gcd-dvd_left, gcd-dvd_right
+from native.Nat use div-mul_cancel, mod-lt, mul-div-mul_right, mul_assoc, mul_comm
+
+-- the nearest integer, with halves rounded up, for a fraction that is not below
+-- 0
+roundHalfUp (cons_percent a b) = pos ((2 * magnitude a + magnitude b) / (2 * magnitude b))
+
+roundHalfUp_ok (cons_percent a b, _) = leb_ℤ (pos 0) a && ltb_ℤ (pos 0) b
+
+-- `%` of GHC's library for two numbers of which the second is above 0, as the
+-- machine runs it: each part is divided by the greatest common divisor, and
+-- then comes the continuation, `next`
+abbrev pub cut_down : ℤ → ℤ → Outcome ℤ
+cut_down z g = cond (eqb_ℤ g (pos 0)) throws (cond (eqb_ℤ g (pos 0)) throws (gives (z /ℤ g)))
+
+abbrev pub reduced : {A : Type 0} → ℤ → ℤ → (Ratio ℤ → Outcome A) → Outcome A
+reduced n m next = on (gcd integralInteger_dict n m) λ g. on (cut_down n g) λ a. on (gcd integralInteger_dict n m) λ h. on (cut_down m h) λ b. next (cons_percent a b)
+
+-- the fraction n / m in its lowest terms
+unfoldable pub fraction : ℤ → ℕ → Ratio ℤ
+fraction n m = cons_percent (n /ℤ pos (common (magnitude n) m)) (pos (m / common (magnitude n) m))
+
+-- with this many rounds, `gcd` over the dictionary of `Integer` is Euclid's
+-- (`proofs/powers/shared.antt`)
+by-euclid : (k a b : ℕ) → b ≤ k → gcd_gcd'_upto eqInteger_dict numInteger_dict integralInteger_dict (suc k) (pos a) (pos b) ≡ gives (pos (euclid k a b))
+unfolding gcd_gcd'_upto on
+by-euclid zero a zero less = refl
+by-euclid (suc k) a zero less = refl
+by-euclid zero a (suc b) less = absurd omega
+by-euclid (suc k) a (suc b) less =
+    let some_ : eqb_ℤ (pos (suc b)) (pos 0) ≡ false = grind in
+    let same : pos a %ℤ pos (suc b) ≡ pos (a % suc b) = grind integers in
+    rw (some_, same) (by-euclid k (suc b) (a % suc b) (omega (less, mod-lt a {m = suc b} omega)))
+
+size-of : (x : ℤ) → integralInteger_dict.0.0.4 x ≡ gives (pos (magnitude x))
+unfolding magnitude
+size-of (pos n) = grind
+size-of (negsuc n) = grind
+
+gcd-common : (a b : ℤ) → gcd integralInteger_dict a b ≡ gives (pos (common (magnitude a) (magnitude b)))
+unfolding gcd gcd_gcd' from_size on native.Gcd.gcd
+gcd-common a b = rw (size-of a, size-of b) (by-euclid (magnitude b) (magnitude a) (magnitude b) omega)
+
+pub common-some : (a b : ℕ) → 0 < b → 0 < common a b
+common-some a b some_ = decide (eqb (common a b) 0)
+    (λ none_. let is : common a b ≡ 0 = grind in let it = gcd-dvd_right a b in absurd grind)
+    (λ more. grind)
+
+pub reduced-gives : {A : Type 0} (n : ℤ) (m : ℕ) (next : Ratio ℤ → Outcome A) → 0 < m → reduced n (pos m) next ≡ next (fraction n m)
+unfolding on fraction magnitude
+reduced-gives n m next some_ =
+    let above : eqb_ℤ (pos (common (magnitude n) m)) (pos 0) ≡ false = grind (common-some (magnitude n) m some_) in rw (gcd-common n (pos m), above) refl
+
+abbrev pub over : Ratio ℤ → ℤ
+over (cons_percent a b) = a
+
+abbrev pub under : Ratio ℤ → ℤ
+under (cons_percent a b) = b
+
+-- `+` and `floor` of GHC's library as the machine runs them: each ends with its
+-- continuation, `next`
+abbrev pub added : {A : Type 0} → Ratio ℤ → Ratio ℤ → (Ratio ℤ → Outcome A) → Outcome A
+added p q next = let n : ℤ = over p *ℤ under q +ℤ over q *ℤ under p in let d : ℤ = under p *ℤ under q in cond (cond (eqb_ℤ d (pos 0)) true false) throws
+    (reduced n d next)
+
+abbrev divided : Ratio ℤ → Outcome (ℤ × ℤ)
+divided p = let bad : Bool = eqb_ℤ (under p) (pos 0) in cond bad throws (cond bad throws (cond bad throws (gives (over p /ℤ under p, over p %ℤ under p))))
+
+-- the sum is computed again where the quotient is needed
+abbrev floored : ((Ratio ℤ → Outcome ℤ) → Outcome ℤ) → Outcome ℤ
+floored sum = let quotient : Outcome ℤ = sum λ s. on (on (on (divided s) λ q. gives q.0) gives) gives in
+    sum λ s. on (divided s) λ p. cond (cond (ltb_ℤ (p.1 *ℤ pos 1) (pos 0 *ℤ under s)) true false) (on quotient λ n. gives (n -ℤ pos 1)) quotient
+
+roundHalfUp-is : (G : Fn As roundHalfUp_type) (x1 : Ratio ℤ) → roundHalfUp_body G x1 ≡ floored λ next. reduced (pos 1) (pos 2) λ h. added x1 h next
+roundHalfUp-is G (cons_percent a b) = sym refl
+
+pub same-quotient : (a b n m : ℕ) → 0 < b → 0 < m → a * m ≡ n * b → a / b ≡ n / m
+same-quotient a b n m b_some m_some is = sym (mul-div-mul_right a b m_some) ∙ rw (is, mul_comm b m) (mul-div-mul_right n m b_some)
+
+-- a fraction in its lowest terms is still the same fraction
+pub same-ratio : (n m : ℕ) → 0 < m → (a b : ℕ) × (fraction (pos n) m ≡ cons_percent (pos a) (pos b)) × (0 < b) × (a * m ≡ n * b)
+unfolding fraction magnitude
+same-ratio n m some_ = let g = common n m in let n_is : n / g * g ≡ n = div-mul_cancel g (gcd-dvd_left n m) in let m_is : m / g * g ≡ m = div-mul_cancel g (gcd-dvd_right n m) in
+    (n / g, m / g, grind integers, decide (eqb (m / g) 0) (λ none_. let is : m / g ≡ 0 = grind in absurd (grind (m_is, is))) (λ more. grind),
+      ap (λ k. n / g * k) (sym m_is) ∙ grind (mul_assoc (n / g) (m / g) g, mul_comm (m / g) g, mul_assoc (n / g) g (m / g), n_is))
+
+half : fraction (pos 1) 2 ≡ cons_percent (pos 1) (pos 2)
+unfolding fraction common
+half = refl
+
+floored-gives : (sum : (Ratio ℤ → Outcome ℤ) → Outcome ℤ) (a b : ℕ) → 0 < b → ((next : Ratio ℤ → Outcome ℤ) → sum next ≡ next (cons_percent (pos a) (pos b))) → floored sum ≡ gives (pos (a / b))
+unfolding on
+floored-gives sum a b some_ is =
+    let nor : eqb_ℤ (pos b) (pos 0) ≡ false = grind in let up : ltb_ℤ (pos (a % b) *ℤ pos 1) (pos 0 *ℤ pos b) ≡ false = grind integers in
+    is _ ∙ rw (nor, up) (is _ ∙ rw nor refl)
+
+summed : (a b : ℕ) (some_ : 0 < b * 2) (next : Ratio ℤ → Outcome ℤ) → reduced (pos 1) (pos 2) (λ h. added (cons_percent (pos a) (pos b)) h next) ≡ next (fraction (pos (a * 2 + b)) (b * 2))
+summed a b some_ next = let not_ : eqb_ℤ (pos (b * 2)) (pos 0) ≡ false = grind in let n_is : pos (a * 2) +ℤ pos (1 * b) ≡ pos (a * 2 + b) = grind integers in
+    reduced-gives (pos 1) 2 (λ h. added (cons_percent (pos a) (pos b)) h next) omega ∙ rw (half, not_, n_is) (reduced-gives (pos (a * 2 + b)) (b * 2) next some_)
+
+roundHalfUp-solves G (cons_percent (pos a) (pos b), _) calls good =
+    let some_ : 0 < b * 2 = grind in let low = same-ratio (a * 2 + b) (b * 2) some_ in
+    let double : (a * 2 + b) / (b * 2) ≡ (2 * a + b) / (2 * b) = ap (λ n. n / (b * 2)) {x = a * 2 + b} {y = 2 * a + b} omega ∙ ap (λ m. (2 * a + b) / m) {x = b * 2} {y = 2 * b} omega in
+    roundHalfUp-is G (cons_percent (pos a) (pos b))
+      ∙ floored-gives _ low.0 low.1 low.3 (λ next. summed a b some_ next ∙ ap next low.2)
+      ∙ ap (λ n. gives (pos n)) (same-quotient low.0 low.1 (a * 2 + b) (b * 2) low.3 some_ low.4 ∙ double)
+roundHalfUp-solves G (cons_percent (negsuc a) b, _) calls good = absurd grind
+roundHalfUp-solves G (cons_percent (pos a) (negsuc b), _) calls good = absurd grind

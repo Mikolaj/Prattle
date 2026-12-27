@@ -1,6 +1,9 @@
 # the trees of prove.sh: folder of proofs/, module, names, for which said.py states the theorem and a case. After a `#` a handwritten theorem, MODULE.THEOREM, whose statement is in
 # statements.record, and MODULE.CASE, a use of it with all its premises met, or the word `conditional`: then it holds only under claims about other functions that nothing in
-# the tree proves, and neither it nor a name of the line is proved
+# the tree proves, and neither it nor a name of the line is proved. The line may end in `tested NAME`: the program has a second version of the function NAME, and that it does the
+# same as the first, which is in checked/versions/NAME.hs, is tested each time and not proved: the tree is counted separately
+# the tree that takes longest comes first, so that it does not keep a single CPU busy at the end
+payslipprogram PayslipProgram prototype answer readDigits Payslip:payslip Payslip:readShift Payslip:readTime Payslip:twoDigits # PayslipFinal.payslip-final PayslipCase.payslip-case tested readTime
 fill Fill fill
 sums Sums prototype # SumsFinal.sums-final SumsCase.sums-case
 symbols Zlib symbols # EqSymbols.symbols-whole conditional
@@ -39,7 +42,13 @@ digits Digits shownInteger shownNatural
 powers Powers shared power sharedWith6
 plan Plan withCuts starts leftOvers title joinedWith line
 marked Marked only replaced above
-# properties: the names are those of the module that no line `-- not proved: REASON` stands above
+namesakes Namesakes mine known ours theirs joined firstThere
+loan Loan deduction
+driverday DriverDay checkDay
+cribbage Cribbage cribScore
+receipt Receipt receipt
+loanprogram LoanProgram prototype readLine readPay readAmount numberFrom wordsOf pieces readLoan readHowOften small answer exitStatus Loan:deduction # LoanFinal.loan-final LoanCase.loan-case
+# properties: the names are those in the module that have no line `-- not proved: REASON` or `-- refuted` above them
 treeprops ../properties/TreeProps
 orderprops ../properties/OrderProps
 fillprops ../properties/FillProps
@@ -53,3 +62,8 @@ strictprops ../properties/StrictProps
 walkprops ../properties/WalkProps
 numbersprops ../properties/NumbersProps
 groupprops ../properties/GroupProps
+loanprops ../properties/LoanProps
+membersprops ../properties/MembersProps
+namesakesprops ../properties/NamesakesProps
+twiceprops ../properties/TwiceProps
+keysprops ../properties/KeysProps

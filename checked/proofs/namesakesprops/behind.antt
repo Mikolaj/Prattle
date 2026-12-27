@@ -1,0 +1,12 @@
+-- by hand: behind
+
+behind [] xs = xs
+behind (g ∷ gs) xs = none ∷ behind gs xs
+
+behind_size (gs, _) = length gs
+
+unfolding fine fits fits_with
+behind-solves G ([], (xs, _)) calls good = behind-is G [] xs
+behind-solves G (g ∷ gs, (xs, _)) calls good =
+    let call : G gs xs ≡ gives (behind gs xs) = calls (gs, (xs, tt)) omega grind in
+    behind-is G (g ∷ gs) xs ∙ rw call refl

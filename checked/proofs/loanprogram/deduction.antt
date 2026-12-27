@@ -1,0 +1,48 @@
+-- by hand: Loan`deduction
+from Deep.Shared use Loan, Paid, fourWeekly, held, in_year, monthly, plan1, plan2, plan4, plan5, postgraduate, rate, threshold, twoWeekly, weekly, yearly
+
+deduction loan paid pay = pos (held loan paid pay)
+
+abbrev divided : Loan → Paid → ℤ
+divided loan paid = floor_quot (pos 100 *ℤ pos (yearly loan)) (pos (in_year paid))
+
+deduction-is : (G : Fn As deduction_type) (loan : Loan) (paid : Paid) (pay : ℤ) → deduction_body G loan paid pay
+    ≡ cond (ltb_ℤ (divided loan paid) pay) (gives (floor_quot (pos (rate loan) *ℤ (pay -ℤ divided loan paid)) (pos 10000))) (gives (pos 0))
+unfolding program place same same_defs same_alts same_op same_int is_name supply begin on run fn enter' meet take read give' apply' compute' calculate' calculate_int' calculate_whole' choose' append' close' look' find move move_fun move_any fits_int meet_any known_all take_any take_all loops loops_defs loops_alts passed passed_defs passed_alts at_place
+deduction-is G plan1 weekly pay = refl
+deduction-is G plan1 twoWeekly pay = refl
+deduction-is G plan1 fourWeekly pay = refl
+deduction-is G plan1 monthly pay = refl
+deduction-is G plan2 weekly pay = refl
+deduction-is G plan2 twoWeekly pay = refl
+deduction-is G plan2 fourWeekly pay = refl
+deduction-is G plan2 monthly pay = refl
+deduction-is G plan4 weekly pay = refl
+deduction-is G plan4 twoWeekly pay = refl
+deduction-is G plan4 fourWeekly pay = refl
+deduction-is G plan4 monthly pay = refl
+deduction-is G plan5 weekly pay = refl
+deduction-is G plan5 twoWeekly pay = refl
+deduction-is G plan5 fourWeekly pay = refl
+deduction-is G plan5 monthly pay = refl
+deduction-is G postgraduate weekly pay = refl
+deduction-is G postgraduate twoWeekly pay = refl
+deduction-is G postgraduate fourWeekly pay = refl
+deduction-is G postgraduate monthly pay = refl
+
+quotient : (a b : ℕ) → floor_quot (pos a) (pos b) ≡ pos (a / b)
+unfolding floor_quot
+quotient a b = refl
+
+reckoned : (r t n : ℕ) → cond (ltb_ℤ (pos t) (pos n)) (gives (floor_quot (pos r *ℤ (pos n -ℤ pos t)) (pos 10000))) (gives (pos 0)) ≡ gives (pos (r * (n - t) / 10000))
+reckoned r t n = decide (ltb_ℤ (pos t) (pos n))
+    (λ high. let less : pos r *ℤ (pos n -ℤ pos t) ≡ pos (r * (n - t)) = grind integers in rw (high, less) (ap gives (quotient (r * (n - t)) 10000)))
+    (λ low. let none_ : r * (n - t) / 10000 ≡ 0 = grind in rw (low, none_) refl)
+
+below : (t n : ℕ) → ltb_ℤ (pos t) (negsuc n) ≡ false
+below t n = grind integers
+
+deduction-solves G (loan, (paid, (pos n, _))) calls good =
+    deduction-is G loan paid (pos n) ∙ rw (quotient (100 * yearly loan) (in_year paid)) (reckoned (rate loan) (threshold loan paid) n)
+deduction-solves G (loan, (paid, (negsuc n, _))) calls good =
+    deduction-is G loan paid (negsuc n) ∙ rw (quotient (100 * yearly loan) (in_year paid), below (threshold loan paid) n) refl

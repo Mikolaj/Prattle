@@ -1,40 +1,44 @@
 #!/usr/bin/env python3
-"""States the theorems of a tree of properties again, in the module Stated: for
-each NAME that has a theorem NAME-cannot-fail in Proved, NAME-stated, with
-that theorem as its proof. It says that for any arguments, each with a thunk
-of the machine that is related to it, the machine on the Core of NAME, given
-these thunks, reaches a verdict other than `no_`.
+"""States the theorems of a tree of properties again, in the module Stated:
+for each NAME that has a theorem NAME-cannot-fail in Proved, it writes
+NAME-stated, with that theorem as its proof.
 
-The codes of the arguments are those of the type that GHC gave. Nothing in
-the statement is taken from Proved, or from Says.hs, the program that prints
-Proved. So AnTT refuses Stated if the theorem there has another premise, such
-as a parameter of its module, or is about other arguments, another Core or
-another verdict.
+NAME-stated holds for any arguments, each with a thunk of the machine that
+is related to it. It says that the machine, on the Core of NAME applied to
+these thunks, returns a verdict other than `no_`. The codes of the arguments
+are those of the type that GHC gave. Of Proved, which Says.hs prints, only
+the premise `OrdLaws` is used: AnTT refuses Stated if the theorem there
+has another premise, also as a parameter of its module, or is about other
+arguments, another Core or another verdict.
 
-Whatever else a theorem requires is a condition, and is reported:
+If a theorem requires more than its arguments, that is a condition, and it is
+printed. The conditions are:
 
-- `NAME_ok` is true of the arguments, where that is not so for all;
+- `NAME_ok` is true of the arguments, unless it is true of all;
 - the first argument, an order, obeys the laws, `OrdLaws`;
-- there is a handwritten code, NAME_type, that is not the one of its type;
+- a handwritten code, NAME_type, is not the one of its type;
 - the conditions on GHC of `marks` in codes.py;
-- cases.list has `NO CASE` for it, so it has not been shown that its premises
-can hold at once.
+- cases.list has `NO CASE` for the theorem, so nobody has shown that its
+premises can hold at once.
 
 tree.sh writes the module into the tree. properties.sh and prove.sh check
 whether it is still what this program writes, and print the conditions.
 
 usage: checked/properties/stated.py DIR write NAME..
-       checked/properties/stated.py DIR NAME..
 
-The first form writes DIR/antt/src/Stated.antt. The second one checks whether
-that file is what this program writes, and prints the condition of each
-theorem that has one; it exits with 1 if a theorem is missing.
+Writes DIR/antt/src/Stated.antt.
 
-For a theorem that requires the laws of an order, this adds two things to the
-case that said.py wrote, the values at which all premises of NAME-right hold
-at once: that the order there obeys the laws, and a use of NAME-stated at
-these values. AnTT checks both. cases.list has to have such an order, since
-the simplest one obeys no laws.
+usage: checked/properties/stated.py DIR NAME..
+
+Checks whether that file is what this program writes, and prints the
+condition of each theorem that has one; it ends with 1 if a theorem is
+missing.
+
+said.py writes a case for each theorem, values at which all premises of
+NAME-right hold at once. For a theorem that requires the laws of an order
+this program adds to that case, for AnTT to check, that the order there obeys
+them, and a use of NAME-stated at these values. For that cases.list has to
+have such an order, since the simplest one obeys none of the laws.
 """
 import glob, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(here))
