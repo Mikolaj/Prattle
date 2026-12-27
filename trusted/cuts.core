@@ -1,5 +1,5 @@
 -- Names of GHC's library with a meaning by hand: `NAME = MEANING -- HASH of the original`. The meaning `original` is GHC's own text; such a name is
--- here since the printer or the linker rests on it, or since GHC has it built in and somebody has read that its source is what GHC runs.
+-- here because the printer or the linker relies on it, because it is built into GHC and somebody has checked that its source is what GHC runs, or because it once had a meaning by hand.
 -- Each line that is not `original` replaces GHC's function, and should equal it at every argument, also at an undefined one; where one does not, the comment above it says so.
 -- After an update of GHC make.sh stops at a line whose original has changed; `make.sh accept 'NAME'` writes the new hash, once the change has been read.
 -- An `Integer` and a `Natural` are one number each: GHC's source works on arrays of words, which the machine does not have.
@@ -12,7 +12,7 @@
 -- On two numbers that are `lit` the result is exact, also where they stand for a `Word#`: it is not cut to 64 bits.
 -- Every exception counts as having no value. `monus` is subtraction, but on `lit` it has no value below 0: it does not stop at 0. A division by 0 has no value.
 -- `quot` and `rem` round towards 0, `fdiv` and `fmod` round down.
--- `checked/tests/Cuts.hs` runs each at the values where one could differ: undefined arguments, the order of evaluation, 0, below 0, the edges of 64 bits.
+-- `checked/tests/Cuts.hs` runs them at the values where one could differ: undefined arguments, the order of evaluation, 0, below 0, the edges of 64 bits. DEVELOPING.md says at `check.Cuts` what is left out.
 `GHC.Internal.Bignum.Natural:naturalAdd = (lam (lam (op add (var 1) (var 0)))) -- f7f93889ffb5
 `GHC.Internal.Bignum.Natural:naturalSubThrow = (lam (lam (op monus (var 1) (var 0)))) -- 96956caee6f8
 `GHC.Internal.Bignum.Natural:naturalMul = (lam (lam (case (var 1) (alt_lit 0 (lit 0) (other (op times (var 0) (var 1)) no_alt))))) -- 6c9dd4023b09
@@ -38,6 +38,7 @@
 `GHC.Internal.Bignum.Integer:integerSub = (lam (lam (op monus (var 1) (var 0)))) -- 9e795f0a9b9e
 `GHC.Internal.Bignum.Integer:integerMul = (lam (lam (op times (var 1) (var 0)))) -- cace3af75013
 `GHC.Internal.Bignum.Integer:integerQuot = (lam (lam (op quot (var 1) (var 0)))) -- ffd5696c623b
+-- By 0 GHC's `integerRem` gives 0, and so does its `integerMod` of a number that is not below 0; here neither has a value.
 `GHC.Internal.Bignum.Integer:integerRem = (lam (lam (op rem (var 1) (var 0)))) -- 5c1e71799d4a
 `GHC.Internal.Bignum.Integer:integerDiv = (lam (lam (op fdiv (var 1) (var 0)))) -- 00f252ec2390
 `GHC.Internal.Bignum.Integer:integerMod = (lam (lam (op fmod (var 1) (var 0)))) -- 78d4308a290b
@@ -56,7 +57,7 @@
 `GHC.Internal.Exception:errorCallWithCallStackException = (lam (lam raise)) -- cbae051d2891 89a0660f1a5c
 `GHC.Internal.Exception:toExceptionWithBacktrace = (lam (lam raise)) -- b9f8aca5741f 4ecf9af3e4b9
 -- Floor division; GHC's source does it by `quotInt#` and bit operations, and gives the same on the machine in more steps.
--- At the least number by -1 the processor stops GHC's program, so these throw there, as `quotInt#` does.
+-- At the least number by -1 these throw, as `quotInt#` does: the processor stops GHC's program there, unless GHC divides two literals itself.
 `GHC.Internal.Classes:divInt# = (lam (lam (case (case (op eq (var 0) (lit_int (negsuc 0))) (alt 0 (con 0) (alt 1 (op eq (var 2) (lit_int (negsuc 9223372036854775807))) no_alt))) (alt 0 (op add (lit_int (pos 0)) (op fdiv (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (alt 1 raise no_alt))))) -- bc0ca769347e
 `GHC.Internal.Classes:modInt# = (lam (lam (case (case (op eq (var 0) (lit_int (negsuc 0))) (alt 0 (con 0) (alt 1 (op eq (var 2) (lit_int (negsuc 9223372036854775807))) no_alt))) (alt 0 (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (alt 1 raise no_alt))))) -- 3c91e1979d9d
 `GHC.Internal.Magic:noinline = (lam (var 0)) -- 8da23aa9b08b
@@ -64,7 +65,7 @@
 `GHC.Internal.Bignum.Integer:integerFromWord# = (lam (op add (lit_whole (pos 0)) (var 0))) -- f330ed90ff11
 `GHC.Internal.Bignum.Integer:integerQuotRem# = (lam (lam (case (op quot (var 1) (var 0)) (other (case (op rem (var 2) (var 1)) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- 2c036a22dcff
 `GHC.Internal.Bignum.Integer:integerToWord = original -- 1b24a5c1cd78
--- A shift by the width or more gives 0. GHC's text shifts in any case and then takes the digits that a mask has, of a result that GHC leaves undefined.
+-- A shift by the width or more gives 0, and one by less than 0 has no value. GHC's source shifts in any case and then applies a mask to the result, which GHC leaves undefined.
 `GHC.Internal.Base:shiftL# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit 0) (alt 1 (app (app `GHC.Internal.Prim:uncheckedShiftL# (var 2)) (var 1)) no_alt))))) -- 89de03cd0fa4
 `GHC.Internal.Base:shiftRL# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit 0) (alt 1 (app (app `GHC.Internal.Prim:uncheckedShiftRL# (var 2)) (var 1)) no_alt))))) -- 6c4a1c225dad
 `GHC.Internal.Base:iShiftL# = (lam (lam (case (op lt (var 0) (lit_int (pos 64))) (alt 0 (lit_int (pos 0)) (alt 1 (app (app `GHC.Internal.Prim:uncheckedIShiftL# (var 2)) (var 1)) no_alt))))) -- f4072c562bcf
@@ -84,7 +85,7 @@
 `GHC.Internal.Bignum.Integer:integerFromWord64# = (lam (op add (lit_whole (pos 0)) (var 0))) -- 1daa93369ddb
 `GHC.Internal.Bignum.Integer:integerFromInt64# = (lam (op add (lit_whole (pos 0)) (var 0))) -- fdb6ef4549a9
 -- Floor division at 8, 16 and 32 bits, as for `divInt#`. The quotient of the least number by -1 does not fit: the lowest bits of it, as `quotInt8#` has.
--- At 16 and 32 bits the processor stops GHC's program there, and these throw.
+-- At 16 and 32 bits these throw there, as `divInt#` does.
 `GHC.Internal.Classes:divInt8# = (lam (lam (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 128))) (lit_whole (pos 256))) (lit_whole (pos 128)))))) -- 00f54c991442
 `GHC.Internal.Classes:modInt8# = (lam (lam (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0)))))) -- bbb2ed134146
 `GHC.Internal.Classes:divModInt8# = (lam (lam (case (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 128))) (lit_whole (pos 256))) (lit_whole (pos 128)))) (other (case (op add (lit_int (pos 0)) (op fmod (op add (lit_whole (pos 0)) (var 2)) (op add (lit_whole (pos 0)) (var 1)))) (other (app (app (con 0) (var 1)) (var 0)) no_alt)) no_alt)))) -- d97cc66efc59

@@ -1,10 +1,11 @@
--- | A test module for the operations that have a row. It applies each operation
--- at edge values, those on bits also at random values, and those at 8 bits
--- at all values or pairs of values. A shift is applied at each distance. The
--- results are `Int`s. `test.py` compares GHC with the machine on this module.
---
--- This detects an operation whose meaning or order of results differs, even if
--- GHC's table does not say so.
+-- | A test module for the operations that have a row. Each is tested at edge
+-- values. Those on bits are also tested at random values, and at 8 bits
+-- at all values or pairs of values. A shift of 16 or 32 bits is tested at
+-- each distance, and one of 64 bits at the edge values, of which four are
+-- distances below 64. The results are `Int`s. `test.py` compares GHC with the
+-- machine on this module.
+-- It detects an operation with another meaning or another order of its results,
+-- even where GHC's table does not say so.
 module PrimTest (primTest) where
 
 import Data.List (intercalate, isInfixOf)
@@ -72,7 +73,8 @@ argument, back :: String -> String -> String
 argument t v = case t of
   "Int#" -> v
   "Word#" -> "(int2Word# " ++ v ++ ")"
-  "Char#" -> "(chr# (word2Int# (word8ToWord# (wordToWord8# (int2Word# " ++ v ++ ")))))"
+  -- covers the number of each character, those above 255 too
+  "Char#" -> "(chr# (word2Int# (remWord# (int2Word# " ++ v ++ ") 1114112##)))"
   'I' : _ -> "(intTo" ++ t ++ " " ++ v ++ ")"
   _ -> "(wordTo" ++ t ++ " (int2Word# " ++ v ++ "))"
 back t e = case t of

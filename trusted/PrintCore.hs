@@ -198,7 +198,10 @@ expr names env = \case
   address bytes = node "lam" [node "case" [node "op" ["lt", there "0", node "lit" [show (length bytes + 1)]], list "alt" "no_alt"
     [ ["0", "raise"], ["1", node "op" ["quot", node "lit" [show (foldr (\b n -> toInteger b + 256 * n) 0 bytes)], node "op" ["power", node "lit" ["256"], there "1"]]] ]]]
   there k = node "op" ["add", node "lit" ["0"], node "var" [k]]
-  string = foldr (\c rest -> "(app (app (con 1) (app (con 0) (lit " ++ show (ord c) ++ "))) " ++ rest ++ ")") "(con 0)"
+  -- all brackets are closed together at the end: if one were put after each
+  -- rest, that rest would be copied, and the time would grow with the square of
+  -- the length
+  string s = concatMap (\c -> "(app (app (con 1) (app (con 0) (lit " ++ show (ord c) ++ "))) ") s ++ "(con 0)" ++ map (const ')') s
 
 -- | A variable that the text binds and that GHC's Core does not have. No
 -- expression may refer to it, so it is a type variable: `mkWildValBinder`

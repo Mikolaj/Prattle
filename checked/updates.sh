@@ -28,8 +28,9 @@ overlay() {
 }
 change() { sed -i "$2" "$u/ghc/$1"; ! cmp -s "$u/ghc/$1" "$G/$1" || { echo "NOT PLANTED: $1"; bad=1; }; }
 print() { MADE=$u/made GHC_TREE=$u/ghc "${PRINT:-$kit/trusted/print.sh}" "$u/made/library" "$@"; }
-# EXPECTED, a pattern
-show() { cut -c1-260 "$u/said" | head -7; grep -q "$1" "$u/said" || { echo "NOT NOTICED: no line with $1"; bad=1; }; }
+# EXPECTED is a pattern. The word `CONDITIONAL: ` of a planted change is
+# altered, since the test program would take it for a condition of this test
+show() { cut -c1-260 "$u/said" | head -7 | sed 's/CONDITIONAL: /CONDITIONAL, /'; grep -q "$1" "$u/said" || { echo "NOT NOTICED: no line with $1"; bad=1; }; }
 # WHAT EXPECTED STEP... ; make.sh has to stop, except after a notice or where
 # nothing has changed
 say() {
@@ -39,7 +40,9 @@ say() {
 S=libraries/ghc-internal/src/GHC/Internal; C=$S/Classes.hs; I=$S/Bignum/Integer.hs; [ -f "$G/$C" ] || { C=libraries/ghc-prim/GHC/Classes.hs; I=libraries/ghc-bignum/src/GHC/Num/Integer.hs; }
 T=compiler/GHC/Builtin/primops.txt.pp
 
-fresh; say "no change" "operations with a meaning" primitives check
+# a notice that the last `make.sh check` gave is there without a change too:
+# over 9.12.5 what five of the texts rest on has not been read
+fresh; say "no change" "operations with a meaning" primitives check; grep '^notice: ' "$made/check.out" > "$u/before"; ! grep '^notice: ' "$u/said" | grep -vxFf "$u/before" || { echo "NOT AS IT SHOULD BE: a new notice, and nothing has changed"; bad=1; }
 fresh $C; change $C 's/`quotInt#` y#) -# hard#$/`quotInt#` y#) +# hard#/'; print GHC.Internal.Classes; say "a cut with another text" "^STOP: .*divInt#: the original has changed" check
 fresh $I; change $I 's/^integerMul !_       (IS 0#)  = IS 0#/integerMul !_       (IS 0#)  = IS 1#/'; print GHC.Internal.Bignum.Integer; say "a cut whose original has a form that the printer refuses" "^STOP: .*integerMul: the original has changed" check
 fresh $I; change $I 's/^integerCheck# (IS *_) = 1#/integerCheck# (IS _) = 0#/'; print GHC.Internal.Bignum.Integer; say "the invariant of Integer" "^STOP: .*integerCheck#: the original has changed" check
@@ -48,7 +51,9 @@ fresh; echo '`unpackCString# = raise' >> "$u/made/library/GHC.Internal.Types.cor
 fresh; echo '`plusBytes = raise' >> "$u/made/library/GHC.Internal.Types.core"; say "the same for something that a cut depends on" "^notice: .*GHC.Internal.Types:plusBytes" check
 fresh $T; change $T '/"quotRemWord8#"/s/(# Word8#, Word8# #)/(# Word#, Word8# #)/'; say "an operation with another type" "^quotRemWord8#: the scheme quotRem does not fit" primitives
 fresh $T; change $T 's/First member of result is the sum truncated/Second member of result is the sum truncated/'; say "another order of results, said in the description" "^STOP: overflow add: the original has changed" primitives check
-fresh compiler/GHC/StgToCmm/Prim.hs; change compiler/GHC/StgToCmm/Prim.hs 's/^  IntQuotRemOp -> .*/  IntQuotRemOp -> reverse $ \\args -> flip opCallishHandledLater args $/'; say "another branch in the code generator" "^notice: quotRem: .*quotRemInt#" primitives check
+fresh compiler/GHC/StgToCmm/Prim.hs; change compiler/GHC/StgToCmm/Prim.hs 's/^  IntQuotRemOp -> .*/  IntQuotRemOp -> reverse $ \\args -> flip opCallishHandledLater args $/'; say "another branch in the code generator" "^notice: quotRem: .*quotRemInt#" primitives check; show "^CONDITIONAL: .*[:;] quotRem; "
+fresh compiler/GHC/StgToCmm/Prim.hs; change compiler/GHC/StgToCmm/Prim.hs '/^  Word64QuotOp$/,/^  Word64RemOp$/s/MO_U_Quot W64/MO_S_Quot W64/'; say "one whose arrows follow guards" "^notice: quot: .*quotWord64#" primitives check
+fresh compiler/GHC/StgToCmm/Prim.hs; change compiler/GHC/StgToCmm/Prim.hs 's/^  Word64RemOp$/  Word64RestOp/'; say "a branch that is gone" "^STOP: rem: GHC has no longer remWord64# in the code generator" primitives check
 fresh; echo GHC.Internal.Base:++ >> "$u/made/library/wired-in"; mkdir -p "$u/made/programs"; cp -r "$made/programs/chess" "$u/made/programs/"
 echo "--- a name that becomes built in"; MADE=$u/made "$kit/trusted/link.sh" "$u/made/programs/chess" Move showMoves > "$u/said" 2>&1; show "GHC.Internal.Base:++: built into GHC"
 fresh; mkdir "$u/trusted"; ln -s "$kit/checked" "$u/checked"; sed 's/-fno-omit-interface-pragmas -funbox-small-strict-fields//' "$kit/trusted/print.sh" > "$u/trusted/print.sh"; chmod +x "$u/trusted/print.sh"; PRINT=$u/trusted/print.sh print GHC.Internal.Fingerprint.Type GHC.Internal.Stack.Types; say "other flags than GHC's build" "^STOP: print.sh gives these constructors other fields" check; show "^GHC.Internal.Fingerprint.Type:Fingerprint"
