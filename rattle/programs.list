@@ -1,0 +1,5 @@
+# TREE CRATE.. ; a row for each program: its tree in checked/proofs.list, and its crates in rattle/crates/, each after those that it uses. The last one gives the program its name; main.rt there has the promise; with a file main.antt beside main.rt, it is a function, and otherwise a program.
+sums sums
+loanprogram digits loan
+payslipprogram digits payslip
+fill fill

@@ -1,0 +1,6 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+-- What `main.rt` needs beyond the contract of `fill`: only what the tactic
+-- finds.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

@@ -1,0 +1,89 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub mod Numbers
+pub mod Text
+
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌%◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next, is_nil
+use Rattle.payslip.crate.needs {𝓁} as needs
+from Rattle.digits.specs use decimal, high
+from Rattle.payslip.crate.proofs.Numbers use carried, ended, money-is, quotient-more, taken
+from Rattle.payslip.crate.proofs.Text use first-line, line-most, no-return, other-lines, same-length
+from Rattle.payslip.specs use is_digit, money, number_from, overtime, padded, pay
+from native.List use drop_of_length-le, length
+from native.Nat use mul-le-mul_right
+from std.Bool use true
+from std.List use [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, drop_next, drop_of_length-le, line-most, same-length)
+
+-- ---- next_line
+
+pub next_line-returns-clause-line : needs.next_line-returns-clause-line-goal
+next_line-returns-clause-line known = elim known.after-match-split_last.branch [
+    | inl way ↦ grind_qf (first-line known.args.text.now, no-return way.in-Some.field-0.1.now way.in-Some.field-0.0.now)
+    | inr way ↦ elim way.not-in-Some.branch [
+        | inl none ↦ let empty : known.split_at-line.result.0.now ≡ [] = is_nil _ grind_qf in grind_qf (first-line known.args.text.now)
+        | inr some ↦ grind_qf (first-line known.args.text.now, no-return some.in-Some.field-0.1.now some.in-Some.field-0.0.now)
+      ]
+  ]
+
+pub next_line-returns-clause-others : needs.next_line-returns-clause-others-goal
+next_line-returns-clause-others known = other-lines known.args.text.now known.match-split_first.others.now (elim known.match-split_first.branch [
+    | inl way ↦ inr (way.in-Some-split_first.field-0.0.now, grind_qf)
+    | inr way ↦ inl (grind_qf, grind_qf)
+  ])
+
+-- ---- push_number
+
+pub push_number-loop-rest-preserved : needs.push_number-loop-rest-preserved-goal
+push_number-loop-rest-preserved known =
+    let (so_far, leads, some, small) = known.loop-rest.invariant in
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    let weight : 0 < known.args.weight = elim some [ inl none ↦ absurd grind_qf | inr it ↦ it ] in
+    let (next, front) = taken {text = known.loop-rest.text} cut leads weight so_far in
+    let most : known.in-Some.field-0.0.now * known.args.weight ≤ 255 * known.args.weight = mul-le-mul_right known.args.weight (omega known.ranges-d.d) in
+    (rw (known.push.ensures.value, known.carry.is) next, front, inr weight, rw known.carry.is (omega (most, small, known.requires.small.0)))
+
+pub push_number-loop-carry-preserved : needs.push_number-loop-carry-preserved-goal
+push_number-loop-carry-preserved known = rw (known.push-2.ensures.value, known.carry.is) (carried {text = known.loop-carry.text} known.loop-carry-test.is known.loop-carry.invariant)
+
+pub push_number-returns : needs.push_number-returns-goal
+push_number-returns known =
+    let whole = ended {text = known.loop-carry.text} known.loop-carry-test.is known.loop-carry.invariant in
+    grind_qf (whole)
+
+-- ---- read_rate
+
+pub read_rate-loop-c-preserved : needs.read_rate-loop-c-preserved-goal
+read_rate-loop-c-preserved known =
+    let (are, number, small, leads) = known.loop-c.invariant in
+    let c = known.in-Some.field-0.now in
+    let rest = known.borrow-next.new in
+    let cut : known.loop-c.c-iterator ≡ c ∷ rest = grind_qf in
+    let digit : is_digit c ≡ true = grind_qf in
+    let range : c - 48 < 10 = grind in
+    let way : ((known.after-if-digit-ne0.digits ≡ known.loop-c.digits ++ [ known.left.result / 120000 ]) × (length known.loop-c.digits ≡ 0 → known.left.result / 120000 ≡ 0 → ⊥))
+          ⊎ ((known.after-if-digit-ne0.digits ≡ known.loop-c.digits) × (length known.loop-c.digits ≡ 0) × (known.left.result / 120000 ≡ 0)) =
+      elim known.after-if-digit-ne0.branch [ inl way ↦ inl (grind_qf, λ none nought. elim way.after-if-digit-ne0-2.branch [ inl it ↦ it.if-digit-ne0.is (known.digit.is ∙ nought) | inr it ↦ absurd grind_qf ]) | inr way ↦ inr (way.digits-is, grind_qf, sym known.digit.is ∙ way.if-digit-ne0.is) ] in
+    let (value, leads_after) = quotient-more known.loop-c.digits known.after-if-digit-ne0.digits known.loop-c.left (c - 48) small range leads (rw known.left.is at way) in
+    (rw (cut, digit) at are,
+      rw known.left-2.is (rw known.left.is (ap (λ n. number_from n rest) value) ∙ (rw cut at number)),
+      grind, leads_after)
+
+-- ---- push_four_lines
+
+pub push_four_lines-returns : needs.push_four_lines-returns-goal
+push_four_lines-returns known =
+    let more : known.if-minutes-gt2400.overtime ≡ overtime known.args.minutes = grind_qf in
+    let sum : known.weight.result ≡ 2 * known.args.minutes + overtime known.args.minutes + known.args.sunday = known.weight.is ∙ rw more refl in
+    let rate = 120000 * high known.args.digits.now + known.args.left in
+    let paid : money (pay rate known.args.minutes known.args.sunday) ≡ decimal (10 * (high known.args.digits.now * known.weight.result) + known.parts.result / 12000) [] ++ 46 ∷ padded (known.parts.result / 120 % 100) =
+      ap (λ weight. money ((rate * weight + 60) / 120)) (sym sum) ∙ rw known.parts.is (money-is (high known.args.digits.now) known.args.left known.weight.result) in
+    rw (known.push-2.ensures.value, known.push_padded.ensures.value, known.push.ensures.value, known.push_number.ensures.value, known.push_text-4.ensures.value, known.push_clock_time-3.ensures.value,
+        known.push_text-3.ensures.value, known.push_clock_time-2.ensures.value, known.push_text-2.ensures.value, known.push_clock_time.ensures.value, known.push_text.ensures.value, more, paid)
+      (simp append_assoc refl)

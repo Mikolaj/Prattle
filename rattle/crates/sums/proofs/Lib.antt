@@ -1,0 +1,42 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Deep.EqPrototype use prototype
+from Deep.EqSums use sums
+from Deep.EqTotal use total
+from Rattle.core.specs.Lemmas.Auto use auto
+use Rattle.sums.crate.needs {𝓁} as needs
+from std.List use append-nil, append_assoc
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+-- F does not unfold for the tactic in the kit's tree, so each goal that needs
+-- one of its clauses says which function it unfolds; no clause of F is repeated
+-- here.
+pub run-returns-else-split_first : needs.run-returns-else-split_first-goal
+unfolding prototype
+run-returns-else-split_first known = first_of (grind_qf, grind default_tactic)
+
+pub run-returns-then-total-check : needs.run-returns-then-total-check-goal
+unfolding prototype
+run-returns-then-total-check known = first_of (grind_qf, grind default_tactic)
+
+pub run-returns : needs.run-returns-goal
+unfolding prototype
+run-returns known = first_of (grind_qf, grind default_tactic)
+
+pub sums-loop-difference-preserved : needs.sums-loop-difference-preserved-goal
+unfolding sums
+sums-loop-difference-preserved known = first_of (grind_qf, grind default_tactic)
+
+pub sums-returns : needs.sums-returns-goal
+unfolding sums
+sums-returns known = first_of (grind_qf, grind default_tactic)
+
+pub total-loop-byte-preserved : needs.total-loop-byte-preserved-goal
+unfolding total
+total-loop-byte-preserved known = first_of (grind_qf, grind default_tactic)
+
+pub total-returns : needs.total-returns-goal
+unfolding total
+total-returns known = first_of (grind_qf, grind default_tactic)

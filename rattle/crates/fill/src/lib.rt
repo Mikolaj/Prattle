@@ -1,0 +1,30 @@
+//! `Fill` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/Fill.hs`: greedy line filling. Words are given by their lengths, and a line holds as many as fit
+//! into the width, with one blank between two words. A word that is longer than the width gets a separate line. Without its clauses and marks this file is valid Rust.
+//! The prototype has numbers of any size and this program has 64 bits. No sum that it makes exceeds the width, so the contract needs no bound.
+
+#![targets("x86_64-linux")]
+#![total]
+
+pub fn fill(width: u64, words: &[u64]) -> Vec<Vec<u64>>
+    ensures { specs.Says width words.now result }
+{
+    let mut text = Vec::new();
+    let Some((&first, rest)) = words.split_first() else {
+        return text;
+    };
+    let mut line = Vec::new();
+    line.push(first);
+    let mut used = first;
+    for &word in rest {
+        if used < width && word < width - used {
+            used += 1 + word;
+        } else {
+            text.push(line);
+            line = Vec::new();
+            used = word;
+        }
+        line.push(word);
+    }
+    text.push(line);
+    text
+}

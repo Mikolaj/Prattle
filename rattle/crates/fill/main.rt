@@ -1,0 +1,18 @@
+//! `fill` for a program that calls it, with a contract in terms of GHC's Core, and one use of it, so that there is an executable that can be proved and run.
+
+#![never_panics]
+
+ghost { from Rattle.fill.specs use Says };
+
+/// It terminates for each width and all words, and returns the lines that GHC's Core of the Haskell `fill` evaluates to.
+#[total]
+fn filled(width: u64, words: &[u64]) -> Vec<Vec<u64>>
+    ensures { Says width words.now result }
+{
+    fill::fill(width, words)
+}
+
+/// One use, on words of 3, 4, 5 and 2 letters in lines of 10: the status is 0 if they take two lines, as in Haskell.
+fn main() -> u8 {
+    if filled(10, &[3, 4, 5, 2]).len() == 2 { 0 } else { 1 }
+}

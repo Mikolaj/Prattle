@@ -1,0 +1,58 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+mod Core
+mod Own
+
+-- What `main.rt` needs beyond the contracts of the program's crate and of
+-- `cli`; the same for each program.
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.cli.specs.Filter use AreBytes, ReadAll
+from Rattle.program.crate.proofs.Core use says
+from Rattle.program.specs use Says
+use Rattle.program.crate.needs {𝓁} as needs
+from Rattle.std.specs.Lemmas.Claims use only_own
+from Rattle.std.specs.System.Io use bytes_in, bytes_out
+from RattleStatements.Proofs.OwnCalls use own_steps
+from native.List use get_elem?
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use some
+from std.Path use refl, ◌≡◌
+
+-- That the elements of a slice of `u8` are bytes is known one by one; the claim
+-- of `main` tests them as a list.
+are_bytes : (xs : List ℕ) → ((i x : ℕ) → get_elem? xs i ≡ some x → x < 256) → AreBytes xs
+are_bytes [] _ = refl
+are_bytes (x ∷ xs) each = grind_qf only (each zero x refl, are_bytes xs λ i. each (suc i))
+
+-- From the plain function, which the crate's contract names, to the Core. If
+-- the crate's `run` is not known to terminate, the tactic cannot show that this
+-- one does.
+pub run-returns : needs.run-returns-goal
+run-returns known = says _ _ _ (are_bytes known.args.input.now known.ranges.input-items) grind
+
+pub main-write_output-always : needs.main-write_output-always-goal
+main-write_output-always known = own_steps λ now (only, course). (only, elim course [
+    | inl silent ↦ inl silent
+    | inr (all_read, rest, bytes, right) ↦
+      let right : Says (bytes_in 0 now) (bytes_out 1 now ++ rest) known.run-output.result.1 = grind in
+      inr (all_read, rest, bytes, (known.run-output.result.1, right))
+  ])
+
+pub main-returns-else-read_input : needs.main-returns-else-read_input-goal
+main-returns-else-read_input known _ ends = record { plain = tt; io = rw (only_own ends) grind }
+
+pub main-returns-then-write_output-ne0 : needs.main-returns-then-write_output-ne0-goal
+main-returns-then-write_output-ne0 known _ ends = record { plain = tt; io = rw (only_own ends) grind }
+
+pub main-returns : needs.main-returns-goal
+main-returns known _ ends = record {
+  plain = tt;
+  io = rw (only_own ends) (
+    λ well.
+      let (all_read, right) : ReadAll known.write_output.io × Says (bytes_in 0 known.write_output.io) (bytes_out 1 known.write_output.io) known.run-output.result.1 =
+          grind in
+      (all_read, right),
+    grind);
+}

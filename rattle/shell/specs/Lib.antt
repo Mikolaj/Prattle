@@ -1,0 +1,22 @@
+-- What `main` promises, stated about GHC's Core. `Says input output status` is
+-- the statement of the kit's `Final.antt`: the trusted machine evaluates GHC's
+-- Core of `prototype`, applied to this input, to a pair of this output and this
+-- status. It contains no plain function, and none of the kit's theorems.
+from Deep.Final program names As shape Rs z`prototype use Says as says
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program, z`prototype
+from Prim.Native.Nat use ℕ
+from Rattle.cli.specs.Filter use NoneFailed, ReadAll
+from Rattle.std.specs.System.Io use Exchange, bytes_in, bytes_out
+from std.List use List, []
+from std.Path use ◌≡◌
+
+abbrev pub Says : (input output : List ℕ) (status : ℕ) → Type 0
+Says = says
+
+-- What `main` promises when it exits: `Exits` of Rattle's example `cli`
+-- (`cli/specs/Filter.antt`), except that the status after a failed call is a
+-- parameter.
+abbrev pub ExitsWith : (failed : ℕ) (IsRight : (input output : List ℕ) → Type 0) → List Exchange → (status : ℕ) → Type 0
+ExitsWith failed IsRight calls status =
+    (NoneFailed calls → ReadAll calls × IsRight (bytes_in 0 calls) (bytes_out 1 calls)) × (¬ (NoneFailed calls) → status ≡ failed)

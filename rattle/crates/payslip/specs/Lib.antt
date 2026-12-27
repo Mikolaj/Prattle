@@ -1,0 +1,6 @@
+-- F, the plain functions that the contracts name, is handwritten
+-- in the kit's tree, where it is proved equal to GHC's Core:
+-- `checked/proofs/payslipprogram/Shared.antt`.
+pub mod Words
+pub from Deep.Shared use about_rate, all_minutes, all_sunday, answer, answer_lines, are_digits, as_zero, bad_lines, cents, cleaned, clock_time, days, four_lines, is_digit, lasts, lines_of, minutes_of, money, number_from, one_of, overtime, padded, pay, prototype, put_before, read_rate, read_shift, repeated, same, shift, status, sunday_of, time, two, without_return
+pub from Words use *

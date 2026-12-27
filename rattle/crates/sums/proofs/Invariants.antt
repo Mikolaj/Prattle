@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.sums.crate.given use sums-given, total-given
+use Rattle.sums.specs as specs
+from std.List use ◌++◌
+from std.Path use ◌≡◌
+
+abbrev pub sums {𝓁} : sums-given {𝓁, _}
+sums = record { loop-difference = λ now. now.out ++ specs.sums now.before now.difference-iterator ≡ specs.sums 0 now.differences.now }
+
+abbrev pub total {𝓁} : total-given {𝓁, _}
+total = record { loop-byte = λ now. specs.total now.sum now.byte-iterator ≡ specs.total 0 now.bytes.now }

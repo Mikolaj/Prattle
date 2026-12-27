@@ -1,0 +1,6 @@
+-- F, the plain functions that the contracts name, is handwritten
+-- in the kit's tree, where it is proved equal to GHC's Core:
+-- `checked/proofs/loanprogram/Shared.antt`.
+pub mod Words
+pub from Deep.Shared use Line, Loan, Paid, about_loan, about_often, about_pay, about_words, amount, answer, answers, behind, fourWeekly, held, in_year, is_blank, is_digit, is_name, leading, lines_of, loans, monthly, named, noWord, not_empty, number_from, often, pieces, plan1, plan2, plan4, plan5, postgraduate, prototype, put_before, question, rate, read_line, read_pay, read_three, read_words, signed, small, status, threshold, twoWeekly, weekly, words_of, worse, wrong, yearly
+pub from Words use *

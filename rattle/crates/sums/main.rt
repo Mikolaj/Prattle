@@ -1,0 +1,31 @@
+//! The fixed shell: `read_input` and `write_output` are those of Rattle's example `zlib` (`cli`), and `main` is the same for each program, except for the name of its crate
+//! and the status after a failed call. The program is `run`, which terminates for each input, so that only reading and writing can go on forever.
+//! It exits with the status that `run` returns, or with 1 if a read or a write fails. It may abort when memory runs out.
+
+#![never_panics]
+
+ghost { from Rattle.cli.specs.Filter use OnCourse };
+ghost { from Rattle.std.specs.System.Io use Own, all_calls };
+ghost { from Rattle.program.specs use ExitsWith, Says };
+
+/// The program except for reading, writing and exiting: it terminates for each input, and does what GHC's Core of the prototype evaluates to.
+#[total]
+fn run(input: &[u8]) -> (Vec<u8>, u8)
+    ensures { Says input.now result.0 result.1 }
+{
+    sums::run(input)
+}
+
+fn main() -> u8
+    always io { Own (OnCourse λ input output. (status : ℕ) × Says input output status) io.log }
+    ensures io { ExitsWith 1 (λ input output. Says input output result) (all_calls io.log) result }
+{
+    let Some(input) = cli::read_input() else {
+        return cli::CALL_FAILED;
+    };
+    let (output, status) = run(&input);
+    if cli::write_output(&output) != 0 {
+        return cli::CALL_FAILED;
+    }
+    status
+}

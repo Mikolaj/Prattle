@@ -1,0 +1,143 @@
+-- Arithmetic on digits, for numbers of any length: a number as the list of its
+-- digits, and what the loops of `hold_back` do with it. Nothing here mentions a
+-- loan.
+mod Reckon where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.digits.specs.Lemmas.Decimals use decimal_in-same, digits-more
+from Rattle.digits.specs use AreDigits, decimal, decimal_in, high
+from native.Bool use eqb, leb, ltb
+from native.List use drop, length, lengths
+from native.Nat use pow-suc
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- the value of digits, the least significant first
+abbrev pub low : List ℕ → ℕ
+low [] = 0
+low (d ∷ ds) = d + 10 * low ds
+
+pub digits-drop : (k : ℕ) (ds : List ℕ) → AreDigits ds → AreDigits (drop k ds)
+digits-drop zero ds are = are
+digits-drop (suc k) [] are = tt
+digits-drop (suc k) (d ∷ ds) are = digits-drop k ds are.1
+
+pub low-more : (ds : List ℕ) (d : ℕ) → low (ds ++ [ d ]) ≡ low ds + d * 10 ^ length ds
+low-more [] d = grind
+low-more (x ∷ ds) d = rw (low-more ds d, pow-suc 10 (length ds)) omega
+
+-- dropping the four lowest digits is a division by 10,000
+pub low-pounds : (ds : List ℕ) → AreDigits ds → low (drop 4 ds) ≡ low ds / 10000
+low-pounds [] are = refl
+low-pounds (a ∷ []) are = let one = are.0 in grind
+low-pounds (a ∷ b ∷ []) are = let one = are.0 in let two = are.1.0 in grind
+low-pounds (a ∷ b ∷ c ∷ []) are = let one = are.0 in let two = are.1.0 in let three = are.1.1.0 in grind
+low-pounds (a ∷ b ∷ c ∷ d ∷ ds) are = let one = are.0 in let two = are.1.0 in let three = are.1.1.0 in let four = are.1.1.1.0 in grind
+
+pub low-less : (ds : List ℕ) → AreDigits ds → low ds < 10 ^ length ds
+low-less [] are = omega
+low-less (d ∷ ds) are = let small = are.0 in let rest = low-less ds are.1 in rw (pow-suc 10 (length ds)) omega
+
+-- the digits without the leading zeros
+abbrev pub put : ℕ → List ℕ → List ℕ
+put d (e ∷ ds) = d ∷ e ∷ ds
+put zero [] = []
+put (suc d) [] = [ suc d ]
+
+abbrev pub trimmed : List ℕ → List ℕ
+trimmed [] = []
+trimmed (d ∷ ds) = put d (trimmed ds)
+
+low-put : (d : ℕ) (ds : List ℕ) → low (put d ds) ≡ d + 10 * low ds
+low-put zero [] = refl
+low-put (suc d) [] = refl
+low-put d (e ∷ ds) = refl
+
+pub low-trimmed : (ds : List ℕ) → low (trimmed ds) ≡ low ds
+low-trimmed [] = refl
+low-trimmed (d ∷ ds) = low-put d (trimmed ds) ∙ ap (λ n. d + 10 * n) (low-trimmed ds)
+
+digits-put : (d : ℕ) (ds : List ℕ) → d < 10 → AreDigits ds → AreDigits (put d ds)
+digits-put zero [] small are = tt
+digits-put (suc d) [] small are = (small, tt)
+digits-put d (e ∷ ds) small are = (small, are)
+
+pub digits-trimmed : (ds : List ℕ) → AreDigits ds → AreDigits (trimmed ds)
+digits-trimmed [] are = tt
+digits-trimmed (d ∷ ds) are = digits-put d (trimmed ds) are.0 (digits-trimmed ds are.1)
+
+-- ---- writing a number whose digits are known
+
+-- the digits as characters, the most significant first, in front of cs
+abbrev pub written : List ℕ → List ℕ → List ℕ
+written [] cs = cs
+written (d ∷ ds) cs = written ds ((48 + d) ∷ cs)
+
+-- no leading zero
+abbrev pub Leads : List ℕ → Type 0
+Leads [] = ⊥
+Leads (d ∷ []) = 0 < d
+Leads (d ∷ e ∷ ds) = Leads (e ∷ ds)
+
+leads-put : (d : ℕ) (ds : List ℕ) → (ds ≡ []) ⊎ Leads ds → (put d ds ≡ []) ⊎ Leads (put d ds)
+leads-put zero [] way = inl refl
+leads-put (suc d) [] way = inr omega
+leads-put d (e ∷ ds) (inl is) = absurd cc
+leads-put d (e ∷ ds) (inr is) = inr is
+
+pub leads-trimmed : (ds : List ℕ) → (trimmed ds ≡ []) ⊎ Leads (trimmed ds)
+leads-trimmed [] = inl refl
+leads-trimmed (d ∷ ds) = leads-put d (trimmed ds) (leads-trimmed ds)
+
+pub written-more : (ds cs : List ℕ) → written ds cs ≡ written ds [] ++ cs
+written-more [] cs = refl
+written-more (d ∷ ds) cs = written-more ds ((48 + d) ∷ cs) ∙ sym (append_assoc (written ds []) [ 48 + d ] cs) ∙ ap (◌++ cs) (sym (written-more ds [ 48 + d ]))
+
+leads-some : (ds : List ℕ) → Leads ds → 0 < low ds
+leads-some [] is = absurd is
+leads-some (d ∷ []) is = omega
+leads-some (d ∷ e ∷ ds) is = omega (leads-some (e ∷ ds) is)
+
+pub decimal-written : (ds : List ℕ) (cs : List ℕ) → AreDigits ds → Leads ds → decimal (low ds) cs ≡ written ds cs
+decimal-written [] cs are is = absurd is
+decimal-written (d ∷ []) cs are is = let small = are.0 in let test : ltb (d + 10 * 0) 10 ≡ true = grind in rw test (ap (λ n. (48 + n) ∷ cs) omega)
+decimal-written (d ∷ e ∷ ds) cs are is =
+    let m = low (d ∷ e ∷ ds) in
+    let more : 0 < low (e ∷ ds) = leads-some (e ∷ ds) is in
+    let small = are.0 in
+    let test : ltb m 10 ≡ false = grind in
+    let rest : m / 10 ≡ low (e ∷ ds) = grind in
+    let last : m % 10 ≡ d = grind in
+    let next : decimal m cs ≡ decimal_in m (m / 10) ((48 + m % 10) ∷ cs) = rw test refl in
+    next ∙ rw (rest, last) (decimal_in-same m (suc (low (e ∷ ds))) (low (e ∷ ds)) ((48 + d) ∷ cs) omega omega ∙ decimal-written (e ∷ ds) ((48 + d) ∷ cs) are.1 is)
+
+-- ---- rate * number - owed, digit by digit from the lowest one, with a carry that adding `bias` keeps above 0
+
+-- what holds when the digits `ds` of the number have been taken and `out` has
+-- been written
+pub record Reckoned (rate owed bias : ℕ) (ds : List ℕ) (carry : ℕ) (out : List ℕ) : Type 0 where
+  pub same_length : length out ≡ length ds
+  pub are : AreDigits out
+  pub sum : rate * high ds + bias * 10 ^ length ds ≡ owed + carry * 10 ^ length ds + low out
+  pub most : carry ≤ bias + 9
+
+pub reckoned-none : (rate owed bias : ℕ) → owed ≤ bias → Reckoned rate owed bias [] (bias - owed) []
+reckoned-none rate owed bias enough = record { same_length = refl; are = tt; sum = grind; most = omega }
+
+pub reckoned-more : {rate owed bias : ℕ} {ds : List ℕ} {carry : ℕ} {out : List ℕ} (d : ℕ) → rate ≤ 9 → d < 10 → Reckoned rate owed bias ds carry out
+    → Reckoned rate owed bias (d ∷ ds) ((rate * d + carry + 9 * bias) / 10) (out ++ [ (rate * d + carry + 9 * bias) % 10 ])
+reckoned-more {rate} {owed} {bias} {ds} {carry} {out} d rate_small small so_far =
+    let v = rate * d + carry + 9 * bias in
+    let p = 10 ^ length ds in
+    let ten : 10 ^ suc (length ds) ≡ p * 10 = pow-suc 10 (length ds) in
+    let parts : v ≡ 10 * (v / 10) + v % 10 = grind in
+    let times : v * p ≡ (10 * (v / 10) + v % 10) * p = ap (λ n. n * p) parts in
+    let product : rate * d ≤ 81 = grind in
+    record {
+      same_length = grind (lengths, so_far.same_length);
+      are = digits-more out (v % 10) so_far.are grind;
+      sum = rw (ten, low-more out (v % 10), so_far.same_length) (omega (so_far.sum, times));
+      most = omega (so_far.most, product, parts);
+    }

@@ -1,0 +1,97 @@
+-- Numbers of any length: writing one from its last digit on, and splitting one
+-- while it is read from its first digit on. There is no loop here.
+mod Numbers where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.digits.specs.Lemmas.Decimals use decimal_in-same, high-more
+from Rattle.digits.specs use decimal, decimal_in, high
+from Rattle.payslip.specs use Leads, money, padded
+from native.Bool use ltb
+from native.List use length
+from native.Nat use pow-suc
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], reverse, reverse-append, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- one more digit
+
+decimal-more : (n : ℕ) (cs : List ℕ) → 10 ≤ n → decimal n cs ≡ decimal (n / 10) ((48 + n % 10) ∷ cs)
+decimal-more n cs large = let test : ltb n 10 ≡ false = grind in rw test (decimal_in-same n (suc (n / 10)) (n / 10) ((48 + n % 10) ∷ cs) grind omega)
+
+decimal-last : (n : ℕ) (cs : List ℕ) → n < 10 → decimal n cs ≡ (48 + n) ∷ cs
+decimal-last n cs small = let test : ltb n 10 ≡ true = grind in rw test refl
+
+leads-some : (ds : List ℕ) → Leads ds → (ds ≡ []) ⊎ (0 < high ds)
+leads-some [] leads = inl refl
+leads-some (d ∷ ds) leads = inr (grind (power (length ds)))
+  where
+    power : (n : ℕ) → 0 < 10 ^ n
+    power zero = omega
+    power (suc n) = rw (pow-suc 10 n) (omega (power n))
+
+leads-front : (ds : List ℕ) (d : ℕ) → Leads (ds ++ [ d ]) → Leads ds
+leads-front [] d leads = tt
+leads-front (x ∷ ds) d leads = leads
+
+leads-more : (ds : List ℕ) (d : ℕ) → Leads ds → (length ds ≡ 0 → d ≡ 0 → ⊥) → Leads (ds ++ [ d ])
+leads-more [] zero leads some = absurd (some refl refl)
+leads-more [] (suc d) leads some = omega
+leads-more (x ∷ ds) d leads some = leads
+
+-- ---- the two loops of `push_number`
+
+-- reversed, the text of `push_number` begins with its last character
+written : (text : List ℕ) (c : ℕ) → reverse (text ++ [ c ]) ≡ c ∷ reverse text
+written text c = reverse-append text [ c ]
+
+pub taken : {rest front text wanted : List ℕ} {d weight carry : ℕ} → rest ≡ front ++ [ d ] → Leads rest → 0 < weight
+    → decimal (10 * (high rest * weight) + carry) (reverse text) ≡ wanted
+    → (decimal (10 * (high front * weight) + (carry / 10 + d * weight)) (reverse (text ++ [ 48 + carry % 10 ])) ≡ wanted) × Leads front
+taken {rest} {front} {text} {wanted} {d} {weight} {carry} cut leads some so_far =
+    let n = 10 * (high rest * weight) + carry in
+    let whole : high rest * weight ≡ 10 * (high front * weight) + d * weight = rw (cut, high-more front d) omega in
+    let more : 0 < high rest * weight = elim (leads-some rest leads) [ inl none ↦ absurd (nothing front (sym cut ∙ none)) | inr some_digit ↦ grind ] in
+    let tens : n / 10 ≡ 10 * (high front * weight) + (carry / 10 + d * weight) = grind (whole) in
+    let last : n % 10 ≡ carry % 10 = grind in
+    (rw (written text (48 + carry % 10)) (ap (λ m. decimal m ((48 + carry % 10) ∷ reverse text)) (sym tens) ∙ ap (λ m. decimal (n / 10) ((48 + m) ∷ reverse text)) (sym last) ∙ sym (decimal-more n (reverse text) (omega more)) ∙ so_far),
+      leads-front front d (subst Leads cut leads))
+  where
+    nothing : (front : List ℕ) → front ++ [ d ] ≡ [] → ⊥
+    nothing [] is = absurd cc
+    nothing (_ ∷ _) is = absurd cc
+
+pub carried : {text wanted : List ℕ} {carry : ℕ} → 10 ≤ carry → decimal carry (reverse text) ≡ wanted → decimal (carry / 10) (reverse (text ++ [ 48 + carry % 10 ])) ≡ wanted
+carried {text} {wanted} {carry} large so_far = rw (written text (48 + carry % 10)) (sym (decimal-more carry (reverse text) large) ∙ so_far)
+
+pub ended : {text wanted : List ℕ} {carry : ℕ} → carry < 10 → decimal carry (reverse text) ≡ wanted → reverse (text ++ [ 48 + carry ]) ≡ wanted
+ended {text} {wanted} {carry} small so_far = written text (48 + carry) ∙ sym (decimal-last carry (reverse text) small) ∙ so_far
+
+-- ---- the loop of `read_rate`
+
+-- One more digit, `d`, after a number that is split into `ds` and `left`.
+cut-more : (ds : List ℕ) (left d : ℕ) → left < 120000 → d < 10 → let all = 10 * left + d in
+    120000 * high (ds ++ [ all / 120000 ]) + all % 120000 ≡ 10 * (120000 * high ds + left) + d
+cut-more ds left d small digit = rw (high-more ds ((10 * left + d) / 120000)) grind
+
+-- The numbers of `read_rate` after one more digit: a digit of the quotient goes
+-- after the others, except for a leading zero.
+pub quotient-more : (ds after : List ℕ) (left d : ℕ) → left < 120000 → d < 10 → Leads ds → let all = 10 * left + d in
+    ((after ≡ ds ++ [ all / 120000 ]) × (length ds ≡ 0 → all / 120000 ≡ 0 → ⊥)) ⊎ ((after ≡ ds) × (length ds ≡ 0) × (all / 120000 ≡ 0))
+    → (120000 * high after + all % 120000 ≡ 10 * (120000 * high ds + left) + d) × Leads after
+quotient-more ds after left d small digit leads (inl (is, some)) = rw is (cut-more ds left d small digit, leads-more ds ((10 * left + d) / 120000) leads some)
+quotient-more [] after left d small digit leads (inr (is, _, nought)) = rw is (grind, tt)
+quotient-more (_ ∷ _) after left d small digit leads (inr (_, none, _)) = absurd omega
+
+-- ---- the pay
+
+pounds : (quotient left weight : ℕ) → ((120000 * quotient + left) * weight + 60) / 120 / 100 ≡ 10 * (quotient * weight) + (left * weight + 60) / 12000
+pounds quotient left weight = grind
+
+pence : (quotient left weight : ℕ) → ((120000 * quotient + left) * weight + 60) / 120 % 100 ≡ (left * weight + 60) / 120 % 100
+pence quotient left weight = grind
+
+-- A pay in cents, from the two parts of its rate.
+pub money-is : (quotient left weight : ℕ)
+    → money (((120000 * quotient + left) * weight + 60) / 120) ≡ decimal (10 * (quotient * weight) + (left * weight + 60) / 12000) [] ++ 46 ∷ padded ((left * weight + 60) / 120 % 100)
+money-is quotient left weight = rw (pounds quotient left weight, pence quotient left weight) refl

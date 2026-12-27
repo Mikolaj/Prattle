@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.digits.crate.given use push_share-given
+from Rattle.digits.crate.proofs.Loops use Down, Up
+from native.List use drop, length
+
+abbrev pub push_share {𝓁} : push_share-given {𝓁, _}
+push_share = record {
+  loop-rest = λ now. Down now.args.digits.now now.args.rate now.args.less now.rest.now now.carry now.low;
+  loop-rest-measure = λ now. length now.rest;
+  loop-rest-2 = λ now. Up (drop 4 now.low) now.args.out.old now.rest.now now.leads now.out.old;
+  loop-rest-2-measure = λ now. length now.rest;
+}

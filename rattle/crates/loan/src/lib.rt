@@ -1,0 +1,214 @@
+//! `LoanProgram` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/LoanProgram.hs`; what it is for
+//! stands in `prattle/checked/proofs/loanprogram/OUTSIDE.md`. Without its clauses and marks this file is valid Rust.
+
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from Rattle.digits.specs use AreDigits };
+
+/// The program except for reading, writing and exiting: from its input to its output and exit status.
+pub fn run(input: &[u8]) -> (Vec<u8>, u8)
+    ensures { result ≡ specs.prototype input.now }
+{
+    let mut out = Vec::new();
+    let mut status = 0;
+    let mut rest = input;
+    while !rest.is_empty() {
+        let (line, behind) = rest.split_at(line_length(rest));
+        if push_answer(line, &mut out) {
+            status = 1;
+        }
+        out.push(b'\n');
+        rest = match behind.split_first() {
+            Some((_, next)) => next,
+            None => behind,
+        };
+    }
+    (out, status)
+}
+
+/// Appends the answer to a line to `out`, without a line feed, and returns whether the line is wrong.
+fn push_answer(line: &[u8], out: &mut Vec<u8>) -> bool
+    ensures answer { out.new ≡ out.old ++ specs.answer (specs.read_line line.now) }
+    ensures wrong { result ≡ specs.is_wrong (specs.read_line line.now) }
+{
+    let (first, rest) = next_word(line);
+    if first.is_empty() {
+        return false;
+    }
+    let (second, rest) = next_word(rest);
+    let (third, rest) = next_word(rest);
+    let (fourth, _) = next_word(rest);
+    if third.is_empty() || !fourth.is_empty() {
+        out.extend_from_slice(b"error: write loan, how often and pay, as in plan1 weekly 650.00");
+        return true;
+    }
+    let Some((yearly, rate)) = read_loan(first) else {
+        out.extend_from_slice(b"error: the loan must be plan1, plan2, plan4, plan5 or postgraduate");
+        return true;
+    };
+    let Some(pays) = read_how_often(second) else {
+        out.extend_from_slice(b"error: how often must be weekly, twoweekly, fourweekly or monthly");
+        return true;
+    };
+    let (minus, amount) = match third {
+        [b'-', amount @ ..] => (true, amount),
+        _ => (false, third),
+    };
+    let Some(pence) = read_amount(amount) else {
+        out.extend_from_slice(b"error: the pay must be pounds, or pounds and pence, as in 650 or 650.00");
+        return true;
+    };
+    if minus {
+        out.push(b'0');
+    } else {
+        digits::push_share(&pence, rate, rate * (100 * yearly / pays), out);
+    }
+    false
+}
+
+/// The pounds a year up to which nothing is due, and the rate in per cent.
+fn read_loan(word: &[u8]) -> Option<(u64, u64)>
+    ensures { result ≡ specs.terms (specs.named word.now specs.loans) }
+{
+    if is_name(word, b"plan1") {
+        Some((26_900, 9))
+    } else if is_name(word, b"plan2") {
+        Some((29_385, 9))
+    } else if is_name(word, b"plan4") {
+        Some((33_795, 9))
+    } else if is_name(word, b"plan5") {
+        Some((25_000, 9))
+    } else if is_name(word, b"postgraduate") {
+        Some((21_000, 6))
+    } else {
+        None
+    }
+}
+
+/// How many pays there are in a year.
+fn read_how_often(word: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.pays (specs.named word.now specs.often) }
+{
+    if is_name(word, b"weekly") {
+        Some(52)
+    } else if is_name(word, b"twoweekly") {
+        Some(26)
+    } else if is_name(word, b"fourweekly") {
+        Some(13)
+    } else if is_name(word, b"monthly") {
+        Some(12)
+    } else {
+        None
+    }
+}
+
+/// The digits of the pay in pence, most significant first, if the word is digits, or digits, a point and two digits.
+fn read_amount(word: &[u8]) -> Option<Vec<u8>>
+    ensures digits { (ds : List ℕ) → result ≡ Some ds → AreDigits ds × (3 ≤ length ds) }
+    ensures number { specs.as_number result ≡ specs.amount (specs.leading word.now) (specs.behind word.now) }
+{
+    let (pounds, rest) = word.split_at(digits_length(word));
+    if pounds.is_empty() {
+        return None;
+    }
+    let pence = match rest {
+        [] => (0, 0),
+        [b'.', a, b] if is_digit(*a) && is_digit(*b) => (*a - b'0', *b - b'0'),
+        _ => return None,
+    };
+    let mut digits = Vec::with_capacity(pounds.len());
+    for &c in pounds {
+        digits.push(c - b'0');
+    }
+    digits.push(pence.0);
+    digits.push(pence.1);
+    Some(digits)
+}
+
+/// Whether the word, in lower case, is this name.
+fn is_name(word: &[u8], name: &[u8]) -> bool
+    ensures { result ≡ specs.is_name word.now name.now }
+{
+    if word.len() != name.len() {
+        return false;
+    }
+    for i in 0..word.len() {
+        let c = word[i];
+        let small = if b'A' <= c && c <= b'Z' { c + 32 } else { c };
+        if small != name[i] {
+            return false;
+        }
+    }
+    true
+}
+
+/// The first word of a line, which is empty if there is none, and what follows it.
+fn next_word(line: &[u8]) -> (&[u8], &[u8])
+    ensures word { result.0.now ≡ specs.first_word (specs.words_of line.now) }
+    ensures others { specs.words_of result.1.now ≡ drop 1 (specs.words_of line.now) }
+{
+    let (_, line) = line.split_at(blanks_length(line));
+    line.split_at(word_length(line))
+}
+
+/// The number of bytes before the first line feed, or before the end.
+fn line_length(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.until specs.is_line_feed bytes.now }
+{
+    for i in 0..bytes.len() {
+        if bytes[i] == b'\n' {
+            return i;
+        }
+    }
+    bytes.len()
+}
+
+/// How many blanks a line begins with.
+fn blanks_length(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.until (λ c. not (specs.is_blank c)) bytes.now }
+{
+    for i in 0..bytes.len() {
+        if !is_blank(bytes[i]) {
+            return i;
+        }
+    }
+    bytes.len()
+}
+
+/// The number of bytes before the first blank, or before the end.
+fn word_length(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.until specs.is_blank bytes.now }
+{
+    for i in 0..bytes.len() {
+        if is_blank(bytes[i]) {
+            return i;
+        }
+    }
+    bytes.len()
+}
+
+/// How many digits a word begins with.
+fn digits_length(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.until (λ c. not (specs.is_digit c)) bytes.now }
+{
+    for i in 0..bytes.len() {
+        if !is_digit(bytes[i]) {
+            return i;
+        }
+    }
+    bytes.len()
+}
+
+fn is_digit(c: u8) -> bool
+    ensures { result ≡ specs.is_digit c }
+{
+    b'0' <= c && c <= b'9'
+}
+
+/// A space, a tab or a carriage return.
+fn is_blank(c: u8) -> bool
+    ensures { result ≡ specs.is_blank c }
+{
+    c == b' ' || c == b'\t' || c == b'\r'
+}

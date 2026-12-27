@@ -1,0 +1,30 @@
+-- From the plain function F, which the contract of `run` names, to GHC's Core:
+-- where F has this value, the Core evaluates to it. This is the kit's theorem
+-- `prototype-right`, the same for each program.
+-- `Own` has one line, which `prove.sh` writes: the F of the program's
+-- crate. That it is the plain function of the kit's theorem is `refl`, since
+-- the crate takes it from there.
+mod Core where
+
+from Deep.EqPrototype use prototype, prototype-right
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program, z`prototype
+from Prim.Native.Nat use ℕ
+from Rattle.cli.specs.Filter use AreBytes
+from Rattle.program.crate.proofs.Own use prototype as own_prototype
+from Rattle.program.specs use Says
+from std.List use List, [], ◌∷◌
+from std.Path use refl, subst, ◌∙◌, ◌≡◌
+use Deep.Final program names As shape Rs z`prototype as final
+
+same : (input : List ℕ) → prototype input ≡ own_prototype input
+unfolding prototype
+same _ = refl
+
+-- the two ways to say that a list consists of bytes, a test and a type
+bytes : (xs : List ℕ) → AreBytes xs → final.AreBytes xs
+bytes [] _ = tt
+bytes (x ∷ xs) are = (grind, bytes xs (grind_qf))
+
+pub says : (input output : List ℕ) (status : ℕ) → AreBytes input → own_prototype input ≡ (output, status) → Says input output status
+says input output status are is = subst (λ (p : List ℕ × ℕ). Says input p.0 p.1) (same input ∙ is) (final.says prototype prototype-right input (bytes input are))

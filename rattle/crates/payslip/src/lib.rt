@@ -1,0 +1,246 @@
+//! `PayslipProgram` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/PayslipProgram.hs`; what it is
+//! for stands in `prattle/checked/proofs/payslipprogram/OUTSIDE.md`. Without its clauses and marks this file is valid Rust.
+
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from Rattle.digits.specs use decimal, high };
+
+/// The program except for reading, writing and exiting: from its input to its output and exit status.
+pub fn run(input: &[u8]) -> (Vec<u8>, u8)
+    ensures { result ≡ specs.prototype input.now }
+{
+    let mut out = Vec::new();
+    let (first, clock) = next_line(input);
+    let Some((digits, left)) = read_rate(first) else {
+        push_text(b"error: the first line must be the hourly rate in cents, only digits, as in 1500\n", &mut out);
+        return (out, 1);
+    };
+    // The slip begins with the sums over all lines, so the messages about the bad ones are collected here first.
+    let mut bad = Vec::new();
+    let mut minutes = 0;
+    let mut sunday = 0;
+    let mut rest = clock;
+    while !rest.is_empty() {
+        let (line, behind) = next_line(rest);
+        rest = behind;
+        match read_shift(line) {
+            Some((on_sunday, lasts)) => {
+                minutes += lasts as u128;
+                if on_sunday {
+                    sunday += lasts as u128;
+                }
+            }
+            None => {
+                push_text(b"Bad line: ", &mut bad);
+                push_text(line, &mut bad);
+                bad.push(b'\n');
+            }
+        }
+    }
+    push_four_lines(&digits, left, minutes, sunday, &mut out);
+    push_text(&bad, &mut out);
+    (out, if bad.is_empty() { 0 } else { 1 })
+}
+
+/// The first line without its line feed and without a carriage return before that, and what follows the line feed.
+fn next_line(text: &[u8]) -> (&[u8], &[u8])
+    ensures line { result.0.now ≡ specs.first_line (specs.cleaned (specs.lines_of text.now)) }
+    ensures others { specs.cleaned (specs.lines_of result.1.now) ≡ specs.other_lines (specs.cleaned (specs.lines_of text.now)) }
+    ensures shorter { length result.1.now ≤ length text.now - 1 }
+{
+    let (line, behind) = text.split_at(line_length(text));
+    let line = match line.split_last() {
+        Some((b'\r', front)) => front,
+        _ => line,
+    };
+    let others = match behind.split_first() {
+        Some((_, others)) => others,
+        None => behind,
+    };
+    (line, others)
+}
+
+/// The number of bytes before the first line feed, or before the end.
+fn line_length(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.line_length bytes.now }
+{
+    for i in 0..bytes.len() {
+        if bytes[i] == b'\n' {
+            return i;
+        }
+    }
+    bytes.len()
+}
+
+/// The rate in cents, divided by 120,000: the digits of the quotient, most significant first and without leading zeros, and the remainder.
+/// The pay before the point is the rate times a weight, divided by 12,000 (`push_four_lines`). So it is ten times the quotient times that weight,
+/// and what the remainder gives, which fits a machine number.
+fn read_rate(line: &[u8]) -> Option<(Vec<u8>, u128)>
+    ensures rate { specs.as_rate result ≡ specs.read_rate line.now }
+    ensures parts { (digits : List ℕ) (left : ℕ) → result ≡ Some (digits, left) → specs.Leads digits × (left < 120000) }
+{
+    let (minus, line) = match line {
+        [b'-', behind @ ..] => (true, behind),
+        _ => (false, line),
+    };
+    if line.is_empty() {
+        return None;
+    }
+    let mut digits = Vec::new();
+    let mut left = 0;
+    for &c in line {
+        if !is_digit(c) {
+            return None;
+        }
+        left = 10 * left + (c - b'0') as u128;
+        let digit = (left / 120_000) as u8;
+        if digit != 0 || !digits.is_empty() {
+            digits.push(digit);
+        }
+        left = left % 120_000;
+    }
+    if minus {
+        return Some((Vec::new(), 0));
+    }
+    Some((digits, left))
+}
+
+/// Whether the shift of a line counts for the Sunday, and its minutes.
+fn read_shift(line: &[u8]) -> Option<(bool, u64)>
+    ensures { result ≡ specs.read_shift line.now }
+{
+    if line.len() != 15 || line[3] != b' ' || line[9] != b'-' {
+        return None;
+    }
+    let day = line.split_at(3).0;
+    if !is_day(day) {
+        return None;
+    }
+    let from = read_time(line.split_at(4).1.split_at(5).0)?;
+    let to = read_time(line.split_at(10).1)?;
+    let lasts = if from < to { to - from } else { to + 1440 - from };
+    Some((is_same(day, b"Sun"), lasts))
+}
+
+/// The minutes since midnight of a time like 22:00.
+fn read_time(word: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.time word.now }
+{
+    let &[a, b, b':', c, d] = word else {
+        return None;
+    };
+    if !(is_digit(a) && is_digit(b) && is_digit(c) && is_digit(d)) {
+        return None;
+    }
+    let hour = 10 * (a - b'0') + (b - b'0');
+    let minute = 10 * (c - b'0') + (d - b'0');
+    if hour < 24 && minute < 60 {
+        Some(60 * hour as u64 + minute as u64)
+    } else {
+        None
+    }
+}
+
+fn is_day(word: &[u8]) -> bool
+    ensures { result ≡ specs.one_of specs.days word.now }
+{
+    is_same(word, b"Mon")
+        || is_same(word, b"Tue")
+        || is_same(word, b"Wed")
+        || is_same(word, b"Thu")
+        || is_same(word, b"Fri")
+        || is_same(word, b"Sat")
+        || is_same(word, b"Sun")
+}
+
+fn is_same(text: &[u8], other: &[u8]) -> bool
+    ensures { result ≡ specs.same text.now other.now }
+{
+    if text.len() != other.len() {
+        return false;
+    }
+    for i in 0..text.len() {
+        if text[i] != other[i] {
+            return false;
+        }
+    }
+    true
+}
+
+fn is_digit(c: u8) -> bool
+    ensures { result ≡ specs.is_digit c }
+{
+    b'0' <= c && c <= b'9'
+}
+
+/// Appends the four lines of the slip to `out`. The rate is that of `read_rate`.
+fn push_four_lines(digits: &[u8], left: u128, minutes: u128, sunday: u128, out: &mut Vec<u8>)
+    requires leads { specs.Leads digits.now }
+    requires small { (left < 120000) × (minutes < 2 ^ 80) × (sunday < 2 ^ 80) }
+    ensures { out.new ≡ out.old ++ specs.four_lines (120000 * high digits.now + left) minutes sunday }
+{
+    let overtime = if minutes > 2400 { minutes - 2400 } else { 0 };
+    push_text(b"Hours ", out);
+    push_clock_time(minutes, out);
+    push_text(b"\nOvertime ", out);
+    push_clock_time(overtime, out);
+    push_text(b"\nSunday ", out);
+    push_clock_time(sunday, out);
+    push_text(b"\nPay ", out);
+    let weight = 2 * minutes + overtime + sunday;
+    let parts = left * weight + 60;
+    push_number(digits, weight, parts / 12_000, out);
+    out.push(b'.');
+    push_padded(parts / 120 % 100, out);
+    out.push(b'\n');
+}
+
+/// Appends minutes to `out` as hours and minutes, like 42:37.
+fn push_clock_time(minutes: u128, out: &mut Vec<u8>)
+    requires { minutes < 2 ^ 80 }
+    ensures { out.new ≡ out.old ++ specs.clock_time minutes }
+{
+    push_number(&[], 0, minutes / 60, out);
+    out.push(b':');
+    push_padded(minutes % 60, out);
+}
+
+/// Appends the two digits of a number below 100 to `out`.
+fn push_padded(number: u128, out: &mut Vec<u8>)
+    requires { number < 100 }
+    ensures { out.new ≡ out.old ++ specs.padded number }
+{
+    out.push(b'0' + (number / 10) as u8);
+    out.push(b'0' + (number % 10) as u8);
+}
+
+/// Appends the decimal digits of `10 * number * weight + more` to `out`, or `0`. The number is that of `digits`, most significant first, and may be larger than any type.
+fn push_number(digits: &[u8], weight: u128, more: u128, out: &mut Vec<u8>)
+    requires leads { specs.Leads digits.now }
+    requires small { (weight < 2 ^ 90) × (more < 2 ^ 110) }
+    ensures { out.new ≡ out.old ++ decimal (10 * (high digits.now * weight) + more) [] }
+{
+    let mut text = Vec::new();
+    let mut rest = if weight == 0 { digits.split_at(0).0 } else { digits };
+    let mut carry = more;
+    while let Some((&d, front)) = rest.split_last() {
+        rest = front;
+        text.push(b'0' + (carry % 10) as u8);
+        carry = carry / 10 + d as u128 * weight;
+    }
+    while carry >= 10 {
+        text.push(b'0' + (carry % 10) as u8);
+        carry = carry / 10;
+    }
+    text.push(b'0' + carry as u8);
+    text.reverse();
+    push_text(&text, out);
+}
+
+/// Appends a text to `out`.
+fn push_text(text: &[u8], out: &mut Vec<u8>)
+    ensures { out.new ≡ out.old ++ text.now }
+{
+    out.extend_from_slice(text);
+}

@@ -1,0 +1,134 @@
+-- What a line evaluates to, step by step as `push_answer` and its helpers
+-- compute it. Facts about F, the kit's `Shared.antt`, and about the definitions
+-- for the contracts, `specs/Words.antt`; there is no loop here.
+mod Answers where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Traits.Clone use equal_clones
+from Rattle.core.specs.Traits.Clone use AreClones, Equal
+from Rattle.digits.specs.Lemmas.Decimals use digits-more, high-more
+from Rattle.digits.specs use AreDigits, decimal, high
+from Rattle.loan.crate.proofs.Text use AreFigures, AreWords, blanks-cut, figure-range, is_empty, line-cut, number-shown, rest_of, shown, shown-are, shown-length, word-cut, worse_of
+use Rattle.loan.specs as specs
+from Rattle.loan.specs use Line, Loan, Paid, about_words, amount, answer, first_word, held, in_year, is_blank, is_digit, is_wrong, leading, loans, named, noWord, number_from, often, pays, question, read_pay, read_three, read_words, signed, terms, threshold, until, words_of, worse, wrong
+from RattleIntegers.Integer use negsuc, pos, ℤ, ◌-ℤ◌
+from native.Bool use eqb, leb
+from native.List use drop, length, length-append, take
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- ---- words
+
+pub next-cut : (line : List ℕ) → let rest = drop (until (λ c. not (is_blank c)) line) line in
+    (take (until is_blank rest) rest ≡ first_word (words_of line)) × (words_of (drop (until is_blank rest) rest) ≡ drop 1 (words_of line))
+next-cut line =
+    let (same, begins) = blanks-cut line in
+    let (first, others) = word-cut (drop (until (λ c. not (is_blank c)) line) line) begins in
+    (first ∙ ap first_word same, others ∙ ap (drop 1) same)
+
+pub no-word : (ws : List (List ℕ)) → AreWords ws → length (first_word ws) ≡ 0 → read_words ws ≡ noWord
+no-word [] are is = refl
+no-word ([] ∷ ws) are is = absurd cc
+no-word ((c ∷ cs) ∷ ws) are is = absurd omega
+
+pub not-three : (ws : List (List ℕ)) → AreWords ws → (length (first_word ws) ≡ 0 → ⊥)
+    → (length (first_word (drop 2 ws)) ≡ 0) ⊎ (length (first_word (drop 3 ws)) ≡ 0 → ⊥) → read_words ws ≡ wrong about_words
+not-three [] are full way = absurd (full refl)
+not-three (_ ∷ []) are full way = refl
+not-three (_ ∷ _ ∷ []) are full way = refl
+not-three (_ ∷ _ ∷ [] ∷ []) are full way = absurd cc
+not-three (_ ∷ _ ∷ (c ∷ cs) ∷ []) are full (inl is) = absurd omega
+not-three (_ ∷ _ ∷ (c ∷ cs) ∷ []) are full (inr more) = absurd (more refl)
+not-three (_ ∷ _ ∷ _ ∷ _ ∷ _) are full way = refl
+
+pub three : (ws : List (List ℕ)) → AreWords ws → (length (first_word (drop 2 ws)) ≡ 0 → ⊥) → length (first_word (drop 3 ws)) ≡ 0
+    → read_words ws ≡ read_three (named (first_word ws) loans) (named (first_word (drop 1 ws)) often) (read_pay (first_word (drop 2 ws)))
+three [] are full end = absurd (full refl)
+three (_ ∷ []) are full end = absurd (full refl)
+three (_ ∷ _ ∷ []) are full end = absurd (full refl)
+three (_ ∷ _ ∷ _ ∷ []) are full end = refl
+three (_ ∷ _ ∷ _ ∷ [] ∷ _) are full end = absurd cc
+three (_ ∷ _ ∷ _ ∷ (c ∷ cs) ∷ _) are full end = absurd omega
+
+-- ---- the loan, how often the person is paid, and the pay
+
+pub no-terms : (it : Option Loan) → terms it ≡ none → it ≡ none
+no-terms none _ = refl
+no-terms (some loan) is = absurd cc
+
+pub of-terms : (it : Option Loan) (yearly rate : ℕ) → terms it ≡ some (yearly, rate) → (loan : Loan) × (it ≡ some loan) × (specs.yearly loan ≡ yearly) × (specs.rate loan ≡ rate)
+of-terms none yearly rate is = absurd cc
+of-terms (some loan) yearly rate is = (loan, refl, cc, cc)
+
+pub no-pays : (it : Option Paid) → pays it ≡ none → it ≡ none
+no-pays none _ = refl
+no-pays (some paid) is = absurd cc
+
+pub of-pays : (it : Option Paid) (n : ℕ) → pays it ≡ some n → (paid : Paid) × (it ≡ some paid) × (in_year paid ≡ n)
+of-pays none n is = absurd cc
+of-pays (some paid) n is = (paid, refl, cc)
+
+below : (loan : Loan) (paid : Paid) (n : ℕ) → held loan paid (pos 0 -ℤ pos n) ≡ 0
+below loan paid zero = let nothing : specs.rate loan * (0 - threshold loan paid) ≡ 0 = grind in rw nothing refl
+below loan paid (suc n) = let test : leb (suc n) 0 ≡ false = grind in rw test refl
+
+pub held-minus : (loan : Loan) (paid : Paid) (n : ℕ) → answer (read_three (some loan) (some paid) (signed true (some n))) ≡ [ 48 ]
+held-minus loan paid n = rw (below loan paid n) refl
+
+pub held-plain : (loan : Loan) (paid : Paid) (n : ℕ)
+    → answer (read_three (some loan) (some paid) (signed false (some n))) ≡ decimal ((specs.rate loan * n - specs.rate loan * (100 * specs.yearly loan / in_year paid)) / 10000) []
+held-plain loan paid n =
+    let share : specs.rate loan * n - specs.rate loan * threshold loan paid ≡ specs.rate loan * (n - threshold loan paid) = grind in rw share refl
+
+pub asked-right : (loan : Loan) (paid : Paid) (minus : Bool) (n : ℕ) → is_wrong (read_three (some loan) (some paid) (signed minus (some n))) ≡ false
+asked-right loan paid true n = refl
+asked-right loan paid false n = refl
+
+-- ---- the amount
+
+value : (cs : List ℕ) (a b : ℕ) → high ((shown cs ++ [ a ]) ++ [ b ]) ≡ 100 * number_from 0 cs + (10 * a + b)
+value cs a b = rw (high-more (shown cs ++ [ a ]) b, high-more (shown cs) a, number-shown 0 cs) omega
+
+-- What the characters after the pounds give: nothing, or a point and the
+-- figures of `a` and `b`.
+abbrev pub Pence : (rest : List ℕ) (a b : ℕ) → Type 0
+Pence rest a b = (length rest ≡ 0) × (a ≡ 0) × (b ≡ 0)
+    ⊎ ((c d : ℕ) × (rest ≡ [ 46, c, d ]) × (is_digit c ≡ true) × (is_digit d ≡ true) × (a ≡ c - 48) × (b ≡ d - 48))
+
+pub pence-small : {rest : List ℕ} {a b : ℕ} → Pence rest a b → (a < 10) × (b < 10)
+pence-small (inl (_, a_is, b_is)) = (omega, omega)
+pence-small (inr (c, d, _, c_is, d_is, a_is, b_is)) = let c_range = figure-range c c_is in let d_range = figure-range d d_is in (omega, omega)
+
+pub amount-digits : {pounds : List ℕ} {a b : ℕ} → AreFigures pounds → (length pounds ≡ 0 → ⊥) → (a < 10) × (b < 10)
+    → AreDigits ((shown pounds ++ [ a ]) ++ [ b ]) × (3 ≤ length ((shown pounds ++ [ a ]) ++ [ b ]))
+amount-digits {pounds} {a} {b} are full small =
+    (digits-more (shown pounds ++ [ a ]) b (digits-more (shown pounds) a (shown-are pounds are) small.0) small.1,
+      rw (length-append (shown pounds ++ [ a ]) [ b ], length-append (shown pounds) [ a ], shown-length pounds) omega)
+
+pub amount-number : (pounds rest : List ℕ) (a b : ℕ) → (length pounds ≡ 0 → ⊥) → Pence rest a b → some (high ((shown pounds ++ [ a ]) ++ [ b ])) ≡ amount pounds rest
+amount-number [] rest a b some_pounds way = absurd (some_pounds refl)
+amount-number (p ∷ ps) [] a b _ (inl (_, a_is, b_is)) = ap some (value (p ∷ ps) a b ∙ omega)
+amount-number (p ∷ ps) (_ ∷ _) a b _ (inl (is, _, _)) = absurd omega
+amount-number (p ∷ ps) rest a b _ (inr (c, d, is, c_is, d_is, a_is, b_is)) = rw (is, c_is, d_is) (ap some (value (p ∷ ps) a b ∙ rw (a_is, b_is) omega))
+
+pub no-amount : (pounds rest : List ℕ) → (length rest ≡ 0 → ⊥) → ((c d : ℕ) → rest ≡ [ 46, c, d ] → is_digit c ≡ true → is_digit d ≡ true → ⊥) → amount pounds rest ≡ none
+no-amount [] rest some_rest never = refl
+no-amount (p ∷ ps) [] some_rest never = absurd (some_rest refl)
+no-amount (p ∷ ps) (_ ∷ []) some_rest never = refl
+no-amount (p ∷ ps) (_ ∷ _ ∷ []) some_rest never = refl
+no-amount (p ∷ ps) (point ∷ c ∷ d ∷ []) some_rest never = grind_qf (never c d)
+no-amount (p ∷ ps) (_ ∷ _ ∷ _ ∷ _ ∷ _) some_rest never = refl
+
+-- ---- copies, and the status
+
+pub copied : {old new text : List ℕ} → (clones : List ℕ) × AreClones Equal text clones × (new ≡ old ++ clones) → new ≡ old ++ text
+copied {old} {text} (clones, are, is) = is ∙ ap (old ++◌) (equal_clones text clones are)
+
+pub worse-is : (line : Line) (so_far rest : ℕ) → so_far ≤ 1 → worse_of (cond (is_wrong line) 1 so_far) rest ≡ worse_of so_far (worse line rest)
+worse-is noWord so_far rest small = refl
+worse-is (question _ _ _) so_far rest small = refl
+worse-is (wrong _) zero rest small = refl
+worse-is (wrong _) (suc _) rest small = refl

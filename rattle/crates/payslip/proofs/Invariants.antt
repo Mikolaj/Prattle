@@ -1,0 +1,43 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.digits.specs use decimal, high
+from Rattle.payslip.crate.given use is_same-given, line_length-given, push_number-given, read_rate-given, run-given
+from Rattle.payslip.specs use Leads, all_minutes, all_sunday, are_digits, bad_lines, cleaned, lines_of, number_from
+use Rattle.payslip.specs as specs
+from native.List use drop, length
+from std.List use [], reverse, ◌++◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+abbrev pub line_length {𝓁} : line_length-given {𝓁, _}
+line_length = record { loop-i = λ now. now.i + specs.line_length (drop now.i now.bytes.now) ≡ specs.line_length now.bytes.now }
+
+abbrev pub is_same {𝓁} : is_same-given {𝓁, _}
+is_same = record { loop-i = λ now. specs.same (drop now.i now.text.now) (drop now.i now.other.now) ≡ specs.same now.text.now now.other.now }
+
+abbrev pub read_rate {𝓁} : read_rate-given {𝓁, _}
+read_rate = record {
+  loop-c = λ now. (are_digits now.c-iterator ≡ are_digits now.line.now)
+      × (number_from (120000 * high now.digits + now.left) now.c-iterator ≡ number_from 0 now.line.now)
+      × (now.left < 120000) × Leads now.digits;
+}
+
+abbrev pub push_number {𝓁} : push_number-given {𝓁, _}
+push_number = record {
+  loop-rest = λ now. (decimal (10 * (high now.rest.now * now.weight) + now.carry) (reverse now.text) ≡ decimal (10 * (high now.args.digits.now * now.weight) + now.more) [])
+      × Leads now.rest.now × ((now.rest.now ≡ []) ⊎ (0 < now.weight)) × (now.carry < 2 ^ 110);
+  loop-rest-measure = λ now. length now.rest;
+  loop-carry = λ now. decimal now.carry (reverse now.text) ≡ decimal (10 * (high now.args.digits.now * now.weight) + now.more) [];
+  loop-carry-measure = λ now. now.carry;
+}
+
+abbrev pub run {𝓁} : run-given {𝓁, _}
+run = record {
+  loop-rest = λ now. (now.minutes + all_minutes (cleaned (lines_of now.rest.now)) ≡ all_minutes (cleaned (lines_of now.clock.now)))
+      × (now.sunday + all_sunday (cleaned (lines_of now.rest.now)) ≡ all_sunday (cleaned (lines_of now.clock.now)))
+      × (now.bad ++ bad_lines (cleaned (lines_of now.rest.now)) ≡ bad_lines (cleaned (lines_of now.clock.now)))
+      × (now.minutes + 1440 * length now.rest.now ≤ 1440 * length now.clock.now) × (now.sunday ≤ now.minutes);
+  loop-rest-measure = λ now. length now.rest;
+}

@@ -1,0 +1,32 @@
+-- Lemmas on decimal digits that more than one crate needs. A crate cannot
+-- import the `proofs/` of another crate, but it can import its `lemmas/`.
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.digits.specs use AreDigits, decimal_in, high
+from native.Bool use ltb
+from native.List use length
+from native.Nat use pow-suc
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, ◌≡◌
+
+pub digits-more : (ds : List ℕ) (d : ℕ) → AreDigits ds → d < 10 → AreDigits (ds ++ [ d ])
+digits-more [] d are small = (small, tt)
+digits-more (x ∷ ds) d are small = (are.0, digits-more ds d are.1 small)
+
+pub high-more : (ds : List ℕ) (d : ℕ) → high (ds ++ [ d ]) ≡ 10 * high ds + d
+high-more [] d = omega
+high-more (x ∷ ds) d = rw (length-more ds, high-more ds d, pow-suc 10 (length ds)) omega
+  where
+    length-more : (ds : List ℕ) → length (ds ++ [ d ]) ≡ suc (length ds)
+    length-more [] = refl
+    length-more (x ∷ ds) = ap suc (length-more ds)
+
+pub decimal_in-same : (n k m : ℕ) (cs : List ℕ) → m < n → m < k → decimal_in n m cs ≡ decimal_in k m cs
+decimal_in-same zero k m cs p q = absurd omega
+decimal_in-same (suc n) zero m cs p q = absurd omega
+decimal_in-same (suc n) (suc k) m cs p q = by (ltb m 10) refl λ large. decimal_in-same n k (m / 10) _ grind grind
+  where
+    by : (b : Bool) → ltb m 10 ≡ b → (10 ≤ m → decimal_in n (m / 10) ((48 + m % 10) ∷ cs) ≡ decimal_in k (m / 10) ((48 + m % 10) ∷ cs))
+        → cond b ((48 + m) ∷ cs) (decimal_in n (m / 10) ((48 + m % 10) ∷ cs)) ≡ cond b ((48 + m) ∷ cs) (decimal_in k (m / 10) ((48 + m % 10) ∷ cs))
+    by true e rest = refl
+    by false e rest = rest grind
