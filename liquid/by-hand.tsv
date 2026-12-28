@@ -1,0 +1,4 @@
+repository	file	name	digest	what was not trivial	part under by-hand	reason if not converted
+liquidhaskell	tests/benchmarks/popl18/nople/pos/BasicLambdas.hs	funEq	071cf05291	equality of functions whose argument has a free type	popl18.hs	
+liquidhaskell	tests/benchmarks/popl18/nople/pos/BasicLambdas.hs	funIdEq	e6fbcac6c0	equality of functions that return functions, with arguments of a free type	popl18.hs	
+EquationalReasoningInLiquidHaskell	src/05-Correct-Compilers.lhs	generalizedCorrectnessP'	443ab4c02e	the signature names `cons`, which this file does not define	haskell18.hs	

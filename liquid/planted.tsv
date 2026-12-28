@@ -1,0 +1,65 @@
+name	repository	file	example	text	instead	what it shows about the rules	words
+applied	liquidhaskell	tests/pos/ExportedTypeHoles.hs	g3	g3 x = x	g3 x = 1 `div` x	a signature that is a hole: the function has to be applied, and here it has no value at 0	
+parts	liquidhaskell	tests/pos/ListMSort.hs	split	(x:xs, y:ys) where	(x:xs, error "an element" : ys) where	each part of a result must have a value, also where no condition mentions it	
+calledOutside	liquidhaskell	tests/pos/FoldN.hs	foldN	go (i+1) (f i x)	go (i+1) (f n x)	a function as an argument may be called only where the condition on its arguments holds	
+laterPart	liquidhaskell	tests/pos/BST000.hs	getMin	getMin (Bind k v Empty rt) = (k, rt)	getMin (Bind k v Empty rt) = (k, Bind k v Empty rt)	an abstract refinement of a tuple by a type with a condition inside: the keys in the second part have to be above the first part	
+threeValues	liquidhaskell	tests/benchmarks/popl18/ple/pos/FoldrUniversal.hs	fuse_step	foldr f b (C x xs) = f x (foldr f b xs)	foldr f b (C x xs) = f x (f x (f x (foldr f b xs)))	at a type with two values this always passes	
+largeNumbers	liquidhaskell	tests/pos/ExportedTypeHoles.hs	g2	g2 x = x	g2 x = if x > 1000000 then error "a large number" else x	a limit that is there only for the tests must not go into a premise	
+slices	liquidhaskell	tests/benchmarks/bytestring-0.9.2.1/Data/ByteString.hs	elemIndex	else Just $! q `minusPtr` p'	else Just $! q `minusPtr` p	the arguments must include slices of a longer buffer	
+ownProgram	liquidhaskell	tests/benchmarks/bytestring-0.9.2.1/Data/ByteString/Lazy.hs	null	null _     = False	null _     = True	the program that is run has to be that of the list, and not the `bytestring` of GHC	
+noEnd	liquidhaskell	tests/pos/ListMSort.hs	split	split (x:(y:zs)) = (x:xs, y:ys) where (xs, ys) = split zs	split (x:(y:zs)) = (x:xs, y:ys) where (xs, ys) = split (y : y : zs)	a program that does not terminate, where the module claims that it does	
+theorem	liquidhaskell	tests/benchmarks/popl18/ple/pos/Unification.hs	split_fun	= TFun (applyOne su tx) (applyOne su t)	= TFun (applyOne su t) (applyOne su tx)	the equation of a theorem is what is tested	
+classMeasure	liquidhaskell	tests/pos/Class2.hs	length	length Nil         = 0	length Nil         = 1	a measure for a class of types, which only annotations define	
+endless	co-liquid	src/Paper/Section5/StreamIndexed.hs	morseMerge	ff xs = shead xs :> not (shead xs) :> ff (stail xs)	ff xs = shead xs :> shead xs :> ff (stail xs)	two infinite values, compared by the steps that are inspected	
+invariantTaken	liquidhaskell	tests/pos/Go.hs	foo	go (n-1) (m+1)	go (n-1) (m+2)	an `invariant` of the module is a premise: without it the right program does not terminate	
+invariantOfTree	liquidhaskell	tests/pos/OrdList.hs	ollen			the same for a data type	a part of the claim is what the module takes for granted
+partialSelector	liquidhaskell	tests/pos/AVLRJ.hs	insL			a selector that has no value stops a premise before the part that excludes it; then the premise is unknown	
+guardedInPremise	liquidhaskell	tests/ple/pos/Fulcrum.hs	argMin		not refuted	a premise that calls a function argument outside its domain is unknown	
+partialInStatement	liquidhaskell	tests/ple/pos/PadLeft.hs	thmAppRight			in the logic a call for which the function has no case has a value, but an unknown one: a test that makes one has no answer	tests without an answer
+theoremWithoutCases	liquidhaskell	tests/ple/pos/Compiler.hs	thmCompileC			the same where the module turns off the check that a function has a case for each argument	
+ownImplies	liquidhaskell-tutorial	src/Tutorial_08_Measure_Set.lhs	implies	implies _    _     = False	implies _    _     = True	where a function of the program has the name of one of ours, that of the program is run	
+ownCount	liquidhaskell	tests/pos/Ex0.hs	count			the same, where GHC noticed it by the types	
+nearerMeasure	liquidhaskell	tests/basic/pos/MeasureOverlapC.hs	lemma			of two measures with the same name the one of the nearer module counts	
+assumedReflection	liquidhaskell	tests/basic/pos/AssmRefl01.hs	test		refuted	`assume reflect f as g`: the program runs f, so the property uses f, and a remark says what is assumed about it	or a callee is not what is assumed of it
+holeAsCondition	liquidhaskell	tests/neg/ExportedHolesLib.hs	f2			a condition `_` says nothing	
+localSignature	liquidhaskell	tests/neg/LocalSpec.hs	bar		refuted	of two signatures for the same name the one at the margin counts	
+emptySet	liquidhaskell	tests/pos/Zipper0.hs	reverseStack			a measure that is `{v | Set_emp v}`	
+hexadecimal	liquidhaskell	tests/pos/Hex00.hs	foo			a number such as 0x7	
+noSignature	liquidhaskell-tutorial	src/Tutorial_05_Datatypes.lhs	badBST		refuted	the type of a wrong value is its claim	
+emptyResult	liquidhaskell	tests/ple/pos/PleORM.hs	prop1			an empty list as a result is an answer	
+mapsOfLibrary	liquidhaskell	tests/pos/Maps1.hs	prop1			a map of the library is drawn by the functions of its module	
+holeWithInvariant	liquidhaskell	tests/pos/AmortizedQueue.hs	rot			a hole gets the type that the program has there, with the condition of its declaration	okSList anything l
+twoNumberTypes	liquidhaskell	tests/benchmarks/bytestring-0.9.2.1/Data/ByteString/Lazy.hs	length			an `Int64` compared with an `Int`	
+hiddenPrelude	liquidhaskell	tests/benchmarks/sf/InductionRJ.hs	thmPlusCom			a program that hides the operators of the Prelude	
+unknownPremise	liquidhaskell	tests/ple/pos/PadLeft.hs	thmAppRight	size []     = 0\n	size []     = error "no size"\n	a premise that always throws is unknown at every argument: the property must not pass	silent: 0 tests with an answer
+refutedNearZero	liquidhaskell	tests/ple/pos/PadLeft.hs	replicate	replicate n c = c : replicate (n - 1) c	replicate n c = go n where { go 0 = []; go k = if n == 5 && k == 1 then [] else c : go (k - 1) }	wrong at one small number, late at large ones: what refutes it must not be lost when the smallest values pass	with numbers up to 6 only
+claimIsInvariant	liquidhaskell	tests/pos/AVLRJ.hs	bFac			a claim that is an `invariant` of the module leaves nothing to test	the claim is what the module takes for granted
+emptyBuffer	liquidhaskell	tests/benchmarks/bytestring-0.9.2.1/Data/ByteString.hs	empty			the null pointer has a buffer of size 0	
+sumInside	RTick	RTick.hs	wmap			a sum inside a constructor wraps around, and the row says so	sums, differences and products are computed with the numbers of GHC
+lostFunction	liquidhaskell	tests/benchmarks/popl18/nople/pos/NaturalDeduction.hs	ex1			a condition on a function argument that nothing calls	would be lost
+openArgument	liquidhaskell	tests/pos/Holes.hs	foo			the type `_` of an argument of a function that is not exported	is left open, `_`, is inferred
+lateSmallNumbers	co-liquid	src/Paper/Section5/StreamIndexed.hs	belowSquare		refuted	refuted by a number whose square wraps around, and late at small ones	false for GHC's own numbers
+theoremUnchecked	liquidhaskell	tests/ple/pos/MergeSort.hs	lma_merge			a theorem that the flag `--checks` leaves out	ours: that its program meets the signature
+twoAliases	liquidhaskell-tutorial	src/Tutorial_08_Measure_Set.lhs	isin			two aliases with the same name in one module	has several meanings
+rawPointer	liquidhaskell	tests/benchmarks/bytestring-0.9.2.1/Data/ByteString/Unsafe.hs	unsafePackCString			no test makes up a pointer	a raw pointer as an argument
+noConstructor	liquidhaskell	tests/pos/LambdaEvalTiny.hs	eval			a type without a constructor stands for any type, and three values are made	three are made here
+nameOfPrelude	liquidhaskell	tests/pos/T2579.hs	foldl'			a function with the name of one of the Prelude, which the program does not hide	
+assumedCallee	liquidhaskell	tests/pos/TestREx.hs	twoSteps			a function that calls one with an assumed signature, which its program does not meet	or a callee is not what is assumed of it
+lazyCallee	liquidhaskell	tests/pos/Map0.hs	insert			a function that calls one marked `lazy`, which does not terminate	ours: that it ends
+classWithoutNumbers	liquidhaskell	tests/typeclasses/pos/T2832Qual.hs	test			a class with an instance for Bool and none for numbers	
+fractions	liquidhaskell	tests/pos/T1336.hs	foo			no program makes a fraction whose denominator is 0	
+setOfLibrary	liquidhaskell	tests/ple/pos/T1190.hs	sem_ij			a set of the library as a result	
+bag	liquidhaskell	tests/pos/Bag1.hs	elems			a type with a map of the library inside	
+equalityElsewhere	liquidhaskell	tests/pos/Resolve.hs	x			a type of a module that is imported by a qualified name has no `Eq`	
+holeOfArgument	liquidhaskell-tutorial	src/Tutorial_11_Case_Study_Pointers.lhs	unsafeTake		refuted	an argument whose type is a hole gets the premise of the type that GHC finds for it	okByteString b ==>
+boundByPattern	liquidhaskell	tests/benchmarks/esop2013-submission/Splay.hs	insert			a name that a pattern binds is not a function of an imported module	!`lt`
+leansOnAssumed	liquidhaskell	tests/benchmarks/esop2013-submission/Toy.hs	maxEvens1			a property that passes relies on what is assumed about a callee, and does not claim it	it relies on the signature that is assumed for `isEven`
+callsUnchecked	liquidhaskell	tests/neg/NameResolution.hs	*		not refuted	for a wrong module that is not refuted the row says which functions have calls at which no condition is checked	no call is checked against the conditions of
+refusedInOrder	propositional-equality	src/ProofCombinators.hs	*		not refuted	the functions for which GHC refuses a guard are named in the same order in each run	against the conditions of ?, ===, =<=, =>=;
+diedIsNoEnd	liquidhaskell	tests/neg/TerminationNum.hs	*	fak2 x = x * fak2 (x + 1)	fak2 x = if died 0 == (0 :: Int) then x else x\nforeign import ccall "abort" died :: Int -> Int	a wrong module whose test dies is not refuted: only an argument at which the program reaches a limit counts as one at which it does not terminate	the test died or was slow
+smallNoEnd	liquidhaskell	tests/neg/TerminationNum.hs	*	fak2 x = x * fak2 (x + 1)	fak2 x = if x > 3 || x < (-3) then (if died 0 == (0 :: Int) then x else x) else fak2 x\nforeign import ccall "abort" died :: Int -> Int	a wrong module that does not terminate at small numbers stays refuted, though its test dies at larger ones	refuted, since it does not terminate
+endedForMemory	liquidhaskell	tests/neg/TerminationNum.hs	*	fak2 x = x * fak2 (x + 1)	fak2 x = if ended 251 == (0 :: Int) then x else x\nforeign import ccall "exit" ended :: Int -> Int	a wrong module whose test is stopped by GHC's runtime for lack of memory at small numbers, with the status 251, counts as one that does not terminate, like one that is late	refuted, since it does not terminate
+neverFields	liquidhaskell	tests/ple/pos/PadLeft.hs	thmAppRight	size (x:xs) = 1 + size xs	size (x:xs) = maxBound	only the empty list meets the premise: the property must not pass by the few tests that count, none of which had another list	idle: 
+listOfWrong						an example whose author marks it in a comment as refused is not a right one in list.tsv	
+sample						the sample of the tier `ci` is the one that a rule gives, not one chosen by hand	
+originals						each original text is the one that is named, and the license of each is in LICENSES/	
