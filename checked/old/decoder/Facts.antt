@@ -1,0 +1,268 @@
+-- What the parsers of the example return, and what they leave of the
+-- input. Nothing here is about the prototype.
+--
+-- `Short` is from rattle/examples/zlib/format/proofs/Lengths.antt of Rattle,
+-- Copyright 2026 Anthropic PBC, Apache-2.0, unchanged.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.format.specs.Bits use from_lsb, msb, number
+from Rattle.format.specs.Deflate use
+    block, blocks, copies_of, copy_back, fixed_distances, fixed_lengths, header, length_code,
+    match_distance, match_length, next_block, next_run, next_symbol, place, run, runs, stored,
+    symbols
+from Rattle.format.specs.Huffman use code_of, is_complete, is_empty, is_lone, symbol, symbol_from, word
+from Rattle.format.specs.Parser use
+    Parser, Turn, again, and_then, at_most, done, expect, fail, loop, next, peek, pure, require,
+    skip, times, if◌then◌else◌, ◌<?◌, ◌<|>◌, ◌==◌, ◌>>=◌, ◌>>◌, ◌≤?◌
+from Rattle.format.specs.Tables use
+    distance_base, distance_bases, distance_extra, distance_extras, length_base, length_bases,
+    length_code_order, length_extra, length_extras
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, length, length-append, replicate, set, take
+from std.Bool use Bool, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌≢◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- Each number of the input is a bit.
+abbrev pub Bits : List ℕ → Type 0
+Bits s = (i : ℕ) → get_or s i 0 < 2
+
+-- No length of a code is over 15.
+abbrev pub Short : List ℕ → Type 0
+Short ls = (v : ℕ) → get_or ls v 0 ≤ 15
+
+abbrev pub Any : {A : Type 0} → A → Type 0
+Any _ = Unit {0}
+
+mod _ {A : Type 0} where
+  -- What p returns is `Good`, and p takes at least `taken` bits.
+  abbrev pub Finds : (Good : A → Type 0) (taken : ℕ) → Parser A → Type 0
+  Finds Good taken p = (s : List ℕ) (found : A × List ℕ)
+      → Bits s
+      → p s ≡ some found
+      → Good found.0 × (length found.1 + taken ≤ length s) × Bits found.1
+
+  pub finds-pure : (Good : A → Type 0) (x : A) → Good x → Finds Good 0 (pure x)
+  finds-pure Good x good s found bits is =
+      subst {A = A × List ℕ} (λ f. Good f.0 × (length f.1 + 0 ≤ length s) × Bits f.1) {x = (x, s)} cc
+        (good, omega, bits)
+
+  pub finds-fail : (Good : A → Type 0) (taken : ℕ) → Finds Good taken fail
+  finds-fail Good taken s found bits is = absurd cc
+
+  pub finds-if : (Good : A → Type 0) (taken : ℕ) (c : Bool) (p q : Parser A)
+      → (c ≡ true → Finds Good taken p)
+      → (c ≡ false → Finds Good taken q)
+      → Finds Good taken (if c then p else q)
+  unfolding if◌then◌else◌
+  finds-if Good taken true p q first second = first refl
+  finds-if Good taken false p q first second = second refl
+
+  pub finds-weaker : (Good Fine : A → Type 0) (taken less : ℕ) (p : Parser A)
+      → less ≤ taken
+      → ((x : A) → Good x → Fine x)
+      → Finds Good taken p
+      → Finds Fine less p
+  finds-weaker Good Fine taken less p below weaker it s found bits is =
+      let all = it s found bits is in (weaker found.0 all.0, omega all.1, all.2)
+
+  pub finds-or : (Good : A → Type 0) (taken : ℕ) (p q : Parser A)
+      → Finds Good taken p
+      → Finds Good taken q
+      → Finds Good taken (p <|> q)
+  unfolding ◌<|>◌
+  finds-or Good taken p q first second s found bits is = go (p s) refl is
+    where
+      go : (o : Option (A × List ℕ))
+          → p s ≡ o
+          → elim o [ none ↦ q s | some f ↦ some f ] ≡ some found
+          → Good found.0 × (length found.1 + taken ≤ length s) × Bits found.1
+      go none e gave = second s found bits gave
+      go (some f) e gave = first s found bits (e ∙ gave)
+
+mod _ {A B : Type 0} where
+  -- The bits that the second parser takes are not counted.
+  pub finds-bind : (Good : A → Type 0) (Fine : B → Type 0) (taken more : ℕ) (p : Parser A)
+      (K : A → Parser B)
+      → Finds Good taken p
+      → ((x : A) → Good x → Finds Fine more (K x))
+      → Finds Fine taken (p >>= K)
+  unfolding and_then
+  finds-bind Good Fine taken more p K first second s found bits is = go (p s) refl is
+    where
+      go : (o : Option (A × List ℕ))
+          → p s ≡ o
+          → and_then o K ≡ some found
+          → Fine found.0 × (length found.1 + taken ≤ length s) × Bits found.1
+      go none e gave = absurd cc
+      go (some f) e gave =
+          let one = first s f bits e in
+          let two = second f.0 one.0 f.1 found one.2 gave in (two.0, omega (one.1, two.1), two.2)
+
+pub finds-require : (c : Bool) → Finds (λ _. c ≡ true) 0 (require c)
+unfolding if◌then◌else◌
+finds-require true = finds-pure (λ _. true ≡ true) tt refl
+finds-require false = finds-fail (λ _. false ≡ true) 0
+
+pub finds-next : Finds (λ b. b < 2) 1 next
+unfolding next
+finds-next [] found bits is = absurd cc
+finds-next (b ∷ rest) found bits is =
+    subst {A = ℕ × List ℕ} (λ f. (f.0 < 2) × (length f.1 + 1 ≤ suc (length rest)) × Bits f.1) {x = (b, rest)} cc
+      (bits 0, omega, λ i. bits (suc i))
+
+pub finds-peek : Finds Any 0 peek
+finds-peek s found bits is =
+    subst {A = List ℕ × List ℕ} (λ f. Any f.0 × (length f.1 + 0 ≤ length s) × Bits f.1) {x = (s, s)} {y = found} cc (tt, omega, bits)
+
+abbrev pub All : {A : Type 0} → (A → Type 0) → List A → Type 0
+All Good [] = Unit {0}
+All Good (x ∷ xs) = Good x × All Good xs
+
+pub finds-times : {A : Type 0} (Good : A → Type 0) (taken : ℕ) (p : Parser A)
+    → Finds Good taken p
+    → (n : ℕ)
+    → Finds (λ xs. (length xs ≡ n) × All Good xs) 0 (times n p)
+unfolding times
+finds-times Good taken p it zero = finds-pure _ [] (refl, tt)
+finds-times Good taken p it (suc n) =
+    finds-weaker _ _ taken 0 _ omega (λ _ h. h)
+      (finds-bind Good _ taken 0 p _ it λ x good.
+        finds-bind _ _ 0 0 (times n p) _ (finds-times Good taken p it n) λ xs all.
+          finds-pure _ (x ∷ xs) (ap suc all.0, (good, all.1)))
+
+from_lsb_below : (bits : List ℕ) → All (λ b. b < 2) bits → from_lsb bits < 2 ^ length bits
+unfolding from_lsb
+from_lsb_below [] _ = omega
+from_lsb_below (b ∷ bits) all =
+    let below = from_lsb_below bits all.1 in omega (below, all.0, native.Nat.pow-suc 2 (length bits))
+
+pub finds-number : (k : ℕ) → Finds (λ n. n < 2 ^ k) 0 (number k)
+unfolding number
+finds-number k =
+    finds-bind _ _ 0 0 (times k next) _ (finds-times _ 1 next finds-next k) λ bits all.
+      finds-pure _ (from_lsb bits) (subst (λ n. from_lsb bits < 2 ^ n) all.0 (from_lsb_below bits all.1))
+
+pub finds-bit : Finds Any 1 (number 1)
+unfolding number times
+finds-bit = finds-bind _ _ 1 0 _ _
+    (finds-bind _ Any 1 0 next _ finds-next λ b _.
+      finds-bind Any Any 0 0 _ _ (finds-pure Any [] tt) λ _ _. finds-pure Any _ tt)
+    λ bits _. finds-pure Any _ tt
+
+-- ---- codes
+
+pub finds-expect : (ws : List ℕ) → Finds Any 0 (expect ws)
+unfolding expect
+finds-expect [] = finds-pure Any tt tt
+finds-expect (w ∷ ws) = finds-weaker Any Any 1 0 _ omega (λ _ h. h)
+    (finds-bind _ Any 1 0 next _ finds-next λ found _.
+      finds-bind _ Any 0 0 _ _ (finds-require _) λ _ _. finds-expect ws)
+
+finds-expect-suc : (n code : ℕ) → Finds Any 1 (expect (msb (suc n) code))
+unfolding expect msb
+finds-expect-suc n code = finds-bind _ Any 1 0 next _ finds-next λ found _.
+    finds-bind _ Any 0 0 _ _ (finds-require _) λ _ _. finds-expect (msb n code)
+
+-- `later` is `ls` from v on.
+abbrev pub From : (ls : List ℕ) (v : ℕ) (later : List ℕ) → Type 0
+From ls v later = (v + length later ≡ length ls) × ((i : ℕ) → get_or ls (v + i) 0 ≡ get_or later i 0)
+
+pub from-start : (ls : List ℕ) → From ls 0 ls
+from-start ls = (omega, λ i. ap (λ k. get_or ls k 0) omega)
+
+pub from-tail :
+    (ls : List ℕ) (v l : ℕ) (later : List ℕ) → From ls v (l ∷ later) → From ls (suc v) later
+from-tail ls v l later it =
+    (omega it.0, λ i. let same : suc v + i ≡ v + suc i = omega in
+      ap (λ k. get_or ls k 0) same ∙ it.1 (suc i))
+
+pub from-here :
+    (ls : List ℕ) (v l : ℕ) (later : List ℕ) → From ls v (l ∷ later) → get_or ls v 0 ≡ l
+from-here ls v l later it =
+    let same : v ≡ v + 0 = omega in ap (λ k. get_or ls k 0) same ∙ it.1 0
+
+pub finds-symbol : (ls : List ℕ) → Finds (λ v. v < length ls) 1 (symbol ls)
+unfolding symbol symbol_from word
+finds-symbol ls = go 0 ls (from-start ls)
+  where
+    word_takes : (len n code : ℕ) → len ≡ suc n → Finds Any 1 (expect (msb len code))
+    word_takes len n code is = subst (λ l. Finds Any 1 (expect (msb l code))) (sym is) (finds-expect-suc n code)
+
+    go : (v : ℕ) (later : List ℕ)
+        → From ls v later
+        → Finds (λ v. v < length ls) 1 (symbol_from ls v later)
+    go v [] at = finds-fail _ 1
+    go v (zero ∷ later) at = go (suc v) later (from-tail ls v _ later at)
+    go v (suc n ∷ later) at =
+        finds-or _ 1 _ _
+          (finds-bind Any _ 1 0 _ _
+            (word_takes (get_or ls v 0) n (code_of ls v) (from-here ls v _ later at))
+            λ _ _. finds-pure _ v (omega at.0))
+          (go (suc v) later (from-tail ls v _ later at))
+
+-- ---- loops
+
+mod _ {S : Type 0} (Inside After : S → Type 0) where
+  abbrev pub TurnIs : Turn S → Type 0
+  TurnIs (again s) = Inside s
+  TurnIs (done s) = After s
+
+mod _ {S : Type 0} (Inside After : S → Type 0) (step : S → Parser (Turn S)) where
+  pub finds-at_most : ((s : S) → Inside s → Finds (TurnIs Inside After) 1 (step s))
+      → (turns : ℕ) (turn : Turn S)
+      → TurnIs Inside After turn
+      → Finds After 0 (at_most step turns turn)
+  unfolding at_most
+  finds-at_most it zero (done s) is = finds-pure After s is
+  finds-at_most it (suc turns) (done s) is = finds-pure After s is
+  finds-at_most it zero (again s) is = finds-fail After 0
+  finds-at_most it (suc turns) (again s) is =
+      finds-weaker After After 1 0 _ omega (λ _ h. h)
+        (finds-bind (TurnIs Inside After) After 1 0 (step s) _ (it s is) λ turn next. finds-at_most it turns turn next)
+
+  pub finds-loop : ((s : S) → Inside s → Finds (TurnIs Inside After) 1 (step s))
+      → (s : S)
+      → Inside s
+      → Finds After 0 (loop step s)
+  finds-loop it s is input = finds-at_most it (suc (length input)) (again s) is input
+
+-- ---- the tables
+
+all_below : (bound : ℕ) → List ℕ → Bool
+all_below bound [] = true
+all_below bound (x ∷ xs) = leb x bound && all_below bound xs
+
+below-get : (bound : ℕ) (xs : List ℕ) → all_below bound xs ≡ true → (k : ℕ) → get_or xs k 0 ≤ bound
+unfolding all_below
+below-get bound [] holds k = omega
+below-get bound (x ∷ xs) holds zero = grind_qf
+below-get bound (x ∷ xs) holds (suc k) = below-get bound xs grind_qf k
+
+all_above : List ℕ → Bool
+all_above [] = true
+all_above (x ∷ xs) = leb 1 x && all_above xs
+
+above-get : (xs : List ℕ) → all_above xs ≡ true → (k : ℕ) → k < length xs → 1 ≤ get_or xs k 0
+unfolding all_above
+above-get [] holds k inside = absurd omega
+above-get (x ∷ xs) holds zero inside = grind_qf
+above-get (x ∷ xs) holds (suc k) inside = above-get xs grind_qf k omega
+
+pub length_extra-small : (k : ℕ) → length_extra k ≤ 5
+unfolding length_extra length_extras all_below
+length_extra-small = below-get 5 length_extras refl
+
+pub distance_extra-small : (k : ℕ) → distance_extra k ≤ 13
+unfolding distance_extra distance_extras all_below
+distance_extra-small = below-get 13 distance_extras refl
+
+pub length_base-small : (k : ℕ) → length_base k ≤ 258
+unfolding length_base length_bases all_below
+length_base-small = below-get 258 length_bases refl
+
+pub distance_base-pos : (k : ℕ) → k < 30 → 1 ≤ distance_base k
+unfolding distance_base distance_bases all_above
+distance_base-pos = above-get distance_bases refl

@@ -1,0 +1,156 @@
+-- `map`, and the program's `merge` and `minus`, on infinite lists, from GHC's
+-- Core to plain functions. The last two take fuel.
+mod Merge where
+
+from Deep.Equation As use Solves
+from Deep.Filter use cons
+from Deep.Fueled use searching
+from Deep.Machine use find
+from Deep.Mono use As, Rs
+from Deep.Program use Name, l`map, program, z`merge, z`minus
+from Deep.Related program As Rs use Right
+from Deep.Run Name As use
+    Table, append', apply', built', calculate', choose', close', compute', delayed', enter', fn, give', known, look', meet, read, run, take, ∅', ◌▹'◌
+from Deep.Streams use Flow, entry, on-gives, tail_of
+from Deep.Top use Computes, recursive, turn
+from Deep.Types use Fn, Fun, flow, later, move, move_any, move_fun, nat, nth, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌≤◌
+from Proto.Outcome use Outcome, gives, on, throws, unfinished
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true
+from std.Option use none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- `map`
+
+abbrev pub map_type : Fun
+map_type = later (nat ⇒ to nat) ⇒ later (flow nat) ⇒ flow nat
+
+abbrev map_table : Fn As map_type → Table
+map_table G l`map = some (map_type, G)
+map_table G _ = none
+
+unfoldable pub mapped : (ℕ → Outcome ℕ) → Flow → Flow
+mapped f xs zero = on (xs 0) f
+mapped f xs (suc n) = on (xs 0) λ _. mapped f (tail_of xs) n
+
+map-0 : (G : Fn As map_type) (f : ℕ → Outcome ℕ) (xs : Flow) → turn l`map map_type map_table G f xs 0 ≡ on (xs 0) λ x. on (f x) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+map-0 G f xs = refl
+
+map-suc : (G : Fn As map_type) (f : ℕ → Outcome ℕ) (xs : Flow) (n : ℕ) → turn l`map map_type map_table G f xs (suc n) ≡ on (xs 0) λ x. on (G f (tail_of xs) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+map-suc G f xs n = refl
+
+map-solves : Solves map_type (λ xs. (xs.1).1.0) (λ _. true) (turn l`map map_type map_table) mapped
+unfolding mapped
+map-solves G (f, (xs, (zero, _))) calls good = map-0 G f xs ∙ ap (on (xs 0)) (fun_ext λ x. on-gives (f x))
+map-solves G (f, (xs, (suc n, _))) calls good =
+    let same : G f (tail_of xs) n ≡ mapped f (tail_of xs) n = calls (f, (tail_of xs, (n, tt))) omega refl in
+    map-suc G f xs n ∙ rw (same, on-gives (mapped f (tail_of xs) n)) refl
+
+map-table : (G : Fn As map_type) → Computes l`map map_type G → Right (map_table G)
+map-table G of_G l`map c f is = entry _ _ (c, f) of_G is
+map-table G of_G _ c f is = absurd cc
+
+pub map-right : Computes l`map map_type mapped
+map-right = recursive l`map map_type _ _ map_table map-table _ map-solves
+
+-- ---- a list that the program rebuilds, `y : ys` as an argument: the run stops at the place, which is unknown
+
+-- no thunk in it is run, so any runner will do
+abbrev again : ℕ → Flow → Flow
+again y ys n = take (λ s t. unfinished) (built' 1 (∅' ▹' known nat y ▹' known (later (flow nat)) ys)) (nth n nat)
+
+again-is : (y : ℕ) (ys : Flow) → again y ys ≡ cons y ys
+unfolding take read move cons
+again-is y ys = fun_ext λ n. at_ n
+  where
+    at_ : (n : ℕ) → again y ys n ≡ cons y ys n
+    at_ zero = refl
+    at_ (suc n) = on-gives (ys n)
+
+abbrev pub two_type : Fun
+two_type = later (flow nat) ⇒ later (flow nat) ⇒ flow nat
+
+-- ---- `merge`
+
+abbrev merge_table : Fn As two_type → Table
+merge_table G z`merge = some (two_type, G)
+merge_table G _ = none
+
+unfoldable pub merged : ℕ → Flow → Flow → Flow
+merged zero xs ys = λ n. throws
+merged (suc k) xs ys = λ n. on (xs 0) λ x. on (ys 0) λ y.
+    cond (ltb x y) (cons x (merged k (tail_of xs) (cons y (tail_of ys))) n)
+      (cond (eqb x y) (cons x (merged k (tail_of xs) (tail_of ys)) n) (cons y (merged k (cons x (tail_of xs)) (tail_of ys)) n))
+
+merge-0 : (G : Fn As two_type) (xs ys : Flow) → turn z`merge two_type merge_table G xs ys 0
+    ≡ on (xs 0) λ x. on (ys 0) λ y. cond (ltb x y) (gives x) (cond (eqb x y) (gives x) (gives y))
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+merge-0 G xs ys = refl
+
+merge-suc : (G : Fn As two_type) (xs ys : Flow) (n : ℕ) → turn z`merge two_type merge_table G xs ys (suc n)
+    ≡ on (xs 0) λ x. on (ys 0) λ y. cond (ltb x y) (on (G (tail_of xs) (again y (tail_of ys)) n) λ z. gives z)
+        (cond (eqb x y) (on (G (tail_of xs) (tail_of ys) n) λ z. gives z) (on (G (again x (tail_of xs)) (tail_of ys) n) λ z. gives z))
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+merge-suc G xs ys n = refl
+
+merge-more : (k : ℕ) → merged (suc k) ≡ turn z`merge two_type merge_table (merged k)
+unfolding merged cons
+merge-more k = fun_ext λ xs. fun_ext λ ys. fun_ext λ n. at_ xs ys n
+  where
+    at_ : (xs ys : Flow) (n : ℕ) → merged (suc k) xs ys n ≡ turn z`merge two_type merge_table (merged k) xs ys n
+    at_ xs ys zero = sym (merge-0 (merged k) xs ys)
+    at_ xs ys (suc n) = sym (merge-suc (merged k) xs ys n ∙ ap (on (xs 0)) (fun_ext λ x. ap (on (ys 0)) (fun_ext λ y.
+        rw (again-is y (tail_of ys), again-is x (tail_of xs), on-gives, on-gives, on-gives) refl)))
+
+merge-table : (G : Fn As two_type) → Computes z`merge two_type G → Right (merge_table G)
+merge-table G of_G z`merge c f is = entry _ _ (c, f) of_G is
+merge-table G of_G _ c f is = absurd cc
+
+pub merge-right : (k : ℕ) → Computes z`merge two_type (merged k)
+unfolding merged
+merge-right = searching z`merge two_type merge_table merge-table merged refl merge-more
+
+-- ---- `minus`
+
+abbrev minus_table : Fn As two_type → Table
+minus_table G z`minus = some (two_type, G)
+minus_table G _ = none
+
+unfoldable pub without : ℕ → Flow → Flow → Flow
+without zero xs ys = λ n. throws
+without (suc k) xs ys = λ n. on (xs 0) λ x. on (ys 0) λ y.
+    cond (ltb x y) (cons x (without k (tail_of xs) (cons y (tail_of ys))) n)
+      (cond (eqb x y) (without k (tail_of xs) (tail_of ys) n) (without k (cons x (tail_of xs)) (tail_of ys) n))
+
+minus-0 : (G : Fn As two_type) (xs ys : Flow) → turn z`minus two_type minus_table G xs ys 0
+    ≡ on (xs 0) λ x. on (ys 0) λ y. cond (ltb x y) (gives x)
+        (cond (eqb x y) (on (G (tail_of xs) (tail_of ys) 0) λ z. gives z) (on (G (again x (tail_of xs)) (tail_of ys) 0) λ z. gives z))
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+minus-0 G xs ys = refl
+
+minus-suc : (G : Fn As two_type) (xs ys : Flow) (n : ℕ) → turn z`minus two_type minus_table G xs ys (suc n)
+    ≡ on (xs 0) λ x. on (ys 0) λ y. cond (ltb x y) (on (G (tail_of xs) (again y (tail_of ys)) n) λ z. gives z)
+        (cond (eqb x y) (on (G (tail_of xs) (tail_of ys) (suc n)) λ z. gives z) (on (G (again x (tail_of xs)) (tail_of ys) (suc n)) λ z. gives z))
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+minus-suc G xs ys n = refl
+
+minus-more : (k : ℕ) → without (suc k) ≡ turn z`minus two_type minus_table (without k)
+unfolding without cons
+minus-more k = fun_ext λ xs. fun_ext λ ys. fun_ext λ n. at_ xs ys n
+  where
+    at_ : (xs ys : Flow) (n : ℕ) → without (suc k) xs ys n ≡ turn z`minus two_type minus_table (without k) xs ys n
+    at_ xs ys zero = sym (minus-0 (without k) xs ys ∙ ap (on (xs 0)) (fun_ext λ x. ap (on (ys 0)) (fun_ext λ y.
+        rw (again-is x (tail_of xs), on-gives, on-gives) refl)))
+    at_ xs ys (suc n) = sym (minus-suc (without k) xs ys n ∙ ap (on (xs 0)) (fun_ext λ x. ap (on (ys 0)) (fun_ext λ y.
+        rw (again-is y (tail_of ys), again-is x (tail_of xs), on-gives, on-gives, on-gives) refl)))
+
+minus-table : (G : Fn As two_type) → Computes z`minus two_type G → Right (minus_table G)
+minus-table G of_G z`minus c f is = entry _ _ (c, f) of_G is
+minus-table G of_G _ c f is = absurd cc
+
+pub minus-right : (k : ℕ) → Computes z`minus two_type (without k)
+unfolding without
+minus-right = searching z`minus two_type minus_table minus-table without refl minus-more

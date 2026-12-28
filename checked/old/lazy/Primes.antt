@@ -1,0 +1,222 @@
+-- The primes in order, as a plain function `prime_at`, and a proof that it is
+-- what its name says. Nothing here mentions programs.
+mod Primes where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌∣◌, ◌≤◌
+from native.Bool use eqb, ltb
+from native.Nat use dvd-add_iff_right, dvd-mul_left_of_dvd, dvd-mul_right, dvd_of_mod-eq-zero, dvd_refl, dvd_trans, eq-one_of_dvd-one, le_of_dvd, mod-eq-zero_of_dvd, mod_self
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.Logic use inl, inr, ◌⊎◌, ◌≢◌
+from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- case analysis on a test, with its result as an equation
+pub split {ℓ} : {X : Type ℓ} (b : Bool) → (b ≡ true → X) → (b ≡ false → X) → X
+split true yes_ no_ = yes_ refl
+split false yes_ no_ = no_ refl
+
+-- ---- the function
+
+-- no number from 2 to d divides x
+unfoldable pub rough : ℕ → ℕ → Bool
+rough zero x = true
+rough (suc zero) x = true
+rough (suc (suc d)) x = not (eqb (x % suc (suc d)) 0) && rough (suc d) x
+
+unfoldable pub is_prime : ℕ → Bool
+is_prime x = ltb 1 x && rough (x - 1) x
+
+unfoldable pub factorial : ℕ → ℕ
+factorial zero = 1
+factorial (suc n) = suc n * factorial n
+
+-- the first prime from x on, among k numbers
+unfoldable pub first : ℕ → ℕ → ℕ
+first zero x = x
+first (suc k) x = cond (is_prime x) x (first k (suc x))
+
+-- the primes in order, 2 at place 0; Euclid: between m and m! + 1 there is one
+unfoldable pub prime_at : ℕ → ℕ
+prime_at zero = 2
+prime_at (suc n) = first (factorial (prime_at n)) (suc (prime_at n))
+
+-- ---- divisors
+
+pub rough-no : (q x d : ℕ) → rough q x ≡ true → 2 ≤ d → d ≤ q → x % d ≢ 0
+unfolding rough
+rough-no zero x d r low high = absurd omega
+rough-no (suc zero) x d r low high = absurd omega
+rough-no (suc (suc q)) x d r low high = λ e. grind (e, r, λ (s : rough (suc q) x ≡ true) (h : d ≤ suc q). rough-no (suc q) x d s low h e)
+
+pub rough-yes : (q x : ℕ) → ((d : ℕ) → 2 ≤ d → d ≤ q → x % d ≢ 0) → rough q x ≡ true
+unfolding rough
+rough-yes zero x no_ = refl
+rough-yes (suc zero) x no_ = refl
+rough-yes (suc (suc q)) x no_ = grind (no_ (suc (suc q)) omega omega, rough-yes (suc q) x (λ d low high. no_ d low omega))
+
+pub rough-found : (q x : ℕ) → rough q x ≡ false → (d : ℕ) × (2 ≤ d) × (d ≤ q) × (x % d ≡ 0)
+unfolding rough
+rough-found zero x r = absurd cc
+rough-found (suc zero) x r = absurd cc
+rough-found (suc (suc q)) x r = split (eqb (x % suc (suc q)) 0)
+    (λ e. (suc (suc q), omega, omega, grind))
+    (λ e. let it = rough-found (suc q) x (rw e at r) in (it.0, it.1, omega (it.2), it.3))
+
+pub prime-two : (p : ℕ) → is_prime p ≡ true → 2 ≤ p
+unfolding is_prime
+prime-two p h = grind
+
+pub prime-no : (p d : ℕ) → is_prime p ≡ true → 2 ≤ d → d < p → p % d ≢ 0
+unfolding is_prime
+prime-no p d h low high = rough-no (p - 1) p d (grind (h)) low omega
+
+pub composite : (x : ℕ) → 2 ≤ x → is_prime x ≡ false → (d : ℕ) × (2 ≤ d) × (d < x) × (x % d ≡ 0)
+unfolding is_prime
+composite x low h = let it = rough-found (x - 1) x (grind (h)) in (it.0, it.1, omega (it.2, low), it.3)
+
+pub mod_trans : (x y z : ℕ) → x % y ≡ 0 → y % z ≡ 0 → x % z ≡ 0
+mod_trans x y z p q = mod-eq-zero_of_dvd z (dvd_trans z (dvd_of_mod-eq-zero z q) (dvd_of_mod-eq-zero y p))
+
+pub mod_low : (x d : ℕ) → 0 < x → x % d ≡ 0 → d ≤ x
+mod_low x d pos e = le_of_dvd pos (dvd_of_mod-eq-zero d e)
+
+-- every number from 2 on has a prime divisor
+pub factor : (k x : ℕ) → x ≤ k → 2 ≤ x → (q : ℕ) × (is_prime q ≡ true) × (x % q ≡ 0) × (q ≤ x)
+factor zero x small low = absurd omega
+factor (suc k) x small low = split (is_prime x) (λ h. (x, h, mod_self x, omega)) λ h.
+    let d = composite x low h in
+    let q = factor k d.0 (omega (d.2, small)) d.1 in
+    (q.0, q.1, mod_trans x d.0 q.0 d.3 q.2, omega (q.3, d.2))
+
+-- ---- Euclid
+
+pub divides-factorial : (n d : ℕ) → 1 ≤ d → d ≤ n → d ∣ factorial n
+unfolding factorial
+divides-factorial zero d low high = absurd omega
+divides-factorial (suc n) d low high = split (eqb d (suc n))
+    (λ e. subst (λ m. d ∣ m * factorial n) {x = d} grind (dvd-mul_right d (factorial n)))
+    (λ e. dvd-mul_left_of_dvd d (divides-factorial n d low grind) (suc n))
+
+pos : (n : ℕ) → 1 ≤ factorial n
+unfolding factorial
+pos zero = omega
+pos (suc n) = omega (pos n)
+
+pub euclid : (m : ℕ) → (q : ℕ) × (is_prime q ≡ true) × (m < q) × (q ≤ factorial m + 1)
+euclid m = by (ltb m it.0) refl
+  where
+    it : (q : ℕ) × (is_prime q ≡ true) × ((factorial m + 1) % q ≡ 0) × (q ≤ factorial m + 1)
+    it = factor (factorial m + 1) (factorial m + 1) omega (omega (pos m))
+    by : (b : Bool) → ltb m it.0 ≡ b → (q : ℕ) × (is_prime q ≡ true) × (m < q) × (q ≤ factorial m + 1)
+    by true e = (it.0, it.1, grind, it.3)
+    by false e =
+        let two = prime-two it.0 it.1 in
+        let one = eq-one_of_dvd-one ((dvd-add_iff_right it.0 (divides-factorial m it.0 (omega two) grind)).1 (dvd_of_mod-eq-zero it.0 it.2)) in
+        absurd (omega (two, one))
+
+-- ---- what the function computes
+
+pub first-is : (k x q : ℕ) → is_prime q ≡ true → x ≤ q → q ≤ x + k
+    → (is_prime (first k x) ≡ true) × (x ≤ first k x) × ((y : ℕ) → x ≤ y → y < first k x → is_prime y ≡ false)
+unfolding first
+first-is zero x q h low high = (subst (λ y. is_prime y ≡ true) {x = q} omega h, omega, λ y l u. absurd omega)
+first-is (suc k) x q h low high = split (is_prime x) (λ e. rw e (e, omega, λ y l u. absurd omega)) λ e.
+    let next = first-is k (suc x) q h (grind (h, e, low)) omega in
+    rw e (next.0, omega (next.1), λ y l u. split (eqb y x) (λ s. subst (λ z. is_prime z ≡ false) {x = x} grind e) (λ s. next.2 y grind u))
+
+step : (n : ℕ) → (is_prime (prime_at (suc n)) ≡ true) × (suc (prime_at n) ≤ prime_at (suc n))
+    × ((y : ℕ) → suc (prime_at n) ≤ y → y < prime_at (suc n) → is_prime y ≡ false)
+unfolding prime_at
+step n = let q = euclid (prime_at n) in first-is (factorial (prime_at n)) (suc (prime_at n)) q.0 q.1 q.2 (omega (q.3))
+
+pub at-prime : (n : ℕ) → is_prime (prime_at n) ≡ true
+unfolding prime_at is_prime rough
+at-prime zero = refl
+at-prime (suc n) = (step n).0
+
+pub at-less : (n : ℕ) → prime_at n < prime_at (suc n)
+at-less n = (step n).1
+
+pub at-gap : (n y : ℕ) → prime_at n < y → y < prime_at (suc n) → is_prime y ≡ false
+at-gap n = (step n).2
+
+pub at-first : (y : ℕ) → y < prime_at 0 → is_prime y ≡ false
+unfolding prime_at is_prime
+at-first y h = grind
+
+-- ---- the same with the definition from a textbook
+
+abbrev pub Prime : ℕ → Type 0
+Prime p = (2 ≤ p) × ((d : ℕ) → d ∣ p → (d ≡ 1) ⊎ (d ≡ p))
+
+pub prime-is : (p : ℕ) → is_prime p ≡ true → Prime p
+prime-is p h = (prime-two p h, λ d div. by d div (eqb d p) refl)
+  where
+    by : (d : ℕ) → d ∣ p → (b : Bool) → eqb d p ≡ b → (d ≡ 1) ⊎ (d ≡ p)
+    by d div true e = inr grind
+    by d div false e = inl (small d (le_of_dvd (omega (prime-two p h)) div) (mod-eq-zero_of_dvd d div) e)
+      where
+        small : (d : ℕ) → d ≤ p → p % d ≡ 0 → eqb d p ≡ false → d ≡ 1
+        small zero l z n = absurd (grind (z, prime-two p h))
+        small (suc zero) l z n = refl
+        small (suc (suc d)) l z n = absurd (prime-no p (suc (suc d)) h omega grind z)
+
+pub prime-from : (p : ℕ) → Prime p → is_prime p ≡ true
+unfolding is_prime
+prime-from p h = grind (h.0, rough-yes (p - 1) p λ d low high e. absurd (elim (h.1 d (dvd_of_mod-eq-zero d e)) [ inl a ↦ omega (a, low) | inr a ↦ omega (a, high, h.0) ]))
+
+-- `prime_at n` is the n-th prime, 2 at place 0
+pub in-order : (n : ℕ)
+    → Prime (prime_at n) × (prime_at n < prime_at (suc n)) × ((y : ℕ) → prime_at n < y → y < prime_at (suc n) → Prime y → ⊥)
+in-order n = (prime-is _ (at-prime n), at-less n, λ y l u h. absurd (cc (prime-from y h, at-gap n y l u)))
+
+pub none-before : (y : ℕ) → y < prime_at 0 → Prime y → ⊥
+none-before y l h = absurd (cc (prime-from y h, at-first y l))
+
+-- ---- what is left after some primes and their multiples have been crossed out: the numbers with no divisor from 2 to the last of these primes
+
+-- the prime before the one at place n, or 1
+unfoldable pub before : ℕ → ℕ
+before zero = 1
+before (suc n) = prime_at n
+
+pub before-less : (n : ℕ) → (1 ≤ before n) × (before n < prime_at n)
+unfolding before prime_at
+before-less zero = (omega, omega)
+before-less (suc n) = (omega (prime-two (prime_at n) (at-prime n)), at-less n)
+
+pub at-later : (m n : ℕ) → prime_at m ≤ prime_at (m + n)
+at-later m zero = subst (λ i. prime_at m ≤ prime_at i) {x = m} omega omega
+at-later m (suc n) = subst (λ i. prime_at m ≤ prime_at i) {x = suc (m + n)} omega (omega (at-later m n, at-less (m + n)))
+
+-- a prime that is at most the one at place n is that prime, or at most the one
+-- before it
+last-or-before : (n q : ℕ) → is_prime q ≡ true → q ≤ prime_at n → (q ≡ prime_at n) ⊎ (q ≤ before n)
+unfolding before
+last-or-before zero q h low = grind (h, at-first q)
+last-or-before (suc n) q h low = grind (h, at-gap n q)
+
+rough-less : (q p x : ℕ) → q ≤ p → rough p x ≡ true → rough q x ≡ true
+rough-less q p x less h = rough-yes q x λ d low high. rough-no p x d h low omega
+
+pub next-stays : (n : ℕ) → rough (before n) (prime_at n) ≡ true
+next-stays n = rough-yes (before n) (prime_at n) λ d low high. prime-no (prime_at n) d (at-prime n) low (omega (before-less n))
+
+-- the first number that is left is the next prime
+pub none-between : (n x : ℕ) → before n < x → x < prime_at n → rough (before n) x ≡ false
+none-between n x low high = split (rough (before n) x)
+    (λ h. let q = factor x x omega (omega (before-less n)) in
+      absurd (elim (last-or-before n q.0 q.1 (omega (q.3, high)))
+        [ inl e ↦ omega (e, q.3, high) | inr e ↦ rough-no (before n) x q.0 h (prime-two q.0 q.1) e q.2 ]))
+    (λ h. h)
+
+-- crossing out the multiples of the prime at place n as well gives `rough` of
+-- that prime
+pub crossed-out : (n x : ℕ) → (rough (before n) x && not (eqb (x % prime_at n) 0)) ≡ rough (prime_at n) x
+crossed-out n x = split (rough (prime_at n) x)
+    (λ h. grind (h, rough-less (before n) (prime_at n) x (omega (before-less n)) h, rough-no (prime_at n) x (prime_at n) h (prime-two (prime_at n) (at-prime n)) omega))
+    (λ h. let d = rough-found (prime_at n) x h in
+      let q = factor d.0 d.0 omega d.1 in
+      let there : x % q.0 ≡ 0 = mod_trans x d.0 q.0 d.3 q.2 in
+      elim (last-or-before n q.0 q.1 (omega (q.3, d.2))) [
+        inl e ↦ (let gone : x % prime_at n ≡ 0 = subst (λ y. x % y ≡ 0) e there in grind (h, gone))
+      | inr e ↦ split (rough (before n) x) (λ r. absurd (rough-no (before n) x q.0 r (prime-two q.0 q.1) e there)) (λ r. rw (r, h) refl) ])

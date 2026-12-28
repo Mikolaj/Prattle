@@ -1,0 +1,258 @@
+-- The call-by-need machine agrees with `step` in both directions, for values,
+-- exceptions and infinite runs.
+-- `names` are the top-level names, and `place` gives the place of each in that
+-- list, which is its cell.
+mod Agree {Name : Type 0} (program : Name → Expr Name) (place : Name → ℕ) (names : List Name)
+    (placed : (name : Name) → get_elem? names (place name) ≡ some name) where
+
+from Deep.Core use Expr
+from Deep.Each use Each, same_some
+from Deep.Heaps program place use match-empty
+from Deep.Lockstep program place use Ended, How, Progress, count, ended, ends-later, moves, onward, stopped-stays, updates_of, writes
+from Deep.Machine use Stack, State, Thunk, Value, broken, delayed, halt, number, ready, steps, ◌at◌, ∅
+from Deep.Need use
+    Config, Control, Frames, Heap, Val, busy, empty, meet, failed, loaded, looping, need, needs, return, run, start, update, waiting, word
+from Deep.Rules program use Arrives, steps-add
+from Deep.Tie program use
+    Endless, Ghosts, Keeps, Kept, Linked, Shows, Stands, Stopped, functions, ints, packs, wholes, Tied, Under, bottom, evals, fails, loops, over, returns, waits, words
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from native.List use get_elem?
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- any two states that are tied
+
+pub needs-add : (m n : ℕ) (s : Config Name) → needs place (m + n) s ≡ needs place n (needs place m s)
+unfolding needs
+needs-add zero n s = ap (λ k. needs place k s) {x = 0 + n} {y = n} omega
+needs-add (suc m) n s = ap (λ k. needs place k s) {x = suc m + n} {y = suc (m + n)} omega ∙ needs-add m n (need place s)
+
+ended-stays : (s : Config Name) → Ended s → (n : ℕ) → needs place n s ≡ s
+unfolding needs need meet
+ended-stays s it zero = refl
+ended-stays (run h (return v) empty) it (suc n) = ended-stays (run h (return v) empty) it n
+ended-stays (run h failed frames) it (suc n) = ended-stays (run h failed frames) it n
+ended-stays (run h looping frames) it (suc n) = ended-stays (run h looping frames) it n
+ended-stays _ it (suc n) = absurd it
+
+-- Whatever the call-by-need machine does, `step` does.
+pub follows : {old : Ghosts} (n : ℕ) (s : Config Name) (t : State Name) → Tied place old s t → (k : ℕ) × Tied place old (needs place n s) (steps program k t)
+unfolding needs steps
+follows zero s t it = (0, it)
+follows (suc n) s t it =
+    let one = onward s t it in
+    let rest = follows n (need place s) (steps program one.turns t) one.tied in
+    (one.turns + rest.0, rw (steps-add one.turns rest.0 t) rest.1)
+
+-- Where the call-by-need machine has stopped, `step` has stopped too or never
+-- stops.
+ended-stops : {old : Ghosts} (s : Config Name) (t : State Name) → Ended s → Tied place old s t → (n : ℕ) → Stopped (steps program n t) → Stopped t
+unfolding over
+ended-stops {old} (run h c frames) t ended_ it n stopped =
+    subst Stopped (sym it.is) (go c frames ended_ it.shows it.under (subst (λ s. Stopped (steps program n s)) it.is stopped))
+  where
+    go : (c : Control Name) (frames : Frames Name) {thunk : Thunk Name} {stack below : Stack Name} {now : Stack Name → State Name}
+        → Ended (run h c frames) → Shows it.ghosts c thunk → Under it.ghosts frames stack now below
+        → Stopped (steps program n (thunk at over stack below)) → Stopped (thunk at over stack below)
+    go _ _ e (returns _) bottom stopped = tt
+    go _ _ e fails under stopped = tt
+    go _ _ {stack} {below} e (loops endless) under stopped = absurd (endless n (over stack below) stopped)
+    go _ _ e _ _ stopped = absurd e
+
+stopped-0 : (t : State Name) → steps program 0 t ≡ t
+unfolding steps
+stopped-0 t = refl
+
+-- Where `step` stops in n turns, the call-by-need machine stops with the same
+-- result, in at most 2 n turns and one for each frame that waits to write to a
+-- cell.
+-- What gets smaller: twice the turns that `step` still takes, plus the number
+-- of these frames.
+abbrev KeepsUp : Ghosts → ℕ → Type 0
+KeepsUp old bound = (n : ℕ) (s : Config Name) (t : State Name) → Tied place old s t → Stopped (steps program n t) → n + n + updates_of s ≤ bound
+    → Ended (needs place bound s) × Tied place old (needs place bound s) (steps program n t)
+
+next : {old : Ghosts} (bound : ℕ) → KeepsUp old bound → (s : Config Name) → (n : ℕ) (t : State Name) → Tied place old (need place s) t → Stopped (steps program n t)
+    → n + n + updates_of (need place s) ≤ bound
+    → Ended (needs place (suc bound) s) × Tied place old (needs place (suc bound) s) (steps program n t)
+unfolding needs
+next bound smaller s n t it stopped less = smaller n (need place s) t it stopped less
+
+by-turn : {old : Ghosts} (bound : ℕ) → ((b : ℕ) → suc b ≡ bound → KeepsUp old b) → KeepsUp old bound
+by-turn {old} bound smaller n s t it stopped less = go bound smaller less (onward s t it).how
+  where
+    one : Progress old s t
+    one = onward s t it
+    go : (bound : ℕ) → ((b : ℕ) → suc b ≡ bound → KeepsUp old b) → n + n + updates_of s ≤ bound → How s (need place s) one.turns t
+        → Ended (needs place bound s) × Tied place old (needs place bound s) (steps program n t)
+    go bound smaller less (ended e) = rw (ended-stays s e bound, stopped-stays t (ended-stops s t e it n stopped) n) (e, it)
+    go zero smaller less (writes none fewer) = absurd omega
+    go (suc bound) smaller less (writes none fewer) =
+        next bound (smaller bound refl) s n t (subst (Tied place old (need place s)) (ap (λ k. steps program k t) none ∙ stopped-0 t) one.tied) stopped omega
+    go bound smaller less (moves turned few on) = by-n n refl bound smaller less
+      where
+        by-n : (m : ℕ) → n ≡ m → (bound : ℕ) → ((b : ℕ) → suc b ≡ bound → KeepsUp old b) → n + n + updates_of s ≤ bound
+            → Ended (needs place bound s) × Tied place old (needs place bound s) (steps program n t)
+        by-n zero is bound smaller less = absurd (on (subst Stopped (ap (λ k. steps program k t) is ∙ stopped-0 t) stopped))
+        by-n (suc m) is zero smaller less = absurd omega
+        by-n (suc m) is (suc bound) smaller less =
+            let later = ends-later t n one.turns stopped in
+            subst (λ u. Ended (needs place (suc bound) s) × Tied place old (needs place (suc bound) s) u) later
+              (next bound (smaller bound refl) s (n - one.turns) (steps program one.turns t) one.tied (subst Stopped (sym later) stopped) omega)
+
+pub keeps-up : {old : Ghosts} (bound : ℕ) → KeepsUp old bound
+keeps-up zero = by-turn zero (λ b is. absurd omega)
+keeps-up {old} (suc bound) = by-turn (suc bound) (λ b is. subst (KeepsUp old) {x = bound} {y = b} omega (keeps-up bound))
+
+-- ---- what a final state by need and a final state by name have in common
+
+-- The value by need, together with its heap, is the value by name: the same
+-- number, or the same constructor with fields that correspond (`Stands`).
+-- Each cell stands for its ghost, and none is under evaluation.
+pub record Settled (old : Ghosts) (heap : Heap Name) (v : Val Name) (w : Value Name) : Type 0 where
+  pub ghosts : Ghosts
+  pub kept : Kept place old heap ghosts
+  pub stands : Stands ghosts v w
+  pub idle : (r : ℕ) → get_elem? heap r ≡ some busy → ⊥
+
+parts : {s t : Thunk Name} {rest rest' : Stack Name} → (s at rest) ≡ (t at rest') → (s ≡ t) × (rest ≡ rest')
+parts is = (cc, cc)
+
+pub value-by-name : {old : Ghosts} {heap : Heap Name} {v : Val Name} {t : State Name} → Tied place old (run heap (return v) empty) t
+    → (w : Value Name) × (t ≡ (ready w at halt)) × Settled old heap v w
+unfolding over
+value-by-name {old} {heap} {v} {t} it = go it.shows it.under it.is
+  where
+    go : {thunk : Thunk Name} {stack below : Stack Name} {now : Stack Name → State Name} → Shows it.ghosts (return v) thunk
+        → Under it.ghosts empty stack now below → t ≡ (thunk at over stack below) → (w : Value Name) × (t ≡ (ready w at halt)) × Settled old heap v w
+    go (returns {w} stands) bottom is = (w, is, record { ghosts = it.ghosts; kept = it.kept; stands = stands; idle = it.waited })
+
+pub fails-by-name : {old : Ghosts} {heap : Heap Name} {frames : Frames Name} {t : State Name} → Tied place old (run heap failed frames) t
+    → (rest : Stack Name) × (t ≡ (broken at rest))
+fails-by-name {old} {t} it = go it.shows it.is
+  where
+    go : {thunk : Thunk Name} {rest : Stack Name} → Shows it.ghosts failed thunk → t ≡ (thunk at rest) → (rest : Stack Name) × (t ≡ (broken at rest))
+    go {rest} fails is = (rest, is)
+
+pub endless-by-name : {old : Ghosts} {heap : Heap Name} {frames : Frames Name} {t : State Name} → Tied place old (run heap looping frames) t
+    → (n : ℕ) → Stopped (steps program n t) → ⊥
+endless-by-name {t} it n stopped = go it.shows (subst (λ s. Stopped (steps program n s)) it.is stopped)
+  where
+    go : {thunk : Thunk Name} → Shows it.ghosts looping thunk → Stopped (steps program n (thunk at over it.stack it.below)) → ⊥
+    go (loops endless) stopped = endless n (over it.stack it.below) stopped
+
+pub value-by-need : {old : Ghosts} (s : Config Name) {w : Value Name} → Ended s → Tied place old s (ready w at halt)
+    → (heap : Heap Name) × (v : Val Name) × (s ≡ run heap (return v) empty) × Settled old heap v w
+value-by-need {old} (run heap (return v) empty) {w} e it =
+    let (w', is, settled) = value-by-name it in
+    let same : w' ≡ w = cc (parts is).0 in
+    (heap, v, refl, subst (Settled old heap v) same settled)
+value-by-need (run heap failed frames) e it = let (rest, is) = fails-by-name it in absurd (cc (parts is).0)
+value-by-need (run heap looping frames) e it = absurd (endless-by-name it 0 (subst Stopped (sym (stopped-0 _)) tt))
+value-by-need _ e it = absurd e
+
+pub fails-by-need : {old : Ghosts} (s : Config Name) {rest : Stack Name} → Ended s → Tied place old s (broken at rest)
+    → (heap : Heap Name) × (frames : Frames Name) × (s ≡ run heap failed frames)
+fails-by-need (run heap (return v) empty) e it = let (w, is, settled) = value-by-name it in absurd (cc (parts is).0)
+fails-by-need (run heap failed frames) e it = (heap, frames, refl)
+fails-by-need (run heap looping frames) e it = absurd (endless-by-name it 0 (subst Stopped (sym (stopped-0 _)) tt))
+fails-by-need _ e it = absurd e
+
+-- ---- a closed expression from the start
+
+top_ghosts : List Name → Ghosts
+top_ghosts [] = []
+top_ghosts (name ∷ names) = delayed ∅ (program name) ∷ top_ghosts names
+
+start-tied : (e : Expr Name) → Tied place [] (start program names e) (delayed ∅ e at halt)
+unfolding start over loaded top_ghosts
+start-tied e = record {
+    ghosts = top_ghosts names; thunk = delayed ∅ e; stack = halt; below = halt; is = refl;
+    kept = record { cells = cells names; tops = λ name. tops names (place name) (placed name); since = λ r t is. absurd cc };
+    shows = evals (match-empty {ghosts = top_ghosts names}); under = bottom; waited = idle names }
+  where
+    cells : (all : List Name) {ghosts : Ghosts} → Each (Keeps ghosts) (loaded program all) (top_ghosts all)
+    cells [] = tt
+    cells (name ∷ all) {ghosts} = (waits (match-empty {ghosts = ghosts}), cells all)
+    tops : (all : List Name) (i : ℕ) {name : Name} → get_elem? all i ≡ some name → get_elem? (top_ghosts all) i ≡ some (delayed ∅ (program name))
+    tops [] i is = absurd cc
+    tops (_ ∷ all) zero is = rw (same_some is) refl
+    tops (_ ∷ all) (suc i) is = tops all i is
+    idle : (all : List Name) (r : ℕ) → get_elem? (loaded program all) r ≡ some busy → ⊥
+    idle [] r is = absurd cc
+    idle (_ ∷ all) zero is = absurd cc
+    idle (_ ∷ all) (suc r) is = idle all r is
+
+-- The call-by-need machine on the expression e, and `step` on it.
+abbrev pub by_need : ℕ → Expr Name → Config Name
+by_need n e = needs place n (start program names e)
+
+abbrev pub by_name : ℕ → Expr Name → State Name
+by_name n e = steps program n (delayed ∅ e at halt)
+
+few : (e : Expr Name) (n : ℕ) → n + n + updates_of (start program names e) ≤ n + n
+unfolding start count
+few e n = omega
+
+is-word : {ghosts : Ghosts} {v : Val Name} {w : Value Name} {n : ℕ} → Stands ghosts v w → w ≡ number n → v ≡ word n
+is-word words is = ap word cc
+is-word (functions _) is = absurd cc
+is-word (packs _) is = absurd cc
+is-word ints is = absurd cc
+is-word wholes is = absurd cc
+
+is-number : {ghosts : Ghosts} {w : Value Name} {n : ℕ} → Stands ghosts (word n) w → w ≡ number n
+is-number words = refl
+
+mod _ (e : Expr Name) where
+  -- 1. Whatever the call-by-need machine does, `step` does.
+  pub need-value : (n : ℕ) (heap : Heap Name) (v : Val Name) → by_need n e ≡ run heap (return v) empty
+      → (k : ℕ) × (w : Value Name) × (by_name k e ≡ (ready w at halt)) × Settled [] heap v w
+  need-value n heap v is =
+      let (k, it) = follows n _ _ (start-tied e) in
+      let (w, there, settled) = value-by-name (subst (λ s. Tied place [] s (by_name k e)) is it) in
+      (k, w, there, settled)
+
+  pub need-fails : (n : ℕ) (heap : Heap Name) (frames : Frames Name) → by_need n e ≡ run heap failed frames
+      → (k : ℕ) × (rest : Stack Name) × (by_name k e ≡ (broken at rest))
+  need-fails n heap frames is =
+      let (k, it) = follows n _ _ (start-tied e) in
+      let (rest, there) = fails-by-name (subst (λ s. Tied place [] s (by_name k e)) is it) in
+      (k, rest, there)
+
+  -- `<<loop>>` is not an exception by name: `step` reaches neither a value nor
+  -- an exception, in any number of turns.
+  pub need-loops : (n : ℕ) (heap : Heap Name) (frames : Frames Name) → by_need n e ≡ run heap looping frames
+      → (k : ℕ) → Stopped (by_name k e) → ⊥
+  need-loops n heap frames is k stopped =
+      let (j, it) = follows n _ _ (start-tied e) in
+      let there = subst (λ s. Tied place [] s (by_name j e)) is it in
+      endless-by-name there (k - j) (subst Stopped (sym (ends-later (delayed ∅ e at halt) k j stopped)) stopped)
+
+  -- 2. Where `step` stops in n turns, the call-by-need machine reaches the same
+  -- in 2 n turns, or fewer: once it has stopped, it stays as it is.
+  pub step-value : (n : ℕ) (w : Value Name) → by_name n e ≡ (ready w at halt)
+      → (heap : Heap Name) × (v : Val Name) × (by_need (n + n) e ≡ run heap (return v) empty) × Settled [] heap v w
+  step-value n w is =
+      let (end, it) = keeps-up (n + n) n _ _ (start-tied e) (subst Stopped (sym is) tt) (few e n) in
+      value-by-need _ end (subst (Tied place [] (by_need (n + n) e)) is it)
+
+  pub step-fails : (n : ℕ) (rest : Stack Name) → by_name n e ≡ (broken at rest)
+      → (heap : Heap Name) × (frames : Frames Name) × (by_need (n + n) e ≡ run heap failed frames)
+  step-fails n rest is =
+      let (end, it) = keeps-up (n + n) n _ _ (start-tied e) (subst Stopped (sym is) tt) (few e n) in
+      fails-by-need _ end (subst (Tied place [] (by_need (n + n) e)) is it)
+
+  -- For a number: the same number, stated with the two machines only.
+  pub number-by-need : (n : ℕ) → Arrives (delayed ∅ e at halt) halt (λ w. w ≡ number n)
+      → (k : ℕ) × (heap : Heap Name) × (by_need k e ≡ run heap (return (word n)) empty)
+  number-by-need n it =
+      let (heap, v, there, settled) = step-value it.turns it.value it.there in
+      (it.turns + it.turns, heap, there ∙ ap (λ v. run heap (return v) empty) (is-word settled.stands it.good))
+
+  pub number-by-name : (n k : ℕ) (heap : Heap Name) → by_need k e ≡ run heap (return (word n)) empty
+      → Arrives (delayed ∅ e at halt) halt (λ w. w ≡ number n)
+  number-by-name n k heap is =
+      let (turns, w, there, settled) = need-value k heap (word n) is in
+      record { turns = turns; value = w; there = there; good = is-number settled.stands }

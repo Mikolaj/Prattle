@@ -1,0 +1,77 @@
+-- Lists by index, and two lists that agree at each index.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from native.List use get_elem?, length, set
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+mod _ {A : Type 0} where
+  pub same_some : {x y : A} → some x ≡ some y → x ≡ y
+  same_some is = cc
+
+  pub at-old : (xs ys : List A) (i : ℕ) {x : A} → get_elem? xs i ≡ some x → get_elem? (xs ++ ys) i ≡ some x
+  at-old [] ys i is = absurd cc
+  at-old (_ ∷ xs) ys zero is = is
+  at-old (_ ∷ xs) ys (suc i) is = at-old xs ys i is
+
+  pub at-new : (xs : List A) (y : A) (ys : List A) → get_elem? (xs ++ y ∷ ys) (length xs) ≡ some y
+  at-new [] y ys = refl
+  at-new (_ ∷ xs) y ys = at-new xs y ys
+
+  -- an element of the longer list was there before or is new
+  pub at-either : (xs ys : List A) (i : ℕ) {x : A} → get_elem? (xs ++ ys) i ≡ some x
+      → (get_elem? xs i ≡ some x) ⊎ ((j : ℕ) × (get_elem? ys j ≡ some x))
+  at-either [] ys i is = inr (i, is)
+  at-either (_ ∷ xs) ys zero is = inl is
+  at-either (_ ∷ xs) ys (suc i) is = at-either xs ys i is
+
+  -- an element of a list with one place changed is the new one, or was there
+  -- before at another place
+  pub at-set : (xs : List A) (i j : ℕ) {x y : A} → get_elem? (set xs i y) j ≡ some x
+      → ((j ≡ i) × (y ≡ x)) ⊎ ((j ≡ i → ⊥) × (get_elem? xs j ≡ some x))
+  at-set [] i j is = absurd cc
+  at-set (_ ∷ xs) zero zero is = inl (refl, same_some is)
+  at-set (_ ∷ xs) zero (suc j) is = inr (λ same. absurd omega, is)
+  at-set (_ ∷ xs) (suc i) zero is = inr (λ same. absurd omega, is)
+  at-set (_ ∷ xs) (suc i) (suc j) is = elim (at-set xs i j is) [ inl p ↦ inl (ap suc p.0, p.1) | inr p ↦ inr (λ same. p.0 omega, p.1) ]
+
+mod _ {A B : Type 0} where
+  abbrev pub Each : (A → B → Type 0) → List A → List B → Type 0
+  Each R [] [] = Unit {0}
+  Each R (x ∷ xs) (y ∷ ys) = R x y × Each R xs ys
+  Each R _ _ = ⊥
+
+  mod _ {R : A → B → Type 0} where
+    pub each-at : (xs : List A) (ys : List B) → Each R xs ys → (i : ℕ) {y : B} → get_elem? ys i ≡ some y
+        → (x : A) × (get_elem? xs i ≡ some x) × R x y
+    each-at [] [] all i is = absurd cc
+    each-at [] (_ ∷ _) all i is = absurd all
+    each-at (_ ∷ _) [] all i is = absurd all
+    each-at (x ∷ xs) (y ∷ ys) all zero is = (x, refl, rw (sym (same_some is)) all.0)
+    each-at (x ∷ xs) (y ∷ ys) all (suc i) is = each-at xs ys all.1 i is
+
+    pub each-length : (xs : List A) (ys : List B) → Each R xs ys → length xs ≡ length ys
+    each-length [] [] all = refl
+    each-length [] (_ ∷ _) all = absurd all
+    each-length (_ ∷ _) [] all = absurd all
+    each-length (_ ∷ xs) (_ ∷ ys) all = ap suc (each-length xs ys all.1)
+
+    pub each-append : (xs : List A) (ys : List B) → Each R xs ys → {xs' : List A} {ys' : List B} → Each R xs' ys' → Each R (xs ++ xs') (ys ++ ys')
+    each-append [] [] all more = more
+    each-append [] (_ ∷ _) all more = absurd all
+    each-append (_ ∷ _) [] all more = absurd all
+    each-append (_ ∷ xs) (_ ∷ ys) all more = (all.0, each-append xs ys all.1 more)
+
+    pub each-set : (xs : List A) (ys : List B) → Each R xs ys → (i : ℕ) {x : A} {y : B} → get_elem? ys i ≡ some y → R x y → Each R (set xs i x) ys
+    each-set [] [] all i is good = tt
+    each-set [] (_ ∷ _) all i is good = absurd all
+    each-set (_ ∷ _) [] all i is good = absurd all
+    each-set (x ∷ xs) (y ∷ ys) all zero is good = (rw (same_some is) good, all.1)
+    each-set (x ∷ xs) (y ∷ ys) all (suc i) is good = (all.0, each-set xs ys all.1 i is good)
+
+  pub each-map : {R S : A → B → Type 0} → ((x : A) (y : B) → R x y → S x y) → (xs : List A) (ys : List B) → Each R xs ys → Each S xs ys
+  each-map f [] [] all = tt
+  each-map f [] (_ ∷ _) all = absurd all
+  each-map f (_ ∷ _) [] all = absurd all
+  each-map f (x ∷ xs) (y ∷ ys) all = (f x y all.0, each-map f xs ys all.1)

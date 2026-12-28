@@ -1,0 +1,57 @@
+-- What joins `Sound.antt` to `Family.antt`, once for all functions.
+mod EqLink {Name : Type 0} (program : Name → Expr Name) (As : ℕ → Type 0) (Rs : (i : ℕ) → Rel program (As i)) where
+
+from Deep.Core use Defs, Expr, def, lam, letrec, no_def
+from Deep.Machine use Env, Stack, Thunk, delayed, enter, give, apply, knot, look, find, step, steps, ◌▹◌
+from Deep.Related program As Rs use Fits, Right, Sees, rel, rel_fun
+from Deep.Rules use Rel
+from Deep.Rules program use Comp, of
+from Deep.Run Name As use Env', Table, Thunk', delayed', fn, known, run, ◌at'◌, ◌▹'◌
+from Deep.Sound program As Rs use arrow-in, fn-right, sound
+from Deep.Types use El, Fn, Fun, Ty, later, ◌⇒◌
+from Prim.Native.Nat use ℕ
+from std.Path use refl
+
+-- the function that a run computes from a thunk of the copy
+abbrev pub made : Table → Thunk' → (c : Fun) → Fn As c
+made table u c = fn (λ s t. run program table 2000 s t) (λ rest'. u at' rest') c
+
+-- it is right for all that the thunk stands for: this is the hypothesis
+-- `follows`, for every function of every prototype
+pub follows : (table : Table) → Right table → (u : Thunk') (d : Comp) (c : Fun) → Fits u d → (rel_fun c).is (made table u c) d
+follows table right u d c fits =
+    fn-right (λ s t. run program table 2000 s t) (sound table right 2000) c (λ rest'. u at' rest') d (λ rest' K frames. (d, K, refl, fits, frames))
+
+-- for an outer function around a local loop, `λ .. letrec go = e in ..`: these
+-- two go past its λs and its `letrec`
+pub under_lam : (a : Ty) (c : Fun) (f : El As a → Fn As c) (env : Env Name) (e : Expr Name)
+    → ((x : El As a) (t : Thunk Name) → (rel a).is x (of t) → (rel_fun c).is (f x) (of (delayed (env ▹ t) e)))
+    → (rel_fun (a ⇒ c)).is f (of (delayed env (lam e)))
+unfolding steps step enter give apply
+under_lam a c f env e body = arrow-in a c λ x t of_x. (rel_fun c).back 2 (f x) _ (body x t of_x)
+
+pub under_letrec : (c : Fun) (f : Fn As c) (env : Env Name) (defs : Defs Name) (e : Expr Name)
+    → (rel_fun c).is f (of (delayed (knot env defs) e)) → (rel_fun c).is f (of (delayed env (letrec defs e)))
+unfolding steps step enter
+under_letrec c f env defs e body = (rel_fun c).back 1 f _ body
+
+-- inside a loop with one definition the recursive function is a term in the
+-- copy, and the knot in the machine
+pub in_loop : (env' : Env') (env : Env Name) (c : Fun) (G : Fn As c) (go e : Expr Name)
+    → Sees env' (look env)
+    → (rel_fun c).is G (of (delayed (knot env (def go no_def)) go))
+    → Fits (delayed' (env' ▹' known (later c) G) e) (of (delayed (knot env (def go no_def)) e))
+unfolding look find steps
+in_loop env' env c G go e sees of_G = (0, knot env (def go no_def), (λ rest. refl), (of_G, sees))
+
+-- the Core of a loop and of what follows it, from the Core of the function
+-- around it
+abbrev pub loop_text : Expr Name → Expr Name
+loop_text (lam e) = loop_text e
+loop_text (letrec (def go defs) e) = go
+loop_text e = e
+
+abbrev pub after_loop : Expr Name → Expr Name
+after_loop (lam e) = after_loop e
+after_loop (letrec defs e) = e
+after_loop e = e

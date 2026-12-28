@@ -1,0 +1,131 @@
+-- Models of what the prototype takes from `base` and `transformers`. They are
+-- trusted.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌
+from Proto.Outcome use Outcome, Parsed, Parser, gives, on, on_parsed, throws, unfinished
+from native.Bool use eqb, ltb
+from native.List use length
+from native.Nat use mod-lt
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- ---- Natural
+
+unfoldable pub sub : ℕ → ℕ → Outcome ℕ
+sub n m = cond (ltb n m) throws (gives (n - m))
+
+unfoldable pub div : ℕ → ℕ → Outcome ℕ
+div n m = cond (eqb m 0) throws (gives (n / m))
+
+-- ---- Word8
+
+pub record Word8 : Type 0 where
+  pub value : ℕ
+  pub small : value < 256
+
+-- fromIntegral :: Natural -> Word8
+unfoldable pub word8 : ℕ → Word8
+word8 n = record { value = n % 256; small = mod-lt n omega }
+
+unfoldable pub same_words : List Word8 → List Word8 → Bool
+same_words [] [] = true
+same_words [] (_ ∷ _) = false
+same_words (_ ∷ _) [] = false
+same_words (x ∷ xs) (y ∷ ys) = cond (eqb x.value y.value) (same_words xs ys) false
+
+-- ---- lists
+
+unfoldable pub index : {A : Type 0} → List A → ℕ → Outcome A
+index [] i = throws
+index (x ∷ xs) zero = gives x
+index (x ∷ xs) (suc i) = index xs i
+
+unfoldable pub last : {A : Type 0} → List A → Outcome A
+last [] = throws
+last (x ∷ []) = gives x
+last (x ∷ y ∷ xs) = last (y ∷ xs)
+
+unfoldable pub filter : {A : Type 0} → (A → Bool) → List A → List A
+filter p [] = []
+filter p (x ∷ xs) = cond (p x) (x ∷ filter p xs) (filter p xs)
+
+unfoldable pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ xs) = x + sum xs
+
+unfoldable pub concat_map : {A B : Type 0} → (A → Outcome (List B)) → List A → Outcome (List B)
+concat_map f [] = gives []
+concat_map f (x ∷ xs) = on (f x) λ ys. on (concat_map f xs) λ zs. gives (ys ++ zs)
+
+unfoldable pub zip : {A B : Type 0} → List A → List B → List (A × B)
+zip [] ys = []
+zip (x ∷ xs) [] = []
+zip (x ∷ xs) (y ∷ ys) = (x, y) ∷ zip xs ys
+
+unfoldable pub lookup : {A : Type 0} → ℕ → List (ℕ × A) → Option A
+lookup k [] = none
+lookup k (entry ∷ entries) = cond (eqb k entry.0) (some entry.1) (lookup k entries)
+
+unfoldable pub from_maybe : {A : Type 0} → A → Option A → A
+from_maybe d none = d
+from_maybe d (some x) = x
+
+-- `count` numbers from `least` on
+unfoldable pub from_on : (least count : ℕ) → List ℕ
+from_on least zero = []
+from_on least (suc count) = least ∷ from_on (suc least) count
+
+unfoldable pub enum_from_to : ℕ → ℕ → List ℕ
+enum_from_to a b = from_on a (suc b - a)
+
+unfoldable pub is_null : {A : Type 0} → List A → Bool
+is_null [] = true
+is_null (_ ∷ _) = false
+
+-- ---- StateT [Natural] Maybe
+
+mod _ {A B : Type 0} where
+  infixl 10 ◌>>=◌
+  abbrev pub ◌>>=◌ : Parser A → (A → Parser B) → Parser B
+  p >>= k = λ input. on_parsed (p input) k
+
+  infixl 10 ◌>>◌
+  abbrev pub ◌>>◌ : Parser A → Parser B → Parser B
+  p >> q = p >>= λ _. q
+
+mod _ {A : Type 0} where
+  abbrev pub pure : A → Parser A
+  pure x input = gives (some (x, input))
+
+  abbrev pub empty : Parser A
+  empty input = gives none
+
+  unfoldable pub or_else : Parsed A → Parsed A → Parsed A
+  or_else (gives none) other = other
+  or_else (gives (some found)) other = gives (some found)
+  or_else throws other = throws
+  or_else unfinished other = unfinished
+
+  infixr 8 ◌<|>◌
+  abbrev pub ◌<|>◌ : Parser A → Parser A → Parser A
+  p <|> q = λ input. or_else (p input) (q input)
+
+  -- an argument of a parser, evaluated when the parser runs
+  abbrev pub eval : Outcome A → Parser A
+  eval e input = on e λ x. gives (some (x, input))
+
+  abbrev pub stuck : Parser A
+  stuck input = unfinished
+
+abbrev pub guard : Bool → Parser Unit
+guard holds input = cond holds (gives (some (tt, input))) (gives none)
+
+-- StateT uncons
+unfoldable pub uncons : Parser ℕ
+uncons [] = gives none
+uncons (x ∷ xs) = gives (some (x, xs))
+
+-- gets genericLength
+abbrev pub gets_size : Parser ℕ
+gets_size input = gives (some (length input, input))

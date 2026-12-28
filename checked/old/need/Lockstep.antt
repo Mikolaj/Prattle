@@ -1,0 +1,361 @@
+-- One step of the call-by-need machine is some steps of `step`: none if a value
+-- is written to its cell, at least one otherwise.
+mod Lockstep {Name : Type 0} (program : Name → Expr Name) (place : Name → ℕ) where
+
+from Deep.Core use
+    Alts, Expr, alt, alt_lit, app, bind, case, con, lam, letrec, lit, lit_int, lit_whole, no_alt, op, other, raise, top, var
+from Deep.Each use at-set, each-at, same_some
+from Deep.Heaps program place use
+    More, add-cell, bare-is, computes, holds, knots, match-append, match-one, no-more, write
+from Deep.Machine use
+    Env, Stack, State, Thunk, Value, apply, argument, broken, built, choose, closure, compute, delayed, enter, exact, give, halt, integer,
+    knot, look, number, operand, operate, ready, select, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Need use
+    Cell, Config, Control, Frames, Heap, Refs, Val, all_waiting, answer, ask, bare, begin, branch, busy, done, empty, eval, failed, finish,
+    function, hold, int, looping, meet, need, packed, pick, places, put_on, return, run, second, update, waiting, whole, word
+from Deep.Rules program use Comp, of, steps-add
+from Deep.Tie program use
+    Endless, Ghosts, Goes, Keeps, Kept, Linked, Match, Points, PointsIf, Shows, Stands, Stopped, Tied, Under, Waited, bottom, branches,
+    evals, fails, field_, fields-grow, finishes, functions, has, ints, loops, match-grow, no_field, over, packs, points-grow, puts, returns,
+    runs, seconds, stands-grow, stay, then_, under-goes, under-grow, updates, waits, wholes, words
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use eqb
+from native.Decide use dec_le
+from native.List use get_elem?, length, set
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- a cell that is demanded while it is being evaluated: `step` runs forever
+
+pub stopped-stays : (s : State Name) → Stopped s → (n : ℕ) → steps program n s ≡ s
+unfolding steps step give
+stopped-stays s it zero = refl
+stopped-stays (ready v at halt) it (suc n) = stopped-stays (ready v at halt) it n
+stopped-stays (broken at rest) it (suc n) = stopped-stays (broken at rest) it n
+stopped-stays (delayed _ _ at _) it (suc n) = absurd it
+stopped-stays (ready v at argument _ _) it (suc n) = absurd it
+stopped-stays (ready v at select _ _ _) it (suc n) = absurd it
+stopped-stays (ready v at operand _ _ _ _) it (suc n) = absurd it
+stopped-stays (ready v at operate _ _ _) it (suc n) = absurd it
+
+at-0 : (s : State Name) → steps program 0 s ≡ s
+unfolding steps
+at-0 s = refl
+
+-- If `step` stops within n turns, the state after k turns reaches the same end
+-- in n - k turns.
+pub ends-later : (s : State Name) (n k : ℕ) → Stopped (steps program n s) → steps program (n - k) (steps program k s) ≡ steps program n s
+ends-later s n k it = elim (dec_le k n) [
+    yes less ↦ sym (steps-add k (n - k) s) ∙ ap (λ m. steps program m s) omega
+  | no more ↦
+      let past : steps program k s ≡ steps program n s =
+          ap (λ m. steps program m s) {x = k} {y = n + (k - n)} omega ∙ steps-add n (k - n) s ∙ stopped-stays _ it (k - n) in
+      ap (λ m. steps program m (steps program k s)) {x = n - k} {y = 0} omega ∙ at-0 (steps program k s) ∙ past ]
+
+-- A thunk that evaluates to itself again, on whatever stack, never stops:
+-- otherwise the end would come earlier each time.
+again : (env : Env Name) (e : Expr Name) (f : Stack Name → Stack Name) (n : ℕ)
+    → ((rest : Stack Name) → steps program (suc n) (delayed env e at rest) ≡ (delayed env e at f rest)) → Endless (delayed env e)
+again env e f n back m rest = go m m omega rest
+  where
+    go : (bound m : ℕ) → m ≤ bound → (rest : Stack Name) → Stopped (steps program m (delayed env e at rest)) → ⊥
+    go bound zero less rest it = subst Stopped (at-0 (delayed env e at rest)) it
+    go zero (suc m) less rest it = absurd omega
+    go (suc bound) (suc m) less rest it =
+        go bound (suc m - suc n) omega (f rest)
+          (subst Stopped (sym (ends-later (delayed env e at rest) (suc m) (suc n) it) ∙ ap (steps program (suc m - suc n)) (back rest)) it)
+
+-- The ghost of a cell that is under evaluation has reached `now`, with more
+-- frames.
+inside : {ghosts : Ghosts} {frames : Frames Name} {stack below : Stack Name} {now : Comp} → Under ghosts frames stack now below
+    → (r : ℕ) → Waited r frames
+    → (env : Env Name) × (e : Expr Name) × (get_elem? ghosts r ≡ some (delayed env e))
+      × (f : Stack Name → Stack Name) × Goes (of (delayed env e)) (λ rest. now (f rest))
+inside bottom r it = absurd it
+inside (puts _ under) r it = inside under r it
+inside (branches _ under) r it = inside under r it
+inside (seconds _ under) r it = inside under r it
+inside (finishes _ under) r it = inside under r it
+inside {ghosts} (updates {env} {e} is goes _ _) r (inl same) = (env, e, rw same is, λ rest. rest, goes)
+inside (updates {stack} is goes _ under) r (inr it) =
+    let (env, e, is', f, before) = inside under r it in
+    (env, e, is', λ rest. over stack (f rest), then_ before (goes.0, λ rest. goes.1 (over stack (f rest))))
+
+-- ---- what one step must preserve
+
+unfoldable pub count : Frames Name → ℕ
+count empty = 0
+count (put_on _ frames) = count frames
+count (branch _ _ frames) = count frames
+count (second _ _ _ frames) = count frames
+count (finish _ _ frames) = count frames
+count (update _ frames) = suc (count frames)
+
+abbrev pub updates_of : Config Name → ℕ
+updates_of (run heap control frames) = count frames
+
+abbrev pub Ended : Config Name → Type 0
+Ended (run heap (return v) empty) = Unit {0}
+Ended (run heap failed frames) = Unit {0}
+Ended (run heap looping frames) = Unit {0}
+Ended _ = ⊥
+
+-- by need from the first to the second, and by name so many turns from this
+-- state
+pub data How (before after : Config Name) (turns : ℕ) (state : State Name) : Type 0 where
+  ended : Ended before → How before after turns state
+  writes : turns ≡ 0 → updates_of after < updates_of before → How before after turns state
+  moves : 1 ≤ turns → updates_of after ≤ suc (updates_of before) → (Stopped state → ⊥) → How before after turns state
+
+pub record Progress (old : Ghosts) (before : Config Name) (state : State Name) : Type 0 where
+  pub turns : ℕ
+  pub tied : Tied place old (need place before) (steps program turns state)
+  pub how : How before (need place before) turns state
+
+-- ---- a cell is demanded
+
+-- The state of the call-by-need machine when the value of cell r is needed,
+-- while `step` continues with a thunk that reaches the ghost of r.
+pub record Asked (old : Ghosts) (heap : Heap Name) (r : ℕ) (frames : Frames Name) (state : State Name) : Type 0 where
+  pub turns : ℕ
+  pub tied : Tied place old (ask heap r frames) (steps program turns state)
+  pub few : updates_of (ask heap r frames) ≤ suc (count frames)
+
+-- `now` has reached the thunk in at least one turn, so that a cell under
+-- evaluation further below has come back to itself.
+pub asks : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → (r : ℕ) (t : Thunk Name) → Points ghosts r t
+    → {frames : Frames Name} {stack below : Stack Name} {now : Comp} → Under ghosts frames stack now below
+    → (before : ℕ) → ((rest : Stack Name) → steps program (suc before) (now rest) ≡ (t at over stack rest))
+    → ((s : ℕ) → get_elem? heap s ≡ some busy → Waited s frames)
+    → Asked old heap r frames (t at over stack below)
+unfolding ask over count then_
+asks {heap} {old} {ghosts} kept r t (g, is, to_g) {frames} {stack} {below} {now} under before to_t waited =
+    let (c, found, keeps) = each-at heap ghosts kept.cells r is in go c g keeps found is to_g
+  where
+    go : (c : Cell Name) (g : Thunk Name) → Keeps ghosts c g → get_elem? heap r ≡ some c → get_elem? ghosts r ≡ some g → Goes (of t) (of g)
+        → Asked old heap r frames (t at over stack below)
+    go _ _ (waits {refs} {env} {e} match) found is to_g = record {
+      turns = to_g.0;
+      tied = rw found (record {
+        ghosts = ghosts;
+        thunk = delayed env e;
+        stack = halt;
+        below = over stack below;
+        is = to_g.1 (over stack below);
+        kept = write kept r busy (delayed env e) is runs;
+        shows = evals match;
+        under = updates is stay refl
+          (under-goes under (then_ (suc before, to_t) (to_g.0, λ rest. to_g.1 (over stack rest))));
+        waited = λ s busy_. elim (at-set heap r s busy_) [ inl new ↦ inl new.0 | inr old ↦ inr (waited s old.1) ] });
+      few = rw found omega }
+    go _ g runs found is to_g =
+        let (env, e, is', f, came) = inside under r (waited r found) in
+        let same : g ≡ delayed env e = same_some (sym is ∙ is') in
+        let loop : Goes (of (delayed env e)) (λ rest. delayed env e at over stack (f rest)) =
+            then_ came (then_ (suc before, λ rest. to_t (f rest)) (to_g.0, λ rest. rw (← same) (to_g.1 (over stack (f rest))))) in
+        record {
+          turns = to_g.0;
+          tied = rw found (record {
+            ghosts = ghosts;
+            thunk = g;
+            stack = stack;
+            below = below;
+            is = to_g.1 (over stack below);
+            kept = kept;
+            shows = loops (rw same (again env e (λ rest. over stack (f rest)) (came.0 + (before + to_g.0))
+              (λ rest. ap (λ n. steps program n (delayed env e at rest)) {x = suc (came.0 + (before + to_g.0))} {y = loop.0} omega ∙ loop.1 rest)));
+            under = under-goes under (then_ (suc before, to_t) (to_g.0, λ rest. to_g.1 (over stack rest)));
+            waited = waited });
+          few = rw found omega }
+    go _ g (has {v} {w} to_w stands) found is to_g =
+        let both = then_ to_g to_w in
+        record {
+          turns = both.0;
+          tied = rw found (record {
+            ghosts = ghosts;
+            thunk = ready w;
+            stack = stack;
+            below = below;
+            is = both.1 (over stack below);
+            kept = kept;
+            shows = returns stands;
+            under = under-goes under (then_ (suc before, to_t) (both.0, λ rest. both.1 (over stack rest)));
+            waited = waited });
+          few = rw found omega }
+
+-- ---- the control is an expression
+
+-- the common part of all cases that do not need the value of a cell: one turn,
+-- and perhaps new cells
+one : {heap : Heap Name} {old ghosts : Ghosts} (s : Config Name) {heap' : Heap Name} (more : More old heap ghosts heap') (thunk : Thunk Name) (stack : Stack Name)
+    {control' : Control Name} {thunk' : Thunk Name} {frames' : Frames Name} {stack' below' : Stack Name}
+    → need place s ≡ run heap' control' frames'
+    → ((rest : Stack Name) → step program (thunk at over stack rest) ≡ (thunk' at over stack' rest))
+    → (Stopped (thunk at over stack below') → ⊥)
+    → Shows more.ghosts control' thunk'
+    → Under more.ghosts frames' stack' (λ rest. thunk at over stack rest) below'
+    → ((r : ℕ) → get_elem? heap r ≡ some busy → Waited r frames')
+    → count frames' ≤ suc (updates_of s)
+    → Progress old s (thunk at over stack below')
+unfolding steps
+one s more thunk stack {below'} to goes on shows under waited' few = record {
+  turns = 1;
+  tied = rw to (record {
+    ghosts = more.ghosts;
+    thunk = _;
+    stack = _;
+    below = below';
+    is = goes below';
+    kept = more.kept;
+    shows = shows;
+    under = under-goes under (1, goes);
+    waited = λ r is. waited' r (more.calm r is) });
+  how = moves omega (rw to few) on }
+
+mod _ {heap : Heap Name} {old ghosts : Ghosts} (kept : Kept place old heap ghosts) {frames : Frames Name} {stack below : Stack Name}
+    (waited : (r : ℕ) → get_elem? heap r ≡ some busy → Waited r frames) where
+
+  mod _ {refs : Refs} {env : Env Name} (match : Match ghosts refs env) where
+    from-ask : {e : Expr Name} (r : ℕ) (t : Thunk Name) → Points ghosts r t
+        → need place (run heap (eval refs e) frames) ≡ ask heap r frames
+        → ((rest : Stack Name) → step program (delayed env e at rest) ≡ (t at rest))
+        → Under ghosts frames stack (λ rest. delayed env e at over stack rest) below
+        → Progress old (run heap (eval refs e) frames) (delayed env e at over stack below)
+    unfolding steps
+    from-ask {e} r t points to goes under =
+        let it = asks kept r t points under 0 (λ rest. goes (over stack rest)) waited in
+        record {
+          turns = suc it.turns;
+          tied = rw (to, goes (over stack below)) it.tied;
+          how = moves omega (rw to it.few) (λ it. it) }
+
+    evaluates : (e : Expr Name) → Under ghosts frames stack (λ rest. delayed env e at over stack rest) below
+        → Progress old (run heap (eval refs e) frames) (delayed env e at over stack below)
+    unfolding need begin step enter over count no-more
+    evaluates (var i) under = go (get_elem? refs i) refl (match i)
+      where
+        go : (r : Option ℕ) → get_elem? refs i ≡ r → PointsIf ghosts r (look env i)
+            → Progress old (run heap (eval refs (var i)) frames) (delayed env (var i) at over stack below)
+        go none is p = one _ (no-more kept) _ stack (rw is refl) (λ rest. rw p refl) (λ it. it) fails under waited omega
+        go (some r) is p = from-ask r (look env i) p (rw is refl) (λ rest. refl) under
+    evaluates (top name) under =
+        from-ask (place name) (delayed ∅ (program name)) (_, kept.tops name, stay) refl (λ rest. refl) under
+    evaluates (lit n) under = one _ (no-more kept) _ stack refl (λ rest. refl) (λ it. it) (returns words) under waited omega
+    evaluates (lit_int n) under = one _ (no-more kept) _ stack refl (λ rest. refl) (λ it. it) (returns ints) under waited omega
+    evaluates (lit_whole n) under = one _ (no-more kept) _ stack refl (λ rest. refl) (λ it. it) (returns wholes) under waited omega
+    evaluates (con k) under = one _ (no-more kept) _ stack refl (λ rest. refl) (λ it. it) (returns (packs no_field)) under waited omega
+    evaluates (lam e) under = one _ (no-more kept) _ stack refl (λ rest. refl) (λ it. it) (returns (functions match)) under waited omega
+    evaluates (app f a) under =
+        let (more, points) = holds kept match a in
+        one _ more _ stack {stack' = argument (delayed env a) stack} refl (λ rest. refl) (λ it. it)
+          (evals (match-grow more.grows match)) (puts points (under-grow more.grows under)) waited omega
+    evaluates (bind a e) under =
+        let (more, points) = holds kept match a in
+        one _ more _ stack refl (λ rest. refl) (λ it. it)
+          (evals (match-one points (match-grow more.grows match))) (under-grow more.grows under) waited omega
+    evaluates (letrec defs e) under =
+        let (more, all) = knots kept match defs in
+        one _ more _ stack refl (λ rest. refl) (λ it. it) (evals all) (under-grow more.grows under) waited omega
+    evaluates (case e alts) under =
+        one _ (no-more kept) _ stack {stack' = select env alts stack} refl (λ rest. refl) (λ it. it)
+          (evals match) (branches match under) waited omega
+    evaluates (op o a b) under =
+        one _ (no-more kept) _ stack {stack' = operand o env b stack} refl (λ rest. refl) (λ it. it)
+          (evals match) (seconds match under) waited omega
+    evaluates raise under = one _ (no-more kept) _ stack refl (λ rest. refl) (λ it. it) fails under waited omega
+
+-- ---- the control is a value
+
+shows-cond : {ghosts : Ghosts} (b : Bool) {c d : Control Name} {s t : Thunk Name} → Shows ghosts c s → Shows ghosts d t
+    → Shows ghosts (cond b c d) (cond b s t)
+shows-cond true p q = p
+shows-cond false p q = q
+
+picks : {ghosts : Ghosts} {refs : Refs} {env : Env Name} → Match ghosts refs env → {v : Val Name} {w : Value Name} → Stands ghosts v w
+    → (alts : Alts Name) → Shows ghosts (pick refs v alts) (choose env w alts)
+unfolding pick choose
+picks match v no_alt = fails
+picks match v (other e alts) = evals match
+picks match (packs {k} fields) (alt j e alts) = shows-cond (eqb k j) (evals (match-append fields match)) (picks match (packs fields) alts)
+picks match (functions _) (alt j e alts) = fails
+picks match words (alt j e alts) = fails
+picks match ints (alt j e alts) = fails
+picks match wholes (alt j e alts) = fails
+picks match words (alt_lit m e alts) = shows-cond _ (evals match) (picks match words alts)
+picks match (ints {z = z}) (alt_lit m e alts) = shows-cond _ (evals match) (picks match (ints {z = z}) alts)
+picks match (functions _) (alt_lit m e alts) = fails
+picks match (packs _) (alt_lit m e alts) = fails
+picks match wholes (alt_lit m e alts) = fails
+
+gives_ : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → {frames : Frames Name}
+    → ((r : ℕ) → get_elem? heap r ≡ some busy → Waited r frames)
+    → {v : Val Name} {w : Value Name} → Stands ghosts v w
+    → {stack below : Stack Name} → Under ghosts frames stack (λ rest. ready w at over stack rest) below
+    → Progress old (run heap (return v) frames) (ready w at over stack below)
+unfolding need meet step steps give over count apply no-more
+gives_ {old} {ghosts} kept waited stands bottom = record {
+  turns = 0;
+  tied = record {
+    ghosts = ghosts; thunk = _; stack = halt; below = halt; is = refl; kept = kept; shows = returns stands; under = bottom; waited = waited };
+  how = ended tt }
+gives_ kept waited (functions match) (puts {t} {stack} p under) =
+    one _ (no-more kept) _ (argument t stack) refl (λ rest. refl) (λ it. it) (evals (match-one p match)) under waited omega
+gives_ kept waited (packs fields) (puts {t} {stack} p under) =
+    one _ (no-more kept) _ (argument t stack) refl (λ rest. refl) (λ it. it) (returns (packs (field_ p fields))) under waited omega
+gives_ kept waited words (puts {t} {stack} p under) =
+    one _ (no-more kept) _ (argument t stack) refl (λ rest. refl) (λ it. it) fails under waited omega
+gives_ kept waited ints (puts {t} {stack} p under) =
+    one _ (no-more kept) _ (argument t stack) refl (λ rest. refl) (λ it. it) fails under waited omega
+gives_ kept waited wholes (puts {t} {stack} p under) =
+    one _ (no-more kept) _ (argument t stack) refl (λ rest. refl) (λ it. it) fails under waited omega
+gives_ kept waited {v} {w} stands (branches {env} {alts} {stack} match under) =
+    let (more, is) = add-cell kept (done v) (ready w) (λ _ grows. has stay (stands-grow grows stands)) (λ is. absurd cc) in
+    one _ more _ (select env alts stack) refl (λ rest. refl) (λ it. it)
+      (picks (match-one (ready w, is, stay) (match-grow more.grows match)) (stands-grow more.grows stands) alts)
+      (under-grow more.grows under) waited omega
+gives_ kept waited {w} stands (seconds {o} {env} {e} {stack} match under) =
+    one _ (no-more kept) _ (operand o env e stack) {stack' = operate o w stack} refl (λ rest. refl) (λ it. it)
+      (evals match) (finishes stands under) waited omega
+gives_ kept waited {v} {w} stands (finishes {o} {v = u} {w = u'} {stack} first under) =
+    one _ (no-more kept) _ (operate o u' stack) refl (λ rest. refl) (λ it. it)
+      (rw (bare-is o first stands) (computes o (bare u) (bare v))) under waited omega
+gives_ {old} {ghosts} kept waited {v} {w} stands (updates {r} {env} {e} {stack} {below} is goes all under) = record {
+  turns = 0;
+  tied = record {
+    ghosts = ghosts;
+    thunk = ready w;
+    stack = stack;
+    below = below;
+    is = rw all refl;
+    kept = write kept r (done v) (delayed env e) is (has goes stands);
+    shows = returns stands;
+    under = under-goes under (goes.0, λ rest. goes.1 (over stack rest));
+    waited = λ s busy_. elim (at-set _ r s busy_) [
+        inl new ↦ absurd cc
+      | inr old ↦ elim (waited s old.1) [ inl same ↦ absurd (old.0 same) | inr it ↦ it ] ] };
+  how = writes refl omega }
+
+pub onward : {old : Ghosts} (s : Config Name) (t : State Name) → Tied place old s t → Progress old s t
+unfolding need steps
+onward {old} (run heap control frames) t it = subst (Progress old (run heap control frames)) (sym it.is) (go _ _ it.shows it.under)
+  where
+    go : (c : Control Name) (thunk : Thunk Name) → Shows it.ghosts c thunk
+        → Under it.ghosts frames it.stack (λ rest. thunk at over it.stack rest) it.below
+        → Progress old (run heap c frames) (thunk at over it.stack it.below)
+    go _ _ (evals match) under = evaluates it.kept it.waited match _ under
+    go _ _ (returns stands) under = gives_ it.kept it.waited stands under
+    go _ _ fails under = record {
+      turns = 0;
+      tied = record {
+        ghosts = it.ghosts; thunk = broken; stack = it.stack; below = it.below; is = refl; kept = it.kept; shows = fails; under = under;
+        waited = it.waited };
+      how = ended tt }
+    go _ thunk (loops endless) under = record {
+      turns = 0;
+      tied = record {
+        ghosts = it.ghosts; thunk = thunk; stack = it.stack; below = it.below; is = refl; kept = it.kept; shows = loops endless;
+        under = under; waited = it.waited };
+      how = ended tt }

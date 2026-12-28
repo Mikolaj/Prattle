@@ -1,0 +1,238 @@
+-- GHC's Core of checked/programs/Lazy.hs and of everything that it calls, as
+-- older versions of the printer and the linker wrote it. Not edited by hand.
+
+from Deep.Core use Expr, add, alt, alt_lit, app, bind, case, con, def, eq, field, lam, letrec, lit, lt, monus, no_alt, no_def, op, other, quot, raise, rem, times, top, var
+
+pub data Name : Type 0 where
+  z`fib : Name
+  z`prime : Name
+  z`crossedPrime : Name
+  l`foldr : Name
+  l`genericIndex : Name
+  z`$dIntegral : Name
+  z`fibs : Name
+  z`$dIntegral_2 : Name
+  z`sieved : Name
+  z`$dIntegral_4 : Name
+  z`primes : Name
+  p`patError : Name
+  p`errorWithoutStackTrace : Name
+  l`otherwise : Name
+  z`$dNum_3 : Name
+  z`$dNum_2 : Name
+  l`zipWith : Name
+  z`$dNum : Name
+  l`tail : Name
+  z`$dIP : Name
+  l`filter : Name
+  z`$dEq : Name
+  z`$dIntegral_3 : Name
+  z`$dNum_5 : Name
+  z`$dEnum : Name
+  z`$dNum_4 : Name
+  l`$fIntegralNatural : Name
+  z`$dNum_7 : Name
+  z`minus : Name
+  z`$dEnum_2 : Name
+  z`$dNum_6 : Name
+  z`crossed : Name
+  z`$dNum_11 : Name
+  p`pushCallStack : Name
+  p`unpackCString# : Name
+  l`lastError : Name
+  z`$dIP_2 : Name
+  z`$dEq_3 : Name
+  z`$dEnum_3 : Name
+  l`$cp1Integral : Name
+  l`$cp2Integral : Name
+  l`$cquot : Name
+  l`$crem : Name
+  l`$cdiv : Name
+  l`$cmod : Name
+  l`$cquotRem : Name
+  l`$cdivMod : Name
+  l`$ctoInteger : Name
+  z`$dEq_2 : Name
+  z`$dOrd : Name
+  z`merge : Name
+  l`map : Name
+  z`$dNum_10 : Name
+  z`$dNum_9 : Name
+  z`$dNum_8 : Name
+  l`$fNumNatural : Name
+  p`emptyCallStack : Name
+  l`$fEqNatural : Name
+  l`$fEnumNatural : Name
+  l`$fRealNatural : Name
+  l`$dNum_2 : Name
+  p`naturalQuot : Name
+  l`divZeroError : Name
+  p`naturalRem : Name
+  p`noMethodBindingError : Name
+  p`integerFromNatural : Name
+  z`$dOrd_2 : Name
+  l`$c+ : Name
+  l`$c- : Name
+  l`$c* : Name
+  l`$cnegate : Name
+  l`$cabs : Name
+  l`$csignum : Name
+  l`$cfromInteger : Name
+  l`$c==_2 : Name
+  l`$c/=_2 : Name
+  l`$csucc : Name
+  l`$cpred : Name
+  l`$ctoEnum : Name
+  l`$cfromEnum : Name
+  l`$cenumFrom : Name
+  l`$cenumFromThen : Name
+  l`$cenumFromTo : Name
+  l`$cenumFromThenTo : Name
+  l`$cp1Real : Name
+  l`$cp2Real : Name
+  l`$ctoRational : Name
+  l`$fOrdNatural : Name
+  p`naturalAdd : Name
+  p`naturalSubThrow : Name
+  p`naturalMul : Name
+  p`naturalNegate : Name
+  l`id : Name
+  p`naturalSignum : Name
+  p`integerToNaturalThrow : Name
+  p`naturalEq : Name
+  p`naturalNe : Name
+  l`enumDeltaNatural : Name
+  l`enumDeltaToNatural : Name
+  l`$dOrd : Name
+  l`$cp1Ord : Name
+  l`$ccompare : Name
+  l`$c< : Name
+  l`$c<= : Name
+  l`$c> : Name
+  l`$c>= : Name
+  l`$cmax : Name
+  l`$cmin : Name
+  l`$dNum : Name
+  l`naturalCompare : Name
+  p`naturalLt : Name
+  l`naturalLe : Name
+  p`naturalGt : Name
+  l`naturalGe : Name
+  l`not : Name
+
+unfoldable pub program : Name → Expr Name
+program z`fib = (lam (app (app (app (top l`genericIndex) (top z`$dIntegral)) (top z`fibs)) (var 0)))
+program z`prime = (lam (app (app (app (top l`genericIndex) (top z`$dIntegral_2)) (top z`sieved)) (var 0)))
+program z`crossedPrime = (lam (app (app (app (top l`genericIndex) (top z`$dIntegral_4)) (top z`primes)) (var 0)))
+program l`foldr = (lam (lam (letrec (def (lam (case (var 0) (alt 0 (var 3) (alt 1 (app (app (var 6) (var 1)) (app (var 4) (var 0))) no_alt)))) no_def) (var 0))))
+program l`genericIndex = (lam (bind (var 0) (bind (app (field 8 {- $p1Integral -}) (var 1)) (bind (app (field 2 {- $p1Real -}) (var 0)) (bind (var 0) (bind (var 1) (bind (var 2) (bind (var 3) (bind (app (field 1 {- $p2Real -}) (var 5)) (bind (app (field 7 {- $p1Ord -}) (var 0)) (bind (var 0) (bind (var 2) (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (lam (app (top p`errorWithoutStackTrace) (con 0))) (case (var 3) (alt 1 (bind (var 0) (bind (var 6) (bind (lam (bind (lam (case (top l`otherwise) (alt 0 (app (var 8) (con 0)) (alt 1 (app (top p`errorWithoutStackTrace) (con 0)) no_alt)))) (case (app (app (app (field 3 {- > -}) (var 11)) (var 2)) (app (app (field 0 {- fromInteger -}) (var 17)) (app (con 0) (lit 0)))) (alt 0 (app (var 1) (con 0)) (alt 1 (app (app (app (top l`genericIndex) (var 22)) (var 4)) (app (app (app (field 5 {- - -}) (var 17)) (var 3)) (app (app (field 0 {- fromInteger -}) (var 16)) (app (con 0) (lit 1))))) no_alt))))) (case (app (app (app (field 1 {- == -}) (var 11)) (var 8)) (app (app (field 0 {- fromInteger -}) (var 17)) (app (con 0) (lit 0)))) (alt 0 (app (var 1) (con 0)) (alt 1 (var 5) no_alt)))))) (other (app (var 1) (con 0)) no_alt)))))))))))))))))))
+program z`$dIntegral = (top z`$dIntegral_4)
+program z`fibs = (app (app (con 1) (app (app (field 0 {- fromInteger -}) (top z`$dNum_3)) (app (con 0) (lit 0)))) (app (app (con 1) (app (app (field 0 {- fromInteger -}) (top z`$dNum_2)) (app (con 0) (lit 1)))) (app (app (app (top l`zipWith) (app (field 6 {- + -}) (top z`$dNum))) (top z`fibs)) (app (app (top l`tail) (top z`$dIP)) (top z`fibs)))))
+program z`$dIntegral_2 = (top z`$dIntegral_4)
+program z`sieved = (letrec (def (lam (case (var 0) (alt 0 (con 0) (alt 1 (app (app (con 1) (var 1)) (app (var 4) (app (app (top l`filter) (lam (app (app (app (field 0 {- /= -}) (top z`$dEq)) (app (app (app (field 3 {- mod -}) (top z`$dIntegral_3)) (var 0)) (var 2))) (app (app (field 0 {- fromInteger -}) (top z`$dNum_5)) (app (con 0) (lit 0)))))) (var 0)))) no_alt)))) no_def) (app (var 0) (app (app (field 3 {- enumFrom -}) (top z`$dEnum)) (app (app (field 0 {- fromInteger -}) (top z`$dNum_4)) (app (con 0) (lit 2))))))
+program z`$dIntegral_4 = (top l`$fIntegralNatural)
+program z`primes = (app (app (con 1) (app (app (field 0 {- fromInteger -}) (top z`$dNum_7)) (app (con 0) (lit 2)))) (app (app (top z`minus) (app (app (field 3 {- enumFrom -}) (top z`$dEnum_2)) (app (app (field 0 {- fromInteger -}) (top z`$dNum_6)) (app (con 0) (lit 3))))) (app (top z`crossed) (top z`primes))))
+program p`patError = raise
+program p`errorWithoutStackTrace = raise
+program l`otherwise = (con 1)
+program z`$dNum_3 = (top z`$dNum_11)
+program z`$dNum_2 = (top z`$dNum_11)
+program l`zipWith = (lam (letrec (def (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (lam (bind (lam (case (var 4) (alt 1 (case (var 6) (alt 1 (app (app (con 1) (app (app (var 12) (var 4)) (var 1))) (app (app (var 11) (var 3)) (var 0))) (other (app (var 6) (con 0)) no_alt))) (other (app (var 3) (con 0)) no_alt)))) (case (var 3) (alt 0 (con 0) (other (app (var 1) (con 0)) no_alt))))) (case (var 3) (alt 0 (con 0) (other (app (var 1) (con 0)) no_alt))))))) no_def) (var 0)))
+program z`$dNum = (top z`$dNum_11)
+program l`tail = (lam (bind (var 0) (bind (app (lam (var 0)) (app (app (top p`pushCallStack) (app (app (con 0) (app (top p`unpackCString#) raise)) (app (app (app (app (app (app (app (lam (lam (lam (lam (lam (lam (lam (case (var 3) (alt 0 (case (var 4) (alt 0 (case (var 5) (alt 0 (case (var 6) (alt 0 (app (app (app (app (app (app (app (con 0) (var 14)) (var 13)) (var 12)) (var 6)) (var 4)) (var 2)) (var 0)) no_alt)) no_alt)) no_alt)) no_alt))))))))) (app (top p`unpackCString#) raise)) (app (top p`unpackCString#) raise)) (app (top p`unpackCString#) raise)) (app (con 0) (lit 329))) (app (con 0) (lit 11))) (app (con 0) (lit 329))) (app (con 0) (lit 20))))) (app (lam (var 0)) (var 0)))) (lam (case (var 0) (alt 0 (app (top l`lastError) (var 2)) (alt 1 (var 0) no_alt)))))))
+program z`$dIP = (app (lam (var 0)) (app (app (top p`pushCallStack) (app (app (con 0) (app (top p`unpackCString#) raise)) (app (app (app (app (app (app (app (lam (lam (lam (lam (lam (lam (lam (case (var 3) (alt 0 (case (var 4) (alt 0 (case (var 5) (alt 0 (case (var 6) (alt 0 (app (app (app (app (app (app (app (con 0) (var 14)) (var 13)) (var 12)) (var 6)) (var 4)) (var 2)) (var 0)) no_alt)) no_alt)) no_alt)) no_alt))))))))) (app (top p`unpackCString#) raise)) (app (top p`unpackCString#) raise)) (app (top p`unpackCString#) raise)) (app (con 0) (lit 9))) (app (con 0) (lit 34))) (app (con 0) (lit 9))) (app (con 0) (lit 38))))) (app (lam (var 0)) (top z`$dIP_2))))
+program l`filter = (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (var 2) (case (var 2) (alt 0 (con 0) (alt 1 (bind (lam (case (top l`otherwise) (alt 0 (app (var 6) (con 0)) (alt 1 (app (app (top l`filter) (var 5)) (var 2)) no_alt)))) (case (app (var 4) (var 2)) (alt 0 (app (var 1) (con 0)) (alt 1 (app (app (con 1) (var 3)) (app (app (top l`filter) (var 5)) (var 2))) no_alt)))) no_alt)))))))
+program z`$dEq = (top z`$dEq_3)
+program z`$dIntegral_3 = (top z`$dIntegral_4)
+program z`$dNum_5 = (top z`$dNum_11)
+program z`$dEnum = (top z`$dEnum_3)
+program z`$dNum_4 = (top z`$dNum_11)
+program l`$fIntegralNatural = (app (app (app (app (app (app (app (app (app (con 0) (top l`$cp1Integral)) (top l`$cp2Integral)) (top l`$cquot)) (top l`$crem)) (top l`$cdiv)) (top l`$cmod)) (top l`$cquotRem)) (top l`$cdivMod)) (top l`$ctoInteger))
+program z`$dNum_7 = (top z`$dNum_11)
+program z`minus = (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (var 2) (bind (lam (var 1)) (case (var 4) (alt 1 (case (var 6) (alt 1 (bind (lam (bind (lam (app (app (top z`minus) (app (app (con 1) (var 6)) (var 5))) (var 2))) (case (app (app (app (field 1 {- == -}) (top z`$dEq_2)) (var 6)) (var 3)) (alt 0 (app (var 1) (con 0)) (alt 1 (app (app (top z`minus) (var 6)) (var 3)) no_alt))))) (case (app (app (app (field 5 {- < -}) (top z`$dOrd)) (var 5)) (var 2)) (alt 0 (app (var 1) (con 0)) (alt 1 (app (app (con 1) (var 6)) (app (app (top z`minus) (var 5)) (app (app (con 1) (var 3)) (var 2)))) no_alt)))) (other (app (var 4) (con 0)) no_alt))) (other (app (var 1) (con 0)) no_alt))))))))
+program z`$dEnum_2 = (top z`$dEnum_3)
+program z`$dNum_6 = (top z`$dNum_11)
+program z`crossed = (lam (case (var 0) (alt 0 (con 0) (alt 1 (app (app (con 1) (app (app (app (field 4 {- * -}) (top z`$dNum_11)) (var 1)) (var 1))) (app (app (top z`merge) (app (app (top l`map) (app (app (field 4 {- * -}) (top z`$dNum_10)) (var 1))) (app (app (field 3 {- enumFrom -}) (top z`$dEnum_3)) (app (app (app (field 6 {- + -}) (top z`$dNum_9)) (var 1)) (app (app (field 0 {- fromInteger -}) (top z`$dNum_8)) (app (con 0) (lit 1))))))) (app (top z`crossed) (var 0)))) no_alt))))
+program z`$dNum_11 = (top l`$fNumNatural)
+program p`pushCallStack = raise
+program p`unpackCString# = raise
+program l`lastError = (lam (app (top p`errorWithoutStackTrace) (con 0)))
+program z`$dIP_2 = (app (lam (var 0)) (top p`emptyCallStack))
+program z`$dEq_3 = (top l`$fEqNatural)
+program z`$dEnum_3 = (top l`$fEnumNatural)
+program l`$cp1Integral = (bind (top l`$fRealNatural) (bind (var 0) (var 0)))
+program l`$cp2Integral = (bind (top l`$fEnumNatural) (bind (var 0) (var 0)))
+program l`$cquot = (bind (top l`$dNum_2) (bind (top l`$fEqNatural) (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (var 2) (case (var 3) (other (bind (var 3) (bind (lam (app (app (top p`naturalQuot) (var 3)) (var 1))) (case (app (app (app (field 1 {- == -}) (var 7)) (var 5)) (app (app (field 0 {- fromInteger -}) (var 8)) (app (con 0) (lit 0)))) (alt 0 (app (var 1) (con 0)) (alt 1 (top l`divZeroError) no_alt))))) no_alt))))))))
+program l`$crem = (bind (top l`$dNum_2) (bind (top l`$fEqNatural) (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (var 2) (case (var 3) (other (bind (var 3) (bind (lam (app (app (top p`naturalRem) (var 3)) (var 1))) (case (app (app (app (field 1 {- == -}) (var 7)) (var 5)) (app (app (field 0 {- fromInteger -}) (var 8)) (app (con 0) (lit 0)))) (alt 0 (app (var 1) (con 0)) (alt 1 (top l`divZeroError) no_alt))))) no_alt))))))))
+program l`$cdiv = (bind (top l`$fIntegralNatural) (lam (lam (app (app (app (field 6 {- quot -}) (var 2)) (var 1)) (var 0)))))
+program l`$cmod = (bind (top l`$fIntegralNatural) (lam (lam (app (app (app (field 5 {- rem -}) (var 2)) (var 1)) (var 0)))))
+program l`$cquotRem = (app (top p`noMethodBindingError) raise)
+program l`$cdivMod = (app (top p`noMethodBindingError) raise)
+program l`$ctoInteger = (lam (app (top p`integerFromNatural) (var 0)))
+program z`$dEq_2 = (top z`$dEq_3)
+program z`$dOrd = (top z`$dOrd_2)
+program z`merge = (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (var 2) (bind (lam (case (var 3) (alt 0 (var 2) (other (app (var 3) (con 0)) no_alt)))) (case (var 4) (alt 0 (bind (var 4) (var 0)) (alt 1 (case (var 6) (alt 1 (bind (lam (bind (lam (app (app (con 1) (var 3)) (app (app (top z`merge) (app (app (con 1) (var 6)) (var 5))) (var 2)))) (case (app (app (app (field 1 {- == -}) (top z`$dEq_3)) (var 6)) (var 3)) (alt 0 (app (var 1) (con 0)) (alt 1 (app (app (con 1) (var 7)) (app (app (top z`merge) (var 6)) (var 3))) no_alt))))) (case (app (app (app (field 5 {- < -}) (top z`$dOrd_2)) (var 5)) (var 2)) (alt 0 (app (var 1) (con 0)) (alt 1 (app (app (con 1) (var 6)) (app (app (top z`merge) (var 5)) (app (app (con 1) (var 3)) (var 2)))) no_alt)))) (other (app (var 4) (con 0)) no_alt))) no_alt))))))))
+program l`map = (lam (lam (bind (var 1) (case (var 1) (alt 0 (con 0) (alt 1 (app (app (con 1) (app (var 3) (var 1))) (app (app (top l`map) (var 3)) (var 0))) no_alt))))))
+program z`$dNum_10 = (top z`$dNum_11)
+program z`$dNum_9 = (top z`$dNum_11)
+program z`$dNum_8 = (top z`$dNum_11)
+program l`$fNumNatural = (app (app (app (app (app (app (app (con 0) (top l`$c+)) (top l`$c-)) (top l`$c*)) (top l`$cnegate)) (top l`$cabs)) (top l`$csignum)) (top l`$cfromInteger))
+program p`emptyCallStack = raise
+program l`$fEqNatural = (app (app (con 0) (top l`$c==_2)) (top l`$c/=_2))
+program l`$fEnumNatural = (app (app (app (app (app (app (app (app (con 0) (top l`$csucc)) (top l`$cpred)) (top l`$ctoEnum)) (top l`$cfromEnum)) (top l`$cenumFrom)) (top l`$cenumFromThen)) (top l`$cenumFromTo)) (top l`$cenumFromThenTo))
+program l`$fRealNatural = (app (app (app (con 0) (top l`$cp1Real)) (top l`$cp2Real)) (top l`$ctoRational))
+program l`$dNum_2 = (top l`$fNumNatural)
+program p`naturalQuot = (lam (lam (op quot (var 1) (var 0))))
+program l`divZeroError = (app (top p`errorWithoutStackTrace) (con 0))
+program p`naturalRem = (lam (lam (op rem (var 1) (var 0))))
+program p`noMethodBindingError = raise
+program p`integerFromNatural = (con 0)
+program z`$dOrd_2 = (top l`$fOrdNatural)
+program l`$c+ = (top p`naturalAdd)
+program l`$c- = (top p`naturalSubThrow)
+program l`$c* = (top p`naturalMul)
+program l`$cnegate = (top p`naturalNegate)
+program l`$cabs = (top l`id)
+program l`$csignum = (top p`naturalSignum)
+program l`$cfromInteger = (lam (app (top p`integerToNaturalThrow) (var 0)))
+program l`$c==_2 = (top p`naturalEq)
+program l`$c/=_2 = (top p`naturalNe)
+program l`$csucc = (app (top p`noMethodBindingError) raise)
+program l`$cpred = (app (top p`noMethodBindingError) raise)
+program l`$ctoEnum = (app (top p`noMethodBindingError) raise)
+program l`$cfromEnum = (app (top p`noMethodBindingError) raise)
+program l`$cenumFrom = (bind (top l`$dNum_2) (lam (app (app (top l`enumDeltaNatural) (var 0)) (app (app (field 0 {- fromInteger -}) (var 1)) (app (con 0) (lit 1))))))
+program l`$cenumFromThen = (app (top p`noMethodBindingError) raise)
+program l`$cenumFromTo = (bind (top l`$dNum_2) (lam (lam (app (app (app (top l`enumDeltaToNatural) (var 1)) (app (app (field 0 {- fromInteger -}) (var 2)) (app (con 0) (lit 1)))) (var 0)))))
+program l`$cenumFromThenTo = (app (top p`noMethodBindingError) raise)
+program l`$cp1Real = (bind (top l`$dNum_2) (bind (var 0) (var 0)))
+program l`$cp2Real = (bind (top l`$dOrd) (bind (var 0) (var 0)))
+program l`$ctoRational = (app (top p`noMethodBindingError) raise)
+program l`$fOrdNatural = (app (app (app (app (app (app (app (app (con 0) (top l`$cp1Ord)) (top l`$ccompare)) (top l`$c<)) (top l`$c<=)) (top l`$c>)) (top l`$c>=)) (top l`$cmax)) (top l`$cmin))
+program p`naturalAdd = (lam (lam (op add (var 1) (var 0))))
+program p`naturalSubThrow = (lam (lam (op monus (var 1) (var 0))))
+program p`naturalMul = (lam (lam (op times (var 1) (var 0))))
+program p`naturalNegate = (lam (op monus (lit 0) (var 0)))
+program l`id = (lam (var 0))
+program p`naturalSignum = (lam (case (var 0) (alt_lit 0 (lit 0) (other (lit 1) no_alt))))
+program p`integerToNaturalThrow = (lam (case (var 0) (alt 0 (var 0) no_alt)))
+program p`naturalEq = (lam (lam (op eq (var 1) (var 0))))
+program p`naturalNe = (lam (lam (case (op eq (var 1) (var 0)) (alt 0 (con 1) (alt 1 (con 0) no_alt)))))
+program l`enumDeltaNatural = (lam (lam (case (var 1) (other (app (app (con 1) (var 0)) (app (app (top l`enumDeltaNatural) (app (app (app (field 6 {- + -}) (top l`$dNum_2)) (var 0)) (var 1))) (var 1))) no_alt))))
+program l`enumDeltaToNatural = (lam (lam (lam (letrec (def (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (lam (case (top l`otherwise) (alt 0 (app (var 2) (con 0)) (alt 1 (app (app (con 1) (var 3)) (app (var 4) (app (app (app (field 6 {- + -}) (top l`$dNum)) (var 3)) (var 6)))) no_alt)))) (case (app (app (app (field 3 {- > -}) (top l`$dOrd)) (var 2)) (var 4)) (alt 0 (app (var 1) (con 0)) (alt 1 (con 0) no_alt)))))) no_def) (app (var 0) (var 3))))))
+program l`$dOrd = (top l`$fOrdNatural)
+program l`$cp1Ord = (bind (top l`$fEqNatural) (bind (var 0) (var 0)))
+program l`$ccompare = (top l`naturalCompare)
+program l`$c< = (top p`naturalLt)
+program l`$c<= = (top l`naturalLe)
+program l`$c> = (top p`naturalGt)
+program l`$c>= = (top l`naturalGe)
+program l`$cmax = (app (top p`noMethodBindingError) raise)
+program l`$cmin = (app (top p`noMethodBindingError) raise)
+program l`$dNum = (top l`$dNum_2)
+program l`naturalCompare = (lam (lam (bind (lam (case (app (top p`patError) raise) no_alt)) (bind (lam (bind (lam (case (top l`otherwise) (alt 0 (app (var 3) (con 0)) (alt 1 (con 2) no_alt)))) (case (app (app (top p`naturalEq) (var 4)) (var 3)) (alt 0 (app (var 1) (con 0)) (alt 1 (con 1) no_alt))))) (case (app (app (top p`naturalLt) (var 3)) (var 2)) (alt 0 (app (var 1) (con 0)) (alt 1 (con 0) no_alt)))))))
+program p`naturalLt = (lam (lam (op lt (var 1) (var 0))))
+program l`naturalLe = (lam (lam (app (top l`not) (app (app (top p`naturalLt) (var 0)) (var 1)))))
+program p`naturalGt = (lam (lam (op lt (var 0) (var 1))))
+program l`naturalGe = (lam (lam (app (top l`not) (app (app (top p`naturalLt) (var 1)) (var 0)))))
+program l`not = (lam (case (var 0) (alt 0 (con 1) (alt 1 (con 0) no_alt))))

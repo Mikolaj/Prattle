@@ -1,0 +1,724 @@
+-- The connectives of `Say.hs` as plain functions, what each claim means, and
+-- what connects its run to that meaning. Nothing is assumed: where the converse
+-- holds only classically, the principle that it needs is a premise, and it is
+-- shown that nothing weaker is enough.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from native.Bool use eqb
+from native.Decide use ℕ_discrete
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.HLevel use ⊥_prop
+from std.Logic use inl, inr, ∥∥₁_elim, ∥∥₁_map, ∥∥₁_map₂, ∥∥₁_prop, ◌∨₁◌, ◌↔◌, ◌⊎◌
+from std.Option use Option, none, some, some_inj
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- the library
+
+pub data Verdict : Type 0 where
+  No Unknown Yes : Verdict
+
+abbrev pub Say : Type 0
+Say = ℕ → Verdict
+
+unfoldable pub is : Bool → Say
+is b n = cond b Yes No
+
+unfoldable pub and_v : Verdict → Verdict → Verdict
+and_v No w = No
+and_v Yes w = w
+and_v Unknown No = No
+and_v Unknown Unknown = Unknown
+and_v Unknown Yes = Unknown
+
+unfoldable pub or_v : Verdict → Verdict → Verdict
+or_v Yes w = Yes
+or_v No w = w
+or_v Unknown Yes = Yes
+or_v Unknown Unknown = Unknown
+or_v Unknown No = Unknown
+
+unfoldable pub if_v : Verdict → Verdict → Verdict
+if_v No w = Yes
+if_v Yes w = w
+if_v Unknown Yes = Yes
+if_v Unknown Unknown = Unknown
+if_v Unknown No = Unknown
+
+infixr 6 ◌/\◌
+infixr 5 ◌\/◌
+infixr 3 ◌==>◌
+unfoldable pub ◌/\◌ : Say → Say → Say
+◌/\◌ s t n = and_v (s n) (t n)
+
+unfoldable pub ◌\/◌ : Say → Say → Say
+◌\/◌ s t n = or_v (s n) (t n)
+
+unfoldable pub ◌==>◌ : Say → Say → Say
+◌==>◌ s t n = if_v (s n) (t n)
+
+-- `r` is the verdict of the smaller places
+unfoldable pub unless_no : Verdict → Verdict → Verdict
+unless_no No r = No
+unless_no Unknown r = r
+unless_no Yes r = r
+
+unfoldable pub unless_yes : Verdict → Verdict → Verdict
+unless_yes Yes r = Yes
+unless_yes Unknown r = r
+unless_yes No r = r
+
+mod _ {A : Type 0} where
+  abbrev pub Tries : Type 0
+  Tries = ℕ → Option A
+
+  unfoldable pub at_place : (Verdict → Verdict → Verdict) → Option A → (A → Verdict) → Verdict → Verdict
+  at_place first none g r = r
+  at_place first (some x) g r = first (g x) r
+
+  unfoldable pub go : (Verdict → Verdict → Verdict) → (ℕ → Option A) → (A → Verdict) → ℕ → Verdict
+  go first tries g zero = Unknown
+  go first tries g (suc k) = at_place first (tries k) g (go first tries g k)
+
+  unfoldable pub every : (ℕ → Option A) → (A → Say) → Say
+  every tries f n = go unless_no tries (λ x. f x n) n
+
+  unfoldable pub some_of : (ℕ → Option A) → (A → Say) → Say
+  some_of tries f n = go unless_yes tries (λ x. f x n) n
+
+  unfoldable pub each : List A → (A → Say) → Say
+  each [] f n = Yes
+  each (x ∷ xs) f n = and_v (f x n) (each xs f n)
+
+  unfoldable pub one_of : List A → (A → Say) → Say
+  one_of [] f n = No
+  one_of (x ∷ xs) f n = or_v (f x n) (one_of xs f n)
+
+  unfoldable pub among : List A → ℕ → Option A
+  among [] k = none
+  among (x ∷ xs) zero = some x
+  among (x ∷ xs) (suc k) = among xs k
+
+pub data Outcome (A : Type 0) : Type 0 where
+  gives : A → Outcome A
+  throws : Outcome A
+
+unfoldable pub on_no : {A : Type 0} → Verdict → A → Outcome A
+on_no No x = throws
+on_no Unknown x = gives x
+on_no Yes x = gives x
+
+unfoldable pub claimed : {A : Type 0} → ℕ → Say → A → Outcome A
+claimed n s x = on_no (s n) x
+
+-- ---- what connects a run to a proposition
+
+abbrev pub NeverNo : Say → Type 0
+NeverNo s = (n : ℕ) → s n ≡ No → ⊥
+
+abbrev pub Confirms : Say → Type 0
+Confirms s = ∥ ((n : ℕ) × (s n ≡ Yes)) ∥₁
+
+-- a No refutes and a Yes proves, at every effort
+pub record Means (s : Say) (P : Type 0) : Type 0 where
+  proves : (n : ℕ) → s n ≡ Yes → P
+  refutes : (n : ℕ) → s n ≡ No → ¬ P
+
+-- the two converses
+abbrev pub FromNo : Say → Type 0 → Type 0
+FromNo s P = NeverNo s → P
+
+abbrev pub FromYes : Say → Type 0 → Type 0
+FromYes s P = P → Confirms s
+
+-- more effort takes back neither a No nor a Yes
+pub record Stays (s : Say) : Type 0 where
+  no_stays : (n m : ℕ) → n ≤ m → s n ≡ No → s m ≡ No
+  yes_stays : (n m : ℕ) → n ≤ m → s n ≡ Yes → s m ≡ Yes
+
+abbrev pub Member : {A : Type 0} → A → List A → Type 0
+Member x [] = ⊥
+Member x (y ∷ ys) = (x ≡ y) ⊎ Member x ys
+
+abbrev pub Lists : {A : Type 0} → (ℕ → Option A) → Type 0
+Lists {A} tries = (x : A) → ∥ ((k : ℕ) × (tries k ≡ some x)) ∥₁
+
+-- ---- verdicts
+
+and_v-no : (v w : Verdict) → and_v v w ≡ No → (v ≡ No) ⊎ (w ≡ No)
+unfolding and_v
+and_v-no No w e = inl refl
+and_v-no Yes w e = inr e
+and_v-no Unknown No e = inr refl
+and_v-no Unknown Unknown e = absurd grind_qf
+and_v-no Unknown Yes e = absurd grind_qf
+
+or_v-yes : (v w : Verdict) → or_v v w ≡ Yes → (v ≡ Yes) ⊎ (w ≡ Yes)
+unfolding or_v
+or_v-yes Yes w e = inl refl
+or_v-yes No w e = inr e
+or_v-yes Unknown Yes e = inr refl
+or_v-yes Unknown Unknown e = absurd grind_qf
+or_v-yes Unknown No e = absurd grind_qf
+
+if_v-yes : (v w : Verdict) → if_v v w ≡ Yes → (v ≡ No) ⊎ (w ≡ Yes)
+unfolding if_v
+if_v-yes No w e = inl refl
+if_v-yes Yes w e = inr e
+if_v-yes Unknown Yes e = inr refl
+if_v-yes Unknown Unknown e = absurd grind_qf
+if_v-yes Unknown No e = absurd grind_qf
+
+and_v-yes : (v w : Verdict) → and_v v w ≡ Yes → (v ≡ Yes) × (w ≡ Yes)
+unfolding and_v
+and_v-yes Yes w e = (refl, e)
+and_v-yes No w e = absurd grind_qf
+and_v-yes Unknown No e = absurd grind_qf
+and_v-yes Unknown Unknown e = absurd grind_qf
+and_v-yes Unknown Yes e = absurd grind_qf
+
+or_v-no : (v w : Verdict) → or_v v w ≡ No → (v ≡ No) × (w ≡ No)
+unfolding or_v
+or_v-no No w e = (refl, e)
+or_v-no Yes w e = absurd grind_qf
+or_v-no Unknown No e = absurd grind_qf
+or_v-no Unknown Unknown e = absurd grind_qf
+or_v-no Unknown Yes e = absurd grind_qf
+
+if_v-no : (v w : Verdict) → if_v v w ≡ No → (v ≡ Yes) × (w ≡ No)
+unfolding if_v
+if_v-no Yes w e = (refl, e)
+if_v-no No w e = absurd grind_qf
+if_v-no Unknown No e = absurd grind_qf
+if_v-no Unknown Unknown e = absurd grind_qf
+if_v-no Unknown Yes e = absurd grind_qf
+
+no_and : (v w : Verdict) → (v ≡ No) ⊎ (w ≡ No) → and_v v w ≡ No
+unfolding and_v
+no_and v w e = grind_qf
+
+yes_or : (v w : Verdict) → (v ≡ Yes) ⊎ (w ≡ Yes) → or_v v w ≡ Yes
+unfolding or_v
+yes_or v w e = grind_qf
+
+yes_if : (v w : Verdict) → (v ≡ No) ⊎ (w ≡ Yes) → if_v v w ≡ Yes
+unfolding if_v
+yes_if v w e = grind_qf
+
+yes_and : (v w : Verdict) → v ≡ Yes → w ≡ Yes → and_v v w ≡ Yes
+unfolding and_v
+yes_and v w a b = rw (a, b) refl
+
+no_or : (v w : Verdict) → v ≡ No → w ≡ No → or_v v w ≡ No
+unfolding or_v
+no_or v w a b = rw (a, b) refl
+
+no_if : (v w : Verdict) → v ≡ Yes → w ≡ No → if_v v w ≡ No
+unfolding if_v
+no_if v w a b = rw (a, b) refl
+
+apart : {v : Verdict} → v ≡ No → v ≡ Yes → ⊥
+apart a b = grind_qf
+
+-- ---- a search
+
+unless_no-no : (v r : Verdict) → unless_no v r ≡ No → (v ≡ No) ⊎ (r ≡ No)
+unfolding unless_no
+unless_no-no No r e = inl refl
+unless_no-no Unknown r e = inr e
+unless_no-no Yes r e = inr e
+
+unless_yes-yes : (v r : Verdict) → unless_yes v r ≡ Yes → (v ≡ Yes) ⊎ (r ≡ Yes)
+unfolding unless_yes
+unless_yes-yes Yes r e = inl refl
+unless_yes-yes Unknown r e = inr e
+unless_yes-yes No r e = inr e
+
+mod _ {A : Type 0} where
+  -- a value for which g returns `w`, at a place below n
+  abbrev pub Found : Verdict → (ℕ → Option A) → (A → Verdict) → ℕ → Type 0
+  Found w tries g n = (k : ℕ) × (x : A) × (k < n) × (tries k ≡ some x) × (g x ≡ w)
+
+  further : {w : Verdict} {tries : ℕ → Option A} {g : A → Verdict} {n : ℕ} → Found w tries g n → Found w tries g (suc n)
+  further (k, x, low, at, is) = (k, x, omega, at, is)
+
+  every-found : (tries : ℕ → Option A) (g : A → Verdict) (n : ℕ) → go unless_no tries g n ≡ No → Found No tries g n
+  unfolding go at_place
+  every-found tries g zero e = absurd grind_qf
+  every-found tries g (suc n) e = here (tries n) refl (every-found tries g n) e
+    where
+      here : (o : Option A) → tries n ≡ o → (go unless_no tries g n ≡ No → Found No tries g n)
+          → at_place unless_no o g (go unless_no tries g n) ≡ No → Found No tries g (suc n)
+      here none at before e' = further (before e')
+      here (some x) at before e' =
+          elim (unless_no-no (g x) _ e') [ inl it ↦ (n, x, omega, at, it) | inr r ↦ further (before r) ]
+
+  some-found : (tries : ℕ → Option A) (g : A → Verdict) (n : ℕ) → go unless_yes tries g n ≡ Yes → Found Yes tries g n
+  unfolding go at_place
+  some-found tries g zero e = absurd grind_qf
+  some-found tries g (suc n) e = here (tries n) refl (some-found tries g n) e
+    where
+      here : (o : Option A) → tries n ≡ o → (go unless_yes tries g n ≡ Yes → Found Yes tries g n)
+          → at_place unless_yes o g (go unless_yes tries g n) ≡ Yes → Found Yes tries g (suc n)
+      here none at before e' = further (before e')
+      here (some x) at before e' =
+          elim (unless_yes-yes (g x) _ e') [ inl it ↦ (n, x, omega, at, it) | inr r ↦ further (before r) ]
+
+  no_after : (o : Option A) (g : A → Verdict) (r : Verdict) → r ≡ No → at_place unless_no o g r ≡ No
+  unfolding at_place unless_no
+  no_after none g r e = e
+  no_after (some x) g r e = grind_qf
+
+  yes_after : (o : Option A) (g : A → Verdict) (r : Verdict) → r ≡ Yes → at_place unless_yes o g r ≡ Yes
+  unfolding at_place unless_yes
+  yes_after none g r e = e
+  yes_after (some x) g r e = grind_qf
+
+  every-finds : (tries : ℕ → Option A) (g : A → Verdict) (n k : ℕ) (x : A) → k < n → tries k ≡ some x → g x ≡ No
+      → go unless_no tries g n ≡ No
+  unfolding go at_place unless_no
+  every-finds tries g zero k x low at it = absurd omega
+  every-finds tries g (suc n) k x low at it = elim (ℕ_discrete k n)
+    [ yes same ↦ (let at' : tries n ≡ some x = ap tries (sym same) ∙ at in rw (at', it) refl)
+    | no other ↦ no_after (tries n) g _ (every-finds tries g n k x omega at it) ]
+
+  some-finds : (tries : ℕ → Option A) (g : A → Verdict) (n k : ℕ) (x : A) → k < n → tries k ≡ some x → g x ≡ Yes
+      → go unless_yes tries g n ≡ Yes
+  unfolding go at_place unless_yes
+  some-finds tries g zero k x low at it = absurd omega
+  some-finds tries g (suc n) k x low at it = elim (ℕ_discrete k n)
+    [ yes same ↦ (let at' : tries n ≡ some x = ap tries (sym same) ∙ at in rw (at', it) refl)
+    | no other ↦ yes_after (tries n) g _ (some-finds tries g n k x omega at it) ]
+
+  go-not-yes : (tries : ℕ → Option A) (g : A → Verdict) (n : ℕ) → go unless_no tries g n ≡ Yes → ⊥
+  unfolding go
+  go-not-yes tries g zero e = grind_qf
+  go-not-yes tries g (suc n) e = go-not-yes tries g n (back (tries n) e)
+    where
+      back : (o : Option A) {r : Verdict} → at_place unless_no o g r ≡ Yes → r ≡ Yes
+      back o {r} e' = unfold at_place unless_no in grind_qf
+
+  go-not-no : (tries : ℕ → Option A) (g : A → Verdict) (n : ℕ) → go unless_yes tries g n ≡ No → ⊥
+  unfolding go
+  go-not-no tries g zero e = grind_qf
+  go-not-no tries g (suc n) e = go-not-no tries g n (back (tries n) e)
+    where
+      back : (o : Option A) {r : Verdict} → at_place unless_yes o g r ≡ No → r ≡ No
+      back o {r} e' = unfold at_place unless_yes in grind_qf
+
+-- ---- more effort never changes a No or a Yes
+
+is-stays : (b : Bool) → Stays (is b)
+unfolding is
+is-stays b = record { no_stays = λ n m le e. e; yes_stays = λ n m le e. e }
+
+mod _ {s t : Say} (hs : Stays s) (ht : Stays t) where
+  and-stays : Stays (s /\ t)
+  unfolding ◌/\◌
+  and-stays = record {
+    no_stays = λ n m le e. no_and _ _ (elim (and_v-no _ _ e) [ inl a ↦ inl (hs.no_stays n m le a) | inr b ↦ inr (ht.no_stays n m le b) ]);
+    yes_stays = λ n m le e. (let it = and_v-yes _ _ e in yes_and _ _ (hs.yes_stays n m le it.0) (ht.yes_stays n m le it.1)) }
+
+  or-stays : Stays (s \/ t)
+  unfolding ◌\/◌
+  or-stays = record {
+    no_stays = λ n m le e. (let it = or_v-no _ _ e in no_or _ _ (hs.no_stays n m le it.0) (ht.no_stays n m le it.1));
+    yes_stays = λ n m le e. yes_or _ _ (elim (or_v-yes _ _ e) [ inl a ↦ inl (hs.yes_stays n m le a) | inr b ↦ inr (ht.yes_stays n m le b) ]) }
+
+  if-stays : Stays (s ==> t)
+  unfolding ◌==>◌
+  if-stays = record {
+    no_stays = λ n m le e. (let it = if_v-no _ _ e in no_if _ _ (hs.yes_stays n m le it.0) (ht.no_stays n m le it.1));
+    yes_stays = λ n m le e. yes_if _ _ (elim (if_v-yes _ _ e) [ inl a ↦ inl (hs.no_stays n m le a) | inr b ↦ inr (ht.yes_stays n m le b) ]) }
+
+mod _ {A : Type 0} (f : A → Say) (h : (x : A) → Stays (f x)) where
+  every-stays : (tries : ℕ → Option A) → Stays (every tries f)
+  unfolding every
+  every-stays tries = record {
+    no_stays = λ n m le e. (let it = every-found tries _ n e in
+        every-finds tries _ m it.0 it.1 (omega (it.2, le)) it.3 ((h it.1).no_stays n m le it.4));
+    yes_stays = λ n m le e. absurd (go-not-yes tries _ n e) }
+
+  some-stays : (tries : ℕ → Option A) → Stays (some_of tries f)
+  unfolding some_of
+  some-stays tries = record {
+    no_stays = λ n m le e. absurd (go-not-no tries _ n e);
+    yes_stays = λ n m le e. (let it = some-found tries _ n e in
+        some-finds tries _ m it.0 it.1 (omega (it.2, le)) it.3 ((h it.1).yes_stays n m le it.4)) }
+
+  each-stays : (xs : List A) → Stays (each xs f)
+  unfolding each ◌/\◌
+  each-stays [] = record { no_stays = λ n m le e. e; yes_stays = λ n m le e. e }
+  each-stays (x ∷ xs) = and-stays (h x) (each-stays xs)
+
+  one-stays : (xs : List A) → Stays (one_of xs f)
+  unfolding one_of ◌\/◌
+  one-stays [] = record { no_stays = λ n m le e. e; yes_stays = λ n m le e. e }
+  one-stays (x ∷ xs) = or-stays (h x) (one-stays xs)
+
+-- ---- a No refutes, a Yes proves
+
+is-means : (b : Bool) → Means (is b) (b ≡ true)
+unfolding is
+is-means b = record { proves = λ n e. grind_qf; refutes = λ n e p. grind_qf }
+
+mod _ {A : Type 0} (tries : ℕ → Option A) (f : A → Say) (n : ℕ) where
+  every-never-yes : every tries f n ≡ Yes → ⊥
+  unfolding every
+  every-never-yes e = go-not-yes tries _ n e
+
+  some-never-no : some_of tries f n ≡ No → ⊥
+  unfolding some_of
+  some-never-no e = go-not-no tries _ n e
+
+mod _ {s t : Say} {P Q : Type 0} (p : Means s P) (q : Means t Q) where
+  and-means : Means (s /\ t) (P × Q)
+  unfolding ◌/\◌
+  and-means = record {
+    proves = λ n e. (let it = and_v-yes _ _ e in (p.proves n it.0, q.proves n it.1));
+    refutes = λ n e both. elim (and_v-no _ _ e) [ inl a ↦ p.refutes n a both.0 | inr b ↦ q.refutes n b both.1 ] }
+
+  or-means : Means (s \/ t) (P ∨₁ Q)
+  unfolding ◌\/◌
+  or-means = record {
+    proves = λ n e. elim (or_v-yes _ _ e) [ inl a ↦ ∣ inl (p.proves n a) ∣₁ | inr b ↦ ∣ inr (q.proves n b) ∣₁ ];
+    refutes = λ n e one. (let it = or_v-no _ _ e in
+        ∥∥₁_elim one ⊥_prop (λ o. elim o [ inl a ↦ p.refutes n it.0 a | inr b ↦ q.refutes n it.1 b ])) }
+
+  if-means : Means (s ==> t) (P → Q)
+  unfolding ◌==>◌
+  if-means = record {
+    proves = λ n e a. elim (if_v-yes _ _ e) [ inl no_a ↦ absurd (p.refutes n no_a a) | inr b ↦ q.proves n b ];
+    refutes = λ n e f. (let it = if_v-no _ _ e in q.refutes n it.1 (f (p.proves n it.0))) }
+
+mod _ {A : Type 0} (f : A → Say) (P : A → Type 0) (h : (x : A) → Means (f x) (P x)) where
+  every-means : (tries : ℕ → Option A) → Means (every tries f) ((x : A) → P x)
+  unfolding every
+  every-means tries = record {
+    proves = λ n e. absurd (go-not-yes tries _ n e);
+    refutes = λ n e all. (let it = every-found tries _ n e in (h it.1).refutes n it.4 (all it.1)) }
+
+  some-means : (tries : ℕ → Option A) → Means (some_of tries f) ∥ ((x : A) × P x) ∥₁
+  unfolding some_of
+  some-means tries = record {
+    proves = λ n e. (let it = some-found tries _ n e in ∣ (it.1, (h it.1).proves n it.4) ∣₁);
+    refutes = λ n e. absurd (go-not-no tries _ n e) }
+
+  each-means : (xs : List A) → Means (each xs f) ((x : A) → Member x xs → P x)
+  unfolding each
+  each-means [] = record { proves = λ n e x m. absurd m; refutes = λ n e. absurd grind_qf }
+  each-means (x ∷ xs) = record {
+    proves = λ n e y m. (let it = and_v-yes _ _ e in
+        elim m [ inl same ↦ subst P (sym same) ((h x).proves n it.0) | inr later ↦ (each-means xs).proves n it.1 y later ]);
+    refutes = λ n e all. elim (and_v-no _ _ e)
+        [ inl a ↦ (h x).refutes n a (all x (inl refl)) | inr b ↦ (each-means xs).refutes n b (λ y m. all y (inr m)) ] }
+
+  one-means : (xs : List A) → Means (one_of xs f) ∥ ((x : A) × Member x xs × P x) ∥₁
+  unfolding one_of
+  one-means [] = record { proves = λ n e. absurd grind_qf; refutes = λ n e one. ∥∥₁_elim one ⊥_prop (λ o. o.1) }
+  one-means (x ∷ xs) = record {
+    proves = λ n e. elim (or_v-yes _ _ e)
+        [ inl a ↦ ∣ (x, inl refl, (h x).proves n a) ∣₁
+        | inr b ↦ ∥∥₁_map ((one-means xs).proves n b) (λ o. (o.0, inr o.1, o.2)) ];
+    refutes = λ n e one. (let it = or_v-no _ _ e in ∥∥₁_elim one ⊥_prop (λ o. elim o.1
+        [ inl same ↦ (h x).refutes n it.0 (subst P same o.2)
+        | inr later ↦ (one-means xs).refutes n it.1 ∣ (o.0, later, o.2) ∣₁ ])) }
+
+-- ---- the converses
+
+is-from_no : (b : Bool) → FromNo (is b) (b ≡ true)
+unfolding is
+is-from_no true never = refl
+is-from_no false never = absurd (never 0 refl)
+
+is-from_yes : (b : Bool) → FromYes (is b) (b ≡ true)
+unfolding is
+is-from_yes b e = ∣ (0, rw e refl) ∣₁
+
+mod _ {s t : Say} {P Q : Type 0} where
+  and-from_no : FromNo s P → FromNo t Q → FromNo (s /\ t) (P × Q)
+  unfolding ◌/\◌
+  and-from_no p q never = (p λ n e. never n (no_and _ _ (inl e)), q λ n e. never n (no_and _ _ (inr e)))
+
+  and-from_yes : Stays s → Stays t → FromYes s P → FromYes t Q → FromYes (s /\ t) (P × Q)
+  unfolding ◌/\◌
+  and-from_yes hs ht p q both = ∥∥₁_map₂ (p both.0) (q both.1) (λ a b.
+      (a.0 + b.0, yes_and _ _ (hs.yes_stays a.0 (a.0 + b.0) omega a.1) (ht.yes_stays b.0 (a.0 + b.0) omega b.1)))
+
+  or-from_yes : FromYes s P → FromYes t Q → FromYes (s \/ t) (P ∨₁ Q)
+  unfolding ◌\/◌
+  or-from_yes p q one = ∥∥₁_elim one ∥∥₁_prop (λ o. elim o
+      [ inl a ↦ ∥∥₁_map (p a) (λ it. (it.0, yes_or _ _ (inl it.1))) | inr b ↦ ∥∥₁_map (q b) (λ it. (it.0, yes_or _ _ (inr it.1))) ])
+
+  -- one side is a test
+  or-from_no-test : (b : Bool) → FromNo t Q → FromNo (is b \/ t) ((b ≡ true) ∨₁ Q)
+  unfolding ◌\/◌ is
+  or-from_no-test true q never = ∣ inl refl ∣₁
+  or-from_no-test false q never = ∣ inr (q λ n e. never n (no_or _ _ refl e)) ∣₁
+
+  if-from_no : Stays s → Stays t → FromYes s P → FromNo t Q → FromNo (s ==> t) (P → Q)
+  unfolding ◌==>◌
+  if-from_no hs ht p q never a = q λ n e. ∥∥₁_elim (p a) ⊥_prop (λ it.
+      never (it.0 + n) (no_if _ _ (hs.yes_stays it.0 (it.0 + n) omega it.1) (ht.no_stays n (it.0 + n) omega e)))
+
+  -- one side is a test
+  if-from_yes-test : (b : Bool) → FromYes t Q → FromYes (is b ==> t) (b ≡ true → Q)
+  unfolding ◌==>◌ is
+  if-from_yes-test true q f = ∥∥₁_map (q (f refl)) (λ it. (it.0, yes_if _ _ (inr it.1)))
+  if-from_yes-test false q f = ∣ (0, yes_if _ _ (inl refl)) ∣₁
+
+mod _ {A : Type 0} (f : A → Say) (P : A → Type 0) where
+  every-from_no : (tries : ℕ → Option A) → Lists tries → ((x : A) → Stays (f x)) → ((x : A) → FromNo (f x) (P x))
+      → FromNo (every tries f) ((x : A) → P x)
+  unfolding every
+  every-from_no tries lists h back never x = back x λ n e. ∥∥₁_elim (lists x) ⊥_prop (λ it.
+      never (n + suc it.0) (every-finds tries _ _ it.0 x omega it.1 ((h x).no_stays n (n + suc it.0) omega e)))
+
+  some-from_yes : (tries : ℕ → Option A) → Lists tries → ((x : A) → Stays (f x)) → ((x : A) → FromYes (f x) (P x))
+      → FromYes (some_of tries f) ∥ ((x : A) × P x) ∥₁
+  unfolding some_of
+  some-from_yes tries lists h back one = ∥∥₁_elim one ∥∥₁_prop (λ o. ∥∥₁_map₂ (lists o.0) (back o.0 o.1) (λ at it.
+      (it.0 + suc at.0, some-finds tries _ _ at.0 o.0 omega at.1 ((h o.0).yes_stays it.0 (it.0 + suc at.0) omega it.1))))
+
+  each-from_no : (xs : List A) → ((x : A) → FromNo (f x) (P x)) → FromNo (each xs f) ((x : A) → Member x xs → P x)
+  unfolding each
+  each-from_no [] back never x m = absurd m
+  each-from_no (x ∷ xs) back never y (inl same) = back y λ n e. never n (no_and _ _ (inl (rw (sym same) e)))
+  each-from_no (x ∷ xs) back never y (inr later) = each-from_no xs back (λ n e. never n (no_and _ _ (inr e))) y later
+
+  each-from_yes : (xs : List A) → ((x : A) → Stays (f x)) → ((x : A) → FromYes (f x) (P x))
+      → FromYes (each xs f) ((x : A) → Member x xs → P x)
+  unfolding each
+  each-from_yes [] h back all = ∣ (0, refl) ∣₁
+  each-from_yes (x ∷ xs) h back all = ∥∥₁_map₂ (back x (all x (inl refl))) (each-from_yes xs h back (λ y m. all y (inr m)))
+      (λ a b. (a.0 + b.0, yes_and _ _ ((h x).yes_stays a.0 (a.0 + b.0) omega a.1) ((each-stays f h xs).yes_stays b.0 (a.0 + b.0) omega b.1)))
+
+  one-from_yes : (xs : List A) → ((x : A) → FromYes (f x) (P x)) → FromYes (one_of xs f) ∥ ((x : A) × Member x xs × P x) ∥₁
+  one-from_yes xs back one = ∥∥₁_elim one ∥∥₁_prop (λ o. at xs o.0 o.1 (back o.0 o.2))
+    where
+      at : (ys : List A) (x : A) → Member x ys → Confirms (f x) → Confirms (one_of ys f)
+      at [] x m c = absurd m
+      at (y ∷ ys) x (inl same) c =
+          ∥∥₁_map c (λ it. (it.0, unfold one_of in yes_or _ _ (inl (rw (sym same) it.1))))
+      at (y ∷ ys) x (inr later) c = ∥∥₁_map (at ys x later c) (λ it. (it.0, unfold one_of in yes_or _ _ (inr it.1)))
+
+-- ---- what holds only classically, and exactly how much classical logic it needs
+
+-- if two searches do not both find something, one of them finds nothing
+abbrev pub LLPO : Type 0
+LLPO = (a b : ℕ → Bool) → ¬ (((n : ℕ) × (a n ≡ false)) × ((n : ℕ) × (b n ≡ false)))
+    → ((n : ℕ) → a n ≡ true) ∨₁ ((n : ℕ) → b n ≡ true)
+
+-- Markov's principle: if a test does not hold everywhere, there is a place
+-- where it fails
+abbrev pub MP : Type 0
+MP = (a : ℕ → Bool) → ¬ ((n : ℕ) → a n ≡ true) → ∥ ((n : ℕ) × (a n ≡ false)) ∥₁
+
+is_no : Verdict → Bool
+is_no No = true
+is_no Unknown = false
+is_no Yes = false
+
+is_yes : Verdict → Bool
+is_yes No = false
+is_yes Unknown = false
+is_yes Yes = true
+
+-- the claim that a test holds everywhere
+all_of : (ℕ → Bool) → Say
+all_of a = every some (λ n. is (a n))
+
+all-finds : (a : ℕ → Bool) (n : ℕ) → a n ≡ false → all_of a (suc n) ≡ No
+unfolding all_of every
+all-finds a n e = every-finds some _ (suc n) n n omega refl (unfold is in rw e refl)
+
+all-found : (a : ℕ → Bool) (n : ℕ) → all_of a n ≡ No → (k : ℕ) × (a k ≡ false)
+unfolding all_of every
+all-found a n e = (let it = every-found some _ n e in (it.1, unfold is in grind_qf (it.4)))
+
+all-stays : (a : ℕ → Bool) → Stays (all_of a)
+unfolding all_of
+all-stays a = every-stays _ (λ n. is-stays (a n)) some
+
+all-from_no : (a : ℕ → Bool) → FromNo (all_of a) ((n : ℕ) → a n ≡ true)
+unfolding all_of
+all-from_no a = every-from_no _ _ some (λ n. ∣ (n, refl) ∣₁) (λ n. is-stays (a n)) (λ n. is-from_no (a n))
+
+or-from_no : {s t : Say} {P Q : Type 0} → LLPO → Stays s → Stays t → FromNo s P → FromNo t Q → FromNo (s \/ t) (P ∨₁ Q)
+unfolding ◌\/◌ is_no
+or-from_no {s} {t} llpo hs ht p q never = ∥∥₁_map
+    (llpo (λ n. not (is_no (s n))) (λ n. not (is_no (t n))) λ found.
+      (let i = found.0.0 in let j = found.1.0 in
+       never (i + j) (no_or _ _ (hs.no_stays i (i + j) omega (seen _ found.0.1)) (ht.no_stays j (i + j) omega (seen _ found.1.1)))))
+    (λ o. elim o [ inl a ↦ inl (p λ n e. hidden _ e (a n)) | inr b ↦ inr (q λ n e. hidden _ e (b n)) ])
+  where
+    seen : (v : Verdict) → not (is_no v) ≡ false → v ≡ No
+    seen v e = unfold is_no in grind_qf
+    hidden : (v : Verdict) → v ≡ No → not (is_no v) ≡ true → ⊥
+    hidden v e f = unfold is_no in grind_qf
+
+or-needs : ((a b : ℕ → Bool) → FromNo (all_of a \/ all_of b) (((n : ℕ) → a n ≡ true) ∨₁ ((n : ℕ) → b n ≡ true))) → LLPO
+or-needs back a b not_both = back a b λ n e. (let it = or_v-no _ _ (unfold ◌\/◌ in e) in
+    not_both (all-found a n it.0, all-found b n it.1))
+
+if-from_yes : {s t : Say} {P Q : Type 0} → MP → FromNo s P → FromYes t Q → FromYes (s ==> t) (P → Q)
+unfolding ◌==>◌ is_yes
+if-from_yes {s} {t} mp p q f = ∥∥₁_map
+    (mp (λ n. not (is_yes (if_v (s n) (t n)))) λ silent.
+      ∥∥₁_elim (q (f (p λ n e. hidden _ (yes_if _ _ (inl e)) (silent n)))) ⊥_prop
+        (λ it. hidden _ (yes_if _ _ (inr it.1)) (silent it.0)))
+    (λ it. (it.0, seen _ it.1))
+  where
+    seen : (v : Verdict) → not (is_yes v) ≡ false → v ≡ Yes
+    seen v e = unfold is_yes in grind_qf
+    hidden : (v : Verdict) → v ≡ Yes → not (is_yes v) ≡ true → ⊥
+    hidden v e f = unfold is_yes in grind_qf
+
+if-needs : ((a : ℕ → Bool) → FromYes (all_of a ==> is false) (((n : ℕ) → a n ≡ true) → false ≡ true)) → MP
+unfolding ◌==>◌ is
+if-needs back a not_all = ∥∥₁_map (back a (λ all. absurd (not_all all))) (λ it.
+    elim (if_v-yes (all_of a it.0) No it.1) [ inl e ↦ all-found a it.0 e | inr e ↦ absurd grind_qf ])
+
+one-from_no : {A : Type 0} (f : A → Say) (P : A → Type 0) (xs : List A) → LLPO → ((x : A) → Stays (f x))
+    → ((x : A) → FromNo (f x) (P x)) → FromNo (one_of xs f) ∥ ((x : A) × Member x xs × P x) ∥₁
+unfolding one_of ◌\/◌
+one-from_no f P [] llpo h back never = absurd (never 0 refl)
+one-from_no f P (x ∷ xs) llpo h back never = ∥∥₁_elim
+    (or-from_no {P = P x} llpo (h x) (one-stays f h xs) (back x) (one-from_no f P xs llpo h back) never) ∥∥₁_prop
+    (λ o. elim o [ inl a ↦ ∣ (x, inl refl, a) ∣₁ | inr b ↦ ∥∥₁_map b (λ it. (it.0, inr it.1, it.2)) ])
+
+-- ---- what is false
+
+-- `every` never confirms, `some` never refutes: these converses fail, for the
+-- test that always holds and for the one that never does
+every-no-from_yes : FromYes (all_of (λ _. true)) ((n : ℕ) → true ≡ true) → ⊥
+unfolding all_of
+every-no-from_yes back = ∥∥₁_elim (back λ _. refl) ⊥_prop (λ it. every-never-yes _ _ it.0 it.1)
+
+some-no-from_no : FromNo (some_of {A = ℕ} some (λ _. is false)) ∥ ((n : ℕ) × (false ≡ true)) ∥₁ → ⊥
+some-no-from_no back = ∥∥₁_elim (back λ n e. some-never-no _ _ n e) ⊥_prop (λ it. grind_qf (it.1))
+
+-- without `Stays` the converse of `every` fails: a part that says No at effort
+-- 0 only is never noticed
+fickle : ℕ → Say
+fickle x zero = No
+fickle x (suc n) = Unknown
+
+every-needs-stays : ((f : ℕ → Say) (P : ℕ → Type 0) → ((x : ℕ) → FromNo (f x) (P x)) → FromNo (every some f) ((x : ℕ) → P x)) → ⊥
+unfolding every go
+every-needs-stays back = back fickle (λ _. ⊥) (λ x never. never 0 (unfold fickle in refl)) quiet 0
+  where
+    quiet : NeverNo (every some fickle)
+    quiet zero e = grind_qf
+    quiet (suc n) e = (let it = every-found some _ (suc n) e in unfold fickle in grind_qf (it.4))
+
+-- `for all .. there is` gets no answer from this run, whatever the claim; a
+-- sound run that always answers would decide it
+every-some-silent : {A B : Type 0} (tries : ℕ → Option A) (more : A → ℕ → Option B) (f : A → B → Say) (n : ℕ)
+    → every tries (λ x. some_of (more x) (f x)) n ≡ Unknown
+every-some-silent tries more f n = silent _ refl
+  where
+    silent : (v : Verdict) → every tries (λ x. some_of (more x) (f x)) n ≡ v → every tries (λ x. some_of (more x) (f x)) n ≡ Unknown
+    silent No e = absurd (let it = every-found tries (λ x. some_of (more x) (f x) n) n (unfold every in e) in some-never-no (more it.1) (f it.1) n it.4)
+    silent Unknown e = e
+    silent Yes e = absurd (every-never-yes tries _ n e)
+
+-- ---- there is only one reading
+
+pinned : {s : Say} {P Q : Type 0} → Means s P → FromNo s P → Means s Q → FromNo s Q → P ↔ Q
+pinned p back_p q back_q = (λ x. back_q λ n e. p.refutes n e x, λ y. back_p λ n e. q.refutes n e y)
+
+pinned-yes : {s : Say} {P Q : Type 0} → IsProp P → IsProp Q → Means s P → FromYes s P → Means s Q → FromYes s Q → P ↔ Q
+pinned-yes prop_p prop_q p back_p q back_q =
+    (λ x. ∥∥₁_elim (back_p x) prop_q (λ it. q.proves it.0 it.1), λ y. ∥∥₁_elim (back_q y) prop_p (λ it. p.proves it.0 it.1))
+
+-- without a converse, `Means` determines nothing: a run that never answers has
+-- `Means` with every proposition
+silent-means : (P : Type 0) → Means (λ _. Unknown) P
+silent-means P = record { proves = λ n e. grind_qf; refutes = λ n e. grind_qf }
+
+-- ---- a proved claim costs nothing
+
+claimed-is : {A : Type 0} {s : Say} {P : Type 0} → Means s P → P → (n : ℕ) (x : A) → claimed n s x ≡ gives x
+unfolding claimed on_no
+claimed-is {A} {s} m p n x = on (s n) (λ e. m.refutes n e p)
+  where
+    on : (v : Verdict) → ¬ (v ≡ No) → on_no v x ≡ gives x
+    on No h = absurd (h refl)
+    on Unknown h = refl
+    on Yes h = refl
+
+-- ---- the boundary between tests and claims: equal runs, not only equivalent readings
+
+is-and : (a b : Bool) → is (a && b) ≡ (is a /\ is b)
+is-and a b = fun_ext λ n. unfold ◌/\◌ is and_v in grind_qf
+
+is-or : (a b : Bool) → is (a || b) ≡ (is a \/ is b)
+is-or a b = fun_ext λ n. unfold ◌\/◌ is or_v in grind_qf
+
+is-if : (a b : Bool) → is (not a || b) ≡ (is a ==> is b)
+is-if a b = fun_ext λ n. unfold ◌==>◌ is if_v in grind_qf
+
+mod _ {A : Type 0} (p : A → Bool) where
+  unfoldable pub all_in : List A → Bool
+  all_in [] = true
+  all_in (x ∷ xs) = p x && all_in xs
+
+  unfoldable pub any_in : List A → Bool
+  any_in [] = false
+  any_in (x ∷ xs) = p x || any_in xs
+
+  is-all : (xs : List A) → is (all_in xs) ≡ each xs (λ x. is (p x))
+  unfolding all_in each is
+  is-all [] = refl
+  is-all (x ∷ xs) = is-and (p x) (all_in xs) ∙ ap (λ t. is (p x) /\ t) (is-all xs) ∙ (unfold ◌/\◌ is in refl)
+
+  is-any : (xs : List A) → is (any_in xs) ≡ one_of xs (λ x. is (p x))
+  unfolding any_in one_of is
+  is-any [] = refl
+  is-any (x ∷ xs) = is-or (p x) (any_in xs) ∙ ap (λ t. is (p x) \/ t) (is-any xs) ∙ (unfold ◌\/◌ is in refl)
+
+-- ---- hints
+
+naturals-lists : Lists some
+naturals-lists n = ∣ (n, refl) ∣₁
+
+-- the members of a list are the values that `among` tries
+among-lists : {A : Type 0} (xs : List A) (x : A) → Member x xs → (k : ℕ) × (among xs k ≡ some x)
+unfolding among
+among-lists [] x m = absurd m
+among-lists (y ∷ ys) x (inl same) = (0, ap some (sym same))
+among-lists (y ∷ ys) x (inr later) = (let it = among-lists ys x later in (suc it.0, it.1))
+
+-- ---- a function changed so that it passes a test
+
+mod _ {A B : Type 0} (ok : A → B → Bool) (spare : A → B) where
+  unfoldable pub meeting : (A → B) → A → B
+  meeting g x = cond (ok x (g x)) (g x) (spare x)
+
+  abbrev pub Meets : (A → B) → Type 0
+  Meets g = (x : A) → ok x (g x) ≡ true
+
+  meeting-same : (g : A → B) → Meets g → meeting g ≡ g
+  unfolding meeting
+  meeting-same g h = fun_ext λ x. rw (h x) refl
+
+  meeting-meets : Meets spare → (g : A → B) → Meets (meeting g)
+  unfolding meeting
+  meeting-meets s g x = on (ok x (g x)) refl
+    where
+      on : (b : Bool) → ok x (g x) ≡ b → ok x (cond (ok x (g x)) (g x) (spare x)) ≡ true
+      on true e = rw (e, e) refl
+      on false e = rw e (s x)
+
+  -- so `for every function that meets the test` is `for every function`, with
+  -- `meeting` applied to it
+  every-meeting : (S : (A → B) → Type 0) → Meets spare
+      → ((g : A → B) → Meets g → S g) ↔ ((g : A → B) → S (meeting g))
+  every-meeting S s = (λ h g. h (meeting g) (meeting-meets s g), λ h g m. subst S (meeting-same g m) (h g))
+
+-- ---- a test of an implication between two universal claims, from a function that turns a counterexample to the conclusion into one to the premise
+
+blame : {A B : Type 0} (p : A → Bool) (q : B → Bool) (back : B → A)
+    → ((y : B) → (q y || not (p (back y))) ≡ true) → ((x : A) → p x ≡ true) → (y : B) → q y ≡ true
+blame p q back h all y = grind_qf (h y, all (back y))

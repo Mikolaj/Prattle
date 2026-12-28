@@ -1,0 +1,233 @@
+-- What the larger parsers of the example return.
+--
+-- `short-append`, `short-replicate`, `short-set` and `short-take` are from
+-- rattle/examples/zlib/format/proofs/Lengths.antt of Rattle, Copyright 2026
+-- Anthropic PBC, Apache-2.0, unchanged except for which of them are `pub`.
+
+from Prim.Native.Nat use min, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Proto.Facts use
+    All, Any, Bits, Finds, Short, TurnIs, distance_base-pos, distance_extra-small, finds-bind,
+    finds-bit, finds-fail, finds-if, finds-loop, finds-next, finds-number, finds-peek, finds-pure,
+    finds-require, finds-symbol, finds-times, finds-weaker, length_base-small, length_extra-small
+from Rattle.format.specs.Bits use number
+from Rattle.format.specs.Deflate use
+    block, blocks, copies_of, copy_back, fixed_distances, fixed_lengths, header, length_code,
+    match_distance, match_length, next_block, next_run, next_symbol, place, run, runs, stored,
+    symbols
+from Rattle.format.specs.Huffman use is_complete, is_empty, is_lone, symbol
+from Rattle.format.specs.Parser use
+    Parser, Turn, again, done, fail, loop, next, peek, pure, require, skip, times, if◌then◌else◌, ◌<?◌,
+    ◌==◌, ◌>>=◌, ◌>>◌, ◌≤?◌
+from Rattle.format.specs.Tables use distance_base, distance_extra, length_base, length_code_order, length_extra
+from native.Bits use two-pow-le-two-pow
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, length, length-append, length-take, replicate, set, take
+from std.Bool use Bool, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- lists of short lengths
+
+pub short-append : (xs ys : List ℕ) → Short xs → Short ys → Short (xs ++ ys)
+short-append [] ys _ it v = it v
+short-append (_ ∷ _) ys it _ zero = it 0
+short-append (_ ∷ xs) ys it more (suc v) = short-append xs ys (λ w. it (suc w)) more v
+
+pub short-replicate : (n len : ℕ) → len ≤ 15 → Short (replicate n len)
+unfolding replicate
+short-replicate zero len it v = omega
+short-replicate (suc n) len it zero = it
+short-replicate (suc n) len it (suc v) = short-replicate n len it v
+
+short-set : (xs : List ℕ) (at len : ℕ) → Short xs → len ≤ 15 → Short (set xs at len)
+short-set [] at len _ _ v = omega
+short-set (_ ∷ _) zero len _ new zero = new
+short-set (_ ∷ _) zero len it _ (suc v) = it (suc v)
+short-set (_ ∷ _) (suc at) len it _ zero = it 0
+short-set (_ ∷ xs) (suc at) len it new (suc v) = short-set xs at len (λ w. it (suc w)) new v
+
+pub short-take : (n : ℕ) (xs : List ℕ) → Short xs → Short (take n xs)
+short-take zero xs _ v = omega
+short-take (suc n) [] _ v = omega
+short-take (suc n) (_ ∷ _) it zero = it 0
+short-take (suc n) (_ ∷ xs) it (suc v) = short-take n xs (λ w. it (suc w)) v
+
+pub short-drop : (n : ℕ) (xs : List ℕ) → Short xs → Short (drop n xs)
+short-drop zero xs it v = it v
+short-drop (suc n) [] _ v = omega
+short-drop (suc n) (_ ∷ xs) it v = short-drop n xs (λ w. it (suc w)) v
+
+short-one : (s : ℕ) → s ≤ 15 → Short [ s ]
+short-one s it zero = it
+short-one s it (suc v) = omega
+
+pub short-fixed_lengths : Short fixed_lengths
+unfolding fixed_lengths replicate
+short-fixed_lengths =
+    let c = replicate 8 8 in
+    let b = replicate 24 7 ++ c in
+    let a = replicate 112 9 ++ b in
+    short-append (replicate 144 8) a (short-replicate 144 8 omega)
+      (short-append (replicate 112 9) b (short-replicate 112 9 omega)
+        (short-append (replicate 24 7) c (short-replicate 24 7 omega) (short-replicate 8 8 omega)))
+
+pub short-fixed_distances : Short fixed_distances
+unfolding fixed_distances
+short-fixed_distances = short-replicate 32 5 omega
+
+short-place : (places given table : List ℕ)
+    → All (λ n. n < 2 ^ 3) given
+    → Short table
+    → Short (place places given table)
+unfolding place
+short-place places [] table _ it = it
+short-place [] (v ∷ given) table _ it = it
+short-place (at ∷ places) (v ∷ given) table all it =
+    short-place places given (set table at v) all.1 (short-set table at v it (omega all.0))
+
+pub short-length_code : (given : List ℕ) → All (λ n. n < 2 ^ 3) given → Short (length_code given)
+unfolding length_code
+short-length_code given all = short-place length_code_order given _ all (short-replicate 19 0 omega)
+
+-- ---- a match
+
+pow-small : (e bound : ℕ) → e ≤ bound → 2 ^ e ≤ 2 ^ bound
+pow-small e bound below = two-pow-le-two-pow e bound below
+
+pub finds-match_length : (s : ℕ) → Finds (λ n. n < 300) 0 (match_length s)
+unfolding match_length
+finds-match_length s = finds-bind _ _ 0 0 _ _ (finds-require _) λ _ _.
+    finds-bind _ _ 0 0 _ _ (finds-number (length_extra (s - 257))) λ extra small.
+      finds-pure _ _ (omega (small, length_base-small (s - 257),
+        pow-small (length_extra (s - 257)) 5 (length_extra-small (s - 257))))
+
+pub finds-match_distance : (s : ℕ) → Finds (λ n. 1 ≤ n) 0 (match_distance s)
+unfolding match_distance
+finds-match_distance s = finds-bind _ _ 0 0 _ _ (finds-require _) λ _ inside.
+    finds-bind _ _ 0 0 _ _ (finds-number (distance_extra s)) λ extra small.
+      finds-pure _ _ (let below : s < 30 = grind in omega (distance_base-pos s below))
+
+pub finds-distance : (distances : List ℕ) → Finds (λ n. 1 ≤ n) 0 (symbol distances >>= match_distance)
+finds-distance distances = finds-weaker _ _ 1 0 _ omega (λ _ h. h)
+    (finds-bind _ _ 1 0 _ _ (finds-symbol distances) λ d _. finds-match_distance d)
+
+-- What one turn of the loop over the symbols returns.
+abbrev pub Turned : Turn (List ℕ) → Type 0
+Turned = TurnIs {S = List ℕ} Any Any
+
+pub finds-next_symbol :
+    (literals distances out : List ℕ) → Finds Turned 1 (next_symbol literals distances out)
+unfolding next_symbol
+finds-next_symbol literals distances out =
+    finds-bind _ Turned 1 0 _ _ (finds-symbol literals) λ s _.
+      finds-if Turned 0 (s <? 256) _ _ (λ _. finds-pure Turned _ tt) λ _.
+        finds-if Turned 0 (s == 256) _ _ (λ _. finds-pure Turned _ tt) λ _.
+          finds-bind _ Turned 0 0 _ _ (finds-match_length s) λ len _.
+            finds-bind _ Turned 0 0 _ _ (finds-distance distances) λ distance _.
+              finds-bind _ Turned 0 0 _ _ (finds-require _) λ _ _. finds-pure Turned _ tt
+
+pub finds-symbols : (literals distances out : List ℕ) → Finds Any 0 (symbols literals distances out)
+finds-symbols literals distances out =
+    finds-loop Any Any (next_symbol literals distances) (λ out _. finds-next_symbol literals distances out) out tt
+
+-- ---- a stored block
+
+pub finds-skip : (n : ℕ) → Finds Any 0 (skip n)
+finds-skip n =
+    finds-bind _ Any 0 0 _ _ (finds-times _ 1 next finds-next n) λ _ _. finds-pure Any tt tt
+
+pub finds-stored : (out : List ℕ) → Finds Any 0 (stored out)
+unfolding stored
+finds-stored out = finds-bind _ Any 0 0 _ _ finds-peek λ left _.
+    finds-bind _ Any 0 0 _ _ (finds-skip (length left % 8)) λ _ _.
+      finds-bind _ Any 0 0 _ _ (finds-number 16) λ len _.
+        finds-bind _ Any 0 0 _ _ (finds-number 16) λ nlen _.
+          finds-bind _ Any 0 0 _ _ (finds-require _) λ _ _.
+            finds-bind _ Any 0 0 _ _ (finds-times _ 0 (number 8) (finds-number 8) len) λ bytes _.
+              finds-pure Any _ tt
+
+-- ---- dynamic codes
+
+pub finds-copies : (n least extra_bits : ℕ) → n ≤ 15 → Finds Short 0 (copies_of n least extra_bits)
+finds-copies n least extra_bits small =
+    finds-bind _ Short 0 0 _ _ (finds-number extra_bits) λ extra _.
+      finds-pure Short _ (short-replicate (least + extra) n small)
+
+pub finds-run : (before : List ℕ) (s : ℕ) → Short before → Finds Short 0 (run before s)
+unfolding run
+finds-run before s short =
+    finds-if Short 0 (s <? 16) _ _ (λ below. finds-pure Short _ (short-one s grind)) λ _.
+      finds-if Short 0 (s == 16) _ _
+        (λ _. finds-bind _ Short 0 0 _ _ (finds-require _) λ _ _. finds-copies _ 3 2 (short (length before - 1)))
+        λ _. finds-if Short 0 (s == 17) _ _ (λ _. finds-copies 0 3 3 omega) λ _. finds-copies 0 11 7 omega
+
+abbrev pub Exactly : (total : ℕ) → List ℕ → Type 0
+Exactly total ls = Short ls × (length ls ≡ total)
+
+pub finds-more : (code before : List ℕ) → Short before → Finds Short 1 (symbol code >>= run before)
+finds-more code before short =
+    finds-bind _ Short 1 0 _ _ (finds-symbol code) λ s _. finds-run before s short
+
+pub finds-next_run : (code : List ℕ) (total : ℕ) (before : List ℕ)
+    → Short before
+    → Finds (TurnIs Short (Exactly total)) 1 (next_run code total before)
+unfolding next_run if◌then◌else◌
+finds-next_run code total before short =
+    finds-bind Short _ 1 0 _ _ (finds-more code before short) λ more new.
+      finds-bind _ _ 0 0 _ _ (finds-require _) λ _ _.
+        finds-pure _ _ (turn (length (before ++ more) == total) refl (short-append before more short new))
+  where
+    turn : {ls : List ℕ} (c : Bool)
+        → eqb (length ls) total ≡ c
+        → Short ls
+        → TurnIs Short (Exactly total) (if c then done ls else again ls)
+    turn true is it = (it, grind)
+    turn false is it = it
+
+pub finds-runs : (code : List ℕ) (total : ℕ) → Finds (Exactly total) 0 (runs code total)
+finds-runs code total =
+    finds-loop Short (Exactly total) (next_run code total) (finds-next_run code total) [] (λ v. omega)
+
+-- Both codes are short, and the first has a length for the symbol 256.
+abbrev pub Codes : List ℕ × List ℕ → Type 0
+Codes codes = Short codes.0 × Short codes.1 × (257 ≤ length codes.0)
+
+pub finds-header : Finds Codes 0 header
+unfolding header
+finds-header = finds-bind _ Codes 0 0 _ _ (finds-number 5) λ hlit _.
+    finds-bind _ Codes 0 0 _ _ (finds-number 5) λ hdist _.
+      finds-bind _ Codes 0 0 _ _ (finds-number 4) λ hclen _.
+        finds-bind _ Codes 0 0 _ _ (finds-require _) λ _ _.
+          finds-bind _ Codes 0 0 _ _ (finds-times _ 0 (number 3) (finds-number 3) (hclen + 4)) λ given _.
+            finds-bind _ Codes 0 0 _ _ (finds-require _) λ _ _.
+              finds-bind _ Codes 0 0 _ _ (finds-runs (length_code given) (hlit + 257 + (hdist + 1))) λ lengths all.
+                finds-bind _ Codes 0 0 _ _ (finds-require _) λ _ _.
+                  finds-bind _ Codes 0 0 _ _ (finds-require _) λ _ _.
+                    finds-pure Codes _
+                      (short-take (hlit + 257) lengths all.0, short-drop (hlit + 257) lengths all.0,
+                        omega (length-take (hlit + 257) lengths, all.1))
+
+-- ---- blocks
+
+pub finds-block : (kind : ℕ) (out : List ℕ) → Finds Any 0 (block kind out)
+unfolding block
+finds-block kind out =
+    finds-if Any 0 (kind == 0) _ _ (λ _. finds-stored out) λ _.
+      finds-if Any 0 (kind == 1) _ _ (λ _. finds-symbols fixed_lengths fixed_distances out) λ _.
+        finds-if Any 0 (kind == 2) _ _
+          (λ _. finds-bind Codes Any 0 0 _ _ finds-header λ codes _. finds-symbols codes.0 codes.1 out)
+          λ _. finds-fail Any 0
+
+pub finds-next_block : (before : List ℕ) → Finds Turned 1 (next_block before)
+unfolding next_block if◌then◌else◌
+finds-next_block before = finds-bind Any Turned 1 0 _ _ finds-bit λ final _.
+    finds-bind _ Turned 0 0 _ _ (finds-number 2) λ kind _.
+      finds-bind _ Turned 0 0 _ _ (finds-block kind before) λ out _.
+        finds-pure Turned _ (turn (final == 1) out)
+  where
+    turn : (c : Bool) (out : List ℕ) → Turned (if c then done out else again out)
+    turn true out = tt
+    turn false out = tt
+
+pub finds-blocks : Finds Any 0 blocks
+finds-blocks = finds-loop Any Any next_block (λ before _. finds-next_block before) [] tt

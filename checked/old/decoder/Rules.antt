@@ -1,0 +1,154 @@
+-- Rules by which a parser of the prototype and a nested one of the example are
+-- run side by side.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Proto.Alike use both, over, seen, values
+from Proto.Facts use Bits, Finds
+from Proto.Library use Word8, eval, guard
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+use Proto.Outcome as O
+use Rattle.format.specs.Parser as T
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.List use length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- What the prototype returns, mapped through g, is what the example returns.
+abbrev pub Same : {A B : Type 0} → (A → B) → Parsed A → Option (B × List ℕ) → Type 0
+Same g m o = seen g m ≡ gives o
+
+pub and_then-nested : {A B X : Type 0} (o : Option (A × List ℕ)) (K : A → T.Parser B)
+    (L : B → List ℕ → Option X)
+    → and_then (and_then o K) L ≡ and_then o (λ x rest. and_then (K x rest) L)
+unfolding and_then
+and_then-nested none K L = refl
+and_then-nested (some f) K L = refl
+
+pub on_parsed-nested : {A B C : Type 0} (m : Parsed A) (k : A → O.Parser B) (l : B → O.Parser C)
+    → on_parsed (on_parsed m k) l ≡ on_parsed m (λ x rest. on_parsed (k x rest) l)
+unfolding on_parsed
+on_parsed-nested (gives none) k l = refl
+on_parsed-nested (gives (some f)) k l = refl
+on_parsed-nested throws k l = refl
+on_parsed-nested unfinished k l = refl
+
+mod _ {A B C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  -- `both`, where the example continues in two steps
+  pub both-nested : (Good : A → Type 0) (taken : ℕ) (m : O.Parser A) (p : T.Parser A)
+      (k : A → O.Parser C) (K : A → T.Parser B) (L : B → List ℕ → Option X) (s : List ℕ)
+      → Finds Good taken p
+      → Bits s
+      → m s ≡ gives (p s)
+      → ((x : A) (rest : List ℕ)
+        → Good x
+        → length rest + taken ≤ length s
+        → Bits rest
+        → R (k x rest) (and_then (K x rest) L))
+      → R (on_parsed (m s) k) (and_then (and_then (p s) K) L)
+  both-nested Good taken m p k K L s finds bits same next =
+      subst (R (on_parsed (m s) k)) (sym (and_then-nested (p s) K L))
+        (both R refused Good taken m p k (λ x rest. and_then (K x rest) L) s finds bits same next)
+
+mod _ {B C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  pub if-nested : (c : Bool) (m n : Parsed C) (P Q : T.Parser B) (L : B → List ℕ → Option X) (s : List ℕ)
+      → (c ≡ true → R m (and_then (P s) L))
+      → (c ≡ false → R n (and_then (Q s) L))
+      → R (cond c m n) (and_then ((if c then P else Q) s) L)
+  unfolding if◌then◌else◌
+  if-nested true m n P Q L s first second = first refl
+  if-nested false m n P Q L s first second = second refl
+
+  pub guard-nested : (c d : Bool) (k : Unit {0} → O.Parser C) (K : Unit {0} → T.Parser B)
+      (L : B → List ℕ → Option X) (s : List ℕ)
+      → c ≡ d
+      → (d ≡ true → R (k tt s) (and_then (K tt s) L))
+      → R (on_parsed (guard c s) k) (and_then (and_then (T.require d s) K) L)
+  unfolding on_parsed and_then if◌then◌else◌
+  guard-nested c true k K L s is next = rw is (next refl)
+  guard-nested c false k K L s is next = rw is refused
+
+mod _ {C X : Type 0} (R : Parsed C → Option X → Type 0) where
+  pub if-both : (c : Bool) (m n : Parsed C) (P Q : List ℕ → Option X) (s : List ℕ)
+      → (c ≡ true → R m (P s))
+      → (c ≡ false → R n (Q s))
+      → R (cond c m n) ((if c then P else Q) s)
+  unfolding if◌then◌else◌
+  if-both true m n P Q s first second = first refl
+  if-both false m n P Q s first second = second refl
+
+mod _ {A C X : Type 0} (R : Parsed C → Option X → Type 0) where
+  -- a value that only the prototype computes
+  pub eval-one : (e : Outcome A) (x : A) (k : A → O.Parser C) (s : List ℕ) (o : Option X)
+      → e ≡ gives x
+      → R (k x s) o
+      → R (on_parsed (eval e s) k) o
+  unfolding on on_parsed
+  eval-one e x k s o is next = rw is next
+
+  -- a value that both compute, mapped through g
+  pub eval-both : {B : Type 0} (g : A → B) (e : Outcome A) (y : B) (k : A → O.Parser C) (s : List ℕ)
+      (o : Option X)
+      → over g e ≡ gives y
+      → ((x : A) → g x ≡ y → R (k x s) o)
+      → R (on_parsed (eval e s) k) o
+  unfolding over on on_parsed
+  eval-both g (gives x) y k s o is next = next x cc
+  eval-both g throws y k s o is next = absurd cc
+  eval-both g unfinished y k s o is next = absurd cc
+
+mod _ {A B C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  -- `both`, where the result is mapped through g
+  pub both-seen : (g : A → B) (Good : B → Type 0) (taken : ℕ) (m : Parsed A) (p : T.Parser B)
+      (k : A → O.Parser C) (K : B → List ℕ → Option X) (s : List ℕ)
+      → Finds Good taken p
+      → Bits s
+      → Same g m (p s)
+      → ((x : A) (rest : List ℕ)
+        → Good (g x)
+        → length rest + taken ≤ length s
+        → Bits rest
+        → R (k x rest) (K (g x) rest))
+      → R (on_parsed m k) (and_then (p s) K)
+  unfolding seen on_parsed and_then
+  both-seen g Good taken (gives none) p k K s finds bits same next =
+      let is : p s ≡ none = cc in rw is refused
+  both-seen g Good taken (gives (some f)) p k K s finds bits same next =
+      let is : p s ≡ some (g f.0, f.1) = cc in
+      let facts = finds s (g f.0, f.1) bits is in
+      rw is (next f.0 f.1 facts.0 facts.1 facts.2)
+  both-seen g Good taken throws p k K s finds bits same next = absurd cc
+  both-seen g Good taken unfinished p k K s finds bits same next = absurd cc
+
+mod _ {A B C X : Type 0} (R : Parsed C → Option X → Type 0) where
+  -- two parsers of the prototype, taken as one
+  pub as-one : (m : Parsed A) (k : A → O.Parser B) (l : B → O.Parser C) (o : Option X)
+      → R (on_parsed (on_parsed m k) l) o
+      → R (on_parsed m λ x rest. on_parsed (k x rest) l) o
+  as-one m k l o is = subst (λ n. R n o) (on_parsed-nested m k l) is
+
+mod _ {C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  -- one test of the example, which the prototype splits into two
+  pub guard-and : (a b : Bool) (k : Unit {0} → O.Parser C) (K : Unit {0} → List ℕ → Option X) (s : List ℕ)
+      → (a ≡ true → R (k tt s) (and_then (T.require b s) K))
+      → R (on_parsed (guard a s) k) (and_then (T.require (a && b) s) K)
+  unfolding on_parsed and_then if◌then◌else◌
+  guard-and true b k K s next = next refl
+  guard-and false b k K s next = refused
+
+mod _ {A B D C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  pub both-seen-nested : (g : A → B) (Good : B → Type 0) (taken : ℕ) (m : Parsed A) (p : T.Parser B)
+      (k : A → O.Parser C) (K : B → T.Parser D) (L : D → List ℕ → Option X) (s : List ℕ)
+      → Finds Good taken p
+      → Bits s
+      → Same g m (p s)
+      → ((x : A) (rest : List ℕ)
+        → Good (g x)
+        → length rest + taken ≤ length s
+        → Bits rest
+        → R (k x rest) (and_then (K (g x) rest) L))
+      → R (on_parsed m k) (and_then (and_then (p s) K) L)
+  both-seen-nested g Good taken m p k K L s finds bits same next =
+      subst (R (on_parsed m k)) (sym (and_then-nested (p s) K L))
+        (both-seen R refused g Good taken m p k (λ x rest. and_then (K x rest) L) s finds bits same next)

@@ -1,0 +1,14 @@
+deduction Plan2 Monthly 3000
+deduction Plan2 Monthly 300000
+deduction Plan1 Weekly 51235
+deduction Postgraduate Weekly 51235
+deduction Plan2 Monthly 0
+deduction Plan2 Monthly (-5000)
+check p_firstPound
+p_firstPound
+p_firstPound Plan2 Monthly 300000
+p_sameAmountOver Plan1 Postgraduate Weekly Monthly 5000
+check
+check all
+sentences
+wish

@@ -1,0 +1,51 @@
+-- GHC's Core with types and coercions erased, as data. A plugin writes such
+-- data.
+
+from Prim.Native.Nat use ℕ
+
+-- Operations on numbers. A `Natural`, and any literal, is a number here: this
+-- models GHC's primitive operations.
+pub data Op : Type 0 where
+  add : Op
+  monus : Op    -- fails below 0, as `Natural` does
+  times : Op
+  quot : Op     -- fails at divisor 0
+  rem : Op
+  eq : Op
+  lt : Op
+
+-- `Name` is the type of the names of the program's top-level bindings.
+mutual
+  pub data Expr (Name : Type 0) : Type 0 where
+    -- a bound variable, counted from the innermost
+    var : ℕ → Expr Name
+    top : Name → Expr Name
+    lit : ℕ → Expr Name
+    -- a constructor, by its index in its type
+    con : ℕ → Expr Name
+    lam : Expr Name → Expr Name
+    app : Expr Name → Expr Name → Expr Name
+    -- `let`; the variable is bound in the second
+    bind : Expr Name → Expr Name → Expr Name
+    -- all are bound in all, the first one innermost
+    letrec : Defs Name → Expr Name → Expr Name
+    -- each alternative binds the value, and then the fields
+    case : Expr Name → Alts Name → Expr Name
+    op : Op → Expr Name → Expr Name → Expr Name
+    raise : Expr Name                           -- an exception
+
+  pub data Defs (Name : Type 0) : Type 0 where
+    no_def : Defs Name
+    def : Expr Name → Defs Name → Defs Name
+
+  -- The first that fits is taken.
+  pub data Alts (Name : Type 0) : Type 0 where
+    no_alt : Alts Name
+    alt : ℕ → Expr Name → Alts Name → Alts Name
+    alt_lit : ℕ → Expr Name → Alts Name → Alts Name
+    other : Expr Name → Alts Name → Alts Name
+
+-- A method of a dictionary, or a superclass: the field with this many fields
+-- after it.
+abbrev pub field : {Name : Type 0} → ℕ → Expr Name
+field i = lam (case (var 0) (alt 0 (var i) no_alt))

@@ -1,0 +1,312 @@
+-- The theorem: the prototype is total, and it returns what the example's
+-- `Zlib.decode` returns.
+--
+-- `IsRight` follows the contract of `main` in
+-- rattle/examples/zlib/decompress/src/main.rt of Rattle, Copyright 2026
+-- Anthropic PBC, Apache-2.0.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Proto.Alike use eqb-suc, over, pred-gives, seen, sub-gives, values, word8-value
+from Proto.Blocks use blocks-same
+from Proto.Deep use finds-blocks
+from Proto.Facts use Any, Bits, Finds
+from Proto.Library use Word8, concat_map, same_words, sub, word8
+from Proto.Outcome use Outcome, Parsed, gives, on, throws, unfinished
+from Proto.Rules use Same, and_then-nested
+use Proto.Parsers as M
+use Proto.Pure as U
+use Rattle.format.specs.Adler32 as TA
+use Rattle.format.specs.Bits as TB
+use Rattle.format.specs.Bytes as TBy
+use Rattle.format.specs.Deflate as TD
+use Rattle.format.specs.Parser as T
+use Rattle.format.specs.Zlib as TZ
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, length, length-append, length-map, map-drop
+from native.Nat use mod-lt
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], foldl, foldl-map, map, map-append, reverse, reverse-cons, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+use std.Option as Opt
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- the bits of the input
+
+lsb-same : (fuel k v : ℕ) → k < fuel → U.lsb fuel k v ≡ gives (TB.lsb k v)
+unfolding U.lsb on
+lsb-same zero k v enough = absurd omega
+lsb-same (suc fuel) zero v enough = refl
+lsb-same (suc fuel) (suc k) v enough = rw (eqb-suc k, pred-gives k, lsb-same fuel k (v / 2) omega) refl
+
+bits-same : (fuel : ℕ) → 8 < fuel → (bytes : List Word8)
+    → concat_map (λ byte. U.lsb fuel 8 byte.value) bytes ≡ gives (TB.bits (values bytes))
+unfolding concat_map on
+bits-same fuel enough [] = refl
+bits-same fuel enough (b ∷ bytes) =
+    rw (lsb-same fuel 8 b.value enough, bits-same fuel enough bytes) refl
+
+lsb-bits : (k v : ℕ) → Bits (TB.lsb k v)
+lsb-bits zero v i = omega
+lsb-bits (suc k) v zero = omega
+lsb-bits (suc k) v (suc i) = lsb-bits k (v / 2) i
+
+bits-append : (xs ys : List ℕ) → Bits xs → Bits ys → Bits (xs ++ ys)
+bits-append [] ys _ more i = more i
+bits-append (x ∷ xs) ys it more zero = it 0
+bits-append (x ∷ xs) ys it more (suc i) = bits-append xs ys (λ j. it (suc j)) more i
+
+bits-bits : (xs : List ℕ) → Bits (TB.bits xs)
+bits-bits [] i = omega
+bits-bits (x ∷ xs) i = bits-append (TB.lsb 8 x) (TB.bits xs) (lsb-bits 8 x) (bits-bits xs) i
+
+bits-length : (xs : List ℕ) → length (TB.bits xs) ≡ 8 * length xs
+bits-length [] = refl
+bits-length (x ∷ xs) = omega (length-append (TB.lsb 8 x) (TB.bits xs), bits-length xs)
+
+-- ---- the checksum
+
+pub adler32-same : (bytes : List Word8) → U.adler32 bytes ≡ TA.adler32 (values bytes)
+unfolding U.adler32 TA.adler32 U.adler_step
+adler32-same bytes =
+    ap (λ sums. sums.1 * 65536 + sums.0) (sym (foldl-map (λ b. b.value) TA.step bytes (1, 0)))
+
+little_endian-same : (fuel n v : ℕ) → n < fuel
+    → over values (U.little_endian fuel n v) ≡ gives (TBy.little_endian n v)
+unfolding U.little_endian on over word8
+little_endian-same zero n v enough = absurd omega
+little_endian-same (suc fuel) zero v enough = refl
+little_endian-same (suc fuel) (suc n) v enough =
+    rw (eqb-suc n, pred-gives n) (go (U.little_endian fuel n (v / 256)) (little_endian-same fuel n (v / 256) omega))
+  where
+    go : (o : Outcome (List Word8))
+        → over values o ≡ gives (TBy.little_endian n (v / 256))
+        → over values (on o λ rest. gives (word8 (v % 256) ∷ rest))
+          ≡ gives (v % 256 ∷ TBy.little_endian n (v / 256))
+    go (gives rest) is =
+        ap (λ o. on o λ l. gives (v % 256 % 256 ∷ l)) is
+          ∙ ap (λ m. gives (m ∷ TBy.little_endian n (v / 256))) (word8-value (v % 256) (mod-lt v omega))
+    go throws is = absurd cc
+    go unfinished is = absurd cc
+
+values-reverse : (bytes : List Word8) → values (reverse bytes) ≡ reverse (values bytes)
+values-reverse [] = refl
+values-reverse (b ∷ bytes) =
+    ap values (reverse-cons b bytes) ∙ map-append _ (reverse bytes) [ b ]
+      ∙ ap (λ l. l ++ [ b.value ]) (values-reverse bytes)
+      ∙ sym (reverse-cons b.value (values bytes))
+
+pub big_endian-same : (fuel n v : ℕ) → n < fuel
+    → over values (U.big_endian fuel n v) ≡ gives (TBy.big_endian n v)
+unfolding U.big_endian on over
+big_endian-same fuel n v enough = go (U.little_endian fuel n v) (little_endian-same fuel n v enough)
+  where
+    go : (o : Outcome (List Word8))
+        → over values o ≡ gives (TBy.little_endian n v)
+        → over values (on o λ bytes. gives (reverse bytes)) ≡ gives (reverse (TBy.little_endian n v))
+    go (gives bytes) is =
+        ap (λ l. gives l) (values-reverse bytes) ∙ ap (λ o. on o λ l. gives (reverse l)) is
+    go throws is = absurd cc
+    go unfinished is = absurd cc
+
+-- ---- the deflate stream
+
+abbrev pub both-values : List Word8 × List Word8 → List ℕ × List ℕ
+both-values found = (values found.0, values found.1)
+
+pub inflate-same : (fuel : ℕ) (bytes : List Word8)
+    → 8 * length bytes + 65536 ≤ fuel
+    → over (Opt.map both-values) (M.inflate fuel bytes) ≡ gives (TD.inflate (values bytes))
+unfolding M.inflate TD.inflate on over seen and_then
+inflate-same fuel bytes enough =
+    let size : length b ≡ 8 * length bytes = omega (bits-length (values bytes), length-map bytes (λ w. w.value)) in
+    rw (bits-same fuel omega bytes)
+      (go (M.blocks fuel [] b) (blocks-same fuel (suc (length b)) [] b (bits-bits (values bytes)) omega omega) size)
+  where
+    b : List ℕ
+    b = TB.bits (values bytes)
+
+    go : (m : Parsed (List Word8))
+        → Same values m (TD.blocks b)
+        → length b ≡ 8 * length bytes
+        → over (Opt.map both-values) (on m (elim [
+            | none ↦ gives none
+            | some found ↦ on (sub (length bytes) (length found.1 / 8)) λ taken. gives (some (found.0, drop taken bytes))
+          ]))
+          ≡ gives (and_then (TD.blocks b) λ x left.
+            some (x, drop (length (values bytes) - length left / 8) (values bytes)))
+    go (gives none) same size = let is : TD.blocks b ≡ none = cc in rw is refl
+    go (gives (some f)) same size =
+        let is : TD.blocks b ≡ some (values f.0, f.1) = cc in
+        let less = finds-blocks b (values f.0, f.1) (bits-bits (values bytes)) is in
+        let taken = length bytes - length f.1 / 8 in
+        rw (is, sub-gives (length bytes) (length f.1 / 8) (omega (less.1, size)), length-map bytes (λ w. w.value))
+          (ap (λ l. gives (some (values f.0, l))) (map-drop _ taken bytes))
+    go throws same size = absurd cc
+    go unfinished same size = absurd cc
+
+-- ---- the end of the stream
+
+ends-same : (left sum : List Word8) (out : List ℕ)
+    → and_then (T.expect (values sum) (values left)) (λ _ rest. if eqb (length rest) 0 then some out else none)
+      ≡ cond (same_words left sum) (some out) none
+unfolding T.expect T.next and_then same_words if◌then◌else◌
+ends-same [] [] out = refl
+ends-same [] (b ∷ sum) out = refl
+ends-same (a ∷ left) [] out = rw (eqb-suc (length (values left))) refl
+ends-same (a ∷ left) (b ∷ sum) out = go (eqb a.value b.value) (ends-same left sum out)
+  where
+    go : (c : Bool)
+        → and_then (T.expect (values sum) (values left)) (λ _ rest. if eqb (length rest) 0 then some out else none)
+          ≡ cond (same_words left sum) (some out) none
+        → and_then (and_then (T.require c (values left)) λ _. T.expect (values sum))
+            (λ _ rest. if eqb (length rest) 0 then some out else none)
+          ≡ cond (cond c (same_words left sum) false) (some out) none
+    go true same = same
+    go false same = refl
+
+-- ---- the theorem
+
+-- enough fuel for a stream
+abbrev pub Enough : ℕ → List Word8 → Type 0
+Enough fuel stream = 8 * length stream + 65536 ≤ fuel
+
+test-same : (cmf flg : ℕ) → U.is_header cmf flg ≡ TZ.is_header cmf flg
+unfolding U.is_header
+test-same cmf flg = refl
+
+chosen : (c : Bool) (out : List Word8)
+    → over (Opt.map values) (cond c (gives (some out)) (gives none)) ≡ gives (cond c (some (values out)) none)
+unfolding over
+chosen true out = refl
+chosen false out = refl
+
+-- what is left of the input is exactly the checksum
+abbrev Closed : List ℕ → List ℕ → Option (List ℕ)
+Closed out left = and_then (and_then (T.expect (TZ.trailer out) left) λ _. T.pure out)
+    (λ x rest. if eqb (length rest) 0 then some x else none)
+
+closed-same : (out left : List Word8) (e : Outcome (List Word8))
+    → over values e ≡ gives (TZ.trailer (values out))
+    → over (Opt.map values) (on e λ sum. cond (same_words left sum) (gives (some out)) (gives none))
+      ≡ gives (Closed (values out) (values left))
+unfolding over on and_then
+closed-same out left (gives sum) is =
+    let sum_is : values sum ≡ TZ.trailer (values out) = cc in
+    chosen (same_words left sum) out
+      ∙ ap (λ o. gives o)
+        (sym (ends-same left sum (values out))
+          ∙ sym (and_then-nested (T.expect (values sum) (values left)) (λ _. T.pure (values out))
+            (λ x rest. if eqb (length rest) 0 then some x else none))
+          ∙ ap (λ t. and_then (and_then (T.expect t (values left)) λ _. T.pure (values out))
+            (λ x rest. if eqb (length rest) 0 then some x else none)) sum_is)
+closed-same out left throws is = absurd cc
+closed-same out left unfinished is = absurd cc
+
+trailer-same : (fuel : ℕ) → 4 < fuel → (out : List Word8)
+    → over values (U.big_endian fuel 4 (U.adler32 out)) ≡ gives (TZ.trailer (values out))
+trailer-same fuel enough out =
+    big_endian-same fuel 4 (U.adler32 out) enough ∙ ap (λ n. gives (TBy.big_endian 4 n)) (adler32-same out)
+
+after-header : (fuel : ℕ) → 4 < fuel → (o : Outcome (Option (List Word8 × List Word8)))
+    (p : Option (List ℕ × List ℕ))
+    → over (Opt.map both-values) o ≡ gives p
+    → over (Opt.map values) (on o (elim [
+        | none ↦ gives none
+        | some found ↦ on (U.big_endian fuel 4 (U.adler32 found.0)) λ sum.
+          cond (same_words found.1 sum) (gives (some found.0)) (gives none)
+      ]))
+      ≡ gives (and_then (and_then p λ out. T.expect (TZ.trailer out) T.>> T.pure out)
+        (λ x rest. if eqb (length rest) 0 then some x else none))
+unfolding over on and_then
+after-header fuel enough (gives none) p is = let none_is : p ≡ none = cc in rw none_is refl
+after-header fuel enough (gives (some f)) p is =
+    let some_is : p ≡ some (values f.0, values f.1) = cc in
+    rw some_is (closed-same f.0 f.1 (U.big_endian fuel 4 (U.adler32 f.0)) (trailer-same fuel enough f.0))
+after-header fuel enough throws p is = absurd cc
+after-header fuel enough unfinished p is = absurd cc
+
+-- The prototype returns a value: it neither throws nor runs out of fuel. The
+-- value is that of the example.
+pub decode-same : (fuel : ℕ) (stream : List Word8)
+    → Enough fuel stream
+    → over (Opt.map values) (M.decode fuel stream) ≡ gives (TZ.decode (values stream))
+unfolding M.decode TZ.decode T.next and_then over if◌then◌else◌
+decode-same fuel [] enough = refl
+decode-same fuel (cmf ∷ []) enough = refl
+decode-same fuel (cmf ∷ flg ∷ bytes) enough =
+    rw (test-same cmf.value flg.value) (go (TZ.is_header cmf.value flg.value) (inflate-same fuel bytes omega))
+  where
+    go : (c : Bool)
+        → over (Opt.map both-values) (M.inflate fuel bytes) ≡ gives (TD.inflate (values bytes))
+        → over (Opt.map values) (cond c (on (M.inflate fuel bytes) (elim [
+            | none ↦ gives none
+            | some found ↦ on (U.big_endian fuel 4 (U.adler32 found.0)) λ sum.
+              cond (same_words found.1 sum) (gives (some found.0)) (gives none)
+          ])) (gives none))
+          ≡ gives (and_then
+            (and_then (T.require c (values bytes)) λ _. TD.inflate T.>>= λ out. T.expect (TZ.trailer out) T.>> T.pure out)
+            (λ x rest. if eqb (length rest) 0 then some x else none))
+    go true same = after-header fuel omega (M.inflate fuel bytes) (TD.inflate (values bytes)) same
+    go false same = refl
+
+-- The relation between a stream, the output and the exit status that `main` of
+-- `decompress/src/main.rt` ensures.
+abbrev pub IsRight : (stream output : List ℕ) (status : ℕ) → Type 0
+IsRight stream output status = elim (TZ.decode stream) [
+  | none ↦ (status ≡ 2) × (output ≡ [])
+  | some decoded ↦ (status ≡ 0) × (output ≡ decoded)
+]
+
+-- On every stream the prototype terminates without an exception, with an output
+-- and a status that satisfy this relation.
+pub prototype-right : (fuel : ℕ) (stream : List Word8)
+    → Enough fuel stream
+    → (r : List Word8 × Word8)
+      × (M.prototype fuel stream ≡ gives r)
+      × IsRight (values stream) (values r.0) r.1.value
+unfolding M.prototype on over word8
+prototype-right fuel stream enough = go (M.decode fuel stream) (TZ.decode (values stream)) (decode-same fuel stream enough)
+  where
+    go : (o : Outcome (Option (List Word8))) (d : Option (List ℕ))
+        → over (Opt.map values) o ≡ gives d
+        → (r : List Word8 × Word8)
+          × (on o (elim [ none ↦ gives ([], word8 2) | some out ↦ gives (out, word8 0) ]) ≡ gives r)
+          × elim d [
+            | none ↦ (r.1.value ≡ 2) × (values r.0 ≡ [])
+            | some decoded ↦ (r.1.value ≡ 0) × (values r.0 ≡ decoded)
+          ]
+    go (gives none) none is = (([], word8 2), refl, (refl, refl))
+    go (gives (some out)) (some d) is = ((out, word8 0), refl, (refl, cc))
+    go (gives none) (some d) is = absurd cc
+    go (gives (some out)) none is = absurd cc
+    go throws d is = absurd cc
+    go unfinished d is = absurd cc
+
+-- So a program whose output and status satisfy this relation has the same ones
+-- as the prototype.
+pub program-same : (fuel : ℕ) (stream : List Word8)
+    → Enough fuel stream
+    → (output : List ℕ) (status : ℕ)
+    → IsRight (values stream) output status
+    → (r : List Word8 × Word8)
+      × (M.prototype fuel stream ≡ gives r)
+      × (output ≡ values r.0)
+      × (status ≡ r.1.value)
+program-same fuel stream enough output status right =
+    let mine = prototype-right fuel stream enough in
+    let same = one-right (TZ.decode (values stream)) output (values mine.0.0) status mine.0.1.value right mine.2 in
+    (mine.0, mine.1, same.0, same.1)
+  where
+    one-right : (d : Option (List ℕ)) (output output' : List ℕ) (status status' : ℕ)
+        → elim d [
+          | none ↦ (status ≡ 2) × (output ≡ [])
+          | some decoded ↦ (status ≡ 0) × (output ≡ decoded)
+        ]
+        → elim d [
+          | none ↦ (status' ≡ 2) × (output' ≡ [])
+          | some decoded ↦ (status' ≡ 0) × (output' ≡ decoded)
+        ]
+        → (output ≡ output') × (status ≡ status')
+    one-right none output output' status status' a b = (a.1 ∙ sym b.1, a.0 ∙ sym b.0)
+    one-right (some d) output output' status status' a b = (a.1 ∙ sym b.1, a.0 ∙ sym b.0)

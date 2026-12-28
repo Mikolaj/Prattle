@@ -1,0 +1,117 @@
+-- `fibs = 0 : 1 : zipWith (+) fibs (tail fibs)` and `fib`, from GHC's Core to
+-- the plain Fibonacci function.
+mod Fib where
+
+from Deep.Core use app, lit, top
+from Deep.EqLink program As Rs use made
+from Deep.Equation As use Solves
+from Deep.Machine use delayed, enter, find, halt, step, number, steps, ◌at◌, ∅
+from Deep.Mono use As, Rs
+from Deep.Program use Name, l`$fIntegralNatural, l`genericIndex, l`zipWith, program, z`$dIntegral, z`fib, z`fibs
+from Deep.Related program As Rs use Right, rel, rel_fun
+from Deep.Rules program use Arrives, of, skip
+from Deep.Run Name As use
+    Table, append', apply', calculate', choose', close', compute', delayed', enter', fn, give', look', meet, read, run, take, ∅'
+from Deep.Streams use Flow, entry, index, index-right, index-value, index_type, on-gives, tail_of, twice, zip, zip-right, zip-value, zip_type
+from Deep.Top use Computes, plain_one, recursive, turn
+from Deep.Types use Fn, Fun, any, flow, move, move_any, move_fun, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌≤◌
+from Proto.Outcome use Outcome, gives, on
+from std.Bool use true
+from std.Option use none, some
+from std.Path use ap, fun_ext, refl, subst, ◌∙◌, ◌≡◌
+
+unfoldable pub fibonacci : ℕ → ℕ
+fibonacci zero = 0
+fibonacci (suc zero) = 1
+fibonacci (suc (suc n)) = fibonacci n + fibonacci (suc n)
+
+-- ---- the list, which is defined in terms of itself: place n + 2 uses places n and n + 1
+
+abbrev list_type : Fun
+list_type = flow nat
+
+abbrev list_table : Fn As list_type → Table
+list_table G z`fibs = some (list_type, G)
+list_table G l`zipWith = some (zip_type, zip)
+list_table G _ = none
+
+abbrev list_body : Fn As list_type → Fn As list_type
+list_body = turn z`fibs list_type list_table
+
+abbrev plus : ℕ → ℕ → Outcome ℕ
+plus x y = gives (x + y)
+
+-- as the run evaluates them: `fibs` is evaluated where it is used, and `tail
+-- fibs` evaluates its head once more
+abbrev whole : Flow → Flow
+whole G i = on (G i) λ y. gives y
+
+abbrev rest_of : Flow → Flow
+rest_of G i = on (G 0) λ _. on (G (suc i)) λ y. gives y
+
+at-0 : (G : Flow) → list_body G 0 ≡ gives 0
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+at-0 G = refl
+
+at-1 : (G : Flow) → list_body G 1 ≡ gives 1
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+at-1 G = refl
+
+at-more : (G : Flow) (n : ℕ) → list_body G (suc (suc n)) ≡ on (zip plus (whole G) (rest_of G) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+at-more G n = refl
+
+fibs-solves : Solves list_type (λ xs. xs.0) (λ _. true) list_body (λ n. gives (fibonacci n))
+unfolding fibonacci on
+fibs-solves G (zero, _) calls good = at-0 G
+fibs-solves G (suc zero, _) calls good = at-1 G
+fibs-solves G (suc (suc n), _) calls good =
+    at-more G n ∙ on-gives (zip plus (whole G) (rest_of G) n) ∙ zip-value plus (λ x y. x + y) (λ x y. refl) (whole G) (rest_of G) fibonacci (λ i. fibonacci (suc i)) n
+      (λ i less. rw (calls (i, tt) omega refl) refl)
+      (λ i less. rw (calls (0, tt) omega refl, calls (suc i, tt) omega refl) refl)
+
+list-table : (G : Fn As list_type) → Computes z`fibs list_type G → Right (list_table G)
+list-table G of_G z`fibs c f is = entry _ _ (c, f) of_G is
+list-table G of_G l`zipWith c f is = entry _ _ (c, f) zip-right is
+list-table G of_G _ c f is = absurd cc
+
+-- for every n, the thunk `fibs` and its first n tails evaluate to a cons each,
+-- and the head of the last one evaluates to the n-th Fibonacci number
+pub fibs-right : Computes z`fibs (flow nat) (λ n. gives (fibonacci n))
+fibs-right = recursive z`fibs list_type _ _ list_table list-table _ fibs-solves
+
+-- ---- the function
+
+abbrev type : Fun
+type = nat ⇒ to nat
+
+abbrev table : Table
+table z`$dIntegral = some (to (any 0), gives tt)
+table l`genericIndex = some (index_type, λ _. index)
+table z`fibs = some (flow nat, λ n. gives (fibonacci n))
+table _ = none
+
+body-is : (n : ℕ) → made table (delayed' ∅' (program z`fib)) type n ≡ on (index (λ i. gives (fibonacci i)) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+body-is n = refl
+
+table-right : Right table
+unfolding program steps step enter
+table-right z`$dIntegral c f is = entry z`$dIntegral (to (any 0), gives tt) (c, f) (λ y gave. (2, λ rest. refl)) is
+table-right l`genericIndex c f is = entry l`genericIndex (index_type, λ _. index) (c, f) index-right is
+table-right z`fibs c f is = entry z`fibs (flow nat, λ n. gives (fibonacci n)) (c, f) fibs-right is
+table-right _ c f is = absurd cc
+
+pub fib-right : Computes z`fib (nat ⇒ to nat) (λ n. gives (fibonacci n))
+fib-right = subst (Computes z`fib type)
+    (fun_ext λ n. body-is n ∙ on-gives (index (λ i. gives (fibonacci i)) n) ∙ index-value (λ i. gives (fibonacci i)) fibonacci n (λ i less. refl))
+    (plain_one z`fib type table table-right)
+
+-- The same, stated with the trusted machine only: GHC's Core of `fib`, applied
+-- to the number n, evaluates to the number `fibonacci n`.
+pub fib-machine : (n : ℕ) → Arrives (delayed ∅ (app (top z`fib) (lit n)) at halt) halt (λ v. v ≡ number (fibonacci n))
+unfolding steps step enter
+fib-machine n =
+    let it = fib-right.on n (delayed ∅ (lit n)) (record { turns = 1; value = number n; there = λ rest. refl; good = refl }) (fibonacci n) refl in
+    skip 2 (record { turns = it.turns; value = it.value; there = it.there halt; good = it.good })

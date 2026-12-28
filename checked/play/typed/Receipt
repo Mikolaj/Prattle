@@ -1,0 +1,14 @@
+examples
+receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0] ["TEA","MILK*2","TEA*3"]
+receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0,Item "BISC" "Biscuits" 135 0] ["BISC*2","TEA"]
+receipt ["BISC","BISC","TEA"]
+receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0] ["TEA","-TEA*2"]
+receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0] ["MILK*2","-MILK","-MILK*2","TEA"]
+p_offer
+test p_offer
+p_offer 240 3 12 1 0
+p_offer 99 2 7 0 0
+test
+test all
+properties
+receipt [Item "TEA" "Breakfast tea" 240 3,Item "MILK" "Milk 1 l" 115 0] ["TEA","COLA"]

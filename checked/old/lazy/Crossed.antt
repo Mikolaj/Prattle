@@ -1,0 +1,120 @@
+-- `primes = 2 : minus [3 ..] (crossed primes)`: from GHC's Core of
+-- `crossedPrime` to the same function as that of `prime`.
+mod Crossed where
+
+from Deep.Core use app, lit, top
+from Deep.EqLink program As Rs use made
+from Deep.Filter use cons, count_up, enum-right, enum_type
+from Deep.Fueled use enough_flow, searching
+from Deep.Machine use delayed, enter, find, halt, number, step, steps, ◌at◌, ∅
+from Deep.Merge use map-right, map_type, mapped, merge-right, merged, minus-right, two_type, without
+from Deep.Mono use As, Rs
+from Deep.Primes use prime_at
+from Deep.Program use Name, l`enumDeltaNatural, l`genericIndex, l`map, program, z`$dIntegral_4, z`crossed, z`crossedPrime, z`merge, z`minus, z`primes
+from Deep.Related program As Rs use Right
+from Deep.Rules program use Arrives, skip
+from Deep.Run Name As use
+    Table, append', apply', calculate', choose', close', compute', delayed', enter', fn, give', look', meet, read, run, take, ∅'
+from Deep.Streams use Flow, entry, index, index-right, index-value, index_type, on-gives, tail_of
+from Deep.Top use Computes, plain_one, turn
+from Deep.Types use Fn, Fun, any, flow, later, move, move_any, move_fun, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌≤◌
+from Proto.Outcome use Outcome, gives, on, throws
+from std.Option use none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- `crossed`: the square and the larger multiples of each number of a list; K is the fuel of `merge`
+
+abbrev crossed_type : Fun
+crossed_type = later (flow nat) ⇒ flow nat
+
+abbrev crossed_table : ℕ → Fn As crossed_type → Table
+crossed_table K G l`map = some (map_type, mapped)
+crossed_table K G l`enumDeltaNatural = some (enum_type, count_up)
+crossed_table K G z`merge = some (two_type, merged K)
+crossed_table K G z`crossed = some (crossed_type, G)
+crossed_table K G _ = none
+
+abbrev pub multiples : ℕ → Flow
+multiples p = mapped (λ x. gives (p * x)) (count_up (p + 1) 1)
+
+unfoldable pub crossed : ℕ → ℕ → Flow → Flow
+crossed K zero g = λ n. throws
+crossed K (suc k) g = λ n. on (g 0) λ p. cons (p * p) (merged K (multiples p) (crossed K k (tail_of g))) n
+
+abbrev opened : Flow → Flow
+opened f i = on (f i) λ y. gives y
+
+opened-is : (f : Flow) → opened f ≡ f
+opened-is f = fun_ext λ i. on-gives (f i)
+
+crossed-0 : (K : ℕ) (G : Fn As crossed_type) (g : Flow) → turn z`crossed crossed_type (crossed_table K) G g 0 ≡ on (g 0) λ p. gives (p * p)
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+crossed-0 K G g = refl
+
+crossed-suc : (K : ℕ) (G : Fn As crossed_type) (g : Flow) (n : ℕ) → turn z`crossed crossed_type (crossed_table K) G g (suc n)
+    ≡ on (g 0) λ p. opened (merged K (opened (mapped (λ x. gives (p * x)) (opened (count_up (p + 1) 1)))) (opened (G (tail_of g)))) n
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+crossed-suc K G g n = refl
+
+crossed-more : (K k : ℕ) → crossed K (suc k) ≡ turn z`crossed crossed_type (crossed_table K) (crossed K k)
+unfolding crossed cons
+crossed-more K k = fun_ext λ g. fun_ext λ n. at_ g n
+  where
+    at_ : (g : Flow) (n : ℕ) → crossed K (suc k) g n ≡ turn z`crossed crossed_type (crossed_table K) (crossed K k) g n
+    at_ g zero = sym (crossed-0 K (crossed K k) g)
+    at_ g (suc n) = sym (crossed-suc K (crossed K k) g n ∙ ap (on (g 0)) (fun_ext λ p.
+        on-gives _ ∙ rw (opened-is (count_up (p + 1) 1), opened-is (multiples p), opened-is (crossed K k (tail_of g))) refl))
+
+crossed-table : (K : ℕ) (G : Fn As crossed_type) → Computes z`crossed crossed_type G → Right (crossed_table K G)
+crossed-table K G of_G l`map c f is = entry _ _ (c, f) map-right is
+crossed-table K G of_G l`enumDeltaNatural c f is = entry _ _ (c, f) enum-right is
+crossed-table K G of_G z`merge c f is = entry _ _ (c, f) (merge-right K) is
+crossed-table K G of_G z`crossed c f is = entry _ _ (c, f) of_G is
+crossed-table K G of_G _ c f is = absurd cc
+
+crossed-right : (K k : ℕ) → Computes z`crossed crossed_type (crossed K k)
+unfolding crossed
+crossed-right K = searching z`crossed crossed_type (crossed_table K) (crossed-table K) (crossed K) refl (crossed-more K)
+
+-- ---- the list `primes`, defined in terms of itself
+
+abbrev primes_table : ℕ → Flow → Table
+primes_table K G l`enumDeltaNatural = some (enum_type, count_up)
+primes_table K G z`minus = some (two_type, without K)
+primes_table K G z`crossed = some (crossed_type, crossed K K)
+primes_table K G z`primes = some (flow nat, G)
+primes_table K G _ = none
+
+unfoldable pub primes : ℕ → ℕ → Flow
+primes K zero = λ n. throws
+primes K (suc k) = cons 2 (without K (count_up 3 1) (crossed K K (primes K k)))
+
+primes-0 : (K : ℕ) (G : Flow) → turn z`primes (flow nat) (primes_table K) G 0 ≡ gives 2
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+primes-0 K G = refl
+
+primes-suc : (K : ℕ) (G : Flow) (n : ℕ) → turn z`primes (flow nat) (primes_table K) G (suc n)
+    ≡ opened (without K (opened (count_up 3 1)) (opened (crossed K K (opened G)))) n
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+primes-suc K G n = refl
+
+primes-more : (K k : ℕ) → primes K (suc k) ≡ turn z`primes (flow nat) (primes_table K) (primes K k)
+unfolding primes cons
+primes-more K k = fun_ext λ n. at_ n
+  where
+    at_ : (n : ℕ) → primes K (suc k) n ≡ turn z`primes (flow nat) (primes_table K) (primes K k) n
+    at_ zero = sym (primes-0 K (primes K k))
+    at_ (suc n) = sym (primes-suc K (primes K k) n ∙ on-gives _
+      ∙ rw (opened-is (count_up 3 1), opened-is (primes K k), opened-is (crossed K K (primes K k))) refl)
+
+primes-table : (K : ℕ) (G : Flow) → Computes z`primes (flow nat) G → Right (primes_table K G)
+primes-table K G of_G l`enumDeltaNatural c f is = entry _ _ (c, f) enum-right is
+primes-table K G of_G z`minus c f is = entry _ _ (c, f) (minus-right K) is
+primes-table K G of_G z`crossed c f is = entry _ _ (c, f) (crossed-right K K) is
+primes-table K G of_G z`primes c f is = entry _ _ (c, f) of_G is
+primes-table K G of_G _ c f is = absurd cc
+
+pub primes-right : (K k : ℕ) → Computes z`primes (flow nat) (primes K k)
+unfolding primes
+primes-right K = searching z`primes (flow nat) (primes_table K) (primes-table K) (primes K) refl (primes-more K)

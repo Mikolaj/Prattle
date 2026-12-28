@@ -1,0 +1,181 @@
+-- Between a prime p and its square there is another prime. Bird's sieve needs
+-- this, and not only that there is always a further one.
+-- If there were none, all numbers up to N = p * p would divide M, the product
+-- over d = 2 .. p of the greatest power of d that is at most N. Then M <= N ^
+-- (p - 1), but a number that all numbers up to N divide is at least 2 ^ (N -
+-- 1).
+mod Between where
+
+from Deep.Primes use at-gap, at-prime, factor, is_prime, mod_low, prime-no, prime-two, prime_at, split
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌∣◌, ◌≤◌
+from native.Bool use eqb, leb, ltb, ltb-eq-true_iff
+from native.Nat use
+    div-one, dvd-mul_left_of_dvd, dvd-mul_right, dvd-mul_right_of_dvd, dvd_of_mod-eq-zero, dvd_refl, dvd_trans, le_of_dvd, le_trans, mod-eq-zero_of_dvd, mul-div_cancel', mul-dvd-mul,
+    mul-le-mul_left, mul-le-mul_right, one-dvd, one-le-mul, one-le-pow, one-mul, pos_of_dvd_of_pos, pow-add, pow-lt-pow_left, pow-suc, pow-zero
+from std.Bool use Bool, cond, false, true
+from std.Logic use inl, inr, ◌⊎◌, ◌≢◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- every positive common multiple of 1, .., N is at least 2 ^ (N - 1)
+
+-- The first row is M / (i + 1). An entry of row j + 1 is an entry of row j
+-- minus the next one. The entry is M * i! * j! / (i + j + 1)!
+unfoldable entry_ : ℕ → ℕ → ℕ → ℕ
+entry_ M i zero = M / suc i
+entry_ M i (suc j) = entry_ M i j - entry_ M (suc i) j
+
+gap : (i j x y : ℕ) → (i + j + 2) * y ≡ suc i * x → (u : ℕ) × (x ≡ y + u) × (suc j * y ≡ suc i * u)
+gap i j x y e = split (leb y x)
+    (λ l. let u : ℕ = x - y in let is : x ≡ y + u = grind in (u, is, omega (e ∙ ap (λ z. suc i * z) is)))
+    (λ l. let v : ℕ = y - suc x in let is : y ≡ x + suc v = grind in absurd (omega (sym (ap (λ z. (i + j + 2) * z) is) ∙ e)))
+
+gaps : (i j x y z : ℕ) → (i + j + 2) * y ≡ suc i * x → (suc i + j + 2) * z ≡ suc (suc i) * y → (i + suc j + 2) * (y - z) ≡ suc i * (x - y)
+gaps i j x y z p q =
+    let one = gap i j x y p in
+    let two = gap (suc i) j y z q in
+    let u : x - y ≡ one.0 = omega (one.1) in
+    let v : y - z ≡ two.0 = omega (two.1) in
+    rw (u, v) (omega (one.2, two.2, ap (λ t. suc j * t) two.1))
+
+mod _ (M N : ℕ) (pos : 0 < M) (all : (d : ℕ) → 1 ≤ d → d ≤ N → d ∣ M) where
+  row : (j i : ℕ) → i + j + 2 ≤ N → (i + j + 2) * entry_ M (suc i) j ≡ suc i * entry_ M i j
+  unfolding entry_
+  row zero i small = omega (mul-div_cancel' (suc (suc i)) (all (suc (suc i)) omega omega), mul-div_cancel' (suc i) (all (suc i) omega omega))
+  row (suc j) i small = gaps i j (entry_ M i j) (entry_ M (suc i) j) (entry_ M (suc (suc i)) j) (row j i omega) (row j (suc i) omega)
+
+  less : (j i : ℕ) → i + j + 2 ≤ N → entry_ M (suc i) j ≤ entry_ M i j
+  less j i small = (let it = gap i j (entry_ M i j) (entry_ M (suc i) j) (row j i small) in omega (it.1))
+
+  some : (j i : ℕ) → i + j + 1 ≤ N → 0 < entry_ M i j
+  unfolding entry_
+  some zero i small = grind (mul-div_cancel' (suc i) (all (suc i) omega omega), pos)
+  some (suc j) i small = (
+    let it = gap i j (entry_ M i j) (entry_ M (suc i) j) (row j i omega) in
+    split (eqb it.0 0)
+      (λ e. let z : it.0 ≡ 0 = grind in absurd (omega (it.1, z, some j i omega, it.2 ∙ ap (λ t. suc i * t) z)))
+      (λ e. let z : 0 < it.0 = grind in omega (it.1, z)))
+
+  tree : (t i j : ℕ) → i + j + 1 + t ≤ N → 2 ^ t ≤ entry_ M i j
+  unfolding entry_
+  tree zero i j small = omega (pow-zero 2, some j i omega)
+  tree (suc t) i j small = omega (pow-suc 2 t, tree t (suc i) j omega, tree t i (suc j) omega, less j i omega)
+
+  large : 1 ≤ N → 2 ^ (N - 1) ≤ M
+  unfolding entry_
+  large one = omega (tree (N - 1) 0 0 omega, div-one M)
+
+-- ---- the product
+
+-- the greatest e up to k with d ^ e at most N
+unfoldable expo : ℕ → ℕ → ℕ → ℕ
+expo N d zero = 0
+expo N d (suc k) = cond (leb (d ^ suc k) N) (suc k) (expo N d k)
+
+expo-low : (N d k : ℕ) → 1 ≤ N → d ^ expo N d k ≤ N
+unfolding expo
+expo-low N d zero one = omega (pow-zero d)
+expo-low N d (suc k) one = split (leb (d ^ suc k) N) (λ y. rw y grind) (λ n. rw n (expo-low N d k one))
+
+expo-most : (N d k a : ℕ) → a ≤ k → d ^ a ≤ N → a ≤ expo N d k
+unfolding expo
+expo-most N d zero a small low = small
+expo-most N d (suc k) a small low = split (leb (d ^ suc k) N) (λ y. rw y small)
+    (λ n. rw n (expo-most N d k a (split (eqb a (suc k)) (λ e. absurd (grind (ap (λ i. d ^ i) {x = a} {y = suc k} grind, n, low))) (λ e. grind)) low))
+
+unfoldable tops : ℕ → ℕ → ℕ
+tops N zero = 1
+tops N (suc zero) = 1
+tops N (suc (suc r)) = suc (suc r) ^ expo N (suc (suc r)) N * tops N (suc r)
+
+tops-low : (N r : ℕ) → 1 ≤ N → (1 ≤ tops N (suc r)) × (tops N (suc r) ≤ N ^ r)
+unfolding tops
+tops-low N zero one = (omega, omega (pow-zero N))
+tops-low N (suc r) one =
+    let d : ℕ = suc (suc r) in
+    let e : ℕ = expo N d N in
+    let rest = tops-low N r one in
+    let low : d ^ e ≤ N = expo-low N d N one in
+    (one-le-mul (one-le-pow e d omega) rest.0,
+      le_trans (mul-le-mul_right (tops N (suc r)) low) (le_trans (mul-le-mul_left N rest.1) (omega (pow-suc N r))))
+
+-- x is a power of d times a number that d does not divide
+strip : (k d x : ℕ) → 2 ≤ d → 0 < x → x ≤ k → (a : ℕ) × (y : ℕ) × (x ≡ d ^ a * y) × (y % d ≢ 0) × (a < x)
+strip zero d x two pos small = absurd omega
+strip (suc k) d x two pos small = split (eqb (x % d) 0)
+    (λ e.
+      let whole : d * (x / d) ≡ x = mul-div_cancel' d (dvd_of_mod-eq-zero d grind) in
+      let fewer : (0 < x / d) × (x / d < x) = part (x / d) whole in
+      let it = strip k d (x / d) two fewer.0 (omega (fewer.1, small)) in
+      (suc it.0, it.1, sym whole ∙ ap (λ z. d * z) it.2 ∙ omega (pow-suc d it.0), it.3, omega (it.4, fewer.1)))
+    (λ e. (0, x, omega (pow-zero d), grind, pos))
+  where
+    part : (z : ℕ) → d * z ≡ x → (0 < z) × (z < x)
+    part zero e = absurd (omega (e, pos))
+    part (suc z) e = (omega, omega (e, mul-le-mul_right (suc z) two))
+
+-- a number with no prime divisor above 1 is 1
+none_ : (x r : ℕ) → 0 < x → r ≤ 1 → ((q : ℕ) → is_prime q ≡ true → x % q ≡ 0 → q ≤ r) → x ∣ 1
+none_ x r pos small primes_ = split (eqb x 1)
+    (λ e. subst (λ z. z ∣ 1) {x = 1} grind (dvd_refl 1))
+    (λ e. let q = factor x x omega grind in absurd (omega (prime-two q.0 q.1, primes_ q.0 q.1 q.2, small)))
+
+-- a number up to N whose primes are all at most r divides the product
+smooth : (N r x : ℕ) → 0 < x → x ≤ N → ((q : ℕ) → is_prime q ≡ true → x % q ≡ 0 → q ≤ r) → x ∣ tops N r
+unfolding tops
+smooth N zero x pos small primes_ = none_ x 0 pos omega primes_
+smooth N (suc zero) x pos small primes_ = none_ x 1 pos omega primes_
+smooth N (suc (suc r)) x pos small primes_ =
+    let d : ℕ = suc (suc r) in
+    let it = strip x d x omega pos omega in
+    let e : ℕ = expo N d N in
+    let a : ℕ = it.0 in
+    let y : ℕ = it.1 in
+    let y_in : y ∣ x = subst (λ z. y ∣ z) (sym it.2) (dvd-mul_left_of_dvd y (dvd_refl y) (d ^ a)) in
+    let y_pos : 0 < y = pos_of_dvd_of_pos y_in pos in
+    let y_low : y ≤ N = omega (le_of_dvd pos y_in, small) in
+    let a_low : d ^ a ≤ N = omega (le_of_dvd pos (subst (λ z. d ^ a ∣ z) (sym it.2) (dvd-mul_right (d ^ a) y)), small) in
+    let a_most : a ≤ e = expo-most N d N a (omega (it.4, small)) a_low in
+    let power : d ^ a ∣ d ^ e = subst (λ z. d ^ a ∣ z) (sym (pow-add d a (e - a)) ∙ ap (λ i. d ^ i) {x = a + (e - a)} {y = e} omega) (dvd-mul_right (d ^ a) (d ^ (e - a))) in
+    let rest : y ∣ tops N (suc r) = smooth N (suc r) y y_pos y_low (λ q h c.
+      split (eqb q d)
+        (λ s. absurd (it.3 (ap (λ z. y % z) {x = d} {y = q} grind ∙ c)))
+        (λ s. let t : q ≤ d = primes_ q h (mod-eq-zero_of_dvd q (dvd_trans q (dvd_of_mod-eq-zero q c) y_in)) in grind)) in
+    subst (λ z. z ∣ d ^ e * tops N (suc r)) (sym it.2) (mul-dvd-mul (d ^ a) y power rest)
+
+-- ---- the two together
+
+pow-mul : (a m n : ℕ) → a ^ (m * n) ≡ (a ^ m) ^ n
+pow-mul a m zero = ap (λ i. a ^ i) {x = m * 0} {y = 0} omega ∙ pow-zero a ∙ sym (pow-zero (a ^ m))
+pow-mul a m (suc n) = ap (λ i. a ^ i) {x = m * suc n} {y = m * n + m} omega ∙ pow-add a (m * n) m ∙ ap (λ z. z * a ^ m) (pow-mul a m n) ∙ sym (pow-suc (a ^ m) n)
+
+square-low : (s : ℕ) → suc s * suc s < 2 ^ (s + 2)
+square-low zero = refl_lt
+  where
+    refl_lt : 1 * 1 < 2 ^ (0 + 2)
+    refl_lt = (ltb-eq-true_iff (1 * 1) (2 ^ (0 + 2))).0 refl
+square-low (suc zero) = (ltb-eq-true_iff (2 * 2) (2 ^ (1 + 2))).0 refl
+square-low (suc (suc zero)) = (ltb-eq-true_iff (3 * 3) (2 ^ (2 + 2))).0 refl
+square-low (suc (suc (suc s))) = omega (square-low (suc (suc s)), pow-suc 2 (suc (suc s) + 2))
+
+-- not all numbers up to the square of p have only primes up to p
+not-all : (s : ℕ) → 1 ≤ s → ((x q : ℕ) → 0 < x → x ≤ suc s * suc s → is_prime q ≡ true → x % q ≡ 0 → q ≤ suc s) → ⊥
+not-all s one primes_ =
+    let N : ℕ = suc s * suc s in
+    let low = tops-low N s omega in
+    let high : 2 ^ (N - 1) ≤ tops N (suc s) = large (tops N (suc s)) N low.0 (λ d l u. smooth N (suc s) d l u (λ q h c. primes_ d q l u h c)) omega in
+    let same : 2 ^ (N - 1) ≡ (2 ^ (s + 2)) ^ s = ap (λ i. 2 ^ i) {x = N - 1} {y = (s + 2) * s} omega ∙ pow-mul 2 (s + 2) s in
+    absurd (omega (low.1, high, same, pow-lt-pow_left {n = s} (square-low s) (λ e. absurd (omega (e, one)))))
+
+pub before-square : (n : ℕ) → prime_at (suc n) < prime_at n * prime_at n
+before-square n = split (ltb (prime_at (suc n)) (prime_at n * prime_at n)) (λ y. grind) λ no_. absurd (by (prime_at n) refl grind)
+  where
+    by : (p : ℕ) → prime_at n ≡ p → p * p ≤ prime_at (suc n) → ⊥
+    by zero is far = absurd (omega (is, prime-two (prime_at n) (at-prime n)))
+    by (suc s) is far = not-all s (omega (is, prime-two (prime_at n) (at-prime n))) λ x q pos small h c.
+        let q_low : q ≤ x = mod_low x q pos c in
+        split (leb q (suc s)) (λ y. grind) (λ no_. absurd (split (ltb q (prime_at (suc n)))
+          (λ y. cc (h, at-gap n q grind grind))
+          (λ y.
+            let sq : suc s * suc s ≡ q = grind in
+            prime-no q (suc s) h (omega (is, prime-two (prime_at n) (at-prime n))) (omega (mul-le-mul_left {m = 2} {n = suc s} (suc s) (omega (is, prime-two (prime_at n) (at-prime n))), sq))
+              (subst (λ z. z % suc s ≡ 0) sq (mod-eq-zero_of_dvd (suc s) (dvd-mul_right (suc s) (suc s)))))))

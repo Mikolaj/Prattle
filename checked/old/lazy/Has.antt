@@ -1,0 +1,98 @@
+-- Increasing lists of numbers, as sets: `Has f h a w` says that f has, in
+-- order, the numbers x with `h x` among the w numbers from a on.
+-- What f does after them is left open. Nothing here mentions Core.
+mod Has where
+
+from Deep.Filter use cons, count_up, filt
+from Deep.Primes use split
+from Deep.Streams use Flow, tail_of
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from Proto.Outcome use Outcome, gives, on
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub Has : Flow → (ℕ → Bool) → ℕ → ℕ → Type 0
+Has f h a zero = Unit {0}
+Has f h a (suc w) = cond (h a) ((f 0 ≡ gives a) × Has (tail_of f) h (suc a) w) (Has f h (suc a) w)
+
+pub has-in : (f : Flow) (h : ℕ → Bool) (a w : ℕ) → h a ≡ true → Has f h a (suc w) → (f 0 ≡ gives a) × Has (tail_of f) h (suc a) w
+has-in f h a w is it = rw is at it
+
+pub has-out : (f : Flow) (h : ℕ → Bool) (a w : ℕ) → h a ≡ false → Has f h a (suc w) → Has f h (suc a) w
+has-out f h a w is it = rw is at it
+
+pub make-in : (f : Flow) (h : ℕ → Bool) (a w : ℕ) → h a ≡ true → f 0 ≡ gives a → Has (tail_of f) h (suc a) w → Has f h a (suc w)
+make-in f h a w is first rest = rw is (first, rest)
+
+pub make-out : (f : Flow) (h : ℕ → Bool) (a w : ℕ) → h a ≡ false → Has f h (suc a) w → Has f h a (suc w)
+make-out f h a w is rest = rw is rest
+
+-- the same set, given by another test
+pub has-same : (w : ℕ) (f : Flow) (h g : ℕ → Bool) (a : ℕ) → ((x : ℕ) → a ≤ x → x < a + w → h x ≡ g x) → Has f h a w → Has f g a w
+has-same zero f h g a same it = tt
+has-same (suc w) f h g a same it = split (h a)
+    (λ y. let two = has-in f h a w y it in
+      make-in f g a w (sym (same a omega omega) ∙ y) two.0 (has-same w (tail_of f) h g (suc a) (λ x l u. same x omega omega) two.1))
+    (λ n. make-out f g a w (sym (same a omega omega) ∙ n) (has-same w f h g (suc a) (λ x l u. same x omega omega) (has-out f h a w n it)))
+
+pub re : (f : Flow) (h : ℕ → Bool) (a w b v : ℕ) → a ≡ b → w ≡ v → Has f h a w → Has f h b v
+re f h a w b v p q it = rw (p, q) at it
+
+-- numbers in front that are not in the set may be left out, or added
+pub has-skip : (u w : ℕ) (f : Flow) (h : ℕ → Bool) (a : ℕ) → ((x : ℕ) → a ≤ x → x < a + u → h x ≡ false) → Has f h a (u + w) → Has f h (a + u) w
+has-skip zero w f h a no_ it = re f h a (0 + w) (a + 0) w omega omega it
+has-skip (suc u) w f h a no_ it = re f h (suc a + u) w (a + suc u) w omega refl
+    (has-skip u w f h (suc a) (λ x l r. no_ x omega omega) (has-out f h a (u + w) (no_ a omega omega) (re f h a (suc u + w) a (suc (u + w)) refl omega it)))
+
+pub has-before : (u w : ℕ) (f : Flow) (h : ℕ → Bool) (a : ℕ) → ((x : ℕ) → a ≤ x → x < a + u → h x ≡ false) → Has f h (a + u) w → Has f h a (u + w)
+has-before zero w f h a no_ it = re f h (a + 0) w a (0 + w) omega omega it
+has-before (suc u) w f h a no_ it = re f h a (suc (u + w)) a (suc u + w) refl omega (make-out f h a (u + w) (no_ a omega omega)
+    (has-before u w f h (suc a) (λ x l r. no_ x omega omega) (re f h (a + suc u) w (suc a + u) w omega refl it)))
+
+-- if the last of these numbers is in the set, the list has a head
+pub has-head : (w : ℕ) (f : Flow) (h : ℕ → Bool) (a : ℕ) → h (a + w) ≡ true → Has f h a (suc w) → (y : ℕ) × (a ≤ y) × (f 0 ≡ gives y)
+has-head zero f h a last it = (a, omega, (has-in f h a zero (ap h {x = a} omega ∙ last) it).0)
+has-head (suc w) f h a last it = split (h a)
+    (λ y. (a, omega, (has-in f h a (suc w) y it).0))
+    (λ n. let on_ = has-head w f h (suc a) (ap h {x = suc a + w} omega ∙ last) (has-out f h a (suc w) n it) in (on_.0, omega (on_.1), on_.2))
+
+-- a list whose head is known is the cons of its head and its tail
+pub cons-same : (x : ℕ) (f : Flow) → f 0 ≡ gives x → cons x (tail_of f) ≡ f
+unfolding cons
+cons-same x f is = fun_ext λ n. at_ n
+  where
+    at_ : (n : ℕ) → cons x (tail_of f) n ≡ f n
+    at_ zero = sym is
+    at_ (suc n) = refl
+
+pub cons-has : (f : Flow) (h : ℕ → Bool) (a w : ℕ) → h a ≡ true → Has f h (suc a) w → Has (cons a f) h a (suc w)
+unfolding cons
+cons-has f h a w is it = make-in (cons a f) h a w is refl it
+
+pub count-has : (w a : ℕ) → Has (count_up a 1) (λ _. true) a w
+unfolding count_up
+count-has zero a = tt
+count-has (suc w) a = (ap gives omega, subst (λ f. Has f (λ _. true) (suc a) w) {x = count_up (suc a) 1} (fun_ext λ n. ap gives omega) (count-has w (suc a)))
+
+-- `filter` with enough fuel
+filt-kept : (k : ℕ) (g : ℕ → Outcome Bool) (f : Flow) (x : ℕ) → f 0 ≡ gives x → g x ≡ gives true → filt (suc k) g f ≡ cons x (filt k g (tail_of f))
+unfolding filt on
+filt-kept k g f x first yes_ = fun_ext λ n. rw (first, yes_) refl
+
+filt-dropped : (k : ℕ) (g : ℕ → Outcome Bool) (f : Flow) (x : ℕ) → f 0 ≡ gives x → g x ≡ gives false → filt (suc k) g f ≡ filt k g (tail_of f)
+unfolding filt on
+filt-dropped k g f x first no_ = fun_ext λ n. rw (first, no_) refl
+
+pub filter-has : (w k : ℕ) (g : ℕ → Outcome Bool) (t : ℕ → Bool) (f : Flow) (h : ℕ → Bool) (a : ℕ)
+    → ((x : ℕ) → a ≤ x → g x ≡ gives (t x)) → w ≤ k → Has f h a w → Has (filt k g f) (λ x. h x && t x) a w
+filter-has zero k g t f h a is enough it = tt
+filter-has (suc w) zero g t f h a is enough it = absurd omega
+filter-has (suc w) (suc k) g t f h a is enough it = split (h a)
+    (λ y. let two = has-in f h a w y it in
+      let rest = filter-has w k g t (tail_of f) h (suc a) (λ x l. is x omega) omega two.1 in
+      split (t a)
+        (λ yy. rw (filt-kept k g f a two.0 (is a omega ∙ ap gives yy))
+          (cons-has (filt k g (tail_of f)) (λ x. h x && t x) a w (rw (y, yy) refl) rest))
+        (λ nn. rw (filt-dropped k g f a two.0 (is a omega ∙ ap gives nn))
+          (make-out (filt k g (tail_of f)) (λ x. h x && t x) a w (rw (y, nn) refl) rest)))
+    (λ n. make-out (filt (suc k) g f) (λ x. h x && t x) a w (rw n refl) (filter-has w (suc k) g t f h (suc a) (λ x l. is x omega) omega (has-out f h a w n it)))

@@ -1,0 +1,97 @@
+-- `filter` and `[x ..]` on infinite lists, from GHC's Core to plain functions,
+-- and what they do to increasing lists of numbers.
+mod Filter where
+
+from Deep.Equation As use Solves
+from Deep.Fueled use searching
+from Deep.Machine use find
+from Deep.Mono use As, Rs
+from Deep.Program use Name, l`enumDeltaNatural, l`filter, program
+from Deep.Related program As Rs use Right
+from Deep.Run Name As use
+    Table, append', apply', calculate', choose', close', compute', delayed', enter', fn, give', look', meet, read, run, take, ∅'
+from Deep.Streams use Flow, entry, on-gives, tail_of
+from Deep.Top use Computes, recursive, turn
+from Deep.Types use Fn, Fun, bool, flow, later, move, move_any, move_fun, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from Proto.Outcome use Outcome, gives, on, throws
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.Option use none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- `filter`: k elements are examined
+
+unfoldable pub cons : ℕ → Flow → Flow
+cons x f zero = gives x
+cons x f (suc n) = f n
+
+unfoldable pub filt : ℕ → (ℕ → Outcome Bool) → Flow → Flow
+filt zero g xs = λ n. throws
+filt (suc k) g xs = λ n. on (xs 0) λ x. on (g x) λ b. cond b (cons x (filt k g (tail_of xs)) n) (filt k g (tail_of xs) n)
+
+abbrev pub filter_type : Fun
+filter_type = later (nat ⇒ to bool) ⇒ later (flow nat) ⇒ flow nat
+
+abbrev filter_table : Fn As filter_type → Table
+filter_table G l`filter = some (filter_type, G)
+filter_table G _ = none
+
+filter-0 : (G : Fn As filter_type) (g : ℕ → Outcome Bool) (xs : Flow) → turn l`filter filter_type filter_table G g xs 0 ≡ on (xs 0) λ x. on (g x) λ b. cond b (gives x) (on (G g (tail_of xs) 0) λ y. gives y)
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+filter-0 G g xs = refl
+
+filter-suc : (G : Fn As filter_type) (g : ℕ → Outcome Bool) (xs : Flow) (n : ℕ) → turn l`filter filter_type filter_table G g xs (suc n) ≡ on (xs 0) λ x. on (g x) λ b. cond b (on (G g (tail_of xs) n) λ y. gives y) (on (G g (tail_of xs) (suc n)) λ y. gives y)
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+filter-suc G g xs n = refl
+
+filter-more : (k : ℕ) → filt (suc k) ≡ turn l`filter filter_type filter_table (filt k)
+unfolding filt cons
+filter-more k = fun_ext λ g. fun_ext λ xs. fun_ext λ n. at_ g xs n
+  where
+    at_ : (g : ℕ → Outcome Bool) (xs : Flow) (n : ℕ) → filt (suc k) g xs n ≡ turn l`filter filter_type filter_table (filt k) g xs n
+    at_ g xs zero = sym (filter-0 (filt k) g xs ∙ ap (on (xs 0)) (fun_ext λ x. ap (on (g x)) (fun_ext λ b.
+        ap (cond b (gives x)) (on-gives (filt k g (tail_of xs) 0)))))
+    at_ g xs (suc n) = sym (filter-suc (filt k) g xs n ∙ ap (on (xs 0)) (fun_ext λ x. ap (on (g x)) (fun_ext λ b.
+        rw (on-gives (filt k g (tail_of xs) n), on-gives (filt k g (tail_of xs) (suc n))) refl)))
+
+filter-table : (G : Fn As filter_type) → Computes l`filter filter_type G → Right (filter_table G)
+filter-table G of_G l`filter c f is = entry _ _ (c, f) of_G is
+filter-table G of_G _ c f is = absurd cc
+
+pub filter-right : (k : ℕ) → Computes l`filter filter_type (filt k)
+unfolding filt
+filter-right = searching l`filter filter_type filter_table filter-table filt refl filter-more
+
+-- ---- `[x ..]`
+
+abbrev pub enum_type : Fun
+enum_type = nat ⇒ nat ⇒ flow nat
+
+abbrev enum_table : Fn As enum_type → Table
+enum_table G l`enumDeltaNatural = some (enum_type, G)
+enum_table G _ = none
+
+unfoldable pub count_up : ℕ → ℕ → Flow
+count_up x d n = gives (x + n * d)
+
+enum-0 : (G : Fn As enum_type) (x d : ℕ) → turn l`enumDeltaNatural enum_type enum_table G x d 0 ≡ gives x
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+enum-0 G x d = refl
+
+enum-suc : (G : Fn As enum_type) (x d n : ℕ) → turn l`enumDeltaNatural enum_type enum_table G x d (suc n) ≡ on (G (x + d) d n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+enum-suc G x d n = refl
+
+enum-solves : Solves enum_type (λ xs. (xs.1).1.0) (λ _. true) (turn l`enumDeltaNatural enum_type enum_table) count_up
+unfolding count_up on
+enum-solves G (x, (d, (zero, _))) calls good = enum-0 G x d ∙ ap gives omega
+enum-solves G (x, (d, (suc n, _))) calls good =
+    let same : G (x + d) d n ≡ gives (x + d + n * d) = calls (x + d, (d, (n, tt))) omega refl in
+    enum-suc G x d n ∙ rw same (ap gives omega)
+
+enum-table : (G : Fn As enum_type) → Computes l`enumDeltaNatural enum_type G → Right (enum_table G)
+enum-table G of_G l`enumDeltaNatural c f is = entry _ _ (c, f) of_G is
+enum-table G of_G _ c f is = absurd cc
+
+pub enum-right : Computes l`enumDeltaNatural enum_type count_up
+enum-right = recursive l`enumDeltaNatural enum_type _ _ enum_table enum-table _ enum-solves

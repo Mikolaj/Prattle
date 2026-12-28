@@ -1,0 +1,81 @@
+GHC.Internal.Bignum.Natural.naturalAdd :: Natural -> Natural -> Natural
+GHC.Internal.Bignum.Natural.naturalSubThrow :: Natural -> Natural -> Natural
+GHC.Internal.Bignum.Natural.naturalMul :: Natural -> Natural -> Natural
+GHC.Internal.Bignum.Natural.naturalEq :: Natural -> Natural -> Bool
+GHC.Internal.Bignum.Natural.naturalNe :: Natural -> Natural -> Bool
+GHC.Internal.Bignum.Natural.naturalNegate :: Natural -> Natural
+GHC.Internal.Bignum.Natural.naturalSignum :: Natural -> Natural
+GHC.Internal.Bignum.Integer.integerToNaturalThrow :: Integer -> Natural
+GHC.Internal.Bignum.Natural.naturalQuot :: Natural -> Natural -> Natural
+GHC.Internal.Bignum.Natural.naturalRem :: Natural -> Natural -> Natural
+GHC.Internal.Bignum.Natural.naturalLt :: Natural -> Natural -> Bool
+GHC.Internal.Bignum.Natural.naturalGt :: Natural -> Natural -> Bool
+GHC.Internal.Bignum.Integer.integerFromNatural :: Natural -> Integer
+GHC.Internal.Bignum.Integer.integerToWord# :: Integer -> Word#
+GHC.Internal.Bignum.Integer.integerToInt# :: Integer -> Int#
+GHC.Internal.Bignum.Integer.integerEq :: Integer -> Integer -> Bool
+GHC.Internal.Bignum.Integer.integerNe :: Integer -> Integer -> Bool
+GHC.Internal.Bignum.Integer.integerLt :: Integer -> Integer -> Bool
+GHC.Internal.Bignum.Integer.integerGt :: Integer -> Integer -> Bool
+GHC.Internal.Bignum.Integer.integerLe :: Integer -> Integer -> Bool
+GHC.Internal.Bignum.Integer.integerGe :: Integer -> Integer -> Bool
+GHC.Internal.Bignum.Integer.integerAdd :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerSub :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerMul :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerQuot :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerRem :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerDiv :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerMod :: Integer -> Integer -> Integer
+GHC.Internal.Bignum.Integer.integerQuotRem :: Integer -> Integer -> (Integer, Integer)
+GHC.Internal.Bignum.Integer.integerDivMod :: Integer -> Integer -> (Integer, Integer)
+GHC.Internal.Bignum.Integer.integerCompare :: Integer -> Integer -> Ordering
+GHC.Internal.Bignum.Integer.integerNegate :: Integer -> Integer
+GHC.Internal.Bignum.Integer.integerAbs :: Integer -> Integer
+GHC.Internal.Bignum.Integer.integerSignum :: Integer -> Integer
+GHC.Internal.Bignum.Natural.naturalLe :: Natural -> Natural -> Bool
+GHC.Internal.Bignum.Natural.naturalGe :: Natural -> Natural -> Bool
+GHC.Internal.Bignum.Natural.naturalCompare :: Natural -> Natural -> Ordering
+GHC.Internal.Bignum.Natural.naturalQuotRem :: Natural -> Natural -> (Natural, Natural)
+GHC.Internal.Exception.errorCallException :: String -> SomeException
+GHC.Internal.Exception.errorCallWithCallStackException :: String -> CallStack -> SomeException
+GHC.Internal.Exception.toExceptionWithBacktrace :: forall e. (HasCallStack, Exception e) => e -> IO SomeException
+GHC.Internal.Classes.divInt# :: Int# -> Int# -> Int#
+GHC.Internal.Classes.modInt# :: Int# -> Int# -> Int#
+GHC.Internal.Magic.noinline :: forall a. a -> a
+GHC.Internal.Classes.divModInt# :: Int# -> Int# -> (# Int#, Int# #)
+GHC.Internal.Bignum.Integer.integerFromWord# :: Word# -> Integer
+GHC.Internal.Bignum.Integer.integerQuotRem# :: Integer -> Integer -> (# Integer, Integer #)
+GHC.Internal.Bignum.Integer.integerToWord :: Integer -> Word
+GHC.Internal.Types.unpackCString# :: Addr# -> [Char]
+GHC.Internal.Base.shiftL# :: Word# -> Int# -> Word#
+GHC.Internal.Base.shiftRL# :: Word# -> Int# -> Word#
+GHC.Internal.Base.iShiftL# :: Int# -> Int# -> Int#
+GHC.Internal.Word.shiftLWord64# :: Word64# -> Int# -> Word64#
+GHC.Internal.Word.shiftRLWord64# :: Word64# -> Int# -> Word64#
+GHC.Internal.Bignum.Integer.integerToWord64# :: Integer -> Word64#
+GHC.Internal.Bignum.Integer.integerToInt64# :: Integer -> Int64#
+GHC.Internal.Bignum.Integer.integerFromWord64# :: Word64# -> Integer
+GHC.Internal.Bignum.Integer.integerFromInt64# :: Int64# -> Integer
+GHC.Internal.Classes.divInt8# :: Int8# -> Int8# -> Int8#
+GHC.Internal.Classes.modInt8# :: Int8# -> Int8# -> Int8#
+GHC.Internal.Classes.divModInt8# :: Int8# -> Int8# -> (# Int8#, Int8# #)
+GHC.Internal.Classes.divInt16# :: Int16# -> Int16# -> Int16#
+GHC.Internal.Classes.modInt16# :: Int16# -> Int16# -> Int16#
+GHC.Internal.Classes.divModInt16# :: Int16# -> Int16# -> (# Int16#, Int16# #)
+GHC.Internal.Classes.divInt32# :: Int32# -> Int32# -> Int32#
+GHC.Internal.Classes.modInt32# :: Int32# -> Int32# -> Int32#
+GHC.Internal.Classes.divModInt32# :: Int32# -> Int32# -> (# Int32#, Int32# #)
+GHC.Internal.Unicode.Char.UnicodeData.GeneralCategory.generalCategory :: Char -> Int
+GHC.Internal.Magic.lazy :: forall a. a -> a
+GHC.Internal.Bignum.Integer.integerCheck# :: Integer -> Bool#
+GHC.Internal.Bignum.Natural.naturalCheck# :: Natural -> Bool#
+GHC.Internal.Control.Exception.Base.patError :: forall a. Addr# -> a
+GHC.Internal.Control.Exception.Base.noMethodBindingError :: forall a. Addr# -> a
+GHC.Internal.Control.Exception.Base.nonExhaustiveGuardsError :: forall a. Addr# -> a
+GHC.Internal.Control.Exception.Base.recConError :: forall a. Addr# -> a
+GHC.Internal.Control.Exception.Base.recSelError :: forall a. Addr# -> a
+GHC.Internal.Types.unpackCStringUtf8# :: Addr# -> [Char]
+GHC.Internal.Base.iShiftRL# :: Int# -> Int# -> Int#
+GHC.Internal.Int.shiftRLInt8# :: Int8# -> Int# -> Int8#
+GHC.Internal.Int.shiftRLInt16# :: Int16# -> Int# -> Int16#
+GHC.Internal.Int.shiftRLInt32# :: Int32# -> Int# -> Int32#

@@ -1,0 +1,177 @@
+-- Library functions on infinite lists, from GHC's Core to plain functions:
+-- `genericIndex` and `zipWith`.
+mod Streams where
+
+from Deep.Core use Expr, def, lam, no_def
+from Deep.EqLink program As Rs use after_loop, follows, in_loop, loop_text, made, under_lam, under_letrec
+from Deep.Equation As use Args, Solves, if_
+from Deep.Family program As Rs use solved-one
+from Deep.Machine use Env, Thunk, delayed, find, knot, look, steps, ∅, ◌▹◌
+from Deep.Mono use As, Rs
+from Deep.Program use Name, l`$fIntegralNatural, l`genericIndex, l`zipWith, program
+from Deep.Related program As Rs use Right, Sees, rel, rel_fun
+from Deep.Rules program use of
+from Deep.Run Name As use
+    Env', Table, append', apply', calculate', choose', close', compute', delayed', enter', fn, give', known, look', meet, noted, read, run, take,
+    ∅', ◌▹'◌
+from Deep.Top use Computes
+from Deep.Types use Fn, Fun, any, flow, later, move, move_any, move_fun, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌-◌, ◌≤◌
+from Proto.Outcome use Outcome, gives, on, throws, unfinished
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true
+from std.Option use none, some
+from std.Path use ap, fun_ext, refl, subst, ◌∙◌, ◌≡◌
+
+abbrev pub Flow : Type 0
+Flow = ℕ → Outcome ℕ
+
+abbrev pub tail_of : Flow → Flow
+tail_of xs i = xs (suc i)
+
+-- the run takes an outcome apart and builds it again
+pub on-gives : {X : Type 0} (o : Outcome X) → on o (λ y. gives y) ≡ o
+unfolding on
+on-gives (gives x) = refl
+on-gives throws = refl
+on-gives unfinished = refl
+
+-- two outcomes that are evaluated twice, as in `zipWith` under call by name:
+-- its equations test each list again
+pub twice : {X Y Z : Type 0} (o : Outcome X) (p : Outcome Y) (k : X → Y → Outcome Z)
+    → (on o λ _. on p λ _. on o λ x. on p λ y. k x y) ≡ (on o λ x. on p λ y. k x y)
+unfolding on
+twice (gives x) (gives y) k = refl
+twice (gives x) throws k = refl
+twice (gives x) unfinished k = refl
+twice throws p k = refl
+twice unfinished p k = refl
+
+pub same_entry : {X : Type 0} {a b : X} → some a ≡ some b → a ≡ b
+same_entry e = cc
+
+pub entry : (name : Name) (e e2 : (c : Fun) × Fn As c) → Computes name e.0 e.1 → some e ≡ some e2 → Computes name e2.0 e2.1
+entry name e e2 h is = subst (λ x. Computes name x.0 x.1) (same_entry is) h
+
+-- ---- `genericIndex`, with its dictionary
+
+unfoldable pub index : Flow → ℕ → Outcome ℕ
+index xs zero = xs 0
+index xs (suc n) = on (xs 0) λ _. index (tail_of xs) n
+
+abbrev pub index_type : Fun
+index_type = any 0 ⇒ later (flow nat) ⇒ nat ⇒ to nat
+
+abbrev index_table : Fn As index_type → Table
+index_table G l`genericIndex = some (index_type, G)
+index_table G _ = none
+
+abbrev inside : Expr Name → Expr Name
+inside (lam e) = e
+inside e = e
+
+abbrev index_body : Fn As index_type → Fn As index_type
+index_body G d = made (index_table G) (delayed' (∅' ▹' noted (any 0) d (delayed' ∅' (program l`$fIntegralNatural))) (inside (program l`genericIndex)))
+    (later (flow nat) ⇒ nat ⇒ to nat)
+
+index-is : (G : Fn As index_type) (xs : Flow) (n : ℕ) → index_body G tt xs n 
+    ≡ on (xs 0) λ x. cond (eqb n 0) (gives x) (cond (ltb 0 n) (on (cond (ltb n 1) throws (gives (n - 1))) λ m. on (G tt (tail_of xs) m) λ y. gives y) throws)
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+index-is G xs n = refl
+
+index-solves : Solves index_type (λ xs. ((xs.1).1).0) (λ _. true) index_body (λ _. index)
+unfolding index on
+index-solves G (d, (xs, (zero, _))) calls good = index-is G xs 0 ∙ on-gives (xs 0)
+index-solves G (d, (xs, (suc n, _))) calls good =
+    let no : eqb (suc n) 0 ≡ false = grind in
+    let yes_ : ltb 0 (suc n) ≡ true = grind in
+    let low : ltb (suc n) 1 ≡ false = grind in
+    let less : suc n - 1 ≡ n = omega in
+    let same : G tt (tail_of xs) n ≡ index (tail_of xs) n = calls (tt, (tail_of xs, (n, tt))) omega refl in
+    index-is G xs (suc n) ∙ rw (no, yes_, low, less, same, on-gives (index (tail_of xs) n)) refl
+
+index-table : (G : Fn As index_type) → Computes l`genericIndex index_type G → Right (index_table G)
+index-table G of_G l`genericIndex c f is = entry _ _ (c, f) of_G is
+index-table G of_G _ c f is = absurd cc
+
+pub index-right : Computes l`genericIndex index_type (λ _. index)
+unfolding steps program look
+index-right = solved-one index_type (λ xs. ((xs.1).1).0) (λ _. true) index_body (λ _. index) _
+    (λ G of_G. under_lam (any 0) (later (flow nat) ⇒ nat ⇒ to nat) (index_body G) ∅ (inside (program l`genericIndex)) λ d t of_d.
+      follows (index_table G) (index-table G of_G) _ _ (later (flow nat) ⇒ nat ⇒ to nat)
+        (0, ∅ ▹ t, (λ rest. refl), ((of_d, (of_d.0, ∅, of_d.1, tt)), tt)))
+    index-solves
+
+-- the element, if the list has values up to there
+pub index-value : (xs : Flow) (a : ℕ → ℕ) (n : ℕ) → ((i : ℕ) → i ≤ n → xs i ≡ gives (a i)) → index xs n ≡ gives (a n)
+unfolding index on
+index-value xs a zero known_ = known_ 0 omega
+index-value xs a (suc n) known_ = rw (known_ 0 omega) (index-value (tail_of xs) (λ i. a (suc i)) n (λ i less. known_ (suc i) omega))
+
+-- ---- `zipWith`, a loop at the head of the function
+
+abbrev loop_type : Fun
+loop_type = later (flow nat) ⇒ later (flow nat) ⇒ flow nat
+
+abbrev pub zip_type : Fun
+zip_type = later (nat ⇒ nat ⇒ to nat) ⇒ loop_type
+
+abbrev empty_table : Table
+empty_table _ = none
+
+abbrev go : Expr Name
+go = loop_text (program l`zipWith)
+
+unfoldable pub zip : (ℕ → ℕ → Outcome ℕ) → Flow → Flow → Flow
+zip f xs ys zero = on (xs 0) λ x. on (ys 0) λ y. f x y
+zip f xs ys (suc n) = on (xs 0) λ _. on (ys 0) λ _. zip f (tail_of xs) (tail_of ys) n
+
+mod _ (f : ℕ → ℕ → Outcome ℕ) where
+  abbrev here' : Env'
+  here' = ∅' ▹' known (later (nat ⇒ nat ⇒ to nat)) f
+
+  abbrev body : Fn As loop_type → Fn As loop_type
+  body G = made empty_table (delayed' (here' ▹' known (later loop_type) G) go) loop_type
+
+  zip-zero : (G : Fn As loop_type) (xs ys : Flow) → body G xs ys 0 
+      ≡ on (xs 0) λ _. on (ys 0) λ _. on (xs 0) λ x. on (ys 0) λ y. on (f x y) λ z. gives z
+  unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+  zip-zero G xs ys = refl
+
+  zip-suc : (G : Fn As loop_type) (xs ys : Flow) (n : ℕ) → body G xs ys (suc n) 
+      ≡ on (xs 0) λ _. on (ys 0) λ _. on (xs 0) λ x. on (ys 0) λ y. on (G (tail_of xs) (tail_of ys) n) λ z. gives z
+  unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+  zip-suc G xs ys n = refl
+
+  zip-solves : Solves loop_type (λ xs. ((xs.1).1).0) (λ _. true) body (zip f)
+  unfolding zip on
+  zip-solves G (xs, (ys, (zero, _))) calls good = zip-zero G xs ys ∙ twice (xs 0) (ys 0) _ ∙ ap (on (xs 0)) (fun_ext λ x. ap (on (ys 0)) (fun_ext λ y. on-gives (f x y)))
+  zip-solves G (xs, (ys, (suc n, _))) calls good =
+      let same : G (tail_of xs) (tail_of ys) n ≡ zip f (tail_of xs) (tail_of ys) n = calls (tail_of xs, (tail_of ys, (n, tt))) omega refl in
+      zip-suc G xs ys n ∙ twice (xs 0) (ys 0) _ ∙ rw (same, on-gives (zip f (tail_of xs) (tail_of ys) n)) refl
+
+  go-right : (env : Env Name) → Sees here' (look env) → (rel_fun loop_type).is (zip f) (of (delayed (knot env (def go no_def)) go))
+  go-right env sees = solved-one loop_type (λ xs. ((xs.1).1).0) (λ _. true) body (zip f) _
+      (λ G of_G. follows empty_table (λ name c g entry. absurd cc) _ _ loop_type (in_loop here' env loop_type G go go sees of_G)) zip-solves
+
+  abbrev outer : Fn As loop_type
+  outer = made empty_table (delayed' (here' ▹' known (later loop_type) (zip f)) (after_loop (program l`zipWith))) loop_type
+
+  outer-computes : (xs ys : Flow) (n : ℕ) → outer xs ys n ≡ on (zip f xs ys n) λ y. gives y
+  unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+  outer-computes xs ys n = refl
+
+pub zip-right : Computes l`zipWith zip_type zip
+unfolding program look
+zip-right = subst (Computes l`zipWith zip_type) (fun_ext λ f. fun_ext λ xs. fun_ext λ ys. fun_ext λ n. outer-computes f xs ys n ∙ on-gives (zip f xs ys n))
+    (under_lam (later (nat ⇒ nat ⇒ to nat)) loop_type outer ∅ _ λ f t of_f.
+      under_letrec loop_type (outer f) (∅ ▹ t) (def go no_def) _
+        (follows empty_table (λ name c g entry. absurd cc) _ _ loop_type
+          (in_loop (here' f) (∅ ▹ t) loop_type (zip f) go _ (of_f, tt) (go-right f (∅ ▹ t) (of_f, tt)))))
+
+pub zip-value : (f : ℕ → ℕ → Outcome ℕ) (h : ℕ → ℕ → ℕ) → ((x y : ℕ) → f x y ≡ gives (h x y)) → (xs ys : Flow) (a b : ℕ → ℕ) (n : ℕ)
+    → ((i : ℕ) → i ≤ n → xs i ≡ gives (a i)) → ((i : ℕ) → i ≤ n → ys i ≡ gives (b i)) → zip f xs ys n ≡ gives (h (a n) (b n))
+unfolding zip on
+zip-value f h is xs ys a b zero of_a of_b = rw (of_a 0 omega, of_b 0 omega) (is (a 0) (b 0))
+zip-value f h is xs ys a b (suc n) of_a of_b = rw (of_a 0 omega, of_b 0 omega)
+    (zip-value f h is (tail_of xs) (tail_of ys) (λ i. a (suc i)) (λ i. b (suc i)) n (λ i less. of_a (suc i) omega) (λ i less. of_b (suc i) omega))

@@ -1,0 +1,197 @@
+-- What ties a state of the call-by-need machine to a state of `step`.
+-- Each cell stands for a thunk by name, its ghost, which is given when the
+-- cell is made and never changes. A ghost is a finite term even where the
+-- cells refer back to themselves, since `step` keeps a `letrec` as its
+-- definitions. So no relation here follows the heap.
+mod Tie {Name : Type 0} (program : Name → Expr Name) where
+
+from Deep.Core use Alts, Expr, Op
+from Deep.Machine use
+    Env, Stack, State, Thunk, Value, argument, broken, built, closure, delayed, exact, halt, integer, look, number, operand, operate,
+    ready, select, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Need use
+    Cell, Config, Control, Frames, Heap, Refs, Val, branch, busy, done, empty, eval, failed, finish, function, int, looping, packed, put_on,
+    return, run, second, update, waiting, whole, word
+from Deep.Each use Each
+from Deep.Rules program use Comp, of, steps-add
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from RattleIntegers.Integer use ℤ
+from native.List use get_elem?
+from std.List use List, [], ◌∷◌
+
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+-- ---- by name: from one computation to another, whatever the rest of the stack is
+
+abbrev pub Goes : Comp → Comp → Type 0
+Goes c d = (turns : ℕ) × ((rest : Stack Name) → steps program turns (c rest) ≡ d rest)
+
+unfoldable pub stay : {c : Comp} → Goes c c
+unfolding steps
+stay = (0, λ rest. refl)
+
+unfoldable pub then_ : {c d e : Comp} → Goes c d → Goes d e → Goes c e
+then_ {c} (m, p) (n, q) = (m + n, λ rest. steps-add m n (c rest) ∙ ap (steps program n) (p rest) ∙ q rest)
+
+-- the first stack on top of the second
+unfoldable pub over : Stack Name → Stack Name → Stack Name
+over halt rest = rest
+over (argument t stack) rest = argument t (over stack rest)
+over (select env alts stack) rest = select env alts (over stack rest)
+over (operand o env e stack) rest = operand o env e (over stack rest)
+over (operate o v stack) rest = operate o v (over stack rest)
+
+-- the states where `step` has stopped: a value on an empty stack, or an
+-- exception
+abbrev pub Stopped : State Name → Type 0
+Stopped (ready v at halt) = Unit {0}
+Stopped (broken at rest) = Unit {0}
+Stopped _ = ⊥
+
+-- From here `step` never stops.
+abbrev pub Endless : Thunk Name → Type 0
+Endless t = (n : ℕ) (rest : Stack Name) → Stopped (steps program n (t at rest)) → ⊥
+
+-- ---- the relations, for the ghosts of all cells
+
+abbrev pub Ghosts : Type 0
+Ghosts = List (Thunk Name)
+
+mod _ (ghosts : Ghosts) where
+  -- The thunk reaches the ghost of this cell.
+  abbrev pub Points : ℕ → Thunk Name → Type 0
+  Points r t = (g : Thunk Name) × (get_elem? ghosts r ≡ some g) × Goes (of t) (of g)
+
+  abbrev pub PointsIf : Option ℕ → Thunk Name → Type 0
+  PointsIf (some r) t = Points r t
+  PointsIf none t = t ≡ broken
+
+  abbrev pub Match : Refs → Env Name → Type 0
+  Match refs env = (i : ℕ) → PointsIf (get_elem? refs i) (look env i)
+
+  pub data Fields : Refs → Env Name → Type 0 where
+    no_field : Fields [] ∅
+    field_ : {r : ℕ} {refs : Refs} {t : Thunk Name} {env : Env Name} → Points r t → Fields refs env → Fields (r ∷ refs) (env ▹ t)
+
+  pub data Stands : Val Name → Value Name → Type 0 where
+    functions : {refs : Refs} {env : Env Name} {e : Expr Name} → Match refs env → Stands (function refs e) (closure env e)
+    packs : {k : ℕ} {refs : Refs} {env : Env Name} → Fields refs env → Stands (packed k refs) (built k env)
+    words : {n : ℕ} → Stands (word n) (number n)
+    ints : {z : ℤ} → Stands (int z) (integer z)
+    wholes : {z : ℤ} → Stands (whole z) (exact z)
+
+  pub data Keeps : Cell Name → Thunk Name → Type 0 where
+    waits : {refs : Refs} {env : Env Name} {e : Expr Name} → Match refs env → Keeps (waiting refs e) (delayed env e)
+    runs : {t : Thunk Name} → Keeps busy t
+    has : {v : Val Name} {w : Value Name} {t : Thunk Name} → Goes (of t) (of (ready w)) → Stands v w → Keeps (done v) t
+
+  pub data Shows : Control Name → Thunk Name → Type 0 where
+    evals : {refs : Refs} {env : Env Name} {e : Expr Name} → Match refs env → Shows (eval refs e) (delayed env e)
+    returns : {v : Val Name} {w : Value Name} → Stands v w → Shows (return v) (ready w)
+    fails : Shows failed broken
+    loops : {t : Thunk Name} → Endless t → Shows looping t
+
+  -- The frames down to the first `update` are those of the first stack, and
+  -- everything below it is the last stack.
+  -- `now` is what `step` has reached since it began to evaluate the cell that
+  -- waits for a value: at an `update`, the ghost of that cell has reached
+  -- it. This holds for every `rest`, so it is also a run of the ghost alone.
+  pub data Under : Frames Name → Stack Name → (now : Comp) → Stack Name → Type 0 where
+    bottom : {now : Comp} → Under empty halt now halt
+    puts : {r : ℕ} {t : Thunk Name} {frames : Frames Name} {stack below : Stack Name} {now : Comp}
+        → Points r t → Under frames stack now below → Under (put_on r frames) (argument t stack) now below
+    branches : {refs : Refs} {env : Env Name} {alts : Alts Name} {frames : Frames Name} {stack below : Stack Name} {now : Comp}
+        → Match refs env → Under frames stack now below → Under (branch refs alts frames) (select env alts stack) now below
+    seconds : {o : Op} {refs : Refs} {env : Env Name} {e : Expr Name} {frames : Frames Name} {stack below : Stack Name} {now : Comp}
+        → Match refs env → Under frames stack now below → Under (second o refs e frames) (operand o env e stack) now below
+    finishes : {o : Op} {v : Val Name} {w : Value Name} {frames : Frames Name} {stack below : Stack Name} {now : Comp}
+        → Stands v w → Under frames stack now below → Under (finish o v frames) (operate o w stack) now below
+    updates : {r : ℕ} {env : Env Name} {e : Expr Name} {frames : Frames Name} {stack below all : Stack Name} {now : Comp}
+        → get_elem? ghosts r ≡ some (delayed env e) → Goes (of (delayed env e)) now
+        → all ≡ over stack below → Under frames stack (λ rest. delayed env e at over stack rest) below
+        → Under (update r frames) halt now all
+
+-- ---- the relations still hold when there are more ghosts
+
+abbrev pub Grows : Ghosts → Ghosts → Type 0
+Grows old new = (r : ℕ) (t : Thunk Name) → get_elem? old r ≡ some t → get_elem? new r ≡ some t
+
+mod _ {old new : Ghosts} (grows : Grows old new) where
+  pub points-grow : {r : ℕ} {t : Thunk Name} → Points old r t → Points new r t
+  points-grow {r} (g, is, goes) = (g, grows r g is, goes)
+
+  if-grow : (r : Option ℕ) (t : Thunk Name) → PointsIf old r t → PointsIf new r t
+  if-grow none t is = is
+  if-grow (some r) t it = points-grow it
+
+  pub match-grow : {refs : Refs} {env : Env Name} → Match old refs env → Match new refs env
+  match-grow {refs} {env} it i = if-grow (get_elem? refs i) (look env i) (it i)
+
+  pub fields-grow : {refs : Refs} {env : Env Name} → Fields old refs env → Fields new refs env
+  fields-grow no_field = no_field
+  fields-grow (field_ p it) = field_ (points-grow p) (fields-grow it)
+
+  pub stands-grow : {v : Val Name} {w : Value Name} → Stands old v w → Stands new v w
+  stands-grow (functions it) = functions (match-grow it)
+  stands-grow (packs it) = packs (fields-grow it)
+  stands-grow words = words
+  stands-grow ints = ints
+  stands-grow wholes = wholes
+
+  pub keeps-grow : (c : Cell Name) (t : Thunk Name) → Keeps old c t → Keeps new c t
+  keeps-grow _ _ (waits it) = waits (match-grow it)
+  keeps-grow _ _ runs = runs
+  keeps-grow _ _ (has goes it) = has goes (stands-grow it)
+
+  pub under-grow : {frames : Frames Name} {stack below : Stack Name} {now : Comp} → Under old frames stack now below → Under new frames stack now below
+  under-grow bottom = bottom
+  under-grow (puts p it) = puts (points-grow p) (under-grow it)
+  under-grow (branches m it) = branches (match-grow m) (under-grow it)
+  under-grow (seconds m it) = seconds (match-grow m) (under-grow it)
+  under-grow (finishes v it) = finishes (stands-grow v) (under-grow it)
+  under-grow (updates {r} is goes all it) = updates (grows r _ is) goes all (under-grow it)
+
+-- ... and when `step` continues
+pub under-goes : {ghosts : Ghosts} {frames : Frames Name} {stack below : Stack Name} {now next : Comp}
+    → Under ghosts frames stack now below → Goes now next → Under ghosts frames stack next below
+under-goes bottom on = bottom
+under-goes (puts p it) on = puts p (under-goes it on)
+under-goes (branches m it) on = branches m (under-goes it on)
+under-goes (seconds m it) on = seconds m (under-goes it on)
+under-goes (finishes v it) on = finishes v (under-goes it on)
+under-goes (updates is goes all it) on = updates is (then_ goes on) all it
+
+-- ---- two states
+
+-- One of the frames will write to this cell.
+abbrev pub Waited : ℕ → Frames Name → Type 0
+Waited r empty = ⊥
+Waited r (put_on _ frames) = Waited r frames
+Waited r (branch _ _ frames) = Waited r frames
+Waited r (second _ _ _ frames) = Waited r frames
+Waited r (finish _ _ frames) = Waited r frames
+Waited r (update s frames) = (r ≡ s) ⊎ Waited r frames
+
+-- `old` are the ghosts at some earlier time.
+mod _ (place : Name → ℕ) (old : Ghosts) where
+  -- a heap with its ghosts
+  pub record Kept (heap : Heap Name) (ghosts : Ghosts) : Type 0 where
+    pub cells : Each (Keeps ghosts) heap ghosts
+    pub tops : (name : Name) → get_elem? ghosts (place name) ≡ some (delayed ∅ (program name))
+    pub since : Grows old ghosts
+
+  pub record Linked (heap : Heap Name) (control : Control Name) (frames : Frames Name) (state : State Name) : Type 0 where
+    pub ghosts : Ghosts
+    pub thunk : Thunk Name
+    pub stack : Stack Name
+    pub below : Stack Name
+    pub is : state ≡ (thunk at over stack below)
+    pub kept : Kept heap ghosts
+    pub shows : Shows ghosts control thunk
+    pub under : Under ghosts frames stack (λ rest. thunk at over stack rest) below
+    pub waited : (r : ℕ) → get_elem? heap r ≡ some busy → Waited r frames
+
+  abbrev pub Tied : Config Name → State Name → Type 0
+  Tied (run heap control frames) state = Linked heap control frames state

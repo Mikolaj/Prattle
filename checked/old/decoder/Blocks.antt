@@ -1,0 +1,173 @@
+-- The prototype's dynamic header, its blocks and the loop over them are the
+-- same as in the example.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Proto.Alike use Plain, both, both-guard, count-same, index-gives, seen, values
+from Proto.Codes use how_many-same, number-same, used-same
+from Proto.Deep use
+    Codes, Exactly, finds-block, finds-header, finds-runs, short-drop, short-fixed_distances,
+    short-fixed_lengths, short-length_code, short-take
+from Proto.Dynamic use length_code-same, runs-same, stored-same
+from Proto.Facts use Any, Bits, Finds, Short, finds-bit, finds-number, finds-times
+from Proto.Library use Word8, eval, guard, index
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+from Proto.Rules use
+    Same, both-nested, both-seen-nested, eval-one, guard-and, if-both
+from Proto.Symbols use refused, symbols-same
+use Proto.Outcome as O
+use Proto.Library as L
+use Proto.Parsers as M
+use Proto.Pure as U
+use Rattle.format.specs.Bits as TB
+use Rattle.format.specs.Deflate as TD
+use Rattle.format.specs.Huffman as TH
+use Rattle.format.specs.Parser as T
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, length, length-take, take
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Kraft's tests
+
+complete-gives : (ls : List ℕ) → U.is_complete ls ≡ gives (TH.is_complete ls)
+unfolding U.is_complete on
+complete-gives ls = rw (used-same ls) refl
+
+lone-gives : (ls : List ℕ) → U.is_lone ls ≡ gives (TH.is_lone ls)
+unfolding U.is_lone on
+lone-gives ls = rw (used-same ls, how_many-same 1 ls) refl
+
+empty-gives : (ls : List ℕ) → U.is_empty ls ≡ gives (TH.is_empty ls)
+unfolding U.is_empty on
+empty-gives ls = rw (used-same ls) refl
+
+or-gives : (a b : Outcome Bool) (x y : Bool)
+    → a ≡ gives x
+    → b ≡ gives y
+    → M.or_else_test a b ≡ gives (x || y)
+unfolding M.or_else_test on
+or-gives a b true y is_a is_b = rw is_a refl
+or-gives a b false y is_a is_b = rw (is_a, is_b) refl
+
+or-left : (a b c : Bool) → (a || (b || c)) ≡ (a || b || c)
+or-left true b c = refl
+or-left false b c = refl
+
+-- ---- the header
+
+limits-same : (hlit hdist : ℕ)
+    → (leb hlit 29 && leb hdist 29) ≡ (leb (hlit + 257) 286 && leb (hdist + 1) 30)
+limits-same hlit hdist =
+    let one : leb hlit 29 ≡ leb (hlit + 257) 286 = grind in
+    let two : leb hdist 29 ≡ leb (hdist + 1) 30 = grind in
+    rw (one, two) refl
+
+not-zero : (n : ℕ) → not (eqb n 0) ≡ ltb 0 n
+not-zero zero = refl
+not-zero (suc n) = grind
+
+pub header-same : (fuel : ℕ) (s : List ℕ)
+    → Bits s
+    → length s + 500 ≤ fuel
+    → M.header fuel s ≡ gives (TD.header s)
+unfolding M.header TD.header
+header-same fuel s bits enough =
+    both Plain refl _ 0 (M.number fuel 5) (TB.number 5) _ _ s (finds-number 5) bits (number-same fuel 5 omega s)
+      λ hlit s1 _ less1 bits1.
+    both Plain refl _ 0 (M.number fuel 5) (TB.number 5) _ _ s1 (finds-number 5) bits1 (number-same fuel 5 omega s1)
+      λ hdist s2 _ less2 bits2.
+    both Plain refl _ 0 (M.number fuel 4) (TB.number 4) _ _ s2 (finds-number 4) bits2 (number-same fuel 4 omega s2)
+      λ hclen s3 small less3 bits3.
+    both-guard Plain refl (leb hlit 29 && leb hdist 29) (leb (hlit + 257) 286 && leb (hdist + 1) 30) _ _ s3
+      (limits-same hlit hdist) λ _.
+    let few : hclen < 16 = small in
+    both Plain refl _ 0 (M.count fuel (hclen + 4) (M.number fuel 3)) (T.times (hclen + 4) (TB.number 3)) _ _ s3
+      (finds-times _ 0 (TB.number 3) (finds-number 3) (hclen + 4)) bits3
+      (count-same (M.number fuel 3) (TB.number 3) (number-same fuel 3 omega) (hclen + 4) fuel omega s3)
+      λ given s4 all less4 bits4.
+    let code = TD.length_code given in
+    let is_code : M.length_code given ≡ code = length_code-same given (omega (few, all.0)) in
+    let total : hlit + 257 + hdist + 1 ≡ hlit + 257 + (hdist + 1) = omega in
+    let sum = hlit + 257 + (hdist + 1) in
+    rw (is_code, total)
+      (eval-one Plain (U.is_complete code) (TH.is_complete code) _ s4 _ (complete-gives code)
+        (both-guard Plain refl (TH.is_complete code) (TH.is_complete code) _ _ s4 refl λ _.
+          both Plain refl (Exactly sum) 0 (M.runs fuel code sum []) (TD.runs code sum) _ _ s4
+            (finds-runs code sum) bits4
+            (runs-same fuel code sum (short-length_code given all.1) (suc (length s4)) [] s4 (λ v. omega) bits4 omega omega)
+            λ lengths s5 exact less5 bits5.
+            let literals = take (hlit + 257) lengths in
+            let distances = drop (hlit + 257) lengths in
+            let end = get_or literals 256 0 in
+            eval-one Plain (M.or_else_test (U.is_complete literals) (U.is_lone literals))
+              (TH.is_complete literals || TH.is_lone literals) _ s5 _
+              (or-gives _ _ _ _ (complete-gives literals) (lone-gives literals))
+              (guard-and Plain refl (TH.is_complete literals || TH.is_lone literals) (ltb 0 end) _ _ s5 λ _.
+                eval-one Plain (index literals 256) end _ s5 _
+                  (index-gives literals 256 0 (omega (length-take (hlit + 257) lengths, exact.1)))
+                  (both-guard Plain refl (not (eqb end 0)) (ltb 0 end) _ _ s5 (not-zero end) λ _.
+                    eval-one Plain
+                      (M.or_else_test (U.is_complete distances) (M.or_else_test (U.is_lone distances) (U.is_empty distances)))
+                      (TH.is_complete distances || TH.is_lone distances || TH.is_empty distances) _ s5 _
+                      (or-gives _ _ _ _ (complete-gives distances)
+                          (or-gives _ _ _ _ (lone-gives distances) (empty-gives distances))
+                        ∙ ap gives (or-left (TH.is_complete distances) (TH.is_lone distances) (TH.is_empty distances)))
+                      (both-guard Plain refl (TH.is_complete distances || TH.is_lone distances || TH.is_empty distances)
+                        (TH.is_complete distances || TH.is_lone distances || TH.is_empty distances) _ _ s5 refl λ _. refl)))))
+
+-- ---- one block
+
+fixed_lengths-same : M.fixed_lengths ≡ TD.fixed_lengths
+unfolding M.fixed_lengths TD.fixed_lengths
+fixed_lengths-same = refl
+
+fixed_distances-same : M.fixed_distances ≡ TD.fixed_distances
+unfolding M.fixed_distances TD.fixed_distances
+fixed_distances-same = refl
+
+pub block-same : (fuel kind : ℕ) (out : List Word8) (s : List ℕ)
+    → Bits s
+    → length s + 65536 ≤ fuel
+    → Same values (M.block fuel kind out s) (TD.block kind (values out) s)
+unfolding M.block TD.block
+block-same fuel kind out s bits enough =
+    if-both (Same values) (eqb kind 0) _ _ _ _ s
+      (λ _. stored-same fuel out s bits omega)
+      λ _. if-both (Same values) (eqb kind 1) _ _ _ _ s
+        (λ _. rw (fixed_lengths-same, fixed_distances-same)
+          (symbols-same fuel TD.fixed_lengths TD.fixed_distances short-fixed_lengths short-fixed_distances
+            (suc (length s)) out s bits omega omega))
+        λ _. if-both (Same values) (eqb kind 2) _ _ _ _ s
+          (λ _. both (Same values) refused Codes 0 (M.header fuel) TD.header _ _ s finds-header bits
+            (header-same fuel s bits omega) λ codes rest short less bits_r.
+              symbols-same fuel codes.0 codes.1 short.0 short.1 (suc (length rest)) out rest bits_r omega omega)
+          λ _. refused
+
+-- ---- the loop over the blocks
+
+pub blocks-same : (fuel turns : ℕ) (before : List Word8) (s : List ℕ)
+    → Bits s
+    → length s < turns
+    → length s + 65536 ≤ fuel
+    → Same values (M.blocks fuel before s) (T.at_most TD.next_block turns (T.again (values before)) s)
+unfolding M.blocks T.at_most TD.next_block and_then seen if◌then◌else◌
+blocks-same zero turns before s bits left enough = absurd omega
+blocks-same (suc fuel) zero before s bits left enough = absurd omega
+blocks-same (suc fuel) (suc turns) before s bits left enough =
+    both-nested (Same values) refused Any 1 (M.number fuel 1) (TB.number 1) _ _ _ s finds-bit bits
+      (number-same fuel 1 omega s) λ final s1 _ less1 bits1.
+    both-nested (Same values) refused _ 0 (M.number fuel 2) (TB.number 2) _ _ _ s1 (finds-number 2) bits1
+      (number-same fuel 2 omega s1) λ kind s2 _ less2 bits2.
+    both-seen-nested (Same values) refused values Any 0 (M.block fuel kind before s2) (TD.block kind (values before)) _ _ _ s2
+      (finds-block kind (values before)) bits2 (block-same fuel kind before s2 bits2 omega) λ out s3 _ less3 bits3.
+    turn (eqb final 1) out s3 (blocks-same fuel turns out s3 bits3 omega omega)
+  where
+    turn : (c : Bool) (out : List Word8) (rest : List ℕ)
+        → Same values (M.blocks fuel out rest) (T.at_most TD.next_block turns (T.again (values out)) rest)
+        → Same values (cond c (gives (some (out, rest))) (M.blocks fuel out rest))
+          (T.at_most TD.next_block turns (if c then T.done (values out) else T.again (values out)) rest)
+    turn true out rest same = refl
+    turn false out rest same = same

@@ -1,0 +1,49 @@
+-- For a search in an infinite list, which has no size: F takes fuel and is
+-- right for each amount of it, and the final theorem has no fuel.
+mod Fueled where
+
+from Deep.EqLink program As Rs use follows
+from Deep.Equation As use nothing
+from Deep.Family program As Rs use Is, closed
+from Deep.Machine use delayed, steps, ∅
+from Deep.Mono use As, Rs
+from Deep.Program use Name, program
+from Deep.Related program As Rs use Right, rel_fun
+from Deep.Rules program use Comp, of, with
+from Deep.Run Name As use Table, delayed', ∅'
+from Deep.Top use Computes, turn
+from Deep.Types use Fn, Fun, flow, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ
+from Proto.Outcome use Outcome, gives
+from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+
+none-right : (c : Fun) (comp : Comp) → Is c (nothing c) comp
+none-right (to a) comp = λ y gave. absurd cc
+none-right (flow a) comp = λ n y gave. absurd cc
+none-right (a ⇒ c) comp = λ x t of_x. none-right c (with comp t)
+
+-- one more unit of fuel is one more turn of the body
+pub fueled : (c : Fun) (body : Fn As c → Fn As c) (F : ℕ → Fn As c) (comp : Comp)
+    → ((G : Fn As c) → (rel_fun c).is G comp → (rel_fun c).is (body G) comp)
+    → F 0 ≡ nothing c → ((k : ℕ) → F (suc k) ≡ body (F k)) → (k : ℕ) → (rel_fun c).is (F k) comp
+fueled c body F comp follows at_0 more zero = subst (λ f. (rel_fun c).is f comp) (sym at_0) (closed c (nothing c) comp (none-right c comp))
+fueled c body F comp follows at_0 more (suc k) =
+    subst (λ f. (rel_fun c).is f comp) (sym (more k)) (follows (F k) (fueled c body F comp follows at_0 more k))
+
+-- if some amount of fuel is enough for each argument, the plain function is
+-- right
+pub enough : (name : Name) (F : ℕ → ℕ → Outcome ℕ) (P : ℕ → ℕ) → ((k : ℕ) → Computes name (nat ⇒ to nat) (F k))
+    → ((n : ℕ) → (k : ℕ) × (F k n ≡ gives (P n))) → Computes name (nat ⇒ to nat) (λ n. gives (P n))
+enough name F P each some_k = record { on = λ n t of_n y gave. let it = some_k n in (each it.0).on n t of_n y (it.1 ∙ gave) }
+
+-- the same for a list
+pub enough_flow : (name : Name) (F : ℕ → ℕ → Outcome ℕ) (P : ℕ → ℕ) → ((k : ℕ) → Computes name (flow nat) (F k))
+    → ((n : ℕ) → (k : ℕ) × (F k n ≡ gives (P n))) → Computes name (flow nat) (λ n. gives (P n))
+enough_flow name F P each some_k = λ n y gave. let it = some_k n in each it.0 n y (it.1 ∙ gave)
+
+-- `fueled` for a top-level name: the body is the run with F k in the table
+pub searching : (name : Name) (c : Fun) (table : Fn As c → Table) → ((G : Fn As c) → Computes name c G → Right (table G))
+    → (F : ℕ → Fn As c) → F 0 ≡ nothing c → ((k : ℕ) → F (suc k) ≡ turn name c table (F k)) → (k : ℕ) → Computes name c (F k)
+unfolding steps
+searching name c table right F = fueled c (turn name c table) F (of (delayed ∅ (program name)))
+    (λ G of_G. follows (table G) (right G of_G) (delayed' ∅' (program name)) _ c (0, ∅, (λ rest. refl), tt))

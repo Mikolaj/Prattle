@@ -1,0 +1,241 @@
++# :: Int# -> Int# -> Int#
+plusWord# :: Word# -> Word# -> Word#
+plusWord8# :: Word8# -> Word8# -> Word8#
+plusWord16# :: Word16# -> Word16# -> Word16#
+plusWord32# :: Word32# -> Word32# -> Word32#
+plusWord64# :: Word64# -> Word64# -> Word64#
+plusInt8# :: Int8# -> Int8# -> Int8#
+plusInt16# :: Int16# -> Int16# -> Int16#
+plusInt32# :: Int32# -> Int32# -> Int32#
+plusInt64# :: Int64# -> Int64# -> Int64#
+-# :: Int# -> Int# -> Int#
+minusWord# :: Word# -> Word# -> Word#
+subWord8# :: Word8# -> Word8# -> Word8#
+subWord16# :: Word16# -> Word16# -> Word16#
+subWord32# :: Word32# -> Word32# -> Word32#
+subWord64# :: Word64# -> Word64# -> Word64#
+subInt8# :: Int8# -> Int8# -> Int8#
+subInt16# :: Int16# -> Int16# -> Int16#
+subInt32# :: Int32# -> Int32# -> Int32#
+subInt64# :: Int64# -> Int64# -> Int64#
+*# :: Int# -> Int# -> Int#
+timesWord# :: Word# -> Word# -> Word#
+timesWord8# :: Word8# -> Word8# -> Word8#
+timesWord16# :: Word16# -> Word16# -> Word16#
+timesWord32# :: Word32# -> Word32# -> Word32#
+timesWord64# :: Word64# -> Word64# -> Word64#
+timesInt8# :: Int8# -> Int8# -> Int8#
+timesInt16# :: Int16# -> Int16# -> Int16#
+timesInt32# :: Int32# -> Int32# -> Int32#
+timesInt64# :: Int64# -> Int64# -> Int64#
+negateInt# :: Int# -> Int#
+negateInt8# :: Int8# -> Int8#
+negateInt16# :: Int16# -> Int16#
+negateInt32# :: Int32# -> Int32#
+negateInt64# :: Int64# -> Int64#
+quotInt# :: Int# -> Int# -> Int#
+quotWord# :: Word# -> Word# -> Word#
+quotWord8# :: Word8# -> Word8# -> Word8#
+quotWord16# :: Word16# -> Word16# -> Word16#
+quotWord32# :: Word32# -> Word32# -> Word32#
+quotWord64# :: Word64# -> Word64# -> Word64#
+quotInt8# :: Int8# -> Int8# -> Int8#
+quotInt16# :: Int16# -> Int16# -> Int16#
+quotInt32# :: Int32# -> Int32# -> Int32#
+quotInt64# :: Int64# -> Int64# -> Int64#
+remInt# :: Int# -> Int# -> Int#
+remWord# :: Word# -> Word# -> Word#
+remWord8# :: Word8# -> Word8# -> Word8#
+remWord16# :: Word16# -> Word16# -> Word16#
+remWord32# :: Word32# -> Word32# -> Word32#
+remWord64# :: Word64# -> Word64# -> Word64#
+remInt8# :: Int8# -> Int8# -> Int8#
+remInt16# :: Int16# -> Int16# -> Int16#
+remInt32# :: Int32# -> Int32# -> Int32#
+remInt64# :: Int64# -> Int64# -> Int64#
+quotRemInt# :: Int# -> Int# -> (# Int#, Int# #)
+quotRemWord# :: Word# -> Word# -> (# Word#, Word# #)
+quotRemWord8# :: Word8# -> Word8# -> (# Word8#, Word8# #)
+quotRemWord16# :: Word16# -> Word16# -> (# Word16#, Word16# #)
+quotRemWord32# :: Word32# -> Word32# -> (# Word32#, Word32# #)
+quotRemInt8# :: Int8# -> Int8# -> (# Int8#, Int8# #)
+quotRemInt16# :: Int16# -> Int16# -> (# Int16#, Int16# #)
+quotRemInt32# :: Int32# -> Int32# -> (# Int32#, Int32# #)
+==# :: Int# -> Int# -> Int#
+eqWord# :: Word# -> Word# -> Int#
+eqChar# :: Char# -> Char# -> Int#
+eqWord8# :: Word8# -> Word8# -> Int#
+eqWord16# :: Word16# -> Word16# -> Int#
+eqWord32# :: Word32# -> Word32# -> Int#
+eqWord64# :: Word64# -> Word64# -> Int#
+eqInt8# :: Int8# -> Int8# -> Int#
+eqInt16# :: Int16# -> Int16# -> Int#
+eqInt32# :: Int32# -> Int32# -> Int#
+eqInt64# :: Int64# -> Int64# -> Int#
+/=# :: Int# -> Int# -> Int#
+neWord# :: Word# -> Word# -> Int#
+neChar# :: Char# -> Char# -> Int#
+neWord8# :: Word8# -> Word8# -> Int#
+neWord16# :: Word16# -> Word16# -> Int#
+neWord32# :: Word32# -> Word32# -> Int#
+neWord64# :: Word64# -> Word64# -> Int#
+neInt8# :: Int8# -> Int8# -> Int#
+neInt16# :: Int16# -> Int16# -> Int#
+neInt32# :: Int32# -> Int32# -> Int#
+neInt64# :: Int64# -> Int64# -> Int#
+<# :: Int# -> Int# -> Int#
+ltWord# :: Word# -> Word# -> Int#
+ltChar# :: Char# -> Char# -> Int#
+ltWord8# :: Word8# -> Word8# -> Int#
+ltWord16# :: Word16# -> Word16# -> Int#
+ltWord32# :: Word32# -> Word32# -> Int#
+ltWord64# :: Word64# -> Word64# -> Int#
+ltInt8# :: Int8# -> Int8# -> Int#
+ltInt16# :: Int16# -> Int16# -> Int#
+ltInt32# :: Int32# -> Int32# -> Int#
+ltInt64# :: Int64# -> Int64# -> Int#
+># :: Int# -> Int# -> Int#
+gtWord# :: Word# -> Word# -> Int#
+gtChar# :: Char# -> Char# -> Int#
+gtWord8# :: Word8# -> Word8# -> Int#
+gtWord16# :: Word16# -> Word16# -> Int#
+gtWord32# :: Word32# -> Word32# -> Int#
+gtWord64# :: Word64# -> Word64# -> Int#
+gtInt8# :: Int8# -> Int8# -> Int#
+gtInt16# :: Int16# -> Int16# -> Int#
+gtInt32# :: Int32# -> Int32# -> Int#
+gtInt64# :: Int64# -> Int64# -> Int#
+<=# :: Int# -> Int# -> Int#
+leWord# :: Word# -> Word# -> Int#
+leChar# :: Char# -> Char# -> Int#
+leWord8# :: Word8# -> Word8# -> Int#
+leWord16# :: Word16# -> Word16# -> Int#
+leWord32# :: Word32# -> Word32# -> Int#
+leWord64# :: Word64# -> Word64# -> Int#
+leInt8# :: Int8# -> Int8# -> Int#
+leInt16# :: Int16# -> Int16# -> Int#
+leInt32# :: Int32# -> Int32# -> Int#
+leInt64# :: Int64# -> Int64# -> Int#
+>=# :: Int# -> Int# -> Int#
+geWord# :: Word# -> Word# -> Int#
+geChar# :: Char# -> Char# -> Int#
+geWord8# :: Word8# -> Word8# -> Int#
+geWord16# :: Word16# -> Word16# -> Int#
+geWord32# :: Word32# -> Word32# -> Int#
+geWord64# :: Word64# -> Word64# -> Int#
+geInt8# :: Int8# -> Int8# -> Int#
+geInt16# :: Int16# -> Int16# -> Int#
+geInt32# :: Int32# -> Int32# -> Int#
+geInt64# :: Int64# -> Int64# -> Int#
+int2Word# :: Int# -> Word#
+word2Int# :: Word# -> Int#
+ord# :: Char# -> Int#
+chr# :: Int# -> Char#
+wordToWord8# :: Word# -> Word8#
+word8ToWord# :: Word8# -> Word#
+wordToWord16# :: Word# -> Word16#
+word16ToWord# :: Word16# -> Word#
+wordToWord32# :: Word# -> Word32#
+word32ToWord# :: Word32# -> Word#
+wordToWord64# :: Word# -> Word64#
+word64ToWord# :: Word64# -> Word#
+intToInt8# :: Int# -> Int8#
+int8ToInt# :: Int8# -> Int#
+intToInt16# :: Int# -> Int16#
+int16ToInt# :: Int16# -> Int#
+intToInt32# :: Int# -> Int32#
+int32ToInt# :: Int32# -> Int#
+intToInt64# :: Int# -> Int64#
+int64ToInt# :: Int64# -> Int#
+int8ToWord8# :: Int8# -> Word8#
+word8ToInt8# :: Word8# -> Int8#
+int16ToWord16# :: Int16# -> Word16#
+word16ToInt16# :: Word16# -> Int16#
+int32ToWord32# :: Int32# -> Word32#
+word32ToInt32# :: Word32# -> Int32#
+int64ToWord64# :: Int64# -> Word64#
+word64ToInt64# :: Word64# -> Int64#
+narrow8Int# :: Int# -> Int#
+narrow8Word# :: Word# -> Word#
+narrow16Int# :: Int# -> Int#
+narrow16Word# :: Word# -> Word#
+narrow32Int# :: Int# -> Int#
+narrow32Word# :: Word# -> Word#
+addIntC# :: Int# -> Int# -> (# Int#, Int# #)
+subIntC# :: Int# -> Int# -> (# Int#, Int# #)
+addWordC# :: Word# -> Word# -> (# Word#, Int# #)
+subWordC# :: Word# -> Word# -> (# Word#, Int# #)
+plusWord2# :: Word# -> Word# -> (# Word#, Word# #)
+timesWord2# :: Word# -> Word# -> (# Word#, Word# #)
+and# :: Word# -> Word# -> Word#
+andI# :: Int# -> Int# -> Int#
+andWord8# :: Word8# -> Word8# -> Word8#
+andWord16# :: Word16# -> Word16# -> Word16#
+andWord32# :: Word32# -> Word32# -> Word32#
+and64# :: Word64# -> Word64# -> Word64#
+or# :: Word# -> Word# -> Word#
+orI# :: Int# -> Int# -> Int#
+orWord8# :: Word8# -> Word8# -> Word8#
+orWord16# :: Word16# -> Word16# -> Word16#
+orWord32# :: Word32# -> Word32# -> Word32#
+or64# :: Word64# -> Word64# -> Word64#
+xor# :: Word# -> Word# -> Word#
+xorI# :: Int# -> Int# -> Int#
+xorWord8# :: Word8# -> Word8# -> Word8#
+xorWord16# :: Word16# -> Word16# -> Word16#
+xorWord32# :: Word32# -> Word32# -> Word32#
+xor64# :: Word64# -> Word64# -> Word64#
+not# :: Word# -> Word#
+notI# :: Int# -> Int#
+notWord8# :: Word8# -> Word8#
+notWord16# :: Word16# -> Word16#
+notWord32# :: Word32# -> Word32#
+not64# :: Word64# -> Word64#
+uncheckedShiftL# :: Word# -> Int# -> Word#
+uncheckedIShiftL# :: Int# -> Int# -> Int#
+uncheckedShiftLWord8# :: Word8# -> Int# -> Word8#
+uncheckedShiftLWord16# :: Word16# -> Int# -> Word16#
+uncheckedShiftLWord32# :: Word32# -> Int# -> Word32#
+uncheckedShiftLInt8# :: Int8# -> Int# -> Int8#
+uncheckedShiftLInt16# :: Int16# -> Int# -> Int16#
+uncheckedShiftLInt32# :: Int32# -> Int# -> Int32#
+uncheckedShiftL64# :: Word64# -> Int# -> Word64#
+uncheckedIShiftL64# :: Int64# -> Int# -> Int64#
+uncheckedShiftRL# :: Word# -> Int# -> Word#
+uncheckedIShiftRL# :: Int# -> Int# -> Int#
+uncheckedShiftRLWord8# :: Word8# -> Int# -> Word8#
+uncheckedShiftRLWord16# :: Word16# -> Int# -> Word16#
+uncheckedShiftRLWord32# :: Word32# -> Int# -> Word32#
+uncheckedShiftRLInt8# :: Int8# -> Int# -> Int8#
+uncheckedShiftRLInt16# :: Int16# -> Int# -> Int16#
+uncheckedShiftRLInt32# :: Int32# -> Int# -> Int32#
+uncheckedShiftRL64# :: Word64# -> Int# -> Word64#
+uncheckedIShiftRL64# :: Int64# -> Int# -> Int64#
+uncheckedIShiftRA# :: Int# -> Int# -> Int#
+uncheckedShiftRAInt8# :: Int8# -> Int# -> Int8#
+uncheckedShiftRAInt16# :: Int16# -> Int# -> Int16#
+uncheckedShiftRAInt32# :: Int32# -> Int# -> Int32#
+uncheckedIShiftRA64# :: Int64# -> Int# -> Int64#
+popCnt# :: Word# -> Word#
+popCnt8# :: Word# -> Word#
+popCnt16# :: Word# -> Word#
+popCnt32# :: Word# -> Word#
+popCnt64# :: Word64# -> Word#
+clz# :: Word# -> Word#
+clz8# :: Word# -> Word#
+clz16# :: Word# -> Word#
+clz32# :: Word# -> Word#
+clz64# :: Word64# -> Word#
+ctz# :: Word# -> Word#
+ctz8# :: Word# -> Word#
+ctz16# :: Word# -> Word#
+ctz32# :: Word# -> Word#
+ctz64# :: Word64# -> Word#
+seq :: forall a b. a -> b -> b
+coerce :: forall a b. Coercible a b => a -> b
+raise# :: forall a b. a -> b
+tagToEnum# :: Int# -> a
+dataToTagSmall# :: forall a. a -> Int#
+dataToTagLarge# :: forall a. a -> Int#
+byteSwap# :: Word# -> Word#
+byteSwap64# :: Word64# -> Word64#

@@ -1,0 +1,56 @@
+# What I want: how much to hold back for a student loan
+
+Module `Loan`, function `deduction :: Loan -> Paid -> Integer -> Integer`
+
+I tell it the kind of loan,
+`data Loan = Plan1 | Plan2 | Plan4 | Plan5 | Postgraduate`, how often the person
+is paid, `data Paid = Weekly | TwoWeekly | FourWeekly | Monthly`, and the pay
+in whole pence. The answer is in whole pounds. Any whole number may come
+as the pay, 0 and negative ones too.
+
+I pay people. Some of them are paying back a student loan, and out of each pay I
+have to hold back a part for it. Write me a program for that. I tell it three
+things: which kind of loan the person has, how often the person is paid,
+and what the pay is this time, in pounds and pence. It tells me how many pounds
+to hold back this time.
+
+There are five kinds of loan. Each has a yearly threshold, below which nothing
+is due, and a rate:
+
+- Plan 1: threshold 26,900 pounds a year, rate 9 per cent.
+- Plan 2: threshold 29,385 pounds a year, rate 9 per cent.
+- Plan 4: threshold 33,795 pounds a year, rate 9 per cent.
+- Plan 5: threshold 25,000 pounds a year, rate 9 per cent.
+- Postgraduate loan: threshold 21,000 pounds a year, rate 6 per cent.
+
+People are paid in one of four ways: every week, which counts as 52 times
+a year; every two weeks, 26 times; every four weeks, 13 times; or every month,
+12 times.
+
+Do it in this order.
+
+1. Find the threshold for one pay. Divide the yearly threshold by the number
+   of pays in the year. If that does not come out in whole pence, drop the part
+   of a penny that is left over; never go up to the next penny. Always start
+   from the yearly threshold. Do not take the weekly threshold, already cut
+   to the penny, and double it or multiply it by four: that can come out some
+   pence too low.
+2. If the pay is not more than that threshold, hold back nothing. The answer
+   is 0.
+3. If the pay is more, take the threshold away from the pay, and take the rate
+   (9 or 6 per cent) of what is left over, not of the whole pay.
+4. Cut the result down to whole pounds. Always down, even if only a hundredth
+   of a penny is missing to the next pound, and do not round to the penny before
+   you cut. The result can be 0 here too.
+
+Each pay is reckoned by itself. What was paid or held back earlier in the year
+makes no difference. Reckon exactly, in whole pence if you like, so that nothing
+is lost or gained on the way.
+
+These thresholds and rates are for pay days from 6 April 2026 to 5 April 2027.
+There will be others next year.
+
+If somebody has a postgraduate loan and one of the plans as well, I ask you
+twice, once for each, and hold back both. You need not do anything about court
+orders, about other ways of being paid, or about money to be given back
+at the end of the year.
