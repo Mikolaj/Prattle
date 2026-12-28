@@ -1,0 +1,15 @@
+-- measure.py appends these lines to a copy of trusted/cuts.core; Console.hs says what they are for. A handle is a number, so an operation that needs more of a handle has no meaning.
+`Console:stuck = (app (lit 0) (lit 0))
+`GHC.Internal.IO.Handle.FD:stdout = (lit 1)
+`GHC.Internal.IO.Handle.FD:stderr = (lit 2)
+`GHC.Internal.IO.Handle.Text:hPutStr' = `Console:hPutStr'
+`GHC.Internal.IO.Handle.Text:hPutChar = `Console:hPutChar
+`GHC.Internal.IO.Handle:hFlush = `Console:hFlush
+`GHC.Internal.IO.Handle:hSetBuffering = `Console:hSetBuffering
+-- An exception that a program throws in IO has no content on the machine, as in the kit's cuts; these lines drop the content, so that the linker does not look for the meaning of something that is never shown.
+-- GHC's functions have a call stack first, where their type says so, then a dictionary, the exception, and the token.
+`GHC.Internal.Prim:raiseIO# = (lam (lam raise))
+`GHC.Internal.IO:throwIO = (lam (lam (lam (lam raise))))
+`GHC.Internal.Control.Monad.Fail:$cfail = (lam (lam (lam raise)))
+`GHC.Internal.IO.Exception:ioError = (lam (lam (lam raise)))
+`GHC.Internal.System.Exit:exitWith = (lam (lam raise))
