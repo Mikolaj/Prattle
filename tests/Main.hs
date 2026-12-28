@@ -169,12 +169,14 @@ grid = do
   ss <- readFile' "tests/steps.list" >>= either (\e -> die ("tests/steps.list: " ++ e)) pure . Matrix.steps
   let (cs, bad) = Matrix.codes texts said' list; made'' f = maybe f (to </>) (stripPrefix "$MADE/" f)
   prims <- Map.fromList . concat <$> forM [file c | c <- cs, take 1 (file c) == "$"] (\f -> doesFileExist (made'' f) >>= \case True -> (\t -> [(f, t)]) <$> readFile' (made'' f); False -> pure [])
-  let all' = Map.unions [texts, prims, more]; known' = Map.unions (map Matrix.opened (Map.elems texts))
+  runs <- readFile' "tests/runs.list"
+  let kindless = ["codes.list names the kind " ++ k ++ ", which tests/runs.list does not have" | l <- lines list, "none" : "|" : "kind" : k : _ <- [words l], not (any ((k ++ " |") `isPrefixOf`) (lines runs))]
+      all' = Map.unions [texts, prims, more]; known' = Map.unions (map Matrix.opened (Map.elems texts))
       of' c = (maybe [] (kinds known') (Map.lookup (file c) all'), facts all' cs c)
       groups = [((k, if p == "" then "programs" else p), xs) | k <- Matrix.classes, p <- nub (map group cs), let xs = [c | c <- cs, k `elem` class' c, group c == p], not (null xs)]
       group c = let (a, b) = break (== '/') (row c) in if b == "" then "" else a ++ "/"
       mute = [row c ++ ": it binds no name, so no step has a cell for it, and nothing here compiles it" | c <- cs, Map.member (file c) all', null (fst (of' c))]
-  pure (Grid groups cs ss (Map.fromList [(row c, of' c) | c <- cs]) (["the command `" ++ c ++ "` in codes.list " ++ why | (c, Left why) <- saids] ++ bad ++ mute ++ Matrix.misplaced all' cs))
+  pure (Grid groups cs ss (Map.fromList [(row c, of' c) | c <- cs]) (["the command `" ++ c ++ "` in codes.list " ++ why | (c, Left why) <- saids] ++ kindless ++ bad ++ mute ++ Matrix.misplaced all' cs))
  where
   -- the output of a program, or how it ended
   said p as = try (readProcessWithExitCode p as "") <&> \case
@@ -389,15 +391,21 @@ known env made' given ws = do
   runs <- readFile' "tests/runs.list" >>= either (\e -> die ("tests/runs.list: " ++ e)) pure . checks
   rs <- forM runs $ \c@(Check r _ _) -> do
     let ns = [(k, n) | (k, n) <- nub ([(k, n) | (_, k, ns') <- ts, n <- ns'] ++ Map.keys given), k == r || (r ++ "-") `isPrefixOf` k, (k, n) /= (r, "run")]
-        some' = if null ws || any (`elem` (r ++ ".run") : r : map fst ns) ws then [] else nub [word n | w <- ws, k <- nub (r : map fst ns), Just n <- [stripPrefix (k ++ ".") w]]
+        ks = nub (r : map fst ns ++ [k | w <- ws, let k = takeWhile (/= '.') w, (r ++ "-") `isPrefixOf` k])
+        -- all tests of a kind whose name differs from that of the run are
+        -- requested by the name of the kind
+        some' = if null ws || any (`elem` [r ++ ".run", r]) ws then [] else nub ([word n | w <- ws, k <- ks, Just n <- [stripPrefix (k ++ ".") w]] ++ filter (`elem` ws) (drop 1 ks))
     get <- once (after' (shared env c some'))
     pure (asked r "run" (either Failed (const Passed) <$> get)
       : [asked k n (get >>= either (throwIO . NoVerdict . line1) (maybe (throwIO (NoVerdict "the run says nothing about it")) pure . Map.lookup (k, n))) | (k, n) <- ns])
-  -- the names of a module that make.sh writes are read from it. So make.sh runs
-  -- first if the module is not there, unless only the laws are requested, or
-  -- only the names of the tests
+  -- The names of a module that make.sh writes are read from that module, so
+  -- if it is not there, make.sh comes first, unless no more than the laws is
+  -- requested, or only the names of the tests.
+  -- The programs of nofib, which make.sh puts into the kit, may be missing
+  -- although MADE is there: it can come from another copy of the kit, as on
+  -- GitHub.
   codes' <- readFile' "tests/codes.list"; options <- getArgs
-  absent <- filterM (fmap not . doesFileExist . (made env </>)) [f | l <- lines codes', take 1 l /= "#", w <- words l, Just f <- [stripPrefix "$MADE/" w]]
+  absent <- filterM (fmap not . doesFileExist) [f | l <- lines codes', take 1 l /= "#", w <- words l, '/' `elem` w, ".hs" `isSuffixOf` w, '*' `notElem` w, let f = maybe w (made env </>) (stripPrefix "$MADE/" w)]
   unless (null absent || not (null ws) && all (\w -> any (`chosen` w) ["law", "make"]) ws || any (`elem` options) ["-l", "--list-tests"]) $
     putStrLn ("make.sh, since " ++ unwords absent ++ " is not there yet") >> void kit
   table'@(Grid _ cs' ss names bad) <- grid; hs <- holes'; gets <- newIORef Map.empty
@@ -435,7 +443,7 @@ known env made' given ws = do
 -- than those of the lists, fewer of them, another harness or another kit. No
 -- table says with which of these a test passed, so a test never gets them.
 byHandOnly :: [String]
-byHandOnly = words "ALL CACHE COUNT EDIT EFFORT FLAGS GHC_WARN HANDS HARNESS KEEP KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY PLAIN PRINT PRINTER PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS WIDTH WRITES"
+byHandOnly = words "ALL CACHE CHECKING COUNT DONE EDIT EFFORT FLAGS FOR_SECONDS GHC_WARN HANDS HARNESS KEEP KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY PLAIN PRINT PRINTER PROGRAMS PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS TIMES WIDTH WRITES"
 
 laws :: [TestTree]
 laws = Laws.laws ++ LinkerLaws.laws
@@ -522,7 +530,9 @@ split n = let (k, m) = break (== '.') n in (k, drop 1 m)
 
 enter :: Env -> [String] -> Map (String, Name) String -> [String] -> Stamp -> [Test] -> [((String, Name), Result)] -> IO Bool
 enter env ws given firsts began ts rs = do
-  more <- Map.unions <$> readIORef (news env); version <- versionNow
+  -- what the tier excludes from a run does not count here either, even if the
+  -- script has reported it
+  more <- Map.filterWithKey (\(k, n) _ -> not (takenOut ws (k ++ "." ++ n))) . Map.unions <$> readIORef (news env); version <- versionNow
   let of' r = case resultOutcome r of
         Success -> Right (case resultShortDescription r of s | s == asExpected -> Failed (resultDescription r) | s == if' -> PassedIf (resultDescription r); _ -> Passed)
         Failure (TestThrewException e) -> Left (maybe (displayException e) (\(NoVerdict why) -> why) (fromException e))

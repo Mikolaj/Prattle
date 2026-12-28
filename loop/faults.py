@@ -1,42 +1,61 @@
 #!/usr/bin/env python3
-"""Planted faults, each a row of data, and what each check of the loop reports
-for it. Only copies are changed: the kit, the printer and the handwritten
-parts stay as they are.
+"""Plants faults, each a row of data, and records what each check of the loop
+says about them. It works on copies only: the kit, the printer and the
+handwritten parts stay as they are.
 
-usage: faults.py [NAME ...]    runs the rows of these names, or else all;
-                               `none` is the row without a fault
-       faults.py seen          prints what notices each row
-       faults.py plant         checks only that each old text is still there
-       faults.py table         prints the results as a table in Markdown
+usage: faults.py [NAME ...] | seen | plant | printed [NAME ...] | table
 
-`seen` covers AnTT on the proofs made before, the standing test, test.py,
-make.sh check and linktest.sh, or says that one of them was not run. `table`
-also names as few small programs as are needed to notice everything that any
-of them notices.
+  NAME ...            runs the rows of these names, or all rows; `none` is
+                      the row without a fault
+  seen                says for each row what notices it: AnTT on the proofs
+                      made before, the standing test, test.py, make.sh
+                      check, linktest.sh; or that this was not run
+  plant               only checks that the old text of every row is there
+  printed [NAME ...]  for each row that changes how Core is printed, checks
+                      whether it changes a printed text; exit 1 if one
+                      changes none, since such a row plants nothing
+  table               prints the results as a table in Markdown, and the
+                      fewest small programs that notice what any of them
+                      notices
 
-A row has a name, who has the fault, edits (file, old text, new text), and
-`follow`: edits of the handwritten parts after which F, the plain function,
-says what the faulty reading says, as if you had written F from the faulty
-clause. Every occurrence of the old text is replaced, and there has to be
-one.
+A row has a name, the part that has the fault, the edits (file, old text,
+new text), and `follow`. These are edits of the handwritten parts that make
+F, the plain function, say what the faulty reading says, as if F had been
+written from the faulty clause. Every occurrence of the old text is replaced,
+and there has to be one.
 
-The files are PrintCore.hs, Primitives.hs, cuts.core, Link.hs and print.sh
-(the kit); antt2hs.py (the printer); Fill2.hs and Pay2.hs (H', what the
-printer printed from the plain functions); StringsQ.hs (the same from the
-clauses of programs/Strings.hs, on characters and strings, for a wrong
-function that has to be reported as `different`); Fill/takeLine.hand and so
-on.
+The files are:
 
-The checks for each row are: the handwritten parts as they are (is a proof
-made before refused?); then with `follow` both passes, with GHC on the
-printed functions and on the facts as claims; the standing test on the small
-programs, Fill and Pay; and the text of the second round. `Prims`, the
-longest test, runs only if the fault is in Primitives.hs. The results go to
-faults.json.
+- of the kit: PrintCore.hs, Primitives.hs, cuts.core, Link.hs, print.sh;
 
-With PROGRAMS='Strings ..' in the environment, only the standing test on
-these programs is run. The rows on strings need no more, except for a row
-`none` before them; this takes about three minutes.
+- the printer, antt2hs.py;
+
+- Fill2.hs and Pay2.hs, which are H', what the printer printed from the plain
+functions;
+
+- StringsQ.hs, printed in the same way from the clauses of
+programs/Strings.hs, on characters and texts, for a wrong function that has
+to come out as `different`;
+
+- the handwritten parts, such as Fill/takeLine.hand.
+
+The checks for each row are:
+
+- the handwritten parts as they are: is a proof made before refused?
+
+- then, with `follow`, both passes, and GHC on the printed functions and on
+the facts as claims;
+
+- the standing test on the small programs, Fill and Pay;
+
+- the text of the second round.
+
+`Prims`, the longest test, runs only where Primitives.hs has the fault. The
+results go to faults.json.
+
+With PROGRAMS='Strings ..' in the environment only the standing test on these
+programs is run. The rows on text need no more, except a row `none` before
+them, which takes about three minutes.
 """
 import glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from place import CACHE, CHECKED, GHC_TREE, LOOP, MADE, TRUSTED, here
@@ -95,7 +114,7 @@ FAULTS = [
     ('a literal with a byte 0 where GHC joins literals', 'plugin', [(P, 'if ruled && any', 'if False && any')], []),
     ('a literal without the 0 behind its end', 'plugin', [(P, 'show (length bytes + 1)', 'show (length bytes)')], []),
     ('the last byte of a literal as the lowest digit', 'plugin', [(P, 'foldr (\\b n -> toInteger b + 256 * n) 0 bytes', 'foldl (\\n b -> toInteger b + 256 * n) 0 bytes')], []),
-    ('the library in Haskell2010', 'language', [(G, '-X$lang"', '-XHaskell2010"')], []),
+    ('the library in GHC2024', 'language', [(G, '-X$lang"', '-XGHC2024"')], []),
     # more cuts
     ('divInt8# without the lowest bits', 'cuts', [(U, ':divInt8# = (lam (lam (op add (lit_int (pos 0)) (op monus (op fmod (op add (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))) (lit_whole (pos 128))) (lit_whole (pos 256))) (lit_whole (pos 128))))))', ':divInt8# = (lam (lam (op add (lit_int (pos 0)) (op fdiv (op add (lit_whole (pos 0)) (var 1)) (op add (lit_whole (pos 0)) (var 0))))))')], []),
     ('divInt# gives a value at the least number by -1', 'cuts', [(U, ':divInt# = (lam (lam (case (case (op eq (var 0) (lit_int (negsuc 0))) (alt 0 (con 0) (alt 1 (op eq (var 2) (lit_int (negsuc 9223372036854775807))) no_alt)))', ':divInt# = (lam (lam (case (con 0)')], []),
@@ -152,11 +171,12 @@ def modules():
     ms = {m for q in files if os.path.exists(q) for m in json.load(open(q))['modules']} | set(re.findall(r'(?m)^`([\w.]+):', open(f'{TRUSTED}/{U}').read()))
     return sorted(m for m in ms if os.path.exists(f'{MADE}/library/{m}.core'))
 
-def planted_kit(kit, edits):
-    """a copy of the kit with the faults; `edits` has them by file. If one of
-    them is in the printer or its flags, the library modules of `modules` are
-    printed again; the others are links. Returns those that are not printed
-    any more, at which make.sh stops: they keep the old text here
+def planted_kit(kit, edits, library=True):
+    """makes a copy of the kit with the faults; `edits` has them by file. If
+    the printer or its flags have a fault, the library modules of `modules`
+    are printed again, unless `library` is false; the other ones are
+    links. Returns the modules that are no longer printed: make.sh stops at
+    them, and here they keep the old text
     """
     shutil.rmtree(kit, ignore_errors=True); os.makedirs(f'{kit}/made/library')
     for d in 'trusted', 'checked': shutil.copytree(f'{TRUSTED}/../{d}', f'{kit}/{d}', ignore=shutil.ignore_patterns('__pycache__'))
@@ -173,13 +193,47 @@ def planted_kit(kit, edits):
     else: link('primitives.core')
     if edits[P]: do(f'{kit}/checked/plugin.sh', f'{kit}/made/plugin')
     else: link('plugin')
-    if edits[P] or edits[G]:
+    if library and (edits[P] or edits[G]):
         again = f'{kit}/made/again'; subprocess.run([f'{kit}/trusted/print.sh', again, *modules()], env=env, capture_output=True)
         lost = [m for m in modules() if not os.path.exists(f'{again}/{m}.core')]
         for x in ['wired-in', *[f'{m}.{e}' for m in modules() if m not in lost for e in ('core', 'types', 'fields')]]:
             if os.path.lexists(f'{kit}/made/library/{x}'): os.remove(f'{kit}/made/library/{x}')
             if os.path.exists(f'{again}/{x}'): shutil.copy(f'{again}/{x}', f'{kit}/made/library/')
     return lost
+
+def core(kit):
+    """the texts that the plugin of a kit prints for the tests and the small
+    programs; for a module that is not printed, the message is there instead
+    of the text
+    """
+    out = {}
+    for f in [f'{kit}/checked/tests/{t}.hs' for t in TESTS if t != 'Prims'] + [f'{here}/{f}' for f, *_ in STANDING[:3]] + [f'{here}/programs/{H}.hs']:
+        m = os.path.basename(f)[:-3]; d = f'{kit}/made/printed/{m}'
+        r = subprocess.run([f'{kit}/checked/core.sh', d, f], env=dict(os.environ, KIT=kit, MADE=f'{kit}/made', FLAGS=f'-i{os.path.dirname(f)}:{kit}/trusted:{kit}/checked'), capture_output=True, text=True)
+        out[m] = open(f'{d}/build/{m}.core').read() if r.returncode == 0 else r.stdout[:200]
+    return out
+
+def printed(names):
+    """Checks that a fault of the printer or of its flags changes a text. If it
+    changes none it is not a fault, and it then means nothing that no check
+    notices it. The tests and the small programs are printed first. Only if
+    none of them differs, the library modules of `modules` are printed, up to
+    the first one that differs.
+    """
+    kit = f'{LOOP}/faults{SLOT}/printed'; base = None; bad = 0
+    for name, _, edits, _ in FAULTS:
+        if name != 'none' and (not any(f in (P, G) for f, *_ in edits) or names and name not in names): continue
+        planted_kit(kit, {f: [(a, b) for g, a, b in edits if g == f] for f in TRUST}, library=False); now = core(kit); base = base or now
+        differ = [m for m in now if now[m] != base[m]]; where = 'tests and small programs'
+        if name != 'none' and not differ:
+            where = 'modules of the library'; shutil.rmtree(f'{kit}/again', ignore_errors=True); ms = modules()
+            for i in range(0, len(ms), 10):
+                if differ: break
+                subprocess.run([f'{kit}/trusted/print.sh', f'{kit}/again', *ms[i:i + 10]], env=dict(os.environ, KIT=kit, MADE=f'{kit}/made'), capture_output=True)
+                differ = [m for m in ms[i:i + 10] if not os.path.exists(f'{kit}/again/{m}.core') or open(f'{kit}/again/{m}.core').read() != open(f'{MADE}/library/{m}.core').read()]
+        if name != 'none': bad += not differ; print(f'{name}: ' + (f'{len(differ)} {where} are printed differently: {" ".join(differ[:4])}' if differ else 'EMPTY: every text is printed as before, so nothing is planted'), flush=True)
+        shutil.rmtree(kit, ignore_errors=True)
+    return bad
 
 def stops(kit, lost):
     """what make.sh says about the kit: the library modules that are not
@@ -340,6 +394,7 @@ if __name__ == '__main__':
         for q in sorted(glob.glob(f'{LOOP}/faults*.json'), key=os.path.getmtime): got.update({k: v for k, v in json.load(open(q)).items() if k != 'none' or 'none' not in got})
         for q in glob.glob(f'{LOOP}/faults*.json'): got['none'].setdefault('tests', {}).update({t: v for t, v in json.load(open(q)).get('none', {}).get('tests', {}).items() if t not in got['none'].get('tests', {})})
         sys.exit(seen({n: got[n] for n, *_ in FAULTS if n in got}))
+    if sys.argv[1:2] == ['printed']: sys.exit(printed(sys.argv[2:]) > 0)
     if sys.argv[1:] == ['plant']:
         # the texts of the printer are those that the checks loopFill and
         # loopPay leave behind, and StringsQ.hs is the one that the row `none`

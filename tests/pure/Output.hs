@@ -1,6 +1,6 @@
 -- | The output of the scripts of the kit, as tests and verdicts. Pure; "Main"
 -- runs the scripts.
-module Output (Check (..), checks, pass, chosen, meant, asWords, word, tier, foreseen, leftOut, placed, Row, rows) where
+module Output (Check (..), checks, pass, chosen, takenOut, meant, asWords, word, tier, foreseen, leftOut, placed, Row, rows) where
 
 import Data.Char (isSpace)
 import Data.List (nub, sort, stripPrefix, tails)
@@ -43,7 +43,11 @@ chosen w test = maybe False (\r -> take 1 r `elem` ["", ".", "-"] || take 1 (rev
 -- no words stand for all. An exclusion does not apply to the tests of a more
 -- specific word.
 meant :: [String] -> String -> Bool
-meant ws test = (null ws || any (`chosen` test) ws) && not (any (\w -> chosen w test && not (any (\x -> chosen w x && chosen x test) ws)) [w | '!' : w <- ws])
+meant ws test = (null ws || any (`chosen` test) ws) && not (takenOut ws test)
+
+-- | Whether a word with a @!@ in front excludes this test.
+takenOut :: [String] -> String -> Bool
+takenOut ws test = any (\w -> chosen w test && not (any (\x -> chosen w x && chosen x test) ws)) [w | '!' : w <- ws]
 
 -- | The words of the command line, with each tier replaced by what it stands
 -- for in @tests/tiers.list@: the words of the tier, and with a @!@ in front

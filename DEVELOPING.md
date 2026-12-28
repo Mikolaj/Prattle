@@ -11,6 +11,8 @@ Follow *Try it* in the README once. Then, in each new shell, set the variables l
 | `ANTT` | the program `antt`. Its second kernel, `antt-core`, has to be beside it, or where `ANTT_CORE` says. An `ANTT_CORE` that earlier work has left in the shell takes precedence over the one beside `antt` | `antt-target/release/antt` |
 | `MADE` | the folder for everything that is made | `made/` |
 | `CPUS` | the numbers of the CPUs to use, with commas between them | `0` |
+| `CLONES` | the folder of the two repositories with examples of Liquid Haskell that state no license; `liquid/make.sh fetch` fills it | `clones` in `MADE` |
+| `QUICKCHECK_DB` | a package database of cabal with QuickCheck, and for some of these examples with `vector` | the first that has QuickCheck, among those of cabal for this GHC |
 | `SLOW` | the factor for every time limit, on a slow machine | `1` |
 | `MEMORY` | the memory limit for each process, in KiB; not less than 3145728, which AnTT needs to start | `4194304` |
 
@@ -32,6 +34,8 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `checked/`, `loop/`, `partners/`, `ci/` | hand | AnTT, GHC or a test checks it. Some of their files are written by commands: `checked/originals.record` by `make.sh accept`, `checked/statements.record` and `checked/definitions.record` by `checked/prove.sh accept TREE` and `checked/prove.sh accept kit`, `loop/standing.json` by `python3 loop/standing.py accept`, `partners/record` by `partners/partners.sh accept`, and `checked/library/lookup_bitmap.antt`, which contains GHC's table of character categories, by `python3 checked/categories.py $MADE`. |
 | `tests/` | hand | The test program writes the tables in a folder that is named by a version of GHC, such as `tests/9.14.2/`. The first full run creates them. |
 | `.github/workflows/` | `haskell-ci` | Never edit it, see below. |
+| `liquid/` | hand | The converter of the examples of Liquid Haskell. In `originals/`, with `originals.tsv`, are texts by other authors: `originals.py take` copies them from the repositories, and `list.py` writes `list.tsv` from these. |
+| `ghc-tests/` | hand | What runs the tests of GHC's testsuite. `list.tsv` is written by `list.py`; the tests are fetched into the folder of `MADE`. |
 | the folder of `MADE`, and `Board.hs`, `Move.hs`, `Puzzle.hs`, `Gcd.hs` in `checked/programs/` | `make.sh` and the tests | Never edit them. Git ignores them. The four programs are copied from nofib by `checked/nofib.sh`. |
 
 ## What each test is for
@@ -42,12 +46,13 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `check.Spelled`, `Alike`, `Lists`, `Repairs`, `Wild`, `Literals`, `Addresses`, `Categories`, `Reached`, `Calls`, `Coerce`, `Optimised`, `Tools`, `Fields`, `Weaker` | Does the machine give what GHC gives at `-O0`, on the expressions in `checked/tests/`? `Weaker` has those where it gives less on purpose |
 | `check.Prims`, `check.bounds` | The same for the operations that are built into GHC and have a row here, at edge values. Those on addresses are in `check.Addresses`. The row `printer`, `seq`, `coerce` and `reallyUnsafePtrEquality#` are in neither |
 | `check.Cuts` | The same for the cuts, at edge values, and mostly at arguments that throw or do not terminate. Left out are the functions that make exceptions, whose cuts say less than GHC on purpose; an argument that throws, for most shifts and for `rotate`; and `rotate` at a distance below 0 |
-| `check.tested` | Does each second version of a function that this line of `checked/checks.list` names return the same as the first? |
+| `check.tested`, `check.testedWaterBill` | Does the second version of a function that such a line of `checked/checks.list` names return the same as the first? |
 | `check.long`, `check.longText` | Is a program with a text of 30,000 characters printed in less than 90 seconds, and does `start.sh` accept a function with one of 1,500? |
 | `check.linktest`, `check.Linking`, `check.Packages` | Does the linker find the right definition, and stop where it should? |
 | `check.versions` | Does GHC use the `containers` that is printed when another one is available, and does the linker stop when that one is forced on it? |
 | `check.askedFor` | Is a NAME of `checked/proofs.list` the function that the linker takes it for, where another module has a function with this name? |
 | `check.sameNames` | Is a type of the program distinguished from one of GHC's library, or of a package that is not printed, where both modules have the same name? |
+| `check.dots` | Does the linker refuse an operator `.` of the program beside a function `dot`, since both would have the same name in AnTT? |
 | `check.shut` | Does a type keep its constructors where a `.hs-boot` file declares it without them? |
 | `check.rules` | Does the plugin stop at a module with `RULES` pragmas, but not at a `SPECIALISE` pragma? |
 | `check.oneFile` | Does `put.sh` stop where two functions, or a function and a handwritten module, would have the same file `EqNAME.antt`? |
@@ -57,6 +62,14 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `check.survey` | Does the survey of nofib find what stops a function only in a method, in a module with the same name as one of the library, or in an instance? |
 | `check.agree` | Does the comparison of the loop report for pairs of functions where they differ, and where one has a value and GHC does not terminate? |
 | `check.marks` | Is a theorem marked if its function gets a character from a GHC function that does not check the number? |
+| `check.neighbours` | Do the tests of the cuts and of the rows reject about 600 likely mistakes in them, each written as a Haskell function? `tests/neighbours/known.list` has those that pass, and why. The machine is not run |
+| `check.language`, `check.languageSome` | Does each definition of the printed library have the type that it has in GHC's build, and have all options for GHC in the cabal files of these libraries been read? The second one covers twelve modules, for the tier `ci` |
+| `check.second`, `check.secondLibrary` | Does a second printer of Core, whose author had not seen the first one, print the same, for the programs and tests, and for the library? [Its page](checked/second/DECISIONS.md) says what that author decided independently, and which conventions, C8 to C17, were added later by an author who had read both |
+| `check.decoder` | Does `checked/programs/Zlib.hs` give what zlib gives, on some thousand streams that are generated here, both valid and invalid? |
+| `check.old-decoder`, `old-endless`, `old-lazy`, `old-need`, `old-say` | Does AnTT still accept the proofs over earlier designs in [`checked/old/`](checked/old/README.md), whose theorems no current proof has? |
+| `check.specFirst` | Were the wish and the properties of an example in git's history before its program, for each example of `checked/order.list` that claims it? `checked/order.sh NAME` shows the commits. Some were made in the repository in which we work, and the public one has no such history for these: the test then reports this as a condition |
+| `check.byHand` | Does GHC give the values that were written by hand beside the cases in some modules of `checked/tests/`? This is needed because the machine agrees with GHC even where GHC is wrong |
+| `check.play` | Does `checked/play/play.sh`, which opens a program for people who know no Haskell, respond as it should, also to nonsensical input? |
 | `check.stated`, `check.statedOrd` | Do the theorems use an instance that was written by hand, and not one made from its Core? |
 | `check.partners` | Do the contracts in Rattle's library still have the words that `partners/rows.table` quotes, and agree with GHC's functions as before? It does not detect other changes in a contract, such as a new `requires`. `partners/undo` is an example beyond that, which no test runs: a function proved equal to what such a contract says |
 | `loop`, `check.loop`, `check.loopFill`, `check.loopPay` | Does the plugin translate Core with the meaning that it has in GHC? See *To AnTT and back* |
@@ -66,6 +79,8 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `matrix` | Is each Haskell file a row of the matrix, or is there a reason why not, does each hole there have its reason, and do two steps contradict each other? See *The matrix* in TESTING.md |
 | `fault.matrix`, `fault.pool` | Is a fault in a hand file or in a property detected by one step of the matrix, and by no other? Do `take`, `run`, `ok` and `proof` report it where something is missing or wrong in what they rest on, such as in what GHC gave? |
 | `fault.linker`, `fault.printer`, `fault.trees`, `fault.updates`, `fault.machine`, `fault.tests`, `fault.steps` | If there is a mistake, does a test fail? Each plants faults in a copy: in the linker; in the plugin, the cuts and the operations; in a finished tree, or in a file that it is made from; in GHC's files; in the machine written in Haskell, after comparing it with the one in AnTT; in a small kit for the test program, and in another one for `make.sh` and `prove.sh` |
+| `fault.specFirst`, `fault.decoder` | Does `check.specFirst` detect a history in the wrong order, in small repositories made for that, and `check.decoder` each of 49 mistakes planted in the decoder? |
+| `taken` | Which of the programs in `tests/taken.list`, which Prattle refused when they were entered, does it accept now, and does each refusal have the same message as before? |
 | `fault.loop` | Is the text still there that each fault in `loop/faults.py` replaces? It uses the files that `check.loopFill` and `check.loopPay` leave, for what is printed as Haskell, and those that `python3 loop/faults.py none` leaves, for the faults on texts, so run these first. The faults are planted by `python3 loop/faults.py`, which is not a test; `python3 loop/faults.py seen` then says for each what detected it |
 | `proof.props/NAMEProps` | Does AnTT accept the proof of a property in `checked/properties/`? A property without a proof has a line with the reason above it. Whatever has no theorem and no property is a hole of the matrix, with the reason in `tests/holes.tsv` |
 | `check.bite`, `fault.properties`, `fault.verdicts` | Would the tests of the properties detect a false one, is nothing reported as proved that is not, and does nothing pass that was not tried, for example where a run crashes? |
@@ -76,6 +91,8 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `check.onCall` | Does AnTT accept the clause of a function that calls one with a condition on the result of a call, as in `init (init xs)`? |
 | `check.written`, `check.chosen` | Does the tool that writes hand files still write those of some functions on which it once failed, and does each plain function return the same as GHC? Which functions get a file, and with what wording? |
 | `check.loopFiles`, `check.loopAlso`, `check.loopUnfinished` | Does the loop without proofs keep `f'` and `f` apart, and refuse two functions that would have the same file? Does it report in which clause a value is lacking, also for a local loop? Does it try the texts of a program in `checked/programs/`, and first the numbers that `--also` names? |
+| `liquid-property`, `liquid-program`, `liquid-planted`, `liquid-statement` | Does the converter still turn an example of Liquid Haskell into a property that says what the signature says? See *The examples of Liquid Haskell* in TESTING.md |
+| `ghc-tests`, `fault.console` | Do programs of GHC's testsuite write on the machine what they write in GHC? Is a fault detected in the model of `IO` that only this kind uses? |
 | `law` | Do the pure parts of the test program have the properties in `tests/Laws.hs`? Does the linker give, on 10,000 small randomly generated sets of modules, what a second implementation of its rule gives, and stop where that one stops? These properties are in `tests/LinkerLaws.hs`, the rule in `tests/LinkerRule.hs` |
 
 **What to run after a change:**
@@ -83,14 +100,17 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | Change | Run |
 |---|---|
 | `trusted/Link.hs`, `LinkFiles.hs`, `link.sh` | `t law check.linktest check.Linking fault.linker proof.tools/Link`. If the rule has changed too, change `tests/LinkerRule.hs`. Two functions of the linker, `splitOn` and `meaningIn`, have theorems |
-| `trusted/PrintCore.hs`, `PrintNames.hs`, `print.sh` | `t check proof loop nofib fault.printer fault.updates`, and then `python3 loop/reach.py`: its table, `$MADE/loop/reach/table.md`, lists the cases of the plugin, the rows and the cuts whose loss neither a test in `checked/tests/` nor a function of the kind `loop` notices. It runs only some modules of these tests, and at most three functions for each case, so it may list a case that another test notices |
-| `trusted/primitives.rows`, `trusted/Primitives.hs`, `trusted/cuts.core`, `trusted/moved.modules` | the same, and see the sections below |
+| `trusted/PrintCore.hs`, `PrintNames.hs`, `print.sh` | `t check proof loop nofib taken fault.printer fault.updates`, and then `python3 loop/reach.py`: its table, `$MADE/loop/reach/table.md`, lists the cases of the plugin, the rows and the cuts whose loss is detected neither by a test in `checked/tests/` nor by a function of the kind `loop`. It uses some modules of these tests, and at most three functions for each case, so it may list one that another test detects. If you have an hour, run `t ghc-tests` too |
+| `trusted/primitives.rows`, `trusted/Primitives.hs`, `trusted/cuts.core`, `trusted/moved.modules` | the same, and see the sections below; for a new cut or row write a likely mistake in it into `tests/neighbours/Mine.hs`, or else `check.neighbours` is red |
 | `trusted/Core.antt`, `Machine.antt` or `Int64.antt` | `t check proof loop fault.machine`. Make the same change in the Haskell file of this name in `checked/machine/`, and in the second version of the machine, `checked/tree/Run.antt`, with its proof in `Sound.antt` |
 | `checked/tree/` | `t proof property fault.trees` |
 | a hand file | `./make.sh trees`, then `t proof.MODULE ok.MODULE`. If it prints `CHANGED:` or `NEW:`, read what that names, and run `checked/prove.sh accept TREE` |
 | `checked/library/`, or a script in `checked/` | `t check proof loop nofib fault.trees fault.steps`. The README has the figures of `nofib` |
 | a program in `checked/programs/` that has properties | for `Tree.hs`: `t property.Tree wrong.Tree allowed.Tree changed.Tree`, and `t proof.props/TreeProps`, if `checked/proofs.list` has such a line. For `Gcd`, `Move` and `Puzzle` the module of properties has a different name, which `checked/properties/of.sh` lists |
-| `checked/properties.sh`, a script in `checked/properties/`, or its folder `harness/` | `t check.bite property wrong allowed changed fault.properties fault.verdicts fault.trees proof.props/OrderProps` |
+| `checked/programs/Zlib.hs` | `t check.decoder fault.decoder check.zlib proof.Zlib` |
+| `checked/properties.sh`, a script in `checked/properties/`, or its folder `harness/` | `t check.bite property wrong allowed changed fault.properties fault.verdicts fault.trees proof.props/OrderProps`; for `harness/`, `Say.hs` or `Said.hs` also `t liquid-planted liquid-statement`, whose tests are generated by the same modules with other words in `CHECKING` |
+| `liquid/` | `t liquid-planted liquid-statement`, and the kind `liquid` for a new rule |
+| `ghc-tests/` | `t fault.console ghc-tests.console/ matrix` |
 | a script in `loop/` | `t loop check.loopFill check.loopPay check.chosen fault.steps`, and `python3 loop/faults.py` |
 | `checked/run.py`, `checked/theorems.py`, `loop/survey.py` | `t fault.pool fault.matrix take run ok check.reached` |
 | `tests/` | `t law matrix fault.tests fault.steps fault.verdicts fault.pool fault.matrix` |
@@ -125,7 +145,7 @@ An operation on a type that the machine does not have, such as `Double#`, needs 
 4. Keep a program in `checked/proofs.list` that reaches the loop. Otherwise `./make.sh trees` stops and names the file, since nothing would prove it.
 
 ## After an update of GHC
-**A new release.** Change the version in `ci/run.sh`, with the commit of the sources; in `cabal.project`; in `tested-with` of `prattle.cabal`, from which the workflow is generated, and in `.github/haskell-ci.patch`, whose context names the version; in the README and in THIRD-PARTY.md, both with the commit; and in the lines of `tests/expected.tsv` that hold for the new version too. Then run `GHC=VERSION CI_DIR=/some/new/folder ci/run.sh smoke`. For the commands below, set the variables again as in the README, but with this folder for `w`. Otherwise they use the old GHC.
+**A new release.** Change the version in `ci/run.sh`, with the commit of the sources; in `cabal.project`; in `tested-with` of `prattle.cabal`, from which the workflow is generated, and in `.github/haskell-ci.patch`, whose context names the version; in the README and in THIRD-PARTY.md, both with the commit; and in the lines of `tests/expected.tsv` that hold for the new version too. Then run `GHC=VERSION CI_DIR=/some/new/folder ci/run.sh smoke`. For the commands below, set the variables again as in the README, but with this folder for `w`. Otherwise they use the old GHC. The kind `ghc-tests` runs nothing for a release other than the one of its list: change the commit in `ghc-tests/make.sh`, and the release in the first line of `ghc-tests/list.tsv` and at the end of `ghc-tests/list.py`; run `ghc-tests/make.sh fetch`, and generate the list again with `ghc-tests/list.py`, whose first lines explain how.
 
 **A tree that Hadrian has built** can be used as `GHC_TREE` as it is. It needs its submodule `nofib`, which GHC's build does not need: `git submodule update --init nofib` in that tree fetches it, and `git -C nofib checkout COMMIT`, with the commit that `ci/run.sh` names, selects the version that the survey reads. An older GHC, such as 9.14.2, refers to a nofib without the folder `nofib-common`. For a tree built by Hadrian, `make.sh` writes the commits of GHC and Rattle into the file `revisions`; for a release it writes them only into `MADE`.
 
@@ -153,7 +173,7 @@ A line `notice:` does not stop `make.sh`. At each run of its step `check`, `make
 
 **Names that moved.** Up to 9.12, GHC keeps the lowest modules of its library in two separate packages, and `GHC.Internal.Types` is `GHC.Types` there. The plugin prints the later names for every version, by the rule in `trusted/PrintNames.hs`, so the linker, the cuts, the hand files and the scripts use only these. `print.sh` and `make.sh` have the same rule, to find the sources. If a later GHC moves a module whose names the scripts contain, as `checked/codes.py` contains those of the types, change this rule. `trusted/moved.modules` is only for the linker and for the check of the originals: a line there treats the names of one module as those of another, and has no effect on the scripts. It lists the one module that became a part of another.
 
-Finally run `t ci`. For a version without a table every failure is new, but failures in the first run of `loop` and `nofib` are marked as expected immediately, except a function that is `different`. Read the failures, and mark those that are right with `t expect VERSION NAME...`.
+Finally run `t ci`. For a version without a table every failure is new, but failures in the first run of `loop`, `nofib`, `liquid-property` and `liquid-program` are marked as expected immediately, except a function that is `different`. Read the failures, and mark those that are right with `t expect VERSION NAME...`.
 
 **After an update of Rattle** change its commit in `revisions`, which `ci/run.sh` reads, in the links of the README, and in THIRD-PARTY.md. If Rattle requires a different Rust, change `rust_hash` in `ci/run.sh`. Then run `ci/run.sh fetch`, which downloads this commit and builds its AnTT, and `t ci`. Until then the tests use the old Rattle and the old AnTT, without a warning. Compare the files that [THIRD-PARTY.md](THIRD-PARTY.md) lists with the new ones.
 
@@ -165,7 +185,7 @@ A fault in the plugin is in every statement, so no proof can show it. The tests 
 - **Characters and strings.** For AnTT a `Char` is its number, so the printed function works on numbers. Its arguments and results are converted where it is compared with the original, also inside lists, pairs and data types. The results are compared as numbers: if the printed function returns a number that is not a character, this counts as a difference.
 - **The strings that are tried** are the empty string, single characters at the edges, such as a line feed or the last character, those in `NAME.texts`, if there is such a file beside `NAME.hs` or in `loop/programs/everyday/`, with one Haskell literal on each line, and the literals in the program; then parts of these, and these with one character changed. Many functions look for a certain format, such as `09:30`, which no random string has. So a program whose functions read text should have such a file, with strings that the program really gets.
 
-`python3 loop/standing.py` does the same without the test program, and `python3 loop/standing.py Small` only for the files with this word in their name. `python3 loop/clauses.py 60 660` draws 60 functions of nofib that Prattle does not refuse, with the seed 660, and reports for how many of them AnTT computes the clauses; `t nofib` has to run before it, for all programs, since the script draws from the last survey.
+`python3 loop/standing.py` does the same without the test program, and `python3 loop/standing.py Small` only for the files with this word in their name. `python3 loop/clauses.py 60 660` draws 60 functions of nofib that Prattle does not refuse, with the seed 660, and reports for how many of them AnTT computes the clauses; `t take.nofib/` has to run before it, since the script draws from the files that this step leaves in `MADE`.
 
 ## The workflow on GitHub
 [haskell-ci](https://github.com/haskell-CI/haskell-ci) generates `.github/workflows/haskell-ci.yml` from `prattle.cabal`, `cabal.project`, `cabal.haskell-ci` and `.github/haskell-ci.patch`. Do not edit it: the next `haskell-ci regenerate` would silently remove the change.
@@ -176,7 +196,7 @@ Then run `haskell-ci regenerate` twice. Both runs have to give the same file.
 
 ## What no test notices
 After a change these places have to be read:
-- **The language of a library module,** in `trusted/print.sh`. The script takes it from the cabal file of the library, and nothing compares it with GHC's build.
+- **The language of a library module, where it changes no type,** in `trusted/print.sh`. The script takes it from the cabal file of the library. `check.language` compares only the type of each definition with the one in GHC's build.
 - **The cuts that say less than GHC on purpose:** those that build an exception.
 - **A cut** that is wrong at values that `checked/tests/Cuts.hs` does not have.
 - **Whether what a name in a statement stands for is right,** such as the plain function or its condition. The tests only notice that it has changed, by `checked/definitions.record`: read the change, and run `checked/prove.sh accept TREE`. For the files of the kit on which the statements rest, all of `trusted/` and some of `checked/tree/`, the record has a hash of the entire file. So `prove.sh` stops at any change there, even in a comment, and names the file, but not what has changed in it: `git diff` shows that. For AnTT's libraries, Rattle's integers and `Own.antt`, too, the record shows only that something in one of them has changed. In `Own.antt`, check whether each constructor has the number that it has in Haskell: with two of them exchanged, a theorem about another function would pass, and `prove.sh` can only compare with the output of the script that wrote the file.

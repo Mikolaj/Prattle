@@ -420,6 +420,17 @@ def analysed(p):
             m, _, n = l[:x.start()].partition(':'); why = l[x.end():].strip()
             if re.match(r'(not in primops|the module |refused by|a primitive op|built into|the program has|a name with|\S+ has the same name|its text)', why): named[spell(m, n)] = why; break
     sig = lambda n: ours[n][2] if n in ours else library.sig(*home[n]) if n in home else None
+    # if codes.py has no form for a type, the type is a text here, such as
+    # `forall (m :: Type -> Type) a. Monad m => a -> m a`. This checks whether
+    # there is an arrow outside of all brackets
+    def written_function(n):
+        t = sig(n)
+        while t[0] in ('all', '=>'): t = t[2]
+        if t[0] != 'no': return False
+        text, was = t[1], None
+        while text != was: text, was = re.sub(r'[(\[][^()\[\]]*[)\]]', '', text), text
+        # `forall a ->` takes a type
+        return '->' in re.sub(r'forall [^.>]*(\.|->)', '', text)
     def constant(n):
         t = sig(n)
         while t[0] in ('all', '=>'): t = t[2]
@@ -614,7 +625,7 @@ def analysed(p):
             c = todo.pop()
             if c not in seen: seen.add(c); todo += down[c][1]
         seen.discard(n); under = {r for c in seen for r in entered[c]}
-        out.append((f'{ours[n][0]}:{ours[n][1]}', 'io' if stateful(sig(n)) else 'constant' if constant(n) else 'function', own[n], sorted(under), sorted(reach[n].union(*[reach[c] for c in seen]))))
+        out.append((f'{ours[n][0]}:{ours[n][1]}', 'io' if stateful(sig(n)) else 'constant' if constant(n) and not written_function(n) else 'function', own[n], sorted(under), sorted(reach[n].union(*[reach[c] for c in seen]))))
     return out
 
 def components(graph):

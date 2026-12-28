@@ -1,4 +1,25 @@
 # written by `prove.sh accept TREE`, once a person has read what changed: TREE; holds, apart, theorem or definition; a name; what a script prints about it, or a hash. And by `accept kit`: kit; text; a file of the kit; its hash. See stands.py
+ackermann holds Ackermann:ack where ack_ok (n, (x, _)) = leb_ℤ (pos 0) n && leb_ℤ (pos 0) x && ltb (ideal (positive_part n) (positive_part x)) 9223372036854775808
+ackermann holds lemma3_gen_left where lemma3_gen_left_ok (n, (x, (y, _))) = ack_ok (n, (x, tt))
+ackermann holds lemma3_gen_right where lemma3_gen_right_ok (n, (x, (y, _))) = ack_ok (n, (y, tt))
+ackermann theorem Both.lemma3_gen-both 4dc26c0001c48947
+ackermann theorem SaidAck.ack-said a03d3778e6fa94ab
+ackermann theorem SaidLemma3GenLeft.lemma3_gen_left-said 61b761aa4df908f0
+ackermann theorem SaidLemma3GenRight.lemma3_gen_right-said 1cb100479919694d
+ackermann definition EqAck.ack 8dfd3f043503747b
+ackermann definition EqAck.ack_ok 689467fc5860f745
+ackermann definition EqAck.ack_type 7ef75115050cdf46
+ackermann definition EqAck.ideal 824b1926bdab1d6f
+ackermann definition EqLemma3GenLeft.lemma3_gen_left d9bbb53593f6ea9c
+ackermann definition EqLemma3GenLeft.lemma3_gen_left_ok 550657544a787342
+ackermann definition EqLemma3GenLeft.lemma3_gen_left_type 824c40d9265c6bb6
+ackermann definition EqLemma3GenRight.lemma3_gen_right 401c1d18424647e7
+ackermann definition EqLemma3GenRight.lemma3_gen_right_ok 23d86ef59edba8fb
+ackermann definition EqLemma3GenRight.lemma3_gen_right_type b8f3ad4a795c0511
+ackermann definition Prim 9b999863b2141621
+ackermann definition RattleIntegers e3cddb1ac001333b
+ackermann definition native f41d90b299dcfda5
+ackermann definition std 4ab49b9db63e188e
 again holds best where best_ok (x1, (x2, _)) = some_head x1 && heads x2, if arguments 1 and 2 are finite, with a value in each part
 again theorem SaidBest.best-said 5c2ade9a7beb6255
 again definition EqBest.best 73b97ffb46f0712a
@@ -56,6 +77,21 @@ alpha definition Prim 9b999863b2141621
 alpha definition RattleIntegers e3cddb1ac001333b
 alpha definition native f41d90b299dcfda5
 alpha definition std db6e0190b18d41da
+appendassoc holds AppendAssoc:++ for all arguments, if arguments 1 and 2 are finite, with a value in each part
+appendassoc holds assocP_left for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+appendassoc holds assocP_right for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+appendassoc theorem Both.assocP-both d6716b58c7f31fc0
+appendassoc theorem SaidAssocPLeft.assocP_left-said 32bfdd5e3a2437c8
+appendassoc theorem SaidAssocPRight.assocP_right-said fe100091c929e334
+appendassoc theorem SaidPlusPlus.plus_plus-said 44e75440b7f18107
+appendassoc definition Both.rel 06bca064279f2b2d
+appendassoc definition EqAssocPLeft.assocP_left 3565652634840064
+appendassoc definition EqAssocPRight.assocP_right d377d7ea9864e6fa
+appendassoc definition EqPlusPlus.plus_plus 6cd8988b211abc31
+appendassoc definition Prim 9b999863b2141621
+appendassoc definition RattleIntegers e3cddb1ac001333b
+appendassoc definition native f41d90b299dcfda5
+appendassoc definition std a4e9149b9bb71120
 bits holds bytes for all arguments
 bits holds down for all arguments
 bits holds flipped for all arguments
@@ -160,6 +196,59 @@ compared definition Prim 9b999863b2141621
 compared definition RattleIntegers e3cddb1ac001333b
 compared definition native f41d90b299dcfda5
 compared definition std 4ab49b9db63e188e
+correctcompilers holds CorrectCompilers:compApp for all arguments, if arguments 1 and 2 are finite, with a value in each part
+correctcompilers holds CorrectCompilers:eval for all arguments, if its argument is finite, with a value in each part
+correctcompilers holds CorrectCompilers:exec for all arguments, if arguments 1 and 2 are finite, with a value in each part
+correctcompilers holds generalizedCorrectnessP'_left for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+correctcompilers holds generalizedCorrectnessP'_right for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+correctcompilers theorem Both.generalizedCorrectnessP'-both 31cec6bbe17c2926
+correctcompilers theorem SaidCompApp.compApp-said 47e181f72db51226
+correctcompilers theorem SaidEval.eval-said 71a1d9ac6c8b8582
+correctcompilers theorem SaidExec.exec-said 86dda68a938c5502
+correctcompilers theorem SaidGeneralizedCorrectnessPLeft.generalizedCorrectnessP'_left-said c25a8fe25dc36c0f
+correctcompilers theorem SaidGeneralizedCorrectnessPRight.generalizedCorrectnessP'_right-said 051f6ad25750a88b
+correctcompilers definition EqCompApp.compApp 6183035e74bafada
+correctcompilers definition EqCompApp.compApp_compApp 3b43af821881b851
+correctcompilers definition EqEval.eval 29cd738167451541
+correctcompilers definition EqExec.exec be2b9a082e988052
+correctcompilers definition EqGeneralizedCorrectnessPLeft.generalizedCorrectnessP'_left 974b1a04703eb011
+correctcompilers definition EqGeneralizedCorrectnessPRight.generalizedCorrectnessP'_right 206ac2e72813f754
+correctcompilers definition Mono afa33638138781a6
+correctcompilers definition Own 83b93ccb72c7df3d
+correctcompilers definition Prim 9b999863b2141621
+correctcompilers definition RattleIntegers e3cddb1ac001333b
+correctcompilers definition native f41d90b299dcfda5
+correctcompilers definition std 4ab49b9db63e188e
+correctcompilersprops holds p_generalizedCorrectnessP' for all arguments, if arguments 1, 2 and 3 are finite, with a value in each part
+correctcompilersprops theorem SaidPGeneralizedCorrectnessP.p_generalizedCorrectnessP'-said a2f3588a086dd15a
+correctcompilersprops theorem Stated.p_generalizedCorrectnessP'-stated e06988433f3a0ca6
+correctcompilersprops definition EqCompApp.compApp 6183035e74bafada
+correctcompilersprops definition EqCompApp.compApp_compApp 3b43af821881b851
+correctcompilersprops definition EqEqIntDict.eqInt_dict 8cb80605c75ecfc1
+correctcompilersprops definition EqEqIntDict.eqInt_dict_arg1 8136b3bd7d406f2e
+correctcompilersprops definition EqEqIntDict.eqInt_dict_arg2 73b9e55b8c386aca
+correctcompilersprops definition EqEqListDict.eqList_dict 6845910f211a7905
+correctcompilersprops definition EqEqListDict.eqList_dict_arg1 c20a66f38408efac
+correctcompilersprops definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+correctcompilersprops definition EqEqListIntDict.eqList_dict 9f42933919d3f988
+correctcompilersprops definition EqEqListIntDict.eq_list_int_dict 694d75ea83644d7c
+correctcompilersprops definition EqEqMaybeDict.eqMaybe_dict 4e5f3ce91776a5a5
+correctcompilersprops definition EqEqMaybeDict.eqMaybe_dict_arg1 2415b5e04cdea748
+correctcompilersprops definition EqEqMaybeEq.eqMaybe_eq 4aa52ad552bf94e5
+correctcompilersprops definition EqEqMaybeListIntDict.eqMaybe_dict 29b9668989160558
+correctcompilersprops definition EqEqMaybeListIntDict.eq_maybe_list_int_dict 18e3d2d1ff988855
+correctcompilersprops definition EqEval.eval 29cd738167451541
+correctcompilersprops definition EqExec.exec be2b9a082e988052
+correctcompilersprops definition EqGeneralizedCorrectnessPLeft.generalizedCorrectnessP'_left 974b1a04703eb011
+correctcompilersprops definition EqGeneralizedCorrectnessPRight.generalizedCorrectnessP'_right 206ac2e72813f754
+correctcompilersprops definition EqIs.is_ 8034835344450ba8
+correctcompilersprops definition EqPGeneralizedCorrectnessP.p_generalizedCorrectnessP' 454bc3f77732bfc5
+correctcompilersprops definition Mono afa33638138781a6
+correctcompilersprops definition Own 1a8a636cdf2c48bd
+correctcompilersprops definition Prim 9b999863b2141621
+correctcompilersprops definition RattleIntegers e3cddb1ac001333b
+correctcompilersprops definition native f41d90b299dcfda5
+correctcompilersprops definition std 4ab49b9db63e188e
 cribbage holds cribScore for all arguments, if argument 2 is finite, with a value in each part
 cribbage apart cribScore NO SPEC for answer, ascending, breakdown, cribScore, digit, digits, fifteenPoints, firstRepeated, flushPoints, isBlank, joinedByPlus, nobsPoints, oneSuit, pairPoints, rank, readCard, runPoints, setsOf, suit, sumOf, value, waysToRun, wordsOf
 cribbage theorem SaidCribScore.cribScore-said 09318887038f1067
@@ -374,6 +463,22 @@ fillprops definition Prim 9b999863b2141621
 fillprops definition RattleIntegers e3cddb1ac001333b
 fillprops definition native f41d90b299dcfda5
 fillprops definition std a4e9149b9bb71120
+foldruniversal holds FoldrUniversal:foldr for all arguments, if argument 3 is finite, with a value in each part, and argument 1 has a value at each argument
+foldruniversal holds foldrUniversal_left for all arguments, if argument 4 is finite, with a value in each part, and arguments 1 and 2 have a value at each argument
+foldruniversal holds foldrUniversal_right for all arguments, if argument 4 is finite, with a value in each part, and arguments 1 and 2 have a value at each argument
+foldruniversal theorem Both.foldrUniversal-both 57eb9c51ad3888b3
+foldruniversal theorem SaidFoldrOf.foldr-said 3273f16a61a417b1
+foldruniversal theorem SaidFoldrUniversalLeft.foldrUniversal_left-said bdd0b9b5ce3022c1
+foldruniversal theorem SaidFoldrUniversalRight.foldrUniversal_right-said 4d32ff767091ded7
+foldruniversal definition Both.rel 972ee16d7c90585b
+foldruniversal definition EqFoldrOf.foldr 3a21156f2dd084cb
+foldruniversal definition EqFoldrUniversalLeft.foldrUniversal_left 273a35e47cb8f83a
+foldruniversal definition EqFoldrUniversalRight.foldrUniversal_right cf2e2edef94454a6
+foldruniversal definition Own ace52f39a3e819dd
+foldruniversal definition Prim 9b999863b2141621
+foldruniversal definition RattleIntegers e3cddb1ac001333b
+foldruniversal definition native f41d90b299dcfda5
+foldruniversal definition std 4ab49b9db63e188e
 folds holds allTrue for all arguments, if its argument is finite, with a value in each part
 folds holds joined for all arguments, if its argument is finite, with a value in each part
 folds holds lengths where lengths_ok (xs, (ys, _)) = not (ltb_ℤ (lenAcc xs (pos 0)) (pos 0)) && not (ltb_ℤ (lenAcc2 ys (pos 0)) (pos 0)), if arguments 1 and 2 are finite, with a value in each part
@@ -439,6 +544,22 @@ found definition Prim 9b999863b2141621
 found definition RattleIntegers e3cddb1ac001333b
 found definition native f41d90b299dcfda5
 found definition std 4ab49b9db63e188e
+fusestep holds FoldrUniversal:foldr for all arguments, if argument 3 is finite, with a value in each part, and argument 1 has a value at each argument
+fusestep holds fuse_step_left for all arguments, if argument 6 is finite, with a value in each part, and arguments 1, 2 and 4 have a value at each argument
+fusestep holds fuse_step_right for all arguments, if argument 6 is finite, with a value in each part, and arguments 1, 2 and 4 have a value at each argument
+fusestep theorem Both.fuse_step-both 2e61ad28244f5ce4
+fusestep theorem SaidFoldrOf.foldr-said 3273f16a61a417b1
+fusestep theorem SaidFuseStepLeft.fuse_step_left-said 02cd5b10aab541b2
+fusestep theorem SaidFuseStepRight.fuse_step_right-said b4f704e872e4314a
+fusestep definition Both.rel 972ee16d7c90585b
+fusestep definition EqFoldrOf.foldr 3a21156f2dd084cb
+fusestep definition EqFuseStepLeft.fuse_step_left d738cf0b60a3e152
+fusestep definition EqFuseStepRight.fuse_step_right 36e90b6d0d14e939
+fusestep definition Own ace52f39a3e819dd
+fusestep definition Prim 9b999863b2141621
+fusestep definition RattleIntegers e3cddb1ac001333b
+fusestep definition native f41d90b299dcfda5
+fusestep definition std 4ab49b9db63e188e
 group holds pushes for all arguments, if its argument is finite, with a value in each part
 group holds unroll for all arguments, if its argument is finite, with a value in each part
 group theorem SaidPushes.pushes-said cabce872a01de980
@@ -840,6 +961,23 @@ linker definition Prim 9b999863b2141621
 linker definition RattleIntegers e3cddb1ac001333b
 linker definition native f41d90b299dcfda5
 linker definition std 4ab49b9db63e188e
+listisort_perm holds insert for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+listisort_perm holds insertSort for all arguments, if argument 2 is finite, with a value in each part, and each method of argument 1 has a value at each argument
+listisort_perm theorem Permuted.insertSort-perm 26c66191c566e941
+listisort_perm theorem SaidInsert.insert-said e52829d0afe13141
+listisort_perm theorem SaidInsertSort.insertSort-said 426fc08f0edf072f
+listisort_perm definition EqInsert.insert af0bd17db85ae541
+listisort_perm definition EqInsert.placed 1e6ef0116ca72dd3
+listisort_perm definition EqInsertSort.insertSort 0e813ddbce84c8cd
+listisort_perm definition Own 0e62362c42db9017
+listisort_perm definition Permuted.InsRule bd70641995079db8
+listisort_perm definition Permuted.OrdOf f40a6d5d1ce11229
+listisort_perm definition Permuted.PermRule 693f32c0e68a6d58
+listisort_perm definition Permuted.rel f5fd9c1a514b83c3
+listisort_perm definition Prim 9b999863b2141621
+listisort_perm definition RattleIntegers e3cddb1ac001333b
+listisort_perm definition native f41d90b299dcfda5
+listisort_perm definition std 4ab49b9db63e188e
 lists holds added for all arguments, if arguments 1 and 2 are finite, with a value in each part
 lists holds butLast where butLast_ok (xs, _) = init_ok (unfinished, (xs, tt)), if its argument is finite, with a value in each part
 lists holds cut for all arguments, if argument 2 is finite, with a value in each part
@@ -1186,6 +1324,36 @@ membersprops definition RattleIntegers e3cddb1ac001333b
 membersprops definition Stated.rel 3764ac5cdc4dbbb7
 membersprops definition native f41d90b299dcfda5
 membersprops definition std 4ab49b9db63e188e
+monadlist holds MonadList:++ for all arguments, if arguments 1 and 2 are finite, with a value in each part
+monadlist holds MonadList:>>= for all arguments, if argument 1 is finite, with a value in each part, and argument 2 has a finite value, with a value in each part, at each argument
+monadlist holds andThen for all arguments, if argument 1 is finite, with a value in each part, and argument 2 has a finite value, with a value in each part, at each argument
+monadlist holds associativity_left for all arguments, if argument 1 is finite, with a value in each part, and arguments 2 and 3 have a finite value, with a value in each part, at each argument
+monadlist holds associativity_right for all arguments, if argument 1 is finite, with a value in each part, and arguments 2 and 3 have a finite value, with a value in each part, at each argument
+monadlist theorem Both.associativity-both 097e39c1d17c0a3e
+monadlist theorem SaidAndThen.andThen-said ca2379f6c8d40275
+monadlist theorem SaidAssociativityLeft.associativity_left-said 25b50e8536f91cf1
+monadlist theorem SaidAssociativityRight.associativity_right-said 3e055b38d438b12d
+monadlist theorem SaidGtGtEq.gt_gt_eq-said 58fe1e9ae3bcdad1
+monadlist theorem SaidPlusPlus.plus_plus-said 6adcf68f4fbe392c
+monadlist definition Both.rel 972ee16d7c90585b
+monadlist definition EqAndThen.andThen 4d76b3fd5f8a06dc
+monadlist definition EqAssociativityLeft.Given 6a69304cff3a4f4d
+monadlist definition EqAssociativityLeft.andThen ab902059bcce343a
+monadlist definition EqAssociativityLeft.associativity_left 730c4683c08e93d1
+monadlist definition EqAssociativityRight.Given 9e368bbc45f9a6cc
+monadlist definition EqAssociativityRight.after 8e25586307a60088
+monadlist definition EqAssociativityRight.andThen 0c6a87d6608051f3
+monadlist definition EqAssociativityRight.associativity_right fb21d52af9207672
+monadlist definition EqAssociativityRight.gt_gt_eq 302f709819d7b576
+monadlist definition EqGtGtEq.Given dc8a9d65e08c611d
+monadlist definition EqGtGtEq.gt_gt_eq faf1c5023246ad05
+monadlist definition EqGtGtEq.plus_plus a6234c613d922830
+monadlist definition EqPlusPlus.plus_plus d6a676dfbc27297a
+monadlist definition Own 9426e32e0d1d1e48
+monadlist definition Prim 9b999863b2141621
+monadlist definition RattleIntegers e3cddb1ac001333b
+monadlist definition native f41d90b299dcfda5
+monadlist definition std 4ab49b9db63e188e
 namesakes holds firstThere for all arguments, if its argument is finite, with a value in each part
 namesakes holds joined for all arguments, if arguments 1 and 2 are finite, with a value in each part
 namesakes holds known for all arguments, if its argument is finite, with a value in each part
@@ -1473,6 +1641,31 @@ orderprops definition RattleIntegers e3cddb1ac001333b
 orderprops definition Stated.rel 3764ac5cdc4dbbb7
 orderprops definition native f41d90b299dcfda5
 orderprops definition std db6e0190b18d41da
+padleft holds PadLeft:++ for all arguments, if arguments 1 and 2 are finite, with a value in each part
+padleft holds PadLeft:leftPad for all arguments, if argument 3 is finite, with a value in each part
+padleft holds PadLeft:replicate for all arguments
+padleft holds PadLeft:size for all arguments, if its argument is finite, with a value in each part
+padleft holds leftPadObvious_left for all arguments, if argument 3 is finite, with a value in each part
+padleft holds leftPadObvious_right for all arguments, if argument 3 is finite, with a value in each part
+padleft theorem Both.leftPadObvious-both 4cc0867b7689ad32
+padleft theorem SaidLeftPad.leftPad-said 8d7e4788fe30198b
+padleft theorem SaidLeftPadObviousLeft.leftPadObvious_left-said 7c6b8d069447e4cb
+padleft theorem SaidLeftPadObviousRight.leftPadObvious_right-said d38e618f93ee7172
+padleft theorem SaidPlusPlus.plus_plus-said 95fecd4314b16d00
+padleft theorem SaidReplicate.replicate-said 14dc4aad54ccf55e
+padleft theorem SaidSize.size_-said 14f8b9d0135eecbb
+padleft definition Both.rel 06bca064279f2b2d
+padleft definition EqLeftPad.leftPad faf8b47201d31aa1
+padleft definition EqLeftPadObviousLeft.leftPadObvious_left d681b50419df3867
+padleft definition EqLeftPadObviousRight.leftPadObvious_right b04f091921f56640
+padleft definition EqPlusPlus.plus_plus 6cd8988b211abc31
+padleft definition EqReplicate.repeated 3248431608c0a781
+padleft definition EqReplicate.replicate e95fd24ed4411337
+padleft definition EqSize.size_ 58e008ff033a7ed4
+padleft definition Prim 9b999863b2141621
+padleft definition RattleIntegers e3cddb1ac001333b
+padleft definition native f41d90b299dcfda5
+padleft definition std a4e9149b9bb71120
 payslipprogram holds Payslip:payslip for all arguments, if argument 2 is finite, with a value in each part
 payslipprogram holds Payslip:readShift for all arguments, if its argument is finite, with a value in each part
 payslipprogram holds Payslip:readTime for all arguments, if its argument is finite, with a value in each part
@@ -1662,6 +1855,44 @@ ranges definition Prim 9b999863b2141621
 ranges definition RattleIntegers e3cddb1ac001333b
 ranges definition native 0c1e378449e559c2
 ranges definition std 498aa4296a29406e
+rbtree_height holds append for all arguments, if arguments 2 and 3 are finite, with a value in each part
+rbtree_height holds lbalS where lbalS_ok (k, (l, (r, _))) = elim r [ | leaf ↦ false | node c x a b ↦ elim c [ b_ ↦ true | r_ ↦ false ], if arguments 2 and 3 are finite, with a value in each part
+rbtree_height holds rbal for all arguments, if arguments 2 and 3 are finite, with a value in each part
+rbtree_height theorem SaidAppend.append-said 3fc2be03cac12f7b
+rbtree_height theorem SaidLbalS.lbalS-said 30046a39b765302d
+rbtree_height theorem SaidRbal.rbal-said 143a1d0ba546aea6
+rbtree_height definition EqAppend.append 080667c862272655
+rbtree_height definition EqAppend.joined dfd16f17316cb1a1
+rbtree_height definition EqLbalS.Args 62afedfce63e8f68
+rbtree_height definition EqLbalS.lbalS 4a6d3f0423ee81f9
+rbtree_height definition EqLbalS.lbalS_ok 84cdd32685001362
+rbtree_height definition EqLbalS.lbalS_type f54b3e1750c733e9
+rbtree_height definition EqRbal.rbal 78f12b0f48e1a5c7
+rbtree_height definition EqRbal.under 8502dc11916ce1ef
+rbtree_height definition Own 2c3d640abbf21ab7
+rbtree_height definition Prim 9b999863b2141621
+rbtree_height definition RattleIntegers e3cddb1ac001333b
+rbtree_height definition native f41d90b299dcfda5
+rbtree_height definition std 4ab49b9db63e188e
+rbtree_heightprops holds p_append for all arguments, if arguments 2 and 3 are finite, with a value in each part
+rbtree_heightprops theorem SaidPAppend.p_append-said 12d323815a8ab803
+rbtree_heightprops theorem Stated.p_append-stated 512ba881d2a7d6f7
+rbtree_heightprops definition EqAppend.append 080667c862272655
+rbtree_heightprops definition EqAppend.joined dfd16f17316cb1a1
+rbtree_heightprops definition EqBh.bh 948e2a753bade2fc
+rbtree_heightprops definition EqEqEqGt.eq_eq_gt e2be2c7fc8971426
+rbtree_heightprops definition EqIs.is_ 8034835344450ba8
+rbtree_heightprops definition EqIsBH.isBH 6f47be9442a9569a
+rbtree_heightprops definition EqLbalS.lbalS 4a6d3f0423ee81f9
+rbtree_heightprops definition EqPAppend.p_append 025d24606985588b
+rbtree_heightprops definition EqRbal.rbal 78f12b0f48e1a5c7
+rbtree_heightprops definition EqRbal.under 8502dc11916ce1ef
+rbtree_heightprops definition Own f8cb2db94ea9b4ad
+rbtree_heightprops definition Prim 9b999863b2141621
+rbtree_heightprops definition RattleIntegers e3cddb1ac001333b
+rbtree_heightprops definition Stated.rel 3764ac5cdc4dbbb7
+rbtree_heightprops definition native f41d90b299dcfda5
+rbtree_heightprops definition std 4ab49b9db63e188e
 receipt holds receipt for all arguments, if arguments 1 and 2 are finite, with a value in each part
 receipt apart receipt NO SPEC for accepted, allOf, amountOff, articleLine, articleLines, change, code, decimal, digit, every, filled, freePieces, fullAmount, isCode, isPlain, money, name, notReadLine, number, offerLine, price, priceList, pricePaid, printed, readPieces, readScan, receipt, rightIn, scanAll, scanOne, spaces, total, totalLine, withCode
 receipt theorem SaidReceipt.receipt-said d7fdd3a0c1959a19
@@ -1942,7 +2173,7 @@ symbols definition EqSymbols.copy_type c8bc677911f2d275
 symbols definition EqSymbols.parser d6020acd7563eedd
 symbols definition EqSymbols.type 683d1785403502a9
 symbols definition Mono 88192e3a7f5a15ff
-symbols definition Own 6633ca99ed00b929
+symbols definition Own a26f1f5195bf6413
 symbols definition Prim a25ad8856cfe58e4
 symbols definition Rattle.format.specs.Bits.BitParser 1d690323331674a7
 symbols definition Rattle.format.specs.Bits.from_lsb 5840a9a82e99e56b
@@ -2248,3 +2479,69 @@ walkprops definition Prim 9b999863b2141621
 walkprops definition RattleIntegers e3cddb1ac001333b
 walkprops definition native f41d90b299dcfda5
 walkprops definition std 4ab49b9db63e188e
+waterbillprogram holds prototype for all arguments, if its argument is finite, with a value in each part
+waterbillprogram theorem SaidPrototype.prototype-said aad35741814415c1
+waterbillprogram theorem WaterBillFinal.waterbill-final a680804341504489
+waterbillprogram definition EqBreak.break 18856aacbdf41422
+waterbillprogram definition EqElem.elem 73e68f72e4ad158b
+waterbillprogram definition EqEqCharDict.eqChar_dict e6ee03a8cd8f76c0
+waterbillprogram definition EqEqCharDict.eqChar_dict_arg1 2926361ec55f2ddb
+waterbillprogram definition EqEqCharDict.eqChar_dict_arg2 8ea6c135f28d85f5
+waterbillprogram definition EqEqListCharDict.eqList_dict 6d4227f2cd27c8b1
+waterbillprogram definition EqEqListCharDict.eq_list_char_dict f78055c7cd3596af
+waterbillprogram definition EqEqListDict.eqList_dict 6845910f211a7905
+waterbillprogram definition EqEqListDict.eqList_dict_arg1 c20a66f38408efac
+waterbillprogram definition EqEqListEq.eqList_eq 0ce1cadafcffe7d0
+waterbillprogram definition EqEqString.eqString c6d225e954d2b156
+waterbillprogram definition EqIntegerToString.decimal 0b9d749a4899393b
+waterbillprogram definition EqIntegerToString.decimal_in bc33ca9000db772e
+waterbillprogram definition EqLines.in_front 99bd6c766f809c4d
+waterbillprogram definition EqLines.lines 8b42f9c811090607
+waterbillprogram definition EqPrototype.prototype 6381bb0807578cca
+waterbillprogram definition Mono afa33638138781a6
+waterbillprogram definition Own e0a21381eb0809b6
+waterbillprogram definition Prim 9b999863b2141621
+waterbillprogram definition RattleIntegers e3cddb1ac001333b
+waterbillprogram definition Shared.Meter f3fd00d6577801f7
+waterbillprogram definition Shared.all_digits 7b674b5a94be060d
+waterbillprogram definition Shared.amount 3063621317e9a901
+waterbillprogram definition Shared.answered 4f3b2a839ac009c4
+waterbillprogram definition Shared.check_bill 779425e4aabbf619
+waterbillprogram definition Shared.check_main c1b7245c7e7313a6
+waterbillprogram definition Shared.check_plot 17c0012e13c80c7d
+waterbillprogram definition Shared.check_plots 000198b088110759
+waterbillprogram definition Shared.divided 67c4c512633f9b39
+waterbillprogram definition Shared.elem 97f25d6084dc0607
+waterbillprogram definition Shared.insert d6875d6e486246e0
+waterbillprogram definition Shared.is_at 448fce94a9a78bc0
+waterbillprogram definition Shared.is_number 76ad2a0a26885d1f
+waterbillprogram definition Shared.is_point dde85b6210f61e75
+waterbillprogram definition Shared.keep 742d94c0a5d5b220
+waterbillprogram definition Shared.last_lines 3ed200bf972a15c8
+waterbillprogram definition Shared.most_lost 84549ead841d052d
+waterbillprogram definition Shared.not_empty 2cdb6b8cac141704
+waterbillprogram definition Shared.number_from bd41f8bec2429a64
+waterbillprogram definition Shared.numbered d75bbed1b004fd86
+waterbillprogram definition Shared.parts_of 39736a9db6c4e68b
+waterbillprogram definition Shared.pieces b084693d545cae9e
+waterbillprogram definition Shared.plot_lines e0077e8d21d46d8b
+waterbillprogram definition Shared.prototype 451ce52c3d00795a
+waterbillprogram definition Shared.read_bill 3b4dfa7b0334e365
+waterbillprogram definition Shared.read_meter 740e99d44671940e
+waterbillprogram definition Shared.right_ones 70d0322dbf4673b3
+waterbillprogram definition Shared.rounded 1bc4509c3b1afab3
+waterbillprogram definition Shared.settled 0b1c1661be575e07
+waterbillprogram definition Shared.shares 6174f592c4af680c
+waterbillprogram definition Shared.sum_of a46268a27af77746
+waterbillprogram definition Shared.tell d812453cca28d9af
+waterbillprogram definition Shared.told 1a2a3da19e9c3dfa
+waterbillprogram definition Shared.too_much ab45ffdba90bbc27
+waterbillprogram definition Shared.topped_up 361925253e9b669d
+waterbillprogram definition Shared.uses b0789627403a2823
+waterbillprogram definition Shared.with_name 568722a24d38ec70
+waterbillprogram definition Shared.with_point 08cfaea169b66a79
+waterbillprogram definition Shared.words_in 502b9e8eceb33f6f
+waterbillprogram definition Shared.words_of ff6ec8b7e32a8c4b
+waterbillprogram definition WaterBillFinal.AreBytes 1b224b1b56fada81
+waterbillprogram definition native f14b0efb0aa4863b
+waterbillprogram definition std 498aa4296a29406e

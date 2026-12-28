@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 12:00:04 599e495
+# * is the last run of all these tests: 2026-12-28 04:17:04 235949f+
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 a check without a pattern is refused, and so is a name that occurs twice	*	-
 a condition is found in the output of a test	*	-

@@ -36,6 +36,7 @@ run | an operation without a meaning | the linker: *a primitive operation withou
 run | a list of calls for which GHC promises nothing, and where the machine must have no value | weaker, it throws where GHC has a value with sharing: *.none_
 run | a list of calls for which GHC promises nothing, and where the machine must have no value | GHC at -O1 differs: *.none_
 run | no value at any call: both GHC and the machine throw | no value is compared: *
+run | no value at any call: neither GHC nor the machine terminates, or both throw | too few are compared: 0, and the least is 5
 run | two things in one module that are spelled alike | the linker: *has two things of this name*
 run | an argument of a type for which the generator has no values | no call: no values of the type *
 run | no call that finishes in time and has a text of less than 300 characters | no call: no call has an end and a short text

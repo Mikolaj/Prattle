@@ -30,6 +30,7 @@ accept | ^no label: exit 1, 0 hashes written; without quotes: exit 1, 0 hashes w
 Linking | ^Linking: 19 tests, 19 the same, 0 refused, 14 given up | python3 checked/test.py Linking
 linktest | 20 tests, all as expected | checked/linktest.sh
 tested | ^readTime: the same on 868093 texts, with 1441 different answers$ | checked/tested.sh readTime
+testedWaterBill | ^waterBill: the same on 180617 texts, with 7028 different answers$ | checked/tested.sh waterBill
 versions | ^3 ways to another containers, 0 taken$ | checked/versions.sh
 existential | ^  z`f: asked for; REFUSED: the constructor .*E of Hidden:E is existential | d=$MADE/tests/hidden; rm -rf $d; mkdir -p $d; printf 'module Hidden (f) where\ndata E = forall a. Show a => E a | N\nf :: E -> Int\nf N = 0\nf (E _) = 1\n' > $d/Hidden.hs && checked/start.sh $d/tree $d/Hidden.hs f
 literals | ^literals: done$ | checked/tests/literals.sh
@@ -39,12 +40,14 @@ rules | than the printed one: "imported" "lambda" "own"$ | checked/core.sh $MADE
 askedFor | NOT STATED: Data_Shapes`size has no .* size: NOT STATED: z`size has no hand file | checked/start.sh $MADE/tmp/asked checked/tests/names/Sizes.hs Data.Shapes:size size > /dev/null && { python3 checked/said.py $MADE/tmp/asked $MADE/tmp/asked Data.Shapes:size size | tr '\n' ' '; echo; }
 numbered | ^6 runs, 1 texts of the types$ | d=$MADE/tmp/numbered; checked/start.sh $d checked/tests/names/Tables.hs both > /dev/null && for x in 1 2 3 4 5 6; do PYTHONHASHSEED=$x python3 checked/shapes.py $d > /dev/null && sha256sum < $d/antt/src/Own.antt; done | sort | uniq -c | awk '{r += $1; n++} END {print r " runs, " n " texts of the types"}'
 oneFile | ^STOP: Data_Shapes`size and z`size would both have the file EqSize.antt: .*STOP: z`size would have the file EqSize.antt, which is a module by hand | d=$MADE/tmp/oneFile; checked/start.sh $d checked/tests/names/Sizes.hs Data.Shapes:size size > /dev/null && mkdir -p $d/none $d/both && echo 'mod EqSize where' > $d/both/EqSize.antt && echo '-- by hand: z`size' > $d/both/size.antt && for h in none both; do checked/put.sh $d $d/$h 2>&1 | grep '^STOP'; done | tr '\n' ' '; echo
+dots | has the same name in AnTT | d=$MADE/tmp/dots; checked/core.sh $d checked/tests/OneName.hs; trusted/link.sh $d OneName t_dots || true
 sameNames | ^turned REFUSED ours type theirs REFUSED $ | checked/start.sh $MADE/tmp/names checked/tests/names/Names.hs turned ours theirs | sed -n 's/^  z`\([a-z]*\): asked for; \([A-Za-z]*\).*/\1 \2/p' | tr '\n' ' '; echo
 zlib | ^zlib: 43 of 57 runs end, 0 wrong$ | python3 checked/runs.py zlib
 fill | ^fill: 32 of 32 runs end, 0 wrong$ | python3 checked/runs.py fill
 lazy | ^lazy: 36 of 38 runs end, 0 wrong$ | python3 checked/runs.py lazy
 chess | ^chess: 240 of 240 runs end, 0 wrong$ | python3 checked/runs.py chess
 sums | ^prototype: 13 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/sums checked/programs/Sums.hs prototype checked/inputs/Sums.prototype
+waterbill | ^prototype: 24 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/waterbillprogram checked/programs/WaterBillProgram.hs prototype checked/inputs/WaterBillProgram.prototype
 ride | ^ride: 9 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/ride checked/programs/Lift.hs ride checked/inputs/Lift.ride
 size | ^size: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/tree checked/programs/Tree.hs size checked/inputs/Tree.size
 insert | ^insert: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/tree checked/programs/Tree.hs insert checked/inputs/Tree.insert
@@ -172,3 +175,17 @@ reached | ^0 not reached, | python3 checked/reached.py
 hands | ^2 hand files, 0 put wrongly$ | checked/handtest.sh
 written | ^written: done$ | checked/tests/written.sh texts
 chosen | ^written: done$ | checked/tests/written.sh order
+specFirst | ^[1-9][0-9]* examples, 0 not in the order\|^CONDITIONAL: .* | checked/order.sh
+byHand | ^by hand: [1-9][0-9]* lists, 0 with | checked/tests/byhand.sh
+play | ^play: done$ | checked/play/test.sh
+neighbours | as expected; | python3 tests/neighbours/near.py
+language | as expected$ | python3 checked/language.py
+languageSome | ^language: 12 modules, .* as expected$ | python3 checked/language.py $MADE/work/o GHC.Internal.Base GHC.Internal.Data.Foldable GHC.Internal.Data.Typeable.Internal GHC.Internal.Data.Coerce GHC.Internal.Data.Type.Equality GHC.Internal.Text.Read.Lex Control.Monad.Trans.Reader Control.Monad.Trans.Select Control.Monad.Trans.Accum Data.Map.Internal Data.Sequence.Internal Data.Containers.ListUtils
+second | ^second: \([0-9]*\) of \1 files printed by both, 0 definitions otherwise | checked/second/second.sh files
+secondLibrary | ^second, the library: .* 0 different; 0 modules | checked/second/second.sh library
+decoder | ^decoder: [0-9]* streams, [1-9][0-9]* of them refused by zlib, 0 different$ | python3 checked/decoder.py
+old-decoder | ^old decoder: [1-9][0-9]* modules accepted, nothing assumed$ | python3 checked/old/old.py decoder
+old-endless | ^old endless: [1-9][0-9]* modules accepted, nothing assumed$ | python3 checked/old/old.py endless
+old-lazy | ^old lazy: [1-9][0-9]* modules accepted, nothing assumed$ | python3 checked/old/old.py lazy
+old-need | ^old need: [1-9][0-9]* modules accepted, nothing assumed$ | python3 checked/old/old.py need
+old-say | ^old say: [1-9][0-9]* modules accepted, nothing assumed$ | python3 checked/old/old.py say

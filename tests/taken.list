@@ -1,0 +1,24 @@
+# programs that the kit did not support when they were entered here: NAME	FILE	FUNCTIONS, callees first	the words with which it is refused; checked/taken.py reads this list and explains each part
+next	Refused	next	Next contains itself inside a function: no form for it
+under	Refused	under	Refused:Opt at other arguments: no form for it
+sided	Refused	sided	GHC.Internal.Data.Either:Either at other arguments: no form for it
+strictVariable	Refused	after	decl x0 x1' x2' ↦ unfinished
+around	Refused	around	if the loop go calls z`around, that call is run without an entry
+evens	Refused	evens	calls itself through z`odds
+evenLoops	Refused	inside	cond (eqb (x1 - 1 - 1 - 1 - 1) 0) (gives true)
+next8	Refused	next8	no code for the type GHC.Internal.Prim:Int8#
+next16	Refused	next16	no code for the type GHC.Internal.Prim:Int16#
+next32	Refused	next32	no code for the type GHC.Internal.Prim:Int32#
+some	Refused	some	the constructor Some of Refused:Some is existential or of a GADT
+typed	Refused	typed	the constructor Number of Refused:Typed is existential or of a GADT
+fixed	Refused	fixed	no code for the type "Fix Maybe"
+left	Refused	left	the loop count gets no entry: the type variable b is not one of the function
+inits	Refused	inits	the clause has unfinished
+folded	Refused	folded	x1 ≡ unfinished
+kept	Refused	kept	x1 λ y. unfinished
+overMonad	Refused	several	Monad m => m Natural -> m [Natural]"
+overFoldable	Refused	totalOf	Foldable t => t Natural -> Natural"
+sharedInt	Refused	sharedInt	Real`gcd has a loop and no file
+powerInt	Refused	powerInt	Real`powImpl has a loop and no file
+common	Refused	common	Real`gcd has a loop and no file
+mapInsert	Refused	inserted	Data_Map_Internal`insert has a loop and no file

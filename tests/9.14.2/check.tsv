@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 12:27:39 599e495
+# * is the last run of all these tests: 2026-12-28 03:41:37 235949f
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Addresses	*	-
 Alike	*	-
@@ -42,19 +42,22 @@ bestPair	*	-
 bite	*	-
 bounds	*	-
 butLast	*	-
+byHand	*	-
 bytes	*	-
 categories	*	-
 characters	*	-
 chess	*	-
-chosen	2026-12-27 13:07:49 599e495+	*		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
+chosen	*	2026-12-27 12:27:39 599e495		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
 columns	*	-
 counted	*	-
 cut	*	-
 deal	*	-
+decoder	*	-
 digits	*	-
 digitsLoose	*	-
 digitsTyped	*	-
 distinct	*	-
+dots	*	-
 down	*	-
 everything	*	-
 existential	*	-
@@ -77,6 +80,8 @@ joined	*	-
 joinedBy	*	-
 joinedLists	*	-
 joinedWith	*	-
+language	*	-
+languageSome	*	-
 largest	*	-
 late	*	-
 lazy	*	-
@@ -105,8 +110,14 @@ multiplied	*	-
 names	*	-
 narrow	*	-
 negated	*	-
+neighbours	*	-
 numbered	*	-
 numbers	*	-
+old-decoder	*	-
+old-endless	*	-
+old-lazy	*	-
+old-need	*	-
+old-say	*	-
 onCall	*	-
 oneFile	*	-
 order	*	-
@@ -114,16 +125,19 @@ pairOrder	*	-
 paired	*	-
 part	*	-
 partners	*	-
+play	*	-
 power	*	-
 pushes	*	-
 quote	*	-
 raised	*	-
-reached	-	2026-12-27 12:50:04 599e495+		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
+reached	-	*		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 282 
 rest	*	-
 ride	*	-
 rows	*	-
 rules	*	-
 sameNames	*	-
+second	*	2026-12-28 03:05:02 61798d7+		exit 2: checked/second/second.sh: line 51: unexpected EOF while looking for matching `"'
+secondLibrary	*	-
 sevenFirst	*	-
 sevens	*	-
 share	*	-
@@ -138,6 +152,7 @@ shownInts	*	-
 shownNatural	*	-
 shut	*	-
 size	*	-
+specFirst	*	-
 split	*	-
 splitOn	*	-
 stairs	*	-
@@ -151,6 +166,7 @@ summed	*	-
 sums	*	-
 survey	*	-
 tested	*	-
+testedWaterBill	*	-
 text	*	-
 thereAll	*	-
 thinned	*	-
@@ -165,6 +181,7 @@ upto	*	-
 value	*	-
 versions	*	-
 vowel	*	-
+waterbill	*	-
 wide	*	-
 widened	*	-
 withCuts	*	-

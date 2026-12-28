@@ -1,0 +1,127 @@
+# The examples whose wish and properties were written by a customer, for checked/order.sh. The file names are relative to the folder of the kit.
+#   example NAME
+#   wish FILE, what the customer wants, in plain words
+#   spec FILE.., the modules with the properties, functions with names p_..
+#   code FILE.., the program, more than one if there are several versions; where none of them is in the history yet, the example waits for its code
+#   history COMMIT, a commit of the history in which the example was made: in a repository without it the example is not checked, and order.sh says so
+#   order WORDS, where the example does not claim that the spec was first: `order imitated`, where the code was there already and the writers of the spec had not seen it. Without this
+#     line it claims that it was, and order.sh fails if it was not.
+#   word WHERE, the file that says that the writers of the properties had not seen the code: git cannot show this where the code was in the tree
+# FILE<OLDER is a file that was copied from another one, whose changes up to the copy count too; a name with a `*` stands for each file of the history that ever matched it.
+# The names with a `*`, such as `*/third/spec/wish.txt`, and the commits of the lines `history` are from the repository in which this kit is developed. The public one has neither: an
+# example with such a commit is not checked there, and of the others only the files under their current names count.
+# `classes FILE` at the top: each module of properties that this list of codes puts in the class `customer` has to be in an example.
+# A comment `-- blind` or `-- with the code in view` above a property says this about that property, and order.sh checks in git whether it can be true.
+
+classes tests/codes.list
+
+example Loan
+  wish checked/play/Loan.txt<*/proto/loan/WISH.md
+  spec checked/properties/LoanProps.hs<*/proto/loan/LoanProps.hs
+  code checked/programs/Loan.hs<*/proto/loan/Loan.hs
+  history d745970e6810f4e38a843e13db6fcba96f8249e0
+
+example LoanProgram
+  wish checked/proofs/loanprogram/OUTSIDE.md<*/proto/whole-way/OUTSIDE.md
+  spec checked/properties/LoanProgramProps.hs
+  code checked/programs/LoanProgram.hs
+  history bc19d7562d9351422557a190c83fd842787fe922
+
+example PayslipProgram
+  wish checked/proofs/payslipprogram/OUTSIDE.md<*/proto/payslip/OUTSIDE.md
+  spec checked/properties/PayslipProgramProps.hs<*/proto/payslip/PayslipProgramProps.hs
+  code checked/programs/PayslipProgram.hs<*/proto/payslip/PayslipProgram.hs
+  history 6aaedb149a370a3dbe6f1b698f49da502ce6e1aa
+
+example WaterBill
+  wish checked/play/WaterBill.txt<*/third/spec/wish.txt
+  spec checked/properties/WaterBillProps.hs<*/third/spec/WaterBillProps.hs
+  code checked/programs/WaterBill.hs<*/third/program/WaterBill.hs checked/programs/WaterBillProgram.hs<*/third/program/WaterBillProgram.hs
+
+example Bezout
+  spec checked/properties/BezoutProps.hs
+  code checked/programs/Gcd.hs
+  order imitated
+  word tests/codes.list
+
+example Rook
+  spec checked/properties/RookProps.hs
+  code checked/programs/Move.hs
+  order imitated
+  word tests/codes.list
+
+example Trips
+  spec checked/properties/TripsProps.hs
+  code checked/programs/Puzzle.hs
+  order imitated
+  word tests/codes.list
+
+example ten/Assay
+  wish scenarios/Assay/wish.txt
+  spec scenarios/Assay/AssayProps.hs
+  code scenarios/Assay/Assay.hs
+  order imitated
+  word tests/codes.list
+
+example ten/ClassReport
+  wish scenarios/ClassReport/wish.txt
+  spec scenarios/ClassReport/ClassReportProps.hs
+  code scenarios/ClassReport/ClassReport.hs
+  order imitated
+  word tests/codes.list
+
+example ten/Cribbage
+  wish scenarios/Cribbage/wish.txt
+  spec scenarios/Cribbage/CribbageProps.hs
+  code scenarios/Cribbage/Cribbage.hs
+  order imitated
+  word tests/codes.list
+
+example ten/CutPlan
+  wish scenarios/CutPlan/wish.txt
+  spec scenarios/CutPlan/CutPlanProps.hs
+  code scenarios/CutPlan/CutPlan.hs
+  order imitated
+  word tests/codes.list
+
+example ten/DriverDay
+  wish scenarios/DriverDay/wish.txt
+  spec scenarios/DriverDay/DriverDayProps.hs
+  code scenarios/DriverDay/DriverDay.hs
+  order imitated
+  word tests/codes.list
+
+example ten/Payslip
+  wish scenarios/Payslip/wish.txt
+  spec scenarios/Payslip/PayslipProps.hs
+  code scenarios/Payslip/Payslip.hs
+  order imitated
+  word tests/codes.list
+
+example ten/Receipt
+  wish scenarios/Receipt/wish.txt
+  spec scenarios/Receipt/ReceiptProps.hs
+  code scenarios/Receipt/Receipt.hs
+  order imitated
+  word tests/codes.list
+
+example ten/ShelfCheck
+  wish scenarios/ShelfCheck/wish.txt
+  spec scenarios/ShelfCheck/ShelfCheckProps.hs
+  code scenarios/ShelfCheck/ShelfCheck.hs
+  order imitated
+  word tests/codes.list
+
+example ten/SubnetPlan
+  wish scenarios/SubnetPlan/wish.txt
+  spec scenarios/SubnetPlan/SubnetPlanProps.hs
+  code scenarios/SubnetPlan/SubnetPlan.hs
+  order imitated
+  word tests/codes.list
+
+example ten/TwoColumns
+  wish scenarios/TwoColumns/wish.txt
+  spec scenarios/TwoColumns/TwoColumnsProps.hs
+  code scenarios/TwoColumns/TwoColumns.hs
+  order imitated
+  word tests/codes.list

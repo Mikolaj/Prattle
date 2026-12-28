@@ -71,18 +71,24 @@ like within = go
 commands :: String -> [String]
 commands s = [c | [_, _, _, '=' : ' ' : c] <- entries' s]
 
--- | The rows given by codes.list, @CLASS | PREFIX | NUMBER | FILES@, and
--- everything that is wrong with the list. If two lines have the same file,
--- the last one counts. In a line with @none@ the second field says why its
--- files are not rows: @needs MODULE@, that they import, one of a few that no
--- program of ours has; @serves ROW@; or @refused RULES@, where the printer
--- stops at the module. The arguments are the texts of all files of the kit,
--- and the output of the commands.
+-- | The rows given by codes.list, with lines @CLASS | PREFIX | NUMBER | FILES@,
+-- and everything that is wrong with the list. If two lines have the same
+-- file, the last one counts. A folder with a slash at its end stands for all
+-- files below it.
+--
+-- A line with @none@ has, instead of the prefix, the reason why its files are
+-- not rows: @needs MODULE@, for a module that they import and that is one of a
+-- few that no program of the kit uses; @serves ROW@; @refused RULES@, where the
+-- printer stops at the module; or @kind NAME@, where a run of tests/runs.list
+-- tests them or uses them. Whether there is such a run is checked in "Main".
+--
+-- The arguments are the texts of all files of the kit, and the output of the
+-- commands.
 codes :: Map FilePath String -> Map String [String] -> String -> ([Code], [String])
 codes texts said list = (rows', wrong')
  where
   ls = zip [0 :: Int ..] (entries' list)
-  found = Map.fromList [(f, i) | (i, [_, _, _, fs]) <- ls, not ("= " `isPrefixOf` fs), p <- words fs, f <- if '*' `elem` p then filter (like True p) (Map.keys texts) else [p]]
+  found = Map.fromList [(f, i) | (i, [_, _, _, fs]) <- ls, not ("= " `isPrefixOf` fs), p <- words fs, f <- if '*' `elem` p then filter (like True p) (Map.keys texts) else if "/" `isSuffixOf` p then filter (p `isPrefixOf`) (Map.keys texts) else [p]]
   of' i = [f | (f, j) <- Map.toList found, i == j]
   own (i, l) = case l of
     [s, p, _, '=' : ' ' : c] | s /= "none" -> [Code (known' s) (pre p ++ x) x | x <- fromMaybe [] (Map.lookup c said)]
@@ -105,6 +111,7 @@ codes texts said list = (rows', wrong')
                      | otherwise -> Nothing
         ["serves", r] -> if r `elem` names then Nothing else Just ("there is no row " ++ r)
         ["refused", "RULES"] -> if "{-# RULES" `isInfixOf` fromMaybe "" (Map.lookup f texts) then Nothing else Just "it has no rule by hand that would stop the printer"
+        ["kind", _] -> Nothing
         _ -> Just ("this is no reason for having no row: " ++ w)]] ]
   foreign' = ["GHC.Plugins", "Test.QuickCheck", "Test.QuickCheck.Gen", "Language.Haskell.TH", "Test.Tasty"]
 
@@ -236,8 +243,10 @@ kinds others s = [(n, kind' (50 :: Int) t) | (n, t) <- signed s] ++ Map.toList (
         | c : _ <- u, c `elem` ["IO", "ST"] -> Io
         | c : _ <- u, c `elem` ["ShowS", "ReadS", "StateT", "State", "ReaderT", "Reader"] -> Function
     _ -> Constant
-  -- the point may follow the last variable directly
-  dropForall t = case t of "forall" : r -> dropForall (drop 1 (dropWhile (not . isSuffixOf ".") r)); _ -> t
+  -- the dot may be attached to the last variable, and an arrow in its place
+  -- takes a type
+  dropForall t = case t of "forall" : r -> dropForall (go (0 :: Int) r); _ -> t
+   where go n = \case [] -> []; x : r | n == 0 && ("." `isSuffixOf` x || x == "->") -> r | otherwise -> go (n + depth x) r
   closed r = if not (null r) && last r == ")" && length (at "," i) == 1 && flat i then Just i else Nothing where i = init r
   flat = go (0 :: Int) where go n = \case [] -> True; x : r | x == ")" && n == 0 -> False | otherwise -> go (n + depth x) r
   depth x = if x `elem` ["(", "["] then 1 else if x `elem` [")", "]"] then -1 else 0
@@ -519,10 +528,12 @@ answered idle s c cs bad said'
   | listToMaybe (reverse (filter (/= "") ls)) /= Just (tabbed ["end", step s, row c, show (length mine)]) = Left ("the step did not finish: its last line is not `end " ++ unwords [step s, row c, show (length mine)] ++ "`")
   | n : _ <- doubled = Left ("two verdicts for " ++ n)
   | Just xs <- cs, "printed" `notElem` xs, Just (Failed w) <- lookup "printed" mine = Left ("the module is not printed: " ++ w)
-  | Just xs <- cs, n : _ <- filter (`notElem` xs ++ idle) (map fst mine) = Left ("it has a verdict for " ++ n ++ ", which is not a cell of this step")
+  | Just xs <- cs, n : _ <- filter (\n -> n `notElem` xs ++ idle && unnumbered n `notElem` idle) (map fst mine) = Left ("it has a verdict for " ++ n ++ ", which is not a cell of this step")
   | Just xs <- cs, n : _ <- filter (`Map.notMember` got) xs = Left ("it says nothing about " ++ n)
   | otherwise = Right got
  where
+  -- the second of two fields with one name is printed as `x_2`
+  unnumbered n = case break (== '_') (reverse n) of (k@(_ : _), '_' : r) | all (`elem` ['0' .. '9']) k -> reverse r; _ -> n
   ls = lines said'
   mine = [(n, v) | (k, x, v) <- rows (step s) said', k == step s, Just n <- [stripPrefix (row c ++ ".") x]]
   got = Map.mapWithKey enough (Map.fromList [(n, v) | (n, v) <- mine, maybe True (n `elem`) cs])

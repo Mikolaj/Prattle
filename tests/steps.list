@@ -20,6 +20,14 @@ props/ | wrong | - | - | the wrong versions belong to the program
 props/ | allowed | - | - | the allowed versions belong to the program
 props/ | wrong-inputs | - | - | the wrong versions belong to the program
 props/ | changed | - | - | the functions that are changed belong to the program
+manual/ | back | - | - | an example from a page of documentation is not a program with a purpose: it has to give what GHC gives, and `run` checks that
+manual/ | proof | - | - | as for back
+manual/ | ok | - | - | as for back
+manual/ | property | - | - | as for back
+manual/ | wrong | - | - | as for back
+manual/ | allowed | - | - | as for back
+manual/ | wrong-inputs | - | - | as for back
+manual/ | changed | - | - | as for back
 nofib/ | back | - | - | no specs are written for these programs here: a function that gets one is copied into a separate row
 nofib/ | proof | - | - | as for back
 nofib/ | ok | - | - | as for back

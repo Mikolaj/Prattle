@@ -58,8 +58,8 @@ from ask import *
 from codes import marks
 from lay import lay, module_of
 row, file = sys.argv[1:]; D = f'{MADE}/matrix/{row}'; W = f'{D}/run'; GHC_TREE = os.environ.get('GHC_TREE') or H + '/../../ghc'; GHC = f'{GHC_TREE}/_build/stage1/bin/ghc'
-# the limits on the number of steps
-SHARED, NAMED, WRITTEN = 20_000_000, 1_000_000, 600_000_000
+# the step limits: with sharing, by name, and with sharing at the second try
+SHARED, NAMED, MOST_STEPS = 20_000_000, 1_000_000, 600_000_000
 SLOW = float(os.environ.get('SLOW') or 1)
 P = '-package QuickCheck -package template-haskell -package containers -package transformers -package ghc-internal'.split()
 OPTIONS = ['-XGHC2024', '-XBlockArguments', '-XMultiWayIf', '-package-env', '-', '-clear-package-db', '-global-package-db', '-fno-omit-yields', '-w', '-v0']
@@ -235,9 +235,12 @@ def calls_of(names, part):
             if todo: out[todo[0][:2]] = 'no memory'; todo = todo[1:]
         return out
     need, name = machine(True, asks, SHARED), machine(False, asks, NAMED)
-    late = [(n, i, e) for n, i, e in asks if need[n, i] == 'beyond' and i < len(mine[n]) and (mine[n][i][1] == 'written' or not mine[n][i][0])]
-    if late: need.update(machine(True, late, WRITTEN))
-
+    given_up, ends_here = set(), lambda n, i: (n, 'end') in notes if i == len(mine[n]) else mine[n][i][3] != 'endless'
+    # GHC has a value in 5 ms, and how many steps that is depends on the
+    # computer: so a call with a value gets more steps, until one call of its
+    # function does not finish with these either
+    for q in asks:
+        if need[q[:2]] == 'beyond' and ends_here(*q[:2]) and q[0] not in given_up: need.update(machine(True, [q], MOST_STEPS)); given_up |= {q[0]} if need[q[:2]] == 'beyond' else set()
     done('machine')
     # the verdicts
     linked = json.load(open(f'{W}/kit/build/linked.json')) if good else {'core': {}}

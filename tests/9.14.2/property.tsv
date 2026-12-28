@@ -1,8 +1,10 @@
-# * is the last run of all these tests: 2026-12-27 11:42:27 2e56c7e
+# * is the last run of all these tests: 2026-12-28 03:41:37 235949f
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Ackermann.p_lemma3_gen	*	-
 Again.p_firstOfThem	*	-
 Again.p_leastHead	*	-
 Again.p_oneOfThem	*	-
+AppendAssoc.p_assocP	*	-
 Bits.p_bytesBack	*	-
 Bits.p_downEmpty	*	-
 Bits.p_downOne	*	-
@@ -16,6 +18,7 @@ Bits.p_partNextAny	*	-
 Bits.p_partOne	*	-
 Bits.p_splitBack	*	-
 Bits.p_widened	*	-
+CorrectCompilers.p_generalizedCorrectnessP'	*	-
 Digits.p_integer_digits	*	-
 Digits.p_integer_no_zero_first	*	-
 Digits.p_integer_read_back	*	-
@@ -34,6 +37,8 @@ Fill.p_linesFit	*	-
 Fill.p_linesFull	*	-
 Fill.p_takesAll	*	-
 Fill.p_takesFront	*	-
+FoldrUniversal.p_foldrUniversal	*	-
+FoldrUniversal.p_fuse_step	*	-
 Folds.p_allTrueNoFalse	*	-
 Folds.p_joinedParts	*	-
 Folds.p_lengthsBoth	*	-
@@ -101,6 +106,7 @@ Lift.p_inShaft	*	-
 Lift.p_lastButton	*	-
 Lift.p_stayNothing	*	-
 Lift.p_toGround	*	-
+ListISort_perm.p_insertSort	*	-
 Lists.p_addedBack	*	-
 Lists.p_addedLess	*	-
 Lists.p_butLastBack	*	-
@@ -139,6 +145,7 @@ Loops.p_pairedOther	*	-
 Loops.p_pairedShorter	*	-
 Members.p_anyMembers	*	-
 Members.p_members	*	-
+MonadList.p_associativity	*	-
 Move.p_goesWhereverItCan	*	-
 Move.p_jumpsOverNobody	*	-
 Move.p_noMoveTwice	*	-
@@ -176,6 +183,7 @@ Order.p_orderTurned	*	-
 Order.p_pairOrder	*	-
 Order.p_wordsInOrder	*	-
 Order.p_wordsKeep	*	-
+PadLeft.p_leftPadObvious	*	-
 PayslipProgram.p_bytesRepeated	*	-
 PayslipProgram.p_emptyLines	*	-
 PayslipProgram.p_examples	*	-
@@ -192,6 +200,7 @@ Powers.p_shared_greatest	*	-
 Puzzle.p_allQuickest	*	-
 Puzzle.p_onlyMyTrips	*	-
 Puzzle.p_onlyQuickest	*	-
+RBTree_height.p_append	*	-
 Ranges.p_below_parts	*	-
 Ranges.p_columns_first	*	-
 Ranges.p_columns_lengths	*	-
@@ -263,6 +272,21 @@ Walked.p_totalOfLeaf	*	-
 Walked.p_totalOfLeaves	*	-
 Walked.p_totalOfParts	*	-
 Walked.p_totalOfZero	*	-
+WaterBill.p_addsUp	*	-
+WaterBill.p_allMistakes	*	-
+WaterBill.p_looseTyping	*	-
+WaterBill.p_missingCents	*	-
+WaterBill.p_moreThanMain	*	-
+WaterBill.p_nameAgain	*	-
+WaterBill.p_nameStillFree	*	-
+WaterBill.p_nearTheShare	*	-
+WaterBill.p_nobodyUsedAny	*	-
+WaterBill.p_notEnough	*	-
+WaterBill.p_oddNumbers	*	-
+WaterBill.p_oldReadings	*	-
+WaterBill.p_onlyProportions	*	-
+WaterBill.p_sameUse	*	-
+WaterBill.p_toTheLetter	*	-
 Zlib.p_badBlocks	*	-
 Zlib.p_farBack	*	-
 Zlib.p_front	*	-

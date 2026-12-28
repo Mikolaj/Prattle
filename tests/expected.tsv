@@ -32,8 +32,20 @@ run.tests/Weaker.t_lastLower	*	GHC reads the last word of a table with bytes aft
 run.tests/Weaker.t_lastUpper	*	as for t_lastLower	weaker, it throws where GHC has a value with sharing
 run.loop/Strings.only	*	as for run.Board.rmPieceAt	no value is compared
 run.tools/Alike.runs	*	as for run.Board.rmPieceAt	no value is compared
-run.props/PayslipProgramProps.p_slip	*	one of the calls that are drawn takes the machine more steps than it gets	no end, within the steps
 run.Marked.above	*	it turns numbers above 0x10FFFF into characters, which GHC assumes to be impossible: the program shows the condition that such a theorem gets	GHC need not give the value of the machine, if no number below 0 or above 0x10FFFF is made a character
+run.tests/Chains.climbWrong	*	at one drawn call `filterWithKey` of `containers` keeps every element: GHC finds that the parts are the same objects and returns the map unchanged, while the machine, which never finds two objects to be the same, rebuilds it. With a version of `filterWithKey` without that comparison GHC gives the machine's value at each of the 35 calls. The map of that call is not one that `containers` makes, since calls are drawn constructor by constructor: its sizes are wrong, so that rebuilding it rotates it	GHC need not give the value of the machine, if GHC never finds two pointers equal
+run.loop/GrownLam.apply	*	as for run.Board.rmPieceAt: few drawn calls have a value	too few are compared
+run.loop/GrownLam.arith	*	as for run.Board.rmPieceAt: few drawn calls have a value	too few are compared
+run.manual/Manual_Data_Foldable_1.t_134	*	the example adds four million numbers, which takes more steps than the machine is given	no end, within the steps
+run.tests/Branches.kept	*	it has an implicit parameter, which the script that calls it cannot supply	Unbound implicit parameter
+run.tests/Branches.linear	*	its argument is a linear function, which the script cannot draw	No instance for
+run.tests/Branches.wrapped	*	it takes a function that has to work at every type, which the script cannot draw	no call: a type with a forall inside
+run.tools/History.examples	*	as for run.Board.rmPieceAt	too few are compared
+run.tests/FrontEnd.inner	*	it has an implicit parameter, which the script that calls it cannot supply	Unbound implicit parameter
+run.tests/FrontEnd.outer	*	it has an implicit parameter, which the script that calls it cannot supply	Unbound implicit parameter
+run.tests/Spliced.cubed	*	it makes a Template Haskell expression, for which the script draws no call	no call: a type with a forall inside
+run.tests/Traps.place	*	it needs an instance of `DataToTag`, which GHC generates for each type and the script does not find	no call: no type with the instances that it asks for
+run.tests/Features2.tyarg	*	the script that calls it writes its type into a term, where GHC refuses a named type argument	Illegal visible, dependent quantification
 run.tests/Weaker.last'	*	it takes an exception apart, whose content a cut omits on purpose; the test was made to show this	weaker, it throws where GHC has a value with sharing
 run.tests/Weaker.t_taken	*	as for last'	weaker, it throws where GHC has a value with sharing
 run.tests/Fields.each_fieldOrder	9.14.2	of two strict fields one throws and one does not terminate; GHC at -O0 evaluates the last one first, the machine and GHC at -O1 the first one	no end, within the steps; nothing from GHC at -O1
@@ -45,6 +57,7 @@ run.Move.tryMove	*	as for run.Board.rmPieceAt	too few are compared
 run.loop/Forms.missing	*	as for run.Board.rmPieceAt	too few are compared
 run.props/ZlibProps.headerBy	*	as for run.Board.rmPieceAt	no value is compared
 run.tests/Reached.each_seq	*	as for run.Board.rmPieceAt	too few are compared
+run.props/WaterBillProps.mainKind	*	its argument has only three possible values	too few are compared
 run.tools/Compare.antt	*	as for run.Board.rmPieceAt	no value is compared
 run.tools/Compare.haskell	*	as for run.Board.rmPieceAt	no value is compared
 run.tools/Link.programText	*	as for run.Board.rmPieceAt	no value is compared
@@ -54,9 +67,41 @@ run.tools/Primitives.tuple	*	as for run.Board.rmPieceAt	too few are compared
 run.tools/Tries.mixed	*	as for run.Board.rmPieceAt	no value is compared
 run.tools/Tries.nested	*	as for run.Board.rmPieceAt	no value is compared
 run.tools/Tries.pick	*	as for run.Board.rmPieceAt	no value is compared
+run.ListISort_perm.insertSort	*	it takes or returns a value of a type with GADT constructors, and calls are drawn by a rule for types without them; run.props/ListISort_permProps.p_insertSort, which calls it, compares the machine with GHC on it	no call: a type with a forall inside
+run.ListISort_perm.insert	*	as for insertSort, which calls it	no call: a type with a forall inside
+run.props/ListISort_permProps.isPerm	*	as for run.ListISort_perm.insertSort	no call: a type with a forall inside
+run.props/ListISort_permProps.isIns	*	as for run.ListISort_perm.insertSort	no call: a type with a forall inside
+run.RBTree_height.unsafeError	*	it throws at each call, as it is meant to	no value is compared
 run.tools/Main.list	*	two modules of the kit have a constructor of this name, and the program that calls the function imports both	Ambiguous occurrence
 take.tools/Alike.attempt	*	it catches an exception, whose type is existential	linker|IO and state|IO_Unsafe`unsafePerformIO; arrays|Arr`listArray; other: Unsafe_Coerce`unsafeEqualityProof; foreign call|Fingerprint; other: Magic`nospec; type|IO and state|RealWorld; existential type
 take.tests/Repairs.t_displayed	*	it shows a list through a memory buffer, with functions of GHC that the kit does not have	linker|arrays|Arr`listArray; linker|IO and state|Foreign_Marshal_Array`withArrayLen; other: Unsafe_Coerce`unsafeEqualityProof; foreign call|Fingerprint; other: Magic`nospec
-matrix.contradictions	*	two functions call `lookup` and `insert` of Data.Map on a map with one element, and the theorem of each goes through these loops to their end, without a file for them; the survey wants a file by hand for each loop of the library	2:4b07 contradict each other
+take.tests/Features2.tyarg	*	its type begins with a named type argument, `forall a ->`, which the kit does not support	class over a type constructor|no class
+matrix.contradictions	*	two functions of Marked call `lookup` and `insert` of Data.Map on a map with one element, and the theorem of each runs these loops to their end, without a hand file for them; the files for `insertBy`, `rights` and `scanl'`, which the prototype of WaterBillProgram uses, are beside its proof and not in checked/library/; the survey requires a file there for each loop of the library	3:44f1 contradict each other
 check.reached	*	nine cuts, for functions that make errors and for two checks of numbers, are in no program that `run` links; small functions for them are still needed	9:0762 not reached
+run.tools/Tests.programs	*	as for run.Board.rmPieceAt	no value is compared; too few are compared; no call has an end and a short text
 run.tools/Tests.starts	*	as for run.Board.rmPieceAt	no value is compared; too few are compared; no call has an end and a short text
+liquid-planted.AssocP.dropsFirst	*	this wrong version of `++` returns its second argument, which is associative too: the property requires no more	not refuted by p_assocP
+liquid-planted.Replicate.thousand	*	it is wrong only at the number 1000, which no test draws: made to show what tests miss	not refuted by p_replicate
+liquid-statement.InferType.p_inferTypeAsItStands	*	the premise excludes each variable that is not bound, except for the largest number, where v + 1 wraps around	false for GHC's own numbers: 
+liquid-statement.NearestCenter.p_nearestCenterAsItStands	*	the signature allows a call without a centre, and `minimumBy` throws there	minimumBy: empty structure
+liquid-statement.NearestCenter.p_nearestCenterOfAnyNumbers	*	NaN is neither below nor above another number, and the program has no case for it	false for GHC's own numbers: 
+liquid-statement.PadLeft.p_leftPadAsItStands	*	n - size xs wraps around for numbers near the least one	false for GHC's own numbers: 
+liquid-statement.UappArgT.p_uappArgT	*	drawn arguments seldom meet the premise; p_uappArgTMade has the same claim with arguments that are made to meet it	idle: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:eval	*	false as the module stands: it calls `set`, in which the author left a fault for the reader to find, so that the map loses a key; Liquid Haskell proves `eval` by the signature of `set`	a call of eval where a condition on its arguments does not hold
+liquid-property.liquidhaskell-tutorial/src/Tutorial_06_Measure_Bool.lhs:risers	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader gives it a better signature; the function is right: for a nonempty list it returns a nonempty one	not refuted: passed
+liquid-property.liquidhaskell-tutorial/src/Tutorial_06_Measure_Bool.lhs:size2	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader gives it a better signature; the function is right	not refuted: passed
+liquid-property.liquidhaskell/tests/pos/TestREx.hs:twoSteps	*	it relies on `next`, which the module assumes to go one step further, while `next` returns its argument	false on GHC, or a callee is not what is assumed of it
+liquid-property.liquidhaskell/tests/basic/pos/AssmRefl01.hs:test	*	the module assumes that `foobar` is `myfoobar`, which adds one more: 3 and 4 are 7 and not 8	false on GHC, or a callee is not what is assumed of it
+liquid-property.liquidhaskell/tests/pos/Polyqual.hs:nearestCenter	*	the signature allows a call without a centre, and `minimumBy`, for which Liquid Haskell has no condition, throws there	minimumBy: empty structure
+liquid-property.liquidhaskell/tests/pos/Maps1.hs:prop0	*	the module assumes a value of `!` for each key, and the library function throws where the key is not in the map	given key is not an element in the map
+liquid-property.liquidhaskell/tests/pos/AllowUnsafeCtorData.hs:falseProof	*	false on purpose: the module gives a constructor a wrong type, by an option that is called unsafe	false on GHC
+liquid-property.liquidhaskell/tests/benchmarks/bytestring-0.9.2.1/Data/ByteString.hs:findSubstring	*	a fault of the program: for two empty strings it calls `rng (-1)`, which starts at -1 and does not terminate	false on GHC, or a callee is not what is assumed of it
+liquid-property.liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Check.hs:check	*	not a fault of the program: the declaration of `TypedExp` has a condition, which the converter does not require of the values inside a map, so a test has a global of another type	called where the condition on its argument does not hold
+liquid-property.co-liquid/src/Paper/Section2.hs:falseStream	*	false on purpose: a paper uses it to show what goes wrong with a proof about a stream that never ends	false on GHC
+liquid-property.liquidhaskell-tutorial/src/Tutorial_07_Measure_Int.lhs:prop_map	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: `map` keeps the length, which its signature does not say	not refuted: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_07_Measure_Int.lhs:for	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: it keeps the dimension, since `map` keeps the length, which its signature does not say	not refuted: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_07_Measure_Int.lhs:reverse	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: its inner loop has no signature	not refuted: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_08_Measure_Set.lhs:range	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: that its numbers are all different needs a lemma	not refuted: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:mem	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: in an ordered map a key is only on one side, which needs a lemma	not refuted: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: in an ordered map a key is only on one side, which needs a lemma	not refuted: 
+liquid-property.liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get'	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: in an ordered map a key is only on one side, which needs a lemma	not refuted: 
