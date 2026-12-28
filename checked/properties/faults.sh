@@ -55,9 +55,9 @@ plant endIsAnswer '^Bite.p_no_slow: FAILED, .*throws: not within' Check.hs 'Righ
 plant memoryIsAnswer '^Bite.p_no_room: FAILED, .*throws: heap overflow' Check.hs 'Just (Late "not within the memory")' 'Just (Threw t)'
 plant noPool '^Bite.p_FAILED_pool: passed' Some.hs 'shared k (Pool seed) new = frequency' 'shared k (Pool seed) new = if seed >= 0 then new else frequency'
 plant partNeverMet '^Bite.p_idle_behind: passed' Check.hs 'b * 100 < a]' 'b < 0]'
-plant noneEverMet '^Bite.p_idle_seldom: passed' Check.hs 'all ((== 0) . snd) ps' 'all ((< 0) . snd) ps'
-plant undecidedIsMet '^Bite.p_idle_undecided: silent' Said.hs '[isYes v]' '[isYes v || True]'
-plant unknownIsPassed '^Bite.p_silent_even: passed' Check.hs '| u > 0 ->' '| u == numTests x ->'
+plant noneEverMet '^Bite.p_idle_seldom: passed' Check.hs 'all (\(_, b, _) -> b == 0) ps' 'all (\(_, b, _) -> b < 0) ps'
+plant undecidedIsMet '^Bite.p_idle_undecided: silent' Said.hs '[(isYes v, False)]' '[(isYes v || True, False)]'
+plant unknownIsPassed '^Bite.p_silent_even: passed' Check.hs ', o > 0 ->' ', o == numTests x ->'
 plant skippedEndsTheTest '^Bite.p_FAILED_beside: passed' Check.hs 'Right (Just Unknown) | skips w ->' 'Right (Just _) | skips w ->'
 plant skippedIsSilent '^Bite.p_idle_untested: silent' Check.hs 'Unknown) | skips w ->' 'Unknown) | skips w, limit < 0 ->'
 # a small program and its properties, in a separate kit: checks what others.sh

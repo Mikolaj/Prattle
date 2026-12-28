@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 05:07:23 fa2cf6f
+# * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Addresses	*	-
 Alike	*	-
@@ -42,6 +42,7 @@ bestPair	*	-
 bite	*	-
 bounds	*	-
 butLast	*	-
+byHand	2026-12-28 03:25:01 8c539c6	-
 bytes	*	-
 categories	*	-
 characters	*	-
@@ -51,10 +52,12 @@ columns	*	-
 counted	*	-
 cut	*	-
 deal	*	-
+decoder	2026-12-28 03:25:01 8c539c6	-
 digits	*	-
 digitsLoose	*	-
 digitsTyped	*	-
 distinct	*	-
+dots	2026-12-28 03:25:01 8c539c6	-
 down	*	-
 everything	*	-
 existential	*	-
@@ -77,6 +80,7 @@ joined	*	-
 joinedBy	*	-
 joinedLists	*	-
 joinedWith	*	-
+languageSome	2026-12-28 03:25:01 8c539c6	-
 largest	*	-
 late	*	-
 lazy	*	-
@@ -105,8 +109,14 @@ multiplied	*	-
 names	*	-
 narrow	*	-
 negated	*	-
+neighbours	2026-12-28 03:25:01 8c539c6	-
 numbered	*	-
 numbers	*	-
+old-decoder	2026-12-28 03:25:01 8c539c6	-
+old-endless	2026-12-28 03:25:01 8c539c6	-
+old-lazy	2026-12-28 03:25:01 8c539c6	-
+old-need	2026-12-28 03:25:01 8c539c6	-
+old-say	2026-12-28 03:25:01 8c539c6	-
 onCall	*	-
 oneFile	*	-
 order	*	-
@@ -114,16 +124,18 @@ pairOrder	*	-
 paired	*	-
 part	*	-
 partners	*	-
+play	2026-12-28 03:25:01 8c539c6	-
 power	*	-
 pushes	*	-
 quote	*	-
 raised	*	-
-reached	-	2026-12-27 09:42:05 77609af+		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
+reached	-	*		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
 rest	*	-
 ride	*	-
 rows	*	-
 rules	*	-
 sameNames	*	-
+second	2026-12-28 03:25:01 8c539c6	-
 sevenFirst	*	-
 sevens	*	-
 share	*	-
@@ -138,6 +150,7 @@ shownInts	*	-
 shownNatural	*	-
 shut	*	-
 size	*	-
+specFirst	2026-12-28 03:25:01 8c539c6	-
 split	*	-
 splitOn	*	-
 stairs	*	-
@@ -149,8 +162,9 @@ stepped	*	-
 sumAndCount	*	-
 summed	*	-
 sums	*	-
-survey	*	2026-12-27 04:08:00 22fa551		without the words ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;of
+survey	2026-12-28 03:25:01 8c539c6	2026-12-27 04:08:00 22fa551		without the words ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;of
 tested	*	-
+testedWaterBill	2026-12-28 00:36:16 c6610df	-
 text	*	-
 thereAll	*	-
 thinned	*	-
@@ -165,6 +179,7 @@ upto	*	-
 value	*	-
 versions	*	-
 vowel	*	-
+waterbill	2026-12-28 00:36:16 c6610df	-
 wide	*	-
 widened	*	-
 withCuts	*	-

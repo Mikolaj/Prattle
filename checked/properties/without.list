@@ -1,12 +1,19 @@
 # the programs of checked/programs/ that have no properties, each with its reason; `properties.sh` reports an error for a program that is not listed here and has no module of properties
+AckermannSides | its functions are the two sides of a law of Ackermann, which the properties of Ackermann compare
 Alpha | it only tests a mechanism of the tool, how it reads GHC's table of Unicode: `letter` is one line, and a property could only repeat that line
+AppendAssocSides | its functions are the two sides of a law of AppendAssoc, which the properties of AppendAssoc compare
 Board | no proof is about any of its functions; the properties of Rook are about boards
 Compared | none has been written: a new program gets its properties first, from an author who has not seen it
+CorrectCompilersSides | its functions are the two sides of a law of CorrectCompilers, which the properties of CorrectCompilers compare
 Cribbage | none has been written: a new program gets its properties first, from an author who has not seen it
 DriverDay | none has been written: a new program gets its properties first, from an author who has not seen it
+FoldrUniversalSides | its functions are the two sides of a law of FoldrUniversal, which the properties of FoldrUniversal compare
 Found | none has been written: a new program gets its properties first, from an author who has not seen it
 Lazy | none has been written: its lists refer to themselves, for which the kit has no plain function; checked/runs.py compares it with GHC
 Marked | it only tests a mechanism of the tool, that `prove.sh` prints the conditions on GHC of a theorem: its functions were chosen for these conditions and have no other purpose
+MonadListSides | its functions are the two sides of a law of MonadList, which the properties of MonadList compare
+PadLeftSides | its functions are the two sides of a law of PadLeft, which the properties of PadLeft compare
 Payslip | the only function that it exports is called by `prototype` of PayslipProgram, whose properties are about both
 Plan | none has been written: a new program gets its properties first, from an author who has not seen it
 Receipt | none has been written: a new program gets its properties first, from an author who has not seen it
+WaterBillProgram | `prototype` only converts bytes to characters and back around `waterBill`, which has its properties in WaterBill

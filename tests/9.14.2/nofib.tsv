@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 10:02:07 70108eb+
+# * is the last run of all these tests: 2026-12-28 04:17:54 a1d0ee0
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 imaginary/bernouilli.Main:bernoulli	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; end|has no 	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; end|has no end|each way through i
 imaginary/bernouilli.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
@@ -2957,7 +2957,7 @@ real/scs.printed	*	-
 real/smallpt.printed	-	*	[GHC-61948] Could not find module ‘Data.STRef.Unboxed’. Perhaps you meant Data.Array.Unboxed (from a
 real/symalg.BasicNumber:makeRational	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd
 real/symalg.BasicNumber:makeReal	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Real`pow	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-real/symalg.BasicNumberApprox:basicNumber2str	-	*	library|library loop without a hand file|Data_OldList`genericDrop; library|library loop without a ha
+real/symalg.BasicNumberApprox:basicNumber2str	-	*	library|library loop without a hand file|Data_OldList`genericDrop; library|library loop without a ha	library|library loop without a hand file|Data_OldList`genericDrop
 real/symalg.BasicNumberApprox:equ	-	*	library|library loop without a hand file|Real`gcd; end|has no end|each path that does not fail calls it again or enters a local loop that does not end	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/symalg.BasicNumberApprox:gt	-	*	ring|functions in a ring|2; library|library loop without a hand file|Real`gcd; end|has no end|each w	ring|functions in a ring|2; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|functions in a r
 real/symalg.BasicNumberApprox:gte	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Real`gcd	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|functions in a ring|2
@@ -3005,7 +3005,7 @@ real/symalg.Parser:parse_non	-	*	ring|functions in a ring|7; library|library loo
 real/symalg.Parser:parse_op	-	*	ring|functions in a ring|7; library|library loop without a hand file|Show`itos; library|library loop	ring|functions in a ring|7; library|library loop without a hand file|Text_ParserCombinators_ReadP`ru
 real/symalg.Parser:parse_prec	-	*	ring|functions in a ring|7; library|library loop without a hand file|Show`itos; library|library loop	ring|functions in a ring|7; library|library loop without a hand file|Text_ParserCombinators_ReadP`ru
 real/symalg.Parser:parser	-	*	library|library loop without a hand file|Show`itos; library|library loop without a hand file|Text_Re	library|library loop without a hand file|Text_ParserCombinators_ReadP`run; library|library loop with
-real/symalg.Print:mybasicNumber2str	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Show`int	library|library loop without a hand file|Data_OldList`genericDrop; library|library loop without a ha
+real/symalg.Print:mybasicNumber2str	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Show`int	library|library loop without a hand file|Data_OldList`genericDrop
 real/symalg.Print:printArglist	-	*	ring|functions in a ring|5; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 
 real/symalg.Print:printArgs	-	*	ring|functions in a ring|5; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 
 real/symalg.Print:printAst	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BasicNum	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Bignum_W
@@ -4694,7 +4694,7 @@ spectral/pretty.Pretty:ppUnformatted	-	*	ring|functions in a ring|2
 spectral/pretty.printed	*	-
 spectral/primetest.IntLib:chop	*	-
 spectral/primetest.IntLib:cubeRoot	-	*	type|another refusal of a type|the type variable a is not one of the function; library|library loop 
-spectral/primetest.IntLib:log2	-	*	library|library loop without a hand file|Data_OldList`genericLength
+spectral/primetest.IntLib:log2	*	2026-12-27 10:02:07 70108eb+		library|library loop without a hand file|Data_OldList`genericLength
 spectral/primetest.IntLib:makeNumber	*	-
 spectral/primetest.IntLib:powerMod	*	-
 spectral/primetest.IntLib:readInteger	-	*	library|library loop without a hand file|Show`itos; library|library loop without a hand file|Text_Re	library|library loop without a hand file|Read`parens; library|library loop without a hand file|Read`

@@ -4,6 +4,7 @@
 # same as the first, which is in checked/versions/NAME.hs, is tested each time and not proved: the tree is counted separately
 # the tree that takes longest comes first, so that it does not keep a single CPU busy at the end
 payslipprogram PayslipProgram prototype answer readDigits Payslip:payslip Payslip:readShift Payslip:readTime Payslip:twoDigits # PayslipFinal.payslip-final PayslipCase.payslip-case tested readTime
+waterbillprogram WaterBillProgram prototype # WaterBillFinal.waterbill-final WaterBillCase.waterbill-case tested waterBill
 fill Fill fill
 sums Sums prototype # SumsFinal.sums-final SumsCase.sums-case
 symbols Zlib symbols # EqSymbols.symbols-whole conditional
@@ -43,6 +44,15 @@ powers Powers shared power sharedWith6
 plan Plan withCuts starts leftOvers title joinedWith line
 marked Marked only replaced above
 namesakes Namesakes mine known ours theirs joined firstThere
+appendassoc AppendAssocSides AppendAssoc:++ assocP_left assocP_right # Both.assocP-both BothCase.assocP-case
+foldruniversal FoldrUniversalSides FoldrUniversal:foldr foldrUniversal_left foldrUniversal_right # Both.foldrUniversal-both BothCase.foldrUniversal-case
+fusestep FoldrUniversalSides FoldrUniversal:foldr fuse_step_left fuse_step_right # Both.fuse_step-both BothCase.fuse_step-case
+monadlist MonadListSides MonadList:++ MonadList:>>= andThen associativity_left associativity_right # Both.associativity-both BothCase.associativity-case
+correctcompilers CorrectCompilersSides CorrectCompilers:eval CorrectCompilers:exec CorrectCompilers:compApp generalizedCorrectnessP'_left generalizedCorrectnessP'_right # Both.generalizedCorrectnessP'-both BothCase.generalizedCorrectnessP'-case
+padleft PadLeftSides PadLeft:size PadLeft:replicate PadLeft:++ PadLeft:leftPad leftPadObvious_left leftPadObvious_right # Both.leftPadObvious-both BothCase.leftPadObvious-case
+ackermann AckermannSides Ackermann:ack lemma3_gen_left lemma3_gen_right # Both.lemma3_gen-both BothCase.lemma3_gen-case
+rbtree_height RBTree_height rbal lbalS append
+listisort_perm ListISort_perm insert insertSort # Permuted.insertSort-perm PermutedCase.insertSort-perm-case
 loan Loan deduction
 driverday DriverDay checkDay
 cribbage Cribbage cribScore
@@ -67,3 +77,5 @@ membersprops ../properties/MembersProps
 namesakesprops ../properties/NamesakesProps
 twiceprops ../properties/TwiceProps
 keysprops ../properties/KeysProps
+correctcompilersprops ../properties/CorrectCompilersProps
+rbtree_heightprops ../properties/RBTree_heightProps

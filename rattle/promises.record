@@ -102,3 +102,29 @@ fill bc1e4bdaa177d180 checked/core.sh
 fill 69c4ced53d502c20 checked/PrintFields.hs
 fill b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
 fill - GHC's Core of fill in Fill.hs, from Fill.hs, by GHC 9.14.2
+waterbill 579cbbf1d0a3c053 rattle/crates/waterbill/main.rt
+waterbill 5ef90c7bfabb931a Rattle: examples/zlib/cli/specs/Filter.antt
+waterbill 828b9db7a2a1f7b6 rattle/shell/specs/Lib.antt
+waterbill 2dfb8b5c1524a61b checked/tree/Final.antt
+waterbill e06bc84a8818b999 trusted/Core.antt
+waterbill dc709795dc32042f trusted/Machine.antt
+waterbill b7f1ecea6509f620 trusted/Int64.antt
+waterbill 4aea2de8594a571a checked/tree/Rules.antt
+waterbill 180093f28e4de789 checked/tree/Types.antt
+waterbill 502385990ab62340 checked/tree/Outcome.antt
+waterbill 1ccc9221f2e8ad79 Rattle: library/std/specs/System/Io.antt
+waterbill 6af3c3f396de8700 trusted/Link.hs
+waterbill 431eef6777fcf575 trusted/LinkFiles.hs
+waterbill 15917c02a8b2bcc7 trusted/Primitives.hs
+waterbill 77da4d27c0c7da48 trusted/PrintCore.hs
+waterbill 45ebd2b1cfe31421 trusted/PrintNames.hs
+waterbill f209688b8c180921 trusted/cuts.core
+waterbill b0a0bb914e0eb514 trusted/link.sh
+waterbill 1c7bc11360e45de8 trusted/moved.modules
+waterbill 3085be39cb8c0cd5 trusted/primitives.rows
+waterbill 5001b16fa0336ae0 trusted/print.sh
+waterbill bc1e4bdaa177d180 checked/core.sh
+waterbill 69c4ced53d502c20 checked/PrintFields.hs
+waterbill 16ac2e6dbb9ed089 checked/versions/waterBill.hs
+waterbill b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
+waterbill - GHC's Core of prototype in WaterBillProgram.hs, from WaterBill.hs WaterBillProgram.hs, by GHC 9.14.2 (one step tested, not proved: that waterBill does what its first version did)

@@ -3,7 +3,7 @@
 -- shrunk and shown. Small values and equal elements are frequent, and so
 -- are the edges of numbers. `derive` makes an instance for a data type of a
 -- program, so none is written by hand.
-module Some (Some (..), Pool (..), Rough (..), derive, instancesFor, grown, fields, conName) where
+module Some (Some (..), Pool (..), Rough (..), derive, instancesFor, grown, fields, conName, wishes, asked, tame, near, floating, lessFloating, shownFloating, beginning) where
 
 import Data.Bits (shiftL)
 import Data.Char (ord)
@@ -12,9 +12,40 @@ import Data.List (nub)
 import Data.Word
 import Language.Haskell.TH
 import Numeric.Natural (Natural)
+import System.Environment (lookupEnv)
+import System.IO.Unsafe (unsafePerformIO)
 import Test.QuickCheck hiding (Small (..), Some (..))
 import Test.QuickCheck.Gen (unGen)
 import Test.QuickCheck.Random (mkQCGen)
+
+-- | The words of the variable CHECKING, for a run that needs something else
+-- from the harness than the properties of the kit do; `liquid/convert.py`
+-- sets them.
+--
+-- For the numbers and functions that are drawn:
+--   tame    only small numbers, whose sums and products are the
+--           mathematical ones in GHC's types too
+--   near    the same, and none above 6, for programs that take long
+--   wide    floating-point numbers from the whole range of their type
+--   alike   one in four functions from a type to itself is the identity, and
+--           functions of one type are often the same one, so that a premise
+--           about all arguments holds more often
+--   endless a value of a type that has no finite one is shown by its beginning
+--
+-- For what `Check.hs` says of a property: `shapes`, `ratio:N` and `waive:WHAT`,
+-- see there.
+{-# NOINLINE wishes #-}
+wishes :: [String]
+wishes = unsafePerformIO (maybe [] words <$> lookupEnv "CHECKING")
+
+asked :: String -> Bool
+asked = (`elem` wishes)
+
+-- | A claim that is false for other numbers but holds for these is false
+-- because of the size or the rounding of GHC's numbers.
+tame, near :: Bool
+near = asked "near"
+tame = near || asked "tame"
 
 -- | The seed for the few values of each type that all arguments of one test
 -- share.
@@ -46,7 +77,7 @@ shared k (Pool seed) new = frequency [(k, do { i <- chooseInt (0, 2); s <- getSi
 -- powers of 2.
 whole :: Pool -> Integer -> Integer -> Gen Integer
 whole Small lo hi = chooseInteger (max lo (-1), min hi 2)
-whole _ lo hi = clamp <$> frequency
+whole _ lo hi = clamp <$> if tame then frequency ((12, chooseInteger (-3, 6)) : [(6, chooseInteger (-20, 40)) | not near]) else frequency
   [ (12, chooseInteger (-3, 6)), (6, chooseInteger (-20, 40)), (2, chooseInteger (-1000, 1000)), (3, subtract <$> chooseInteger (0, 2) <*> pure hi), (2, (lo +) <$> chooseInteger (0, 2))
   , (2, do { k <- chooseInt (0, 70); d <- chooseInteger (-1, 1); s <- elements [1, -1]; pure (s * (1 `shiftL` k + d)) }), (1, chooseInteger (lo, hi)) ]
   where clamp x | x < lo = if negate x <= hi then negate x else lo
@@ -68,12 +99,31 @@ $(concat <$> mapM (\t -> [d| instance Some $(conT t) where { some_ p = shared 3 
 -- integers and tenths near 0, some hundredths up to 1000, NaN and the
 -- infinities; none so large that sums of squares overflow
 instance Some Double where
-  some_ _ = frequency [(6, fromInteger <$> chooseInteger (-3, 6)), (5, (/ 10) . fromInteger <$> chooseInteger (-30, 60)), (2, (/ 100) . fromInteger <$> chooseInteger (-100000, 100000)), (1, elements [0 / 0, 1 / 0, -1 / 0])]
-  less d = [x | x <- [0, 1, 2], x /= d, isNaN d || isInfinite d || abs x < abs d]
-  shown p d  -- as an expression, since `run` writes such texts into a program
-    | isNaN d = showString "(0 / 0)"
-    | isInfinite d = showString (if d > 0 then "(1 / 0)" else "(-1 / 0)")
-    | otherwise = showsPrec p d
+  some_ p = if asked "wide" then floating p else frequency [(6, fromInteger <$> chooseInteger (-3, 6)), (5, (/ 10) . fromInteger <$> chooseInteger (-30, 60)), (2, (/ 100) . fromInteger <$> chooseInteger (-100000, 100000)), (1, elements [0 / 0, 1 / 0, -1 / 0])]
+  less d = if asked "wide" then lessFloating d else [x | x <- [0, 1, 2], x /= d, isNaN d || isInfinite d || abs x < abs d]
+  shown = shownFloating
+
+-- | As a Haskell expression, since `run` writes it into a program.
+shownFloating :: (RealFloat a, Show a) => Int -> a -> ShowS
+shownFloating p d
+  | isNaN d = showString "(0 / 0)"
+  | isInfinite d = showString (if d > 0 then "(1 / 0)" else "(-1 / 0)")
+  | otherwise = showsPrec p d
+
+-- | With `wide`: fractions, both infinities, NaN, both zeros, and numbers at
+-- the ends of the range; where `tame` holds, only integers, halves, quarters
+-- and eighths.
+floating :: RealFloat a => Pool -> Gen a
+floating = \case
+  Small -> elements [0, 1, -1, 0.5]
+  p -> shared 3 p $ if tame then (/ 8) . fromIntegral <$> frequency [(2, (8 *) <$> chooseInt (-3, 6)), (1, chooseInt (if near then (-24, 48) else (-40, 80)))] else frequency
+    [ (8, fromIntegral <$> chooseInt (-3, 6)), (6, (/ 8) . fromIntegral <$> chooseInt (-40, 80)), (4, (/ 7) . fromIntegral <$> chooseInt (-1000, 1000)), (2, fromInteger <$> chooseInteger (-(2 ^ (60 :: Int)), 2 ^ (60 :: Int)))
+    , (3, elements [0 / 0, 1 / 0, -1 / 0]), (1, elements [-0.0, 2 ^ (53 :: Int) + 2, encodeFloat 1 (-1074), encodeFloat 1 1000]) ]
+
+lessFloating :: RealFloat a => a -> [a]
+lessFloating x
+  | isNaN x || isInfinite x = [0, 1]
+  | otherwise = [y | y <- [0, 1, fromInteger (truncate x), x / 2, negate x], abs y < abs x || y == negate x && y > 0]
 
 instance Some Char where
   some_ Small = elements "ab 1"
@@ -97,12 +147,15 @@ instance Some a => Some [a] where
 -- | A function that returns an arbitrary value for each argument, and the same
 -- value for the same argument. The value depends on how the argument is
 -- shown.
-instance (Some a, Some b) => Some (a -> b) where
-  some_ p = do
-    s <- getSize; seed <- chooseInt (0, 1000000)
+instance (Some a, Some b) => Some (a -> b) where { some_ = drawnFunction; less _ = []; shown _ _ = showString "<a function>" }
+-- incoherent, so that a type with a function between two variables still gets
+-- the instance above
+instance {-# INCOHERENT #-} Some a => Some (a -> a) where { some_ p = if asked "alike" then frequency [(1, pure id), (3, drawnFunction p)] else drawnFunction p; less _ = []; shown _ _ = showString "<a function>" }
+
+drawnFunction :: (Some a, Some b) => Pool -> Gen (a -> b)
+drawnFunction p = do
+    s <- getSize; seed <- (if asked "alike" then shared 1 p else id) (chooseInt (0, 1000000))
     pure (\x -> let k = foldl (\h c -> (h * 131 + ord c) `mod` 1000003) seed (shown 0 x "") in unGen (some_ p) (mkQCGen k) s)
-  less _ = []
-  shown _ _ = showString "<a function>"
 
 -- | An order that does not distinguish all values: it compares only the first
 -- number.
@@ -154,6 +207,11 @@ grown out = grow [] . nub . concatMap names
               if there || out n then grow done ns else grow ((n, map nameOf vs, cs) : done) (concatMap (concatMap names . fields) cs ++ ns)
     nameOf = \case { PlainTV v _ -> v; KindedTV v _ _ -> v }
 
+-- | How `endless` shows a value of a type that has no finite one, such as a
+-- stream: by its first 160 characters.
+beginning :: ShowS -> ShowS
+beginning f = if asked "endless" then showString (take 160 (f "") ++ "..") else f
+
 -- | The arguments: how a constructor is written, all types that need an
 -- instance, and the type that gets this one.
 derive :: (Name -> String) -> [(Name, [Name], [Con])] -> (Name, [Name], [Con]) -> Q [Dec]
@@ -166,7 +224,7 @@ derive written known = let depth = depthOf [(a, c) | (a, _, c) <- known] in \(t,
       small = [make c | c <- cs, own c == least]
       showing c = do
         xs <- mapM (const (newName "x")) (fields c); p <- newName "p"
-        clause [varP p, conP (conName c) (map varP xs)] (normalB [| showParen ($(varE p) > 10 && $(litE (integerL (toInteger (length xs)))) > (0 :: Int)) (showString $(stringE (written (conName c))) . $(foldr (\x r -> [| showChar ' ' . shown 11 $(varE x) . $r |]) [| id |] xs)) |]) []
+        clause [varP p, conP (conName c) (map varP xs)] (normalB [| $(if least < 1000 then [| id |] else [| beginning |]) (showParen ($(varE p) > 10 && $(litE (integerL (toInteger (length xs)))) > (0 :: Int)) (showString $(stringE (written (conName c))) . $(foldr (\x r -> [| showChar ' ' . shown 11 $(varE x) . $r |]) [| id |] xs))) |]) []
       lessening c = do
         xs <- mapM (const (newName "x")) (fields c)
         let parts = [varE x | (x, ty) <- zip xs (fields c), ty == foldl AppT (ConT t) (map VarT vs)]

@@ -3,6 +3,7 @@ linker | ^60 of 60 faults noticed$ | checked/linktest.sh faults
 printer | lines differ | checked/faults.sh printer
 trees | ^a tree that is conditional: exit 0; | checked/faults.sh trees
 updates | a name that becomes built in | checked/updates.sh
+console | ^11 faults, 0 not as they should be$ | ghc-tests/make.sh faults
 machine | [1-9][0-9]* noticed: | checked/machine/states.sh && python3 checked/machine/faults.py
 loop | ^[1-9][0-9]* rows$ | said=$(python3 loop/faults.py plant); echo "$said"; ! echo "$said" | grep GONE
 tests | ^faults of the tests: done$ | tests/faults.sh
@@ -12,3 +13,5 @@ verdicts | ^verdicts: done$ | tests/verdicts.sh
 matrix | ^plants: [1-9][0-9]* faults, 0 not as they should be$ | python3 tests/plants.py
 pool | ^pools: [1-9][0-9]* gaps, 0 not told$ | python3 tests/pool.py
 scenarios | ^faults of the scenarios: done$ | scenarios/faults.sh
+specFirst | ^faults of the order: done$ | checked/orderfaults.sh
+decoder | ^49 faults noticed$ | python3 checked/decoder.py faults

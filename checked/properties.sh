@@ -72,7 +72,9 @@ row() { # KIND NAME VERDICT WHAT REASON ; REASON is that of its mark, or empty
   elif [ "$5" ]; then printf '%s\n' "$2: $4; as expected: $5"; elif [ "$3" = passed ]; then printf '%s\n' "$2: $4"; else printf '%s\n' "$2: $4; NOT AS EXPECTED"; fi; }
 # the lines of a log that say how the run ended
 why() { grep -m1 -A1 'rror\|^STOP\|memory' "$1" | tr '\n\t' '  ' | sed 's/ *$//' | cut -c1-400 | grep . || tail -1 "$1" | cut -c1-400; }
-ended() { echo "end: $what $m $n"; exit; }
+# there are hundreds of these programs, of 5 MB each, and none of them is run
+# again; the next run links them again
+ended() { case $what in wrong | allowed) rm -f "$d/${m}Props";; others) rm -f "$o/$m";; esac; echo "end: $what $m $n"; exit; }
 # FOLDER EXPRESSION ; whether EXPRESSION has another value in the version of the
 # program in this folder than in the program
 answers() {
@@ -166,5 +168,5 @@ case $1 in
     with=$(for m in $(all); do "$p/of.sh" "$m"; done); none=" $(echo $(for f in "$kit"/programs/*.hs; do basename "$f" .hs; done | grep -vxF "$with")) "
     for m in ${*:-$(all)}; do case $none in *" $m "*) ;; *) echo "test $m";; esac; done | run > "$said"
     bare property without.list "no properties" $(for m in $none; do case " ${*:-$m} " in *" $m "*) echo "$m";; esac; done) >> "$said"
-    ends properties "$(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*/\1/p' "$said" | sort -u | wc -l) properties, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; proved$/\1/p' "$said" | sort -u | wc -l) proved, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; proved, under a condition: .*/\1/p' "$said" | sort -u | wc -l) proved under a condition, $(sed -n 's/^\([A-Za-z]*\.p_[^ :]*\).*; not proved: .*/\1/p' "$said" | sort -u | wc -l) not proved, with the reason";;
+    ends properties "$(sed -n 's/^\([A-Za-z0-9_]*\.p_[^ :]*\).*/\1/p' "$said" | sort -u | wc -l) properties, $(sed -n 's/^\([A-Za-z0-9_]*\.p_[^ :]*\).*; proved$/\1/p' "$said" | sort -u | wc -l) proved, $(sed -n 's/^\([A-Za-z0-9_]*\.p_[^ :]*\).*; proved, under a condition: .*/\1/p' "$said" | sort -u | wc -l) proved under a condition, $(sed -n 's/^\([A-Za-z0-9_]*\.p_[^ :]*\).*; not proved: .*/\1/p' "$said" | sort -u | wc -l) not proved, with the reason";;
 esac

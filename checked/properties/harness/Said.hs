@@ -1,24 +1,31 @@
 {-# LANGUAGE GHC2024 #-}
--- | `Said.hs` of the parent folder for the harness, with the same names. It
--- also records what it is given: the English text of the parts that said No;
--- whether a test outside of every premise was decided; which premises of a
--- run were true, in their order; whether a `tested` part was skipped, and
--- whether one was computed. The values are the same, except that of a part
--- that is skipped.
-module Said (labelled, premise, skipped, told, Noted (..), takeNoted) where
+-- | A version of `../Said.hs` for the harness, with the same names. The values
+-- are the same, except that of a part that is skipped. It also records:
+--   - the English of the parts that said No
+--   - whether a test outside of every premise was decided
+--   - for the premises of a run, in order, whether each held
+--   - whether a `tested` part was skipped, and whether one was evaluated
+--
+-- A module that has more to record than `Say.hs`, such as
+-- `liquid/noting/Stops.hs`, records it with `note`, and throws `Skipped` where
+-- a test should not be made.
+module Said (labelled, premise, skipped, told, Noted (..), Skipped (..), note, takeNoted) where
 
-import Control.Exception (evaluate)
+import Control.Exception (Exception, evaluate)
 import Data.IORef
 import System.IO.Unsafe (unsafePerformIO)
 
-data Noted = Noted { reasons :: [String], decided :: Bool, premises :: [Bool], skips :: Bool, works :: Bool }
+-- | `premises`: for each premise, whether it held, and whether this is unknown
+-- because a part of it stopped. `stopped`: whether such a part was met since
+-- this field was last reset.
+data Noted = Noted { reasons :: [String], decided :: Bool, premises :: [(Bool, Bool)], skips :: Bool, works :: Bool, stopped :: Bool }
 
 {-# NOINLINE noted #-}
 noted :: IORef Noted
 noted = unsafePerformIO (newIORef nothing)
 
 nothing :: Noted
-nothing = Noted [] False [] False False
+nothing = Noted [] False [] False False False
 
 {-# NOINLINE labelled #-}
 labelled :: (a -> Bool) -> String -> a -> a
@@ -35,7 +42,7 @@ premise :: (a -> Bool) -> a -> a
 premise isYes x = unsafePerformIO $ do
   before <- decided <$> readIORef noted
   v <- evaluate x
-  modifyIORef noted (\n -> n { decided = before, premises = premises n ++ [isYes v] })
+  modifyIORef noted (\n -> n { decided = before, premises = premises n ++ [(isYes v, False)] })
   pure v
 
 -- | Where the test does not hold, the first argument, an Unknown, stands for an
@@ -51,6 +58,14 @@ told x = unsafePerformIO $ do
   v <- evaluate x
   modifyIORef noted (\n -> n { decided = True })
   pure v
+
+-- | Thrown instead of a value that a test should not get: the harness then
+-- draws other arguments.
+data Skipped = Skipped deriving Show
+instance Exception Skipped
+
+note :: (Noted -> Noted) -> IO ()
+note = modifyIORef noted
 
 -- | What was recorded since the last call.
 takeNoted :: IO Noted

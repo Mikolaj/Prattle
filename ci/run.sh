@@ -1,26 +1,25 @@
 #!/bin/sh
-# usage: ci/run.sh TIER
-#        ci/run.sh fetch
+# usage: ci/run.sh TIER ; makes the kit over a release of GHC and runs the tests
+# of a tier, on any machine. TIER is smoke, ci or full, as in TESTING.md.
 #
-# Makes the kit with a release of GHC and runs the tests of a tier, on any
-# machine: smoke, ci or full, as in TESTING.md.
-#
-# `fetch` only gets what comes from elsewhere, at the versions below: GHC's
-# sources, nofib, Rattle, and AnTT with antt-core, its second kernel. AnTT and
-# antt-core are built. What is already there is left as it is.
+# usage: ci/run.sh fetch ; only gets what comes from outside, at the versions
+# below: GHC's sources, nofib, Rattle, and AnTT with its second kernel
+# antt-core, both of which are built. What is there already is kept. Some
+# examples of Liquid Haskell need more, which only the tier full gets, or
+# `liquid/make.sh fetch`.
 #
 # HC and CABAL name a GHC of one of the versions below and a cabal that has an
-# index of Hackage. Without them both are installed too, GHC in the version that
-# the variable GHC gives, by default 9.14.2.
+# index of Hackage. Without them both are installed too. The variable GHC then
+# gives the version of GHC, by default 9.14.2.
 #
-# Everything goes into CI_DIR, by default ci/work, which git ignores: tools/
-# with Rattle and AnTT; ghc/ with GHC's sources and interface files, and
-# nofib; and made/ from make.sh, with the output of all tests of this run in
-# made/said/. The tables are in tests/.
+# Everything goes into CI_DIR, by default ci/work, which git ignores. It has
+# tools/ with Rattle and AnTT, ghc/ with GHC's sources and interface files and
+# with nofib, and made/ from make.sh, where said/ has the output of all tests of
+# this run. The tables are in tests/.
 #
 # The machine needs git, curl, xz, cpio, make, ps, python3 from 3.12, a C
-# compiler, and the headers of gmp. CPUS and MEMORY are as for the kit, by
-# default all CPUs.
+# compiler and the headers of gmp. CPUS and MEMORY are as for the kit; by
+# default all CPUs are used.
 kit=$(cd "$(dirname "$0")/.." && pwd); cd "$kit" || exit 2; work=${CI_DIR:-$kit/ci/work}; mkdir -p "$work/tools"; work=$(cd "$work" && pwd); T=$work/tools
 cabal=3.18.2.0 ghcup=0.2.7.1 ghcup_hash=d083ff040b5113d65189f2ee1e86d71ce6561c12d270cddb225a4d788a79d0cc
 # some programs of the kit and thousands of examples come from it; it states no
@@ -36,7 +35,7 @@ case $ghc in  # the commits of their sources
   9.12.5) from=ff36e1724260496b9689f95ce49d17eebbe821b2;;
   *) echo "STOP: the sources of GHC $ghc are not known here"; exit 1;;
 esac
-export CPUS="${CPUS:-$(python3 -c 'import os; print(*sorted(os.sched_getaffinity(0)), sep=",")')}" GHC_TREE=$work/ghc RATTLE_TREE=$T/rattle ANTT=$T/antt MADE=$work/made
+export CPUS="${CPUS:-$(python3 -c 'import os; print(*sorted(os.sched_getaffinity(0)), sep=",")')}" GHC_TREE=$work/ghc RATTLE_TREE=$T/rattle ANTT=$T/antt MADE=$work/made CLONES=$T/clones
 
 step() { echo "== $1, at $(date -u +%T)"; }
 download() { # ADDRESS FILE SHA256
@@ -64,6 +63,8 @@ sources() { grep -q "^$from .* $(cksum < checked/release.sh | cut -d' ' -f1)\$" 
   GHC_REPO=$w checked/release.sh "$(dirname "$(dirname "$(readlink -f "$HC")")")" $from "$GHC_TREE" && rm -rf "$w"; }; }
 nofib() { [ "$(git -C "$GHC_TREE/nofib" rev-parse HEAD 2> /dev/null)" = $nofib ] || { step "nofib"; clone $gitlab/nofib.git $nofib "$GHC_TREE/nofib"; }; }
 rattle() { [ "$(git -C "$T/rattle" rev-parse HEAD 2> /dev/null)" = "$rattle" ] || { step "Rattle $rattle"; clone https://github.com/anthropics/rattle.git "$rattle" "$T/rattle"; }; }
+# what is there already is kept
+examples() { step "two repositories with examples of Liquid Haskell, which state no license, and the packages that some examples import"; HC=$HC CABAL=$CABAL liquid/make.sh fetch && step "GHC's tests" && ghc-tests/make.sh fetch; }
 antt() { [ "$(cat "$T/antt.from" 2> /dev/null)" = "$rattle" ] && [ -x "$ANTT-core" ] || { step "AnTT and its second kernel"; b=$work/build; mkdir -p "$b"
   day=$(sed -n 's/^channel = "nightly-\(.*\)"$/\1/p' "$T/rattle/antt/rust-toolchain.toml"); r=rust-nightly-x86_64-unknown-linux-gnu
   rust=$b/rust-$day; { [ -x "$rust/bin/cargo" ] || { download "https://static.rust-lang.org/dist/$day/$r.tar.xz" "$b/$r.tar.xz" $rust_hash && tar xJf "$b/$r.tar.xz" -C "$b" &&
@@ -74,7 +75,8 @@ fetch() { installed && sources && nofib && rattle && antt || { echo "STOP: not e
 
 case $1 in
   fetch) fetch; exit;;
-  smoke | ci | full) fetch || exit 1;;
+  smoke | ci) fetch || exit 1;;
+  full) { fetch && examples; } || exit 1;;
   *) sed -n 2,7p ci/run.sh; exit 2;;
 esac
 step "the tests of the tier $1"; cabal run -w "$HC" --builddir="$work/dist" prattle-tests -- "$1" --hide-successes; code=$?

@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 10:00:28 986a46b+
+# * is the last run of all these tests: 2026-12-28 03:25:01 8c539c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 a check without a pattern is refused, and so is a name that occurs twice	*	-
 a condition is found in the output of a test	*	-
@@ -43,6 +43,11 @@ matrix: if a module is not printed no cell counts, and the message is that of GH
 a table has no path of this machine	*	-
 the order in which tables are joined does not matter	*	-
 the common form	*	-
+the linker: each requested name has exactly one definition	*	-
+the linker: each definition is the one that the rule gives	*	-
+the linker: it stops at the names and for the reasons that the rule gives	*	-
+the linker: no name has two definitions	*	-
+the linker: every name that a definition calls is defined	*	-
 the list of the known failures has a reason for each, and none twice	*	-
 the loop	*	-
 the survey	*	-

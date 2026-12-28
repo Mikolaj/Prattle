@@ -1,5 +1,5 @@
-# * is the last run of all these tests: 2026-12-27 12:00:04 599e495
+# * is the last run of all these tests: 2026-12-28 04:17:04 235949f+
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 codes	*	-
-contradictions	2026-12-26 09:34:24 314ec4f+	*		1 wrong: 2:4b07 contradict each other: Marked.only: it has a theorem, and `take` says that the kit d
-holes	*	-
+contradictions	2026-12-26 09:34:24 314ec4f+	*		1 wrong: 3:44f1 contradict each other: Marked.only: it has a theorem, and `take` says that the kit d
+holes	*	2026-12-28 02:33:27 bec6d8a		5 wrong: proof tests/: holes.tsv has 1130:808d, and there are 1130:d967

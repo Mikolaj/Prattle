@@ -1,0 +1,23 @@
+# UNIT | field | what it has | under which line of the cabal file: each read by a person, who found that trusted/print.sh has it, or that it does not matter for the Core; a line that ends in `only VERSION` is only for this GHC. In ghc-bignum -fno-catch-nonexhaustive-cases changes nothing before the pass that comes after our plugin
+ghc-internal | default-language | Haskell2010 | under Library
+ghc-internal | default-extensions | NoImplicitPrelude | under Library
+ghc-internal | cpp-options | -DBIGNUM_GMP | under if flag(bignum-gmp) | only 9.14.2
+ghc-internal | cpp-options | -DBIGNUM_FFI | under if flag(bignum-ffi) | only 9.14.2
+ghc-internal | cpp-options | -DBIGNUM_NATIVE | under if flag(bignum-native) | only 9.14.2
+ghc-internal | cpp-options | -DBIGNUM_CHECK | under if flag(bignum-check) | only 9.14.2
+ghc-internal | cpp-options | -D_WIN32_WINNT=0x06010000 | under if os(windows)
+ghc-internal | ghc-options | -this-unit-id ghc-internal | under Library
+ghc-internal | ghc-options | -Wcompat -Wnoncanonical-monad-instances | under Library
+ghc-prim | default-language | Haskell2010 | under Library
+ghc-bignum | default-language | Haskell2010 | under library
+transformers | default-language | Haskell2010 | under library
+containers | default-language | Haskell2010 | under Library
+containers | ghc-options | -O2 -Wall | under Library | only 9.14.2
+ghc-prim | ghc-options | -this-unit-id ghc-prim | under Library | only 9.12.5
+ghc-bignum | ghc-options | -Wall | under library | only 9.12.5
+ghc-bignum | ghc-options | -this-unit-id ghc-bignum -fno-catch-nonexhaustive-cases | under library | only 9.12.5
+ghc-bignum | cpp-options | -DBIGNUM_GMP | under if flag(gmp) | only 9.12.5
+ghc-bignum | cpp-options | -DBIGNUM_FFI | under if flag(ffi) | only 9.12.5
+ghc-bignum | cpp-options | -DBIGNUM_NATIVE | under if flag(native) | only 9.12.5
+ghc-bignum | cpp-options | -DBIGNUM_CHECK | under if flag(check) | only 9.12.5
+containers | ghc-options | -O2 -Wall -fwarn-incomplete-uni-patterns -fwarn-incomplete-record-updates | under Library | only 9.12.5

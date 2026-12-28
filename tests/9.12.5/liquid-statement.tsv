@@ -1,0 +1,36 @@
+# * is the last run of all these tests: 2026-12-27 23:18:27 f23648b
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Append.p_append	*	-
+Append.p_appendMade	*	-
+AssocP.p_assocP	*	-
+Assumed.p_test	*	-
+Bag.p_prop0	*	-
+Bag.p_prop2	*	-
+Bag.p_zorg	*	-
+Bow.p_bow	*	-
+ElemIndex.p_elemIndex	*	-
+Ex0.p_ex0	*	-
+Fail.p_unsafe	*	-
+FitsBox.p_callOfFitsBox	*	-
+FuseStep.p_fuseStep	*	-
+IdTwice.p_idTwice	*	-
+InferType.p_inferType	*	-
+InferType.p_inferTypeAsItStands	-	*		false for GHC's own numbers: [] | (UVar 9223372036854775807): throws: MADE/liquid/statements/InferTy
+LazyNull.p_null	*	-
+Len.p_callOfDie	*	-
+Len.p_callOfSafeHd	*	-
+NearestCenter.p_nearestCenter	*	-
+NearestCenter.p_nearestCenterAsItStands	-	*		false on GHC: [] | []: throws: minimumBy: empty structure
+NearestCenter.p_nearestCenterOfAnyNumbers	-	*		false for GHC's own numbers: [0.0] | [] | [[(0 / 0)]]: throws: MADE/liquid/statements/NearestCenter.
+PadLeft.p_leftPadAsItStands	-	*		false for GHC's own numbers: (-9223372036854775800) | 0 | [0, 0, 0, 0, 0, -9223372036854775808, 1, -
+PadLeft.p_leftPadObvious	*	-
+Refinements.p_callOfGet	*	-
+Refinements.p_callOfPositive	*	-
+Replicate.p_replicate	*	-
+Ski.p_makeS	*	-
+SkiEta.p_makeS1	*	-
+SplitFun.p_splitFun	*	-
+UappArgT.p_uappArgT	-	*		one premise more, every variable is bound; idle: 7 tests met the premise, 10000 did not, premise met
+UappArgT.p_uappArgTMade	*	-
+ZeroEveryOther.p_zeroEveryOther	*	-
+Zoing.p_zoing	*	-

@@ -121,8 +121,9 @@ laws =
   , testProperty "matrix: names with a signature are found, also several names in one signature and a signature on several lines, and so are their kinds behind newtypes" $ once $
       kinds (Matrix.opened "type Parser = StateT [Natural] Maybe\n") (unlines
         ["module M where", "-- f :: Int", "{- g :: Int", "-}", "a, b,", "  c :: [Natural]", "a = [1]", "next :: Parser Natural", "newtype Step a = Step { first_ :: [a] -> a }", "step :: Step Int", "(<+>) :: Int", "  -> Int -> Int"
-        , "main :: IO ()", "say :: String -> IO ()", "h :: forall a. (Eq a, Show a) => a -> (Int -> Int)", "k :: (Int, Int -> Int)", "k = (w, w) where", "  w :: Int -> Int", "s = \"-- x\"; t :: Int"])
-      === [("a", Constant), ("b", Constant), ("c", Constant), ("next", Function), ("step", Function), ("<+>", Function), ("main", Io), ("say", Io), ("h", Function), ("k", Constant), ("s", Constant)]
+        , "main :: IO ()", "say :: String -> IO ()", "h :: forall a. (Eq a, Show a) => a -> (Int -> Int)", "k :: (Int, Int -> Int)", "k = (w, w) where", "  w :: Int -> Int", "s = \"-- x\"; t :: Int"
+        , "u :: forall a -> Int -> Int", "v :: forall (f :: Type -> Type) -> Int", "x :: forall (f :: Type -> Type) a. f a -> Int"])
+      === [("a", Constant), ("b", Constant), ("c", Constant), ("next", Function), ("step", Function), ("<+>", Function), ("main", Io), ("say", Io), ("h", Function), ("k", Constant), ("u", Function), ("v", Constant), ("x", Function), ("s", Constant)]
   , testProperty "matrix: names without a signature are found, also an operator that is defined between its arguments" $ once $
       kinds Map.empty "{-# OPTIONS_GHC -fx=1 #-}\nx <+> y = x\n(x, y) `both` _ = y\n(<->) = (<+>)\nf (-1) ~(a :| _) !n k@(Just _) 12# = n\nc | True = 1\ninstance A B where\n  z = 1\n(p, q) = (1, 2)\n" === [("<+>", Function), ("<->", Constant), ("both", Function), ("c", Constant), ("f", Function)]
   , testProperty "matrix: a cell that needs something that has not been written is a hole" $ once $ let fs = Facts ["f"] [] ["p_a"] ["wrongOne"] ["free"] ["g"] [] ["g"] Map.empty; ns = [("f", Function), ("g", Function), ("c", Constant)]; of' w = cells fs ns (Step "*" "x" w 0 "") in

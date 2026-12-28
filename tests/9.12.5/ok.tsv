@@ -1,7 +1,13 @@
-# * is the last run of all these tests: 2026-12-27 08:37:33 77609af+
+# * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Ackermann.ack	2026-12-28 01:16:11 1a25498+	-	3 calls at which GHC has a value are outside: the condition has both numbers at 0 or above, as the t
+AckermannSides.lemma3_gen_left	2026-12-28 01:16:11 1a25498+	-	2 calls at which GHC has a value are outside: as for Ackermann.ack
+AckermannSides.lemma3_gen_right	2026-12-28 01:16:11 1a25498+	-	8 calls at which GHC has a value are outside: as for Ackermann.ack, but for one call: there the valu
 Again.best	*	-	1 calls at which GHC has a value are outside: with an empty list among its lists a head is asked for
 Alpha.letter	*	-
+AppendAssoc.++	2026-12-28 01:16:11 1a25498+	-
+AppendAssocSides.assocP_left	2026-12-28 01:16:11 1a25498+	-
+AppendAssocSides.assocP_right	2026-12-28 01:16:11 1a25498+	-
 Bits.bytes	*	-
 Bits.down	*	-
 Bits.flipped	*	-
@@ -15,12 +21,22 @@ Bits.split	*	-
 Bits.widened	*	-
 Compared.alike	*	-
 Compared.first_	*	-
+CorrectCompilers.compApp	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilers.eval	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilers.exec	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilersSides.generalizedCorrectnessP'_left	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilersSides.generalizedCorrectnessP'_right	2026-12-28 01:16:11 1a25498+	-
 Cribbage.cribScore	*	-
 Digits.shownInteger	*	-
 Digits.shownNatural	*	-
 DriverDay.checkDay	*	-
 Eval.eval	*	-
 Fill.fill	*	-
+FoldrUniversal.foldr	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversalSides.foldrUniversal_left	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversalSides.foldrUniversal_right	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversalSides.fuse_step_left	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversalSides.fuse_step_right	2026-12-28 01:16:11 1a25498+	-
 Folds.allTrue	*	-
 Folds.joined	*	-
 Folds.lengths	*	-
@@ -56,6 +72,8 @@ Letters.digits	*	-
 Letters.quote	*	-
 Letters.shift	*	-
 Lift.ride	*	-
+ListISort_perm.insert	2026-12-28 01:16:11 1a25498+	-
+ListISort_perm.insertSort	2026-12-28 01:16:11 1a25498+	-
 Lists.added	*	-
 Lists.butLast	*	-
 Lists.cut	*	-
@@ -83,6 +101,11 @@ Loops.paired	*	-
 Marked.above	*	-
 Marked.only	*	-
 Marked.replaced	*	-
+MonadList.++	2026-12-28 01:16:11 1a25498+	-
+MonadList.>>=	2026-12-28 01:16:11 1a25498+	-
+MonadListSides.andThen	2026-12-28 01:16:11 1a25498+	-
+MonadListSides.associativity_left	2026-12-28 01:16:11 1a25498+	-
+MonadListSides.associativity_right	2026-12-28 01:16:11 1a25498+	-
 Namesakes.firstThere	*	-
 Namesakes.joined	*	-
 Namesakes.known	*	-
@@ -110,6 +133,12 @@ Order.insertBy'	*	-
 Order.largest	*	-
 Order.order	*	-
 Order.words'	*	-
+PadLeft.++	2026-12-28 01:16:11 1a25498+	-
+PadLeft.leftPad	2026-12-28 01:16:11 1a25498+	-
+PadLeft.replicate	2026-12-28 01:16:11 1a25498+	-
+PadLeft.size	2026-12-28 01:16:11 1a25498+	-
+PadLeftSides.leftPadObvious_left	2026-12-28 01:16:11 1a25498+	-
+PadLeftSides.leftPadObvious_right	2026-12-28 01:16:11 1a25498+	-
 Payslip.payslip	*	-
 Payslip.readShift	*	-
 Payslip.readTime	*	-
@@ -126,6 +155,9 @@ Plan.withCuts	*	-
 Powers.power	*	-
 Powers.shared	*	-
 Powers.sharedWith6	*	-
+RBTree_height.append	2026-12-28 01:16:11 1a25498+	-
+RBTree_height.lbalS	2026-12-28 01:16:11 1a25498+	-	6 calls at which GHC has a value are outside: the condition has a black tree on the right, as each c
+RBTree_height.rbal	2026-12-28 01:16:11 1a25498+	-
 Ranges.below	*	-
 Ranges.columns	*	-
 Ranges.distinct	*	-
@@ -163,6 +195,7 @@ Usual.upto	*	-
 Walk.sevens	*	-
 Walk.walk	*	-
 Walked.total	*	-
+WaterBillProgram.prototype	2026-12-28 00:36:16 c6610df	-
 Zlib.symbols	*	-	on claims about other functions, which `proof` has
 tools/Int64.bit_and	*	-
 tools/Int64.bit_or	*	-

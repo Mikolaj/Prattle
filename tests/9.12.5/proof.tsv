@@ -1,7 +1,13 @@
-# * is the last run of all these tests: 2026-12-27 08:37:33 77609af+
+# * is the last run of all these tests: 2026-12-28 04:19:42 a1d0ee0
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+Ackermann.ack	*	-
+AckermannSides.lemma3_gen_left	*	-
+AckermannSides.lemma3_gen_right	*	-
 Again.best	*	-
 Alpha.letter	*	-
+AppendAssoc.++	*	-
+AppendAssocSides.assocP_left	*	-
+AppendAssocSides.assocP_right	*	-
 Bits.bytes	*	-
 Bits.down	*	-
 Bits.flipped	*	-
@@ -15,12 +21,22 @@ Bits.split	*	-
 Bits.widened	*	-
 Compared.alike	*	-
 Compared.first_	*	-
+CorrectCompilers.compApp	*	-
+CorrectCompilers.eval	*	-
+CorrectCompilers.exec	*	-
+CorrectCompilersSides.generalizedCorrectnessP'_left	*	-
+CorrectCompilersSides.generalizedCorrectnessP'_right	*	-
 Cribbage.cribScore	*	-	NO SPEC for answer, ascending, breakdown, cribScore, digit, digits, fifteenPoints, firstRepeated, fl
 Digits.shownInteger	*	-
 Digits.shownNatural	*	-
 DriverDay.checkDay	*	-	NO SPEC for breaksOverdue, byTime, checkDay, clock, dayLimit, digit, digitValue, digits, duration, j
 Eval.eval	*	-
 Fill.fill	*	-
+FoldrUniversal.foldr	*	-
+FoldrUniversalSides.foldrUniversal_left	*	-
+FoldrUniversalSides.foldrUniversal_right	*	-
+FoldrUniversalSides.fuse_step_left	*	-
+FoldrUniversalSides.fuse_step_right	*	-
 Folds.allTrue	*	-
 Folds.joined	*	-
 Folds.lengths	*	-
@@ -56,25 +72,27 @@ Letters.digits	*	-
 Letters.quote	*	-
 Letters.shift	*	-
 Lift.ride	*	-
+ListISort_perm.insert	*	-
+ListISort_perm.insertSort	*	-
 Lists.added	*	-
 Lists.butLast	*	-
 Lists.cut	*	-
 Lists.firsts	*	-
 Lists.initial	*	-
 Lists.rest	*	-
-Loan.deduction	2026-12-27 09:42:05 77609af+	*		loanprogram: exit 1; 2782 declaration(s) admitted, 0 not, in 113 modules; nothing assumed
-LoanProgram.answer	2026-12-27 09:42:05 77609af+	-
-LoanProgram.exitStatus	2026-12-27 09:42:05 77609af+	-
-LoanProgram.numberFrom	2026-12-27 09:42:05 77609af+	-
-LoanProgram.pieces	2026-12-27 09:42:05 77609af+	-
-LoanProgram.prototype	2026-12-27 09:42:05 77609af+	-
-LoanProgram.readAmount	2026-12-27 09:42:05 77609af+	-
-LoanProgram.readHowOften	2026-12-27 09:42:05 77609af+	-
-LoanProgram.readLine	2026-12-27 09:42:05 77609af+	-
-LoanProgram.readLoan	2026-12-27 09:42:05 77609af+	-
-LoanProgram.readPay	2026-12-27 09:42:05 77609af+	-
-LoanProgram.small	2026-12-27 09:42:05 77609af+	-
-LoanProgram.wordsOf	2026-12-27 09:42:05 77609af+	-
+Loan.deduction	*	2026-12-27 08:37:33 77609af+		loanprogram: exit 1; 2782 declaration(s) admitted, 0 not, in 113 modules; nothing assumed
+LoanProgram.answer	*	-
+LoanProgram.exitStatus	*	-
+LoanProgram.numberFrom	*	-
+LoanProgram.pieces	*	-
+LoanProgram.prototype	*	-
+LoanProgram.readAmount	*	-
+LoanProgram.readHowOften	*	-
+LoanProgram.readLine	*	-
+LoanProgram.readLoan	*	-
+LoanProgram.readPay	*	-
+LoanProgram.small	*	-
+LoanProgram.wordsOf	*	-
 Loops.above	*	-
 Loops.backwards	*	-
 Loops.before	*	-
@@ -83,6 +101,11 @@ Loops.paired	*	-
 Marked.above	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
 Marked.only	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
 Marked.replaced	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
+MonadList.++	*	-
+MonadList.>>=	*	-
+MonadListSides.andThen	*	-
+MonadListSides.associativity_left	*	-
+MonadListSides.associativity_right	*	-
 Namesakes.firstThere	*	-
 Namesakes.joined	*	-
 Namesakes.known	*	-
@@ -110,6 +133,12 @@ Order.insertBy'	*	-
 Order.largest	*	-
 Order.order	*	-
 Order.words'	*	-
+PadLeft.++	*	-
+PadLeft.leftPad	*	-
+PadLeft.replicate	*	-
+PadLeft.size	*	-
+PadLeftSides.leftPadObvious_left	*	-
+PadLeftSides.leftPadObvious_right	*	-
 Payslip.payslip	*	-	one step is tested and not proved: that readTime does what its first version did
 Payslip.readShift	*	-	one step is tested and not proved: that readTime does what its first version did
 Payslip.readTime	*	-	one step is tested and not proved: that readTime does what its first version did
@@ -126,6 +155,9 @@ Plan.withCuts	*	-
 Powers.power	*	-
 Powers.shared	*	-
 Powers.sharedWith6	*	-
+RBTree_height.append	*	-
+RBTree_height.lbalS	*	-
+RBTree_height.rbal	*	-
 Ranges.below	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
 Ranges.columns	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
 Ranges.distinct	*	-	NO SPEC for Data_OldList`nub, Data_OldList`nubBy, whose plain function is made from the Core, so tha
@@ -163,6 +195,7 @@ Usual.upto	*	-
 Walk.sevens	*	-
 Walk.walk	*	-
 Walked.total	*	-
+WaterBillProgram.prototype	*	-	one step is tested and not proved: that waterBill does what its first version did
 Zlib.symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
 props/AgainProps.p_firstOfThem	*	-
 props/AgainProps.p_leastHead	*	-
@@ -175,6 +208,7 @@ props/BitsProps.p_mixedBack	*	-
 props/BitsProps.p_partNext	*	-
 props/BitsProps.p_splitBack	*	-
 props/BitsProps.p_widened	*	-
+props/CorrectCompilersProps.p_generalizedCorrectnessP'	*	-
 props/FillProps.p_fewestLines	*	-
 props/FillProps.p_keepsWords	*	-
 props/FillProps.p_linesFit	*	-
@@ -191,6 +225,17 @@ props/GroupProps.p_pickNone	*	-
 props/GroupProps.p_pushesCount	*	-
 props/GroupProps.p_unrollOpens	*	-
 props/GroupProps.p_unrollRuns	*	-
+props/KeysProps.p_aboveCount	*	-
+props/KeysProps.p_aboveOne	*	-
+props/KeysProps.p_aboveParts	*	-
+props/KeysProps.p_heldOccurs	*	-
+props/KeysProps.p_priceOfCard	*	-
+props/KeysProps.p_prices	*	-
+props/KeysProps.p_valueFirst	*	-
+props/KeysProps.p_valueNone	*	-
+props/KeysProps.p_vowelsOnly	*	-
+props/KeysProps.p_withoutBack	*	-
+props/KeysProps.p_withoutFront	*	-
 props/LiftProps.p_inShaft	*	-
 props/LiftProps.p_lastButton	*	-
 props/LiftProps.p_stayNothing	*	-
@@ -220,6 +265,7 @@ props/OrderProps.p_insertInOrder	*	-	p_insertInOrder for an order that obeys the
 props/OrderProps.p_insertKeeps	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
 props/OrderProps.p_largestAbove	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
 props/OrderProps.p_largestThere	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/RBTree_heightProps.p_append	*	-
 props/StrictProps.p_flattenJoins	*	-
 props/StrictProps.p_flattenKeeps	*	-
 props/StrictProps.p_numbersCount	*	-
@@ -237,33 +283,37 @@ props/TotalProps.p_ofOne	*	-
 props/TreeProps.p_hasKeys	*	-
 props/TreeProps.p_sizeCounts	*	-
 props/TreeProps.p_staysOrdered	*	-
+props/TwiceProps.p_aroundTurned	*	-
+props/TwiceProps.p_joinedParts	*	-
+props/TwiceProps.p_negatedDiffers	*	-
+props/TwiceProps.p_raisedBack	*	-
 props/WalkProps.p_eachNext	*	-
 props/WalkProps.p_endsLate	*	-
 props/WalkProps.p_onRoad	*	-
 props/WalkProps.p_sevens	*	-
-tools/Int64.bit_and	2026-12-27 09:42:05 77609af+	-
-tools/Int64.bit_or	2026-12-27 09:42:05 77609af+	-
-tools/Int64.bit_xor	2026-12-27 09:42:05 77609af+	-
-tools/Int64.floor_quot	2026-12-27 09:42:05 77609af+	-
-tools/Int64.floor_rem	2026-12-27 09:42:05 77609af+	-
-tools/Int64.modulo	2026-12-27 09:42:05 77609af+	-
-tools/Int64.to_the	2026-12-27 09:42:05 77609af+	-
-tools/Int64.word_of	2026-12-27 09:42:05 77609af+	-
-tools/Int64.wrap_int	2026-12-27 09:42:05 77609af+	-
+tools/Int64.bit_and	*	-
+tools/Int64.bit_or	*	-
+tools/Int64.bit_xor	*	-
+tools/Int64.floor_quot	*	-
+tools/Int64.floor_rem	*	-
+tools/Int64.modulo	*	-
+tools/Int64.to_the	*	-
+tools/Int64.word_of	*	-
+tools/Int64.wrap_int	*	-
 tools/Link.meaningIn	*	-
 tools/Link.splitOn	*	-
-tools/Machine.append	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.apply	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.calculate	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.calculate_int	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.calculate_whole	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.choose	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.compute	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.enter	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.find	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.give	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.look	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.run	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.step	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.steps	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
-tools/Machine.truth	2026-12-27 09:42:05 77609af+	*		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.append	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.apply	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.calculate	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.calculate_int	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.calculate_whole	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.choose	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.compute	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.enter	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.find	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.give	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.look	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.run	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.step	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.steps	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one
+tools/Machine.truth	*	2026-12-27 08:37:33 77609af+		machine: exit 1; NO REPORT: AnTT ended without one

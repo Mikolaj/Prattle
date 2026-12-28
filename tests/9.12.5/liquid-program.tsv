@@ -1,0 +1,113 @@
+# * is the last run of all these tests: -
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:compApp	2026-12-27 23:18:27 f23648b	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:correctnessP	2026-12-27 23:18:27 f23648b	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:correctnessP'	2026-12-27 23:18:27 f23648b	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:equivCorrectnessP	2026-12-27 23:18:27 f23648b	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:equivP	2026-12-27 23:18:27 f23648b	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:generalizedCorrectnessP	-	2026-12-27 23:18:27 f23648b	not run: no property
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:generalizedCorrectnessP'	-	2026-12-27 23:18:27 f23648b	not run: no property
+co-liquid/src/Paper/Section4.hs:approx	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|EqC contains itself inside a function: no form for i
+co-liquid/src/Paper/Section4.hs:eqCLemma	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|EqC contains itself inside a function: no form for i
+co-liquid/src/Paper/Section4.hs:falseProp	-	2026-12-27 23:18:27 f23648b	the kit refuses: end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+co-liquid/src/Paper/Section4.hs:mapFusionC	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|EqC contains itself inside a function: no form for i
+co-liquid/src/Paper/Section5/Stream.hs:implies	2026-12-27 23:18:27 f23648b	-
+liquid-meta/src/Lemmata/Inversion.hs:collapseSub	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquid-meta/src/Lemmata/Inversion.hs:lam	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquid-meta/src/Lemmata/Inversion.hs:lamNoSBind	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquid-meta/src/Lemmata/Inversion.hs:lamNoSBindSameName	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquid-meta/src/Lemmata/Inversion.hs:lamSameName	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquid-meta/src/Lemmata/Inversion.hs:prim	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquid-meta/src/Lemmata/Inversion.hs:subCount	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquid-meta/src/Substitutions/Expressions.hs:subst	2026-12-27 23:18:27 f23648b	-
+liquid-meta/src/Substitutions/Expressions.hs:substFlip	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`insert
+liquid-meta/src/Substitutions/Expressions.hs:substId	2026-12-27 23:18:27 f23648b	-
+liquid-meta/src/Syntax.hs:dom	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`insert
+liquid-meta/src/Syntax.hs:pvar	2026-12-27 23:18:27 f23648b	-
+liquid-meta/src/Syntax.hs:typeSize	2026-12-27 23:18:27 f23648b	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:eval	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`insert
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:evalAny	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get	-	2026-12-27 23:18:27 f23648b	the kit refuses: ring|functions in a ring|2
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get'	2026-12-27 23:18:27 f23648b	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:lemma_notMem	2026-12-27 23:18:27 f23648b	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:mem	-	2026-12-27 23:18:27 f23648b	the kit refuses: ring|functions in a ring|2
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:plus	2026-12-27 23:18:27 f23648b	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:set	-	2026-12-27 23:18:27 f23648b	the kit refuses: ring|functions in a ring|2
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:tests	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:topEval	-	2026-12-27 23:18:27 f23648b	the kit refuses: library|library loop without a hand file|Data_Set_Internal`difference
+liquidhaskell/tests/RankNTypes/pos/Test1.hs:sFF	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|the type variable z is not one of the function
+liquidhaskell/tests/absref/pos/PartialPredArgs.hs:foo	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquidhaskell/tests/basic/neg/ReflExt01B.hs:f	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/basic/pos/T2349.hs:good	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|existential type or GADT|is
+liquidhaskell/tests/benchmarks/cse230/src/Week10/Expressions.hs:lem_bsubst	-	2026-12-27 23:18:27 f23648b	not run: no input that can be written
+liquidhaskell/tests/benchmarks/cse230/src/Week10/Expressions.hs:lem_subst	-	2026-12-27 23:18:27 f23648b	not run: no input that can be written
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:app	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:efoldr	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:maxEvens1	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:maxEvens2	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:size	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:sizeOf	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/icfp15/pos/Incr.hs:incr2	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:hd	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:llen	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_append_neutral	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_assoc	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_concatMap	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_map_append	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:tl	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:bind_append	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:left_identity	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:right_identity	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:append	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:appendLengh	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:cons	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:elemAt	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:elemAtThroughAppend	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:empty	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:length	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:take	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:elemAtThroughMapValueType_prop	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:eval	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalArithOp	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalBoolOp	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalIntOp	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalWithCtx	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:funResTy_lam_prop	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:mapValueType	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:valueFix	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|another refusal of a type|Value contains itself inside a function: no form for
+liquidhaskell/tests/classes/pos/RealProps0.hs:divId	-	2026-12-27 23:18:27 f23648b	the kit refuses: plugin|Double and Float|literal 1.0##
+liquidhaskell/tests/datacon/pos/T2819.hs:bagElems	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/datacon/pos/T2819.hs:size	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/datacon/pos/T2819.hs:unwrapArg	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/datacon/pos/T2819.hs:unwrapSpec	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/datacon/pos/T2819.hs:unwrapThree	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/measure/pos/Len00.hs:safeHd	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f1	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f2	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f3	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f4	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:g	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/pattern/pos/Return00.hs:silly	-	2026-12-27 23:18:27 f23648b	the kit refuses: type|class over a type constructor|Monad
+liquidhaskell/tests/ple/pos/ProposalLocalRewrites.hs:doSomething	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquidhaskell/tests/ple/pos/ProposalLocalRewrites.hs:doSomething'	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquidhaskell/tests/pos/DependentPairsFun.hs:ex	-	2026-12-27 23:18:27 f23648b	not run: no property
+liquidhaskell/tests/pos/T1709.hs:decr	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/pos/T1709.hs:incr	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/reflect/pos/ReflString1.hs:pf	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/relational/pos/Abs.hs:abs~abs	-	2026-12-27 23:18:27 f23648b	not converted
+liquidhaskell/tests/terminate/pos/T1245.hs:add	-	2026-12-27 23:18:27 f23648b	the kit refuses: ring|functions in a ring|2
+liquidhaskell/tests/terminate/pos/T1245.hs:keys	-	2026-12-27 23:18:27 f23648b	the kit refuses: ring|functions in a ring|2
+liquidhaskell/tests/terminate/pos/T1245.hs:size	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/typeclasses/pos/T2832Reflected.hs:unfoldBoth	2026-12-27 23:18:27 f23648b	-
+liquidhaskell/tests/typeclasses/pos/T2832Reflected.hs:unfoldSize	2026-12-27 23:18:27 f23648b	-
+propositional-equality/src/Relation/Equality/Prop.hs:eqRTCtx	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/src/Relation/Equality/Prop.hs:fromWitness	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/src/Relation/Equality/Prop.hs:retractability	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldEq	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldEq'	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldEq''	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldLemma	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldSame	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:lemma	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:theorem	-	2026-12-27 23:18:27 f23648b	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:

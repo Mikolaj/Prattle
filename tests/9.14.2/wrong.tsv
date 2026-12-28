@@ -1,399 +1,439 @@
-# * is the last run of all these tests: -
+# * is the last run of all these tests: 2026-12-28 03:41:37 235949f
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Again.greatest	2026-12-27 10:36:06 c0a1726	-
-Again.lastForgotten	2026-12-27 10:36:06 c0a1726	-
-Again.lastOfEqual	2026-12-27 10:36:06 c0a1726	-
-Again.neighbours	2026-12-27 10:36:06 c0a1726	-
-Again.nextTo	2026-12-27 10:36:06 c0a1726	-
-Again.onlyHead	2026-12-27 10:36:06 c0a1726	-
-Again.shorter	2026-12-27 10:36:06 c0a1726	-
-Again.stopsAtFirst	2026-12-27 10:36:06 c0a1726	-
-Again.wholeLists	2026-12-27 10:36:06 c0a1726	-
-Bits.downToZero	2026-12-27 10:36:06 c0a1726	-
-Bits.downTwo	2026-12-27 10:36:06 c0a1726	-
-Bits.gapOneWay	2026-12-27 10:36:06 c0a1726	-
-Bits.mask	2026-12-27 10:36:06 c0a1726	-
-Bits.partHighest	2026-12-27 10:36:06 c0a1726	-
-Bits.partOfThree	2026-12-27 10:36:06 c0a1726	-
-Bits.seven	2026-12-27 10:36:06 c0a1726	-
-Bits.shift	2026-12-27 10:36:06 c0a1726	-
-Bits.sixBits	2026-12-27 10:36:06 c0a1726	-
-Bits.swapped	2026-12-27 10:36:06 c0a1726	-
-Eval.addsTwice	2026-12-27 10:36:06 c0a1726	-
-Eval.backwards	2026-12-27 10:36:06 c0a1726	-
-Eval.callIsTwo	2026-12-27 10:36:06 c0a1726	-
-Eval.cutsBelow0	2026-12-27 10:36:06 c0a1726	-
-Eval.firstOfMore	2026-12-27 10:36:06 c0a1726	-
-Eval.leftTwice	2026-12-27 10:36:06 c0a1726	-
-Eval.negates	2026-12-27 10:36:06 c0a1726	-
-Eval.nextVariable	2026-12-27 10:36:06 c0a1726	-
-Eval.nothingAtAll	2026-12-27 10:36:06 c0a1726	-
-Eval.oneForUnknown	2026-12-27 10:36:06 c0a1726	-
-Eval.otherWay	2026-12-27 10:36:06 c0a1726	-
-Eval.sumsTheRest	2026-12-27 10:36:06 c0a1726	-
-Fill.backwards	2026-12-27 10:36:06 c0a1726	-
-Fill.dropsWord	2026-12-27 10:36:06 c0a1726	-
-Fill.noBlank	2026-12-27 10:36:06 c0a1726	-
-Fill.tooEarly	2026-12-27 10:36:06 c0a1726	-
-Fill.usedForgotten	2026-12-27 10:36:06 c0a1726	-
-Fill.wordALine	2026-12-27 10:36:06 c0a1726	-
-Folds.anyTrue	2026-12-27 10:36:06 c0a1726	-
-Folds.backwards	2026-12-27 10:36:06 c0a1726	-
-Folds.dropsFirst	2026-12-27 10:36:06 c0a1726	-
-Folds.leavesOut	2026-12-27 10:36:06 c0a1726	-
-Folds.leftOnly	2026-12-27 10:36:06 c0a1726	-
-Folds.longer	2026-12-27 10:36:06 c0a1726	-
-Folds.losesFirst	2026-12-27 10:36:06 c0a1726	-
-Folds.otherOrder	2026-12-27 10:36:06 c0a1726	-
-Gcd.absolute	2026-12-27 10:36:06 c0a1726	-
-Gcd.multiple	2026-12-27 10:36:06 c0a1726	-
-Gcd.one	2026-12-27 10:36:06 c0a1726	-
-Gcd.partsSwapped	2026-12-27 10:36:06 c0a1726	-
-Gcd.plus	2026-12-27 10:36:06 c0a1726	-
-Gcd.stopsAtOnce	2026-12-27 10:36:06 c0a1726	-
-Group.anyArm	2026-12-27 10:36:06 c0a1726	-
-Group.closed	2026-12-27 10:36:06 c0a1726	-
-Group.joinDrops	2026-12-27 10:36:06 c0a1726	-
-Group.joinTurned	2026-12-27 10:36:06 c0a1726	-
-Group.lastArm	2026-12-27 10:36:06 c0a1726	-
-Group.once	2026-12-27 10:36:06 c0a1726	-
-Group.onlyIfChosen	2026-12-27 10:36:06 c0a1726	-
-Group.pushOnce	2026-12-27 10:36:06 c0a1726	-
-Group.pushRestLost	2026-12-27 10:36:06 c0a1726	-
-Group.restForgotten	2026-12-27 10:36:06 c0a1726	-
-Group.secondOpened	2026-12-27 10:36:06 c0a1726	-
-Group.skipDropped	2026-12-27 10:36:06 c0a1726	-
-Group.skipKept	2026-12-27 10:36:06 c0a1726	-
-GroupOf.allJoined	2026-12-27 10:36:06 c0a1726	-
-GroupOf.innerFirst	2026-12-27 10:36:06 c0a1726	-
-GroupOf.innerLost	2026-12-27 10:36:06 c0a1726	-
-GroupOf.intoBoth	2026-12-27 10:36:06 c0a1726	-
-GroupOf.notJoined	2026-12-27 10:36:06 c0a1726	-
-GroupOf.oneSide	2026-12-27 10:36:06 c0a1726	-
-GroupOf.outerLost	2026-12-27 10:36:06 c0a1726	-
-GroupOf.secondLost	2026-12-27 10:36:06 c0a1726	-
-GroupOf.secondTwo	2026-12-27 10:36:06 c0a1726	-
-GroupOf.sidesTurned	2026-12-27 10:36:06 c0a1726	-
-GroupOf.turned	2026-12-27 10:36:06 c0a1726	-
-GroupOf.valuesCount	2026-12-27 10:36:06 c0a1726	-
-GroupOf.valuesLost	2026-12-27 10:36:06 c0a1726	-
-Handed.byTwo	2026-12-27 10:36:06 c0a1726	-
-Handed.halfAsOften	2026-12-27 10:36:06 c0a1726	-
-Handed.keepsLast	2026-12-27 10:36:06 c0a1726	-
-Handed.keepsOnFailure	2026-12-27 10:36:06 c0a1726	-
-Handed.leastLost	2026-12-27 10:36:06 c0a1726	-
-Handed.onceAtMost	2026-12-27 10:36:06 c0a1726	-
-Handed.onceMore	2026-12-27 10:36:06 c0a1726	-
-Handed.thirds	2026-12-27 10:36:06 c0a1726	-
-Handed.threeKept	2026-12-27 10:36:06 c0a1726	-
-Keys.anywhere	2026-12-27 10:36:06 c0a1726	-
-Keys.byNumber	2026-12-27 10:36:06 c0a1726	-
-Keys.cardByPrice	2026-12-27 10:36:06 c0a1726	-
-Keys.cardEqual	2026-12-27 10:36:06 c0a1726	-
-Keys.cardLikeSuit	2026-12-27 10:36:06 c0a1726	-
-Keys.dearerTurned	2026-12-27 10:36:06 c0a1726	-
-Keys.dearerWhenAlike	2026-12-27 10:36:06 c0a1726	-
-Keys.firstOnly	2026-12-27 10:36:06 c0a1726	-
-Keys.heldEmpty	2026-12-27 10:36:06 c0a1726	-
-Keys.lastValue	2026-12-27 10:36:06 c0a1726	-
-Keys.noFirst	2026-12-27 10:36:06 c0a1726	-
-Keys.notCheaper	2026-12-27 10:36:06 c0a1726	-
-Keys.otherPrice	2026-12-27 10:36:06 c0a1726	-
-Keys.sameNumber	2026-12-27 10:36:06 c0a1726	-
-Keys.samePrice	2026-12-27 10:36:06 c0a1726	-
-Keys.strictly	2026-12-27 10:36:06 c0a1726	-
-Keys.underTurned	2026-12-27 10:36:06 c0a1726	-
-Keys.vowelMissing	2026-12-27 10:36:06 c0a1726	-
-Keys.vowelY	2026-12-27 10:36:06 c0a1726	-
-Lefts.countsFromFive	2026-12-27 10:36:06 c0a1726	-
-Lefts.countsTwice	2026-12-27 10:36:06 c0a1726	-
-Lefts.digitsFromOne	2026-12-27 10:36:06 c0a1726	-
-Lefts.firstKept	2026-12-27 10:36:06 c0a1726	-
-Lefts.largest	2026-12-27 10:36:06 c0a1726	-
-Lefts.looseOneMore	2026-12-27 10:36:06 c0a1726	-
-Lefts.lowestFirst	2026-12-27 10:36:06 c0a1726	-
-Lefts.productFromZero	2026-12-27 10:36:06 c0a1726	-
-Lefts.sumFromOne	2026-12-27 10:36:06 c0a1726	-
-Lefts.twelve	2026-12-27 10:36:06 c0a1726	-
-Letters.aboveNine	2026-12-27 10:36:06 c0a1726	-
-Letters.backslashToo	2026-12-27 10:36:06 c0a1726	-
-Letters.capitalLow	2026-12-27 10:36:06 c0a1726	-
-Letters.capitalOfAny	2026-12-27 10:36:06 c0a1726	-
-Letters.capitalToHash	2026-12-27 10:36:06 c0a1726	-
-Letters.doubled	2026-12-27 10:36:06 c0a1726	-
-Letters.edge	2026-12-27 10:36:06 c0a1726	-
-Letters.emptyNo	2026-12-27 10:36:06 c0a1726	-
-Letters.hidden	2026-12-27 10:36:06 c0a1726	-
-Letters.lettersOnly	2026-12-27 10:36:06 c0a1726	-
-Letters.lowered	2026-12-27 10:36:06 c0a1726	-
-Letters.noBackslash	2026-12-27 10:36:06 c0a1726	-
-Letters.noEnd	2026-12-27 10:36:06 c0a1726	-
-Letters.numberOfAny	2026-12-27 10:36:06 c0a1726	-
-Letters.zToB	2026-12-27 10:36:06 c0a1726	-
-Letters.zToStar	2026-12-27 10:36:06 c0a1726	-
-Lift.backwards	2026-12-27 10:36:06 c0a1726	-
-Lift.ignoresTop	2026-12-27 10:36:06 c0a1726	-
-Lift.noGround	2026-12-27 10:36:06 c0a1726	-
-Lift.noTopBelow	2026-12-27 10:36:06 c0a1726	-
-Lift.oneTooHigh	2026-12-27 10:36:06 c0a1726	-
-Lift.oneTooLow	2026-12-27 10:36:06 c0a1726	-
-Lift.startsAtOne	2026-12-27 10:36:06 c0a1726	-
-Lift.startsAtTop	2026-12-27 10:36:06 c0a1726	-
-Lift.stayEnds	2026-12-27 10:36:06 c0a1726	-
-Lift.stops	2026-12-27 10:36:06 c0a1726	-
-Lift.twoUp	2026-12-27 10:36:06 c0a1726	-
-Lift.wrapsRound	2026-12-27 10:36:06 c0a1726	-
-Lists.addedLong	2026-12-27 10:36:06 c0a1726	-
-Lists.all	2026-12-27 10:36:06 c0a1726	-
-Lists.cutOver	2026-12-27 10:36:06 c0a1726	-
-Lists.cutTo16	2026-12-27 10:36:06 c0a1726	-
-Lists.emptyToo	-	2026-12-27 10:36:06 c0a1726		expected: the two differ only at "", where `init` has no value, and of that no property can speak; P
-Lists.firstLost	2026-12-27 10:36:06 c0a1726	-
-Lists.lastOnes	2026-12-27 10:36:06 c0a1726	-
-Lists.leftAlone	2026-12-27 10:36:06 c0a1726	-
-Lists.less	2026-12-27 10:36:06 c0a1726	-
-Lists.noneBelow	2026-12-27 10:36:06 c0a1726	-
-Lists.oneMore	2026-12-27 10:36:06 c0a1726	-
-Lists.onlyLong	2026-12-27 10:36:06 c0a1726	-
-Lists.partsTurned	2026-12-27 10:36:06 c0a1726	-
-Lists.restNone	2026-12-27 10:36:06 c0a1726	-
-Lists.restShort	2026-12-27 10:36:06 c0a1726	-
-Lists.withN	2026-12-27 10:36:06 c0a1726	-
-Loan.nearestPound	2026-12-27 10:36:06 c0a1726	-
-Loan.pennyFirst	2026-12-27 10:36:06 c0a1726	-
-Loan.rateOfAll	2026-12-27 10:36:06 c0a1726	-
-Loan.roundedUp	2026-12-27 10:36:06 c0a1726	-
-Loan.thresholdInPounds	2026-12-27 10:36:06 c0a1726	-
-Loan.thresholdToTheNearestPenny	2026-12-27 10:36:06 c0a1726	-
-Loan.thresholdUp	2026-12-27 10:36:06 c0a1726	-
-Loan.weeksAddedUp	2026-12-27 10:36:06 c0a1726	-
-Loops.alwaysEmpty	2026-12-27 10:36:06 c0a1726	-
-Loops.blankIfLonger	2026-12-27 10:36:06 c0a1726	-
-Loops.equalToo	2026-12-27 10:36:06 c0a1726	-
-Loops.filled	2026-12-27 10:36:06 c0a1726	-
-Loops.filters	2026-12-27 10:36:06 c0a1726	-
-Loops.firstLefts	2026-12-27 10:36:06 c0a1726	-
-Loops.noneIfAll	2026-12-27 10:36:06 c0a1726	-
-Loops.oneShort	2026-12-27 10:36:06 c0a1726	-
-Loops.onlyOne	2026-12-27 10:36:06 c0a1726	-
-Loops.otherWay	2026-12-27 10:36:06 c0a1726	-
-Loops.turned	2026-12-27 10:36:06 c0a1726	-
-Move.checkByOwn	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.checkIgnored	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
-Move.gainsNothing	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
-Move.goesOnAfterTaking	2026-12-27 10:36:06 c0a1726	-
-Move.jumpsAhead	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
-Move.jumpsOverFirst	2026-12-27 10:36:06 c0a1726	-
-Move.kingStep	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.knightOnce	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.leapsOnlyToTake	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `sift`, for the moves of a king 
-Move.losesAtOwn	2026-12-27 10:36:06 c0a1726	-
-Move.mayStay	2026-12-27 10:36:06 c0a1726	-
-Move.neverLeft	2026-12-27 10:36:06 c0a1726	-
-Move.noKnight	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
-Move.otherPieceHidden	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `showMoves`; PASSES ALL
-Move.pawnBothWays	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.slides	2026-12-27 10:36:06 c0a1726	-
-Move.staysToo	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
-Move.takenNotTold	2026-12-27 10:36:06 c0a1726	-
-Move.takenStays	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
-Move.takenWrong	2026-12-27 10:36:06 c0a1726	-
-Move.takesItsOwn	2026-12-27 10:36:06 c0a1726	-
-Move.takesNothing	2026-12-27 10:36:06 c0a1726	-
-Move.throughNext	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.twoFromAnywhere	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
-Move.upTwice	2026-12-27 10:36:06 c0a1726	-
-Move.whiteStaysPawn	-	2026-12-27 10:36:06 c0a1726		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
-Namesakes.a value lost	2026-12-27 10:36:06 c0a1726	-
-Namesakes.an element twice	2026-12-27 10:36:06 c0a1726	-
-Namesakes.the first gap ends the search	2026-12-27 10:36:06 c0a1726	-
-Namesakes.the list ends early	2026-12-27 10:36:06 c0a1726	-
-Namesakes.the second list first	2026-12-27 10:36:06 c0a1726	-
-Numbers.alternating	2026-12-27 10:36:06 c0a1726	-
-Numbers.belowZero	2026-12-27 10:36:06 c0a1726	-
-Numbers.closed	2026-12-27 10:36:06 c0a1726	-
-Numbers.distance	2026-12-27 10:36:06 c0a1726	-
-Numbers.fromOne	2026-12-27 10:36:06 c0a1726	-
-Numbers.half	2026-12-27 10:36:06 c0a1726	-
-Numbers.narrowCuts	2026-12-27 10:36:06 c0a1726	-
-Numbers.naturalSkips	2026-12-27 10:36:06 c0a1726	-
-Numbers.odd	2026-12-27 10:36:06 c0a1726	-
-Numbers.product	2026-12-27 10:36:06 c0a1726	-
-Numbers.saturates	2026-12-27 10:36:06 c0a1726	-
-Numbers.throughWord	2026-12-27 10:36:06 c0a1726	-
-Numbers.turned	2026-12-27 10:36:06 c0a1726	-
-Numbers.wideMore	2026-12-27 10:36:06 c0a1726	-
-Order.back	2026-12-27 10:36:06 c0a1726	-
-Order.beforeOrSame	2026-12-27 10:36:06 c0a1726	-
-Order.bestFirst	2026-12-27 10:36:06 c0a1726	-
-Order.bestIntZero	2026-12-27 10:36:06 c0a1726	-
-Order.bestPairFirst	2026-12-27 10:36:06 c0a1726	-
-Order.bySecond	2026-12-27 10:36:06 c0a1726	-
-Order.cardByNumber	2026-12-27 10:36:06 c0a1726	-
-Order.cardNeverSame	2026-12-27 10:36:06 c0a1726	-
-Order.closedHigher	2026-12-27 10:36:06 c0a1726	-
-Order.dealFirst	2026-12-27 10:36:06 c0a1726	-
-Order.drops	2026-12-27 10:36:06 c0a1726	-
-Order.first	2026-12-27 10:36:06 c0a1726	-
-Order.front	2026-12-27 10:36:06 c0a1726	-
-Order.pairByNumber	2026-12-27 10:36:06 c0a1726	-
-Order.pairsDown	2026-12-27 10:36:06 c0a1726	-
-Order.smallest	2026-12-27 10:36:06 c0a1726	-
-Order.strictOrder	2026-12-27 10:36:06 c0a1726	-
-Order.suitFirst	2026-12-27 10:36:06 c0a1726	-
-Order.suitsAlike	2026-12-27 10:36:06 c0a1726	-
-Order.suitsTurned	2026-12-27 10:36:06 c0a1726	-
-Order.turned	2026-12-27 10:36:06 c0a1726	-
-Order.wordsFirst	2026-12-27 10:36:06 c0a1726	-
-Puzzle.addsOne	2026-12-27 10:36:06 c0a1726	-
-Puzzle.anyBank	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.bonoNeverAlone	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.edgeIsFour	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
-Puzzle.firstOnly	2026-12-27 10:36:06 c0a1726	-
-Puzzle.keepsSlower	2026-12-27 10:36:06 c0a1726	-
-Puzzle.lastOnly	2026-12-27 10:36:06 c0a1726	-
-Puzzle.longest	2026-12-27 10:36:06 c0a1726	-
-Puzzle.losesFirst	2026-12-27 10:36:06 c0a1726	-
-Puzzle.oldTime	2026-12-27 10:36:06 c0a1726	-
-Puzzle.oneAtATime	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.oneOfBothLost	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.secondCounts	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.seenNot	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` 
-Puzzle.stopsAtSlower	2026-12-27 10:36:06 c0a1726	-
-Puzzle.timesTurned	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
-Puzzle.torchStays	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.twoSlowest	-	2026-12-27 10:36:06 c0a1726		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Rests.emptyResult	2026-12-27 10:36:06 c0a1726	-
-Rests.keepsInput	2026-12-27 10:36:06 c0a1726	-
-Rests.keepsOnFailure	2026-12-27 10:36:06 c0a1726	-
-Rests.onceMore	2026-12-27 10:36:06 c0a1726	-
-Rests.stopsAtEmpty	2026-12-27 10:36:06 c0a1726	-
-Rests.stopsAtFalse	2026-12-27 10:36:06 c0a1726	-
-Rests.stopsAtSame	-	2026-12-27 10:36:06 c0a1726		expected: it is the same function; PASSES ALL
-Rests.twoAtATime	2026-12-27 10:36:06 c0a1726	-
-Steps.allTurned	2026-12-27 10:36:06 c0a1726	-
-Steps.lastLost	2026-12-27 10:36:06 c0a1726	-
-Steps.looks	2026-12-27 10:36:06 c0a1726	-
-Steps.noRest	2026-12-27 10:36:06 c0a1726	-
-Steps.notSeven	2026-12-27 10:36:06 c0a1726	-
-Steps.oneAtLeast	2026-12-27 10:36:06 c0a1726	-
-Steps.sixToo	2026-12-27 10:36:06 c0a1726	-
-Steps.twoFirst	2026-12-27 10:36:06 c0a1726	-
-Steps.zeroAtEnd	2026-12-27 10:36:06 c0a1726	-
-Strict.allNumbers	2026-12-27 10:36:06 c0a1726	-
-Strict.evenBoth	2026-12-27 10:36:06 c0a1726	-
-Strict.innerFirst	2026-12-27 10:36:06 c0a1726	-
-Strict.intoBoth	2026-12-27 10:36:06 c0a1726	-
-Strict.lazyFields	-	2026-12-27 10:36:06 c0a1726		expected: it differs only where a field has no value, and of that no property can speak; PASSES ALL
-Strict.notJoined	2026-12-27 10:36:06 c0a1726	-
-Strict.onlyJoins	2026-12-27 10:36:06 c0a1726	-
-Strict.quotientSecond	2026-12-27 10:36:06 c0a1726	-
-Strict.rest	2026-12-27 10:36:06 c0a1726	-
-Strict.roundedUp	2026-12-27 10:36:06 c0a1726	-
-Strict.second	2026-12-27 10:36:06 c0a1726	-
-Strict.secondTwo	2026-12-27 10:36:06 c0a1726	-
-Strict.shareJoins	2026-12-27 10:36:06 c0a1726	-
-Strict.turned	2026-12-27 10:36:06 c0a1726	-
-Sums.checkOfInput	2026-12-27 10:36:06 c0a1726	-
-Sums.emptyRight	2026-12-27 10:36:06 c0a1726	-
-Sums.keepsBefore	2026-12-27 10:36:06 c0a1726	-
-Sums.noCheck	2026-12-27 10:36:06 c0a1726	-
-Sums.startsAtOne	2026-12-27 10:36:06 c0a1726	-
-Sums.statusZero	2026-12-27 10:36:06 c0a1726	-
-Total.counts	2026-12-27 10:36:06 c0a1726	-
-Total.firstEight	2026-12-27 10:36:06 c0a1726	-
-Total.fromLeft	-	2026-12-27 10:36:06 c0a1726		expected: it is the same function; PASSES ALL
-Total.largest	2026-12-27 10:36:06 c0a1726	-
-Total.product	2026-12-27 10:36:06 c0a1726	-
-Total.startsAtOne	2026-12-27 10:36:06 c0a1726	-
-Total.stopsAtZero	2026-12-27 10:36:06 c0a1726	-
-Total.withoutFirst	2026-12-27 10:36:06 c0a1726	-
-Tree.halfSize	2026-12-27 10:36:06 c0a1726	-
-Tree.losesLeft	2026-12-27 10:36:06 c0a1726	-
-Tree.losesRight	2026-12-27 10:36:06 c0a1726	-
-Tree.nothing	2026-12-27 10:36:06 c0a1726	-
-Tree.otherWay	2026-12-27 10:36:06 c0a1726	-
-Tree.replaces	2026-12-27 10:36:06 c0a1726	-
-Tree.twice	2026-12-27 10:36:06 c0a1726	-
-Twice.allTrue	2026-12-27 10:36:06 c0a1726	-
-Twice.negatedBack	2026-12-27 10:36:06 c0a1726	-
-Twice.negatedKeeps	2026-12-27 10:36:06 c0a1726	-
-Twice.noStart	2026-12-27 10:36:06 c0a1726	-
-Twice.onceIfEmpty	2026-12-27 10:36:06 c0a1726	-
-Twice.one	2026-12-27 10:36:06 c0a1726	-
-Twice.onlyFront	2026-12-27 10:36:06 c0a1726	-
-Twice.raisedTwo	2026-12-27 10:36:06 c0a1726	-
-Twice.raisedZero	2026-12-27 10:36:06 c0a1726	-
-Twice.textsTurned	2026-12-27 10:36:06 c0a1726	-
-Twice.zeroFirst	2026-12-27 10:36:06 c0a1726	-
-Usual.anyLonger	2026-12-27 10:36:06 c0a1726	-
-Usual.belowOne	2026-12-27 10:36:06 c0a1726	-
-Usual.capitalYes	2026-12-27 10:36:06 c0a1726	-
-Usual.down	2026-12-27 10:36:06 c0a1726	-
-Usual.firstLetter	2026-12-27 10:36:06 c0a1726	-
-Usual.fromZero	2026-12-27 10:36:06 c0a1726	-
-Usual.oneMore	2026-12-27 10:36:06 c0a1726	-
-Usual.oneShort	2026-12-27 10:36:06 c0a1726	-
-Usual.onlyTrue	2026-12-27 10:36:06 c0a1726	-
-Usual.product	2026-12-27 10:36:06 c0a1726	-
-Usual.shortYes	2026-12-27 10:36:06 c0a1726	-
-Usual.startsAtOne	2026-12-27 10:36:06 c0a1726	-
-Walk.givesOld	2026-12-27 10:36:06 c0a1726	-
-Walk.hundredAtMost	2026-12-27 10:36:06 c0a1726	-
-Walk.lastKept	2026-12-27 10:36:06 c0a1726	-
-Walk.looksAtOld	2026-12-27 10:36:06 c0a1726	-
-Walk.noLower	2026-12-27 10:36:06 c0a1726	-
-Walk.notZero	2026-12-27 10:36:06 c0a1726	-
-Walk.sixes	2026-12-27 10:36:06 c0a1726	-
-Walk.skipsOne	2026-12-27 10:36:06 c0a1726	-
-Walk.startToo	2026-12-27 10:36:06 c0a1726	-
-Walk.stopsAtSame	2026-12-27 10:36:06 c0a1726	-
-Walk.upTo100	2026-12-27 10:36:06 c0a1726	-
-Walked.emptyLost	2026-12-27 10:36:06 c0a1726	-
-Walked.firstOnly	2026-12-27 10:36:06 c0a1726	-
-Walked.fromOne	2026-12-27 10:36:06 c0a1726	-
-Walked.largest	2026-12-27 10:36:06 c0a1726	-
-Walked.oneTooMany	2026-12-27 10:36:06 c0a1726	-
-Walked.product	2026-12-27 10:36:06 c0a1726	-
-Walked.zeroCounts	2026-12-27 10:36:06 c0a1726	-
-Zlib.all19Given	2026-12-27 11:20:31 2e56c7e	-
-Zlib.anyStored	2026-12-27 11:20:31 2e56c7e	-
-Zlib.baseWrong	2026-12-27 11:20:31 2e56c7e	-
-Zlib.byteTooFar	2026-12-27 11:20:31 2e56c7e	-
-Zlib.codeLowFirst	2026-12-27 11:20:31 2e56c7e	-
-Zlib.complementIgnored	2026-12-27 11:20:31 2e56c7e	-
-Zlib.copyFromStart	2026-12-27 11:20:31 2e56c7e	-
-Zlib.dictionaryIgnored	2026-12-27 11:20:31 2e56c7e	-
-Zlib.distance30	2026-12-27 11:20:31 2e56c7e	-
-Zlib.distancesAny	2026-12-27 11:20:31 2e56c7e	-
-Zlib.distancesLoose	2026-12-27 11:20:31 2e56c7e	-
-Zlib.emptyRefused	2026-12-27 11:20:31 2e56c7e	-
-Zlib.farAsWindow	2026-12-27 11:20:31 2e56c7e	-
-Zlib.farBaseOff	2026-12-27 11:20:31 2e56c7e	-
-Zlib.farBaseWrong	2026-12-27 11:20:31 2e56c7e	-
-Zlib.firstLost	2026-12-27 11:20:31 2e56c7e	-
-Zlib.incompleteTaken	2026-12-27 11:20:31 2e56c7e	-
-Zlib.kindThree	2026-12-27 11:20:31 2e56c7e	-
-Zlib.kindsMixed	2026-12-27 11:20:31 2e56c7e	-
-Zlib.lastOfZeros	2026-12-27 11:20:31 2e56c7e	-
-Zlib.length258	2026-12-27 11:20:31 2e56c7e	-
-Zlib.literalsLoose	2026-12-27 11:20:31 2e56c7e	-
-Zlib.littleSum	2026-12-27 11:20:31 2e56c7e	-
-Zlib.loneOfMany	2026-12-27 11:20:31 2e56c7e	-
-Zlib.loneRefused	2026-12-27 11:20:31 2e56c7e	-
-Zlib.noAlign	2026-12-27 11:20:31 2e56c7e	-
-Zlib.noCheckSum	2026-12-27 11:20:31 2e56c7e	-
-Zlib.nothingBefore	2026-12-27 11:20:31 2e56c7e	-
-Zlib.oneBlock	2026-12-27 11:20:31 2e56c7e	-
-Zlib.overFull	2026-12-27 11:20:31 2e56c7e	-
-Zlib.runPast	2026-12-27 11:20:31 2e56c7e	-
-Zlib.saysTheInput	2026-12-27 11:20:31 2e56c7e	-
-Zlib.statusOfWrong	2026-12-27 11:20:31 2e56c7e	-
-Zlib.statusThree	2026-12-27 11:20:31 2e56c7e	-
-Zlib.sumOf16Bits	2026-12-27 11:20:31 2e56c7e	-
-Zlib.symbol286	2026-12-27 11:20:31 2e56c7e	-
-Zlib.symbolsAny	2026-12-27 11:20:31 2e56c7e	-
-Zlib.trailerMayGoOn	2026-12-27 11:20:31 2e56c7e	-
-Zlib.twoRuns	2026-12-27 11:20:31 2e56c7e	-
-Zlib.windowIgnored	2026-12-27 11:20:31 2e56c7e	-
-Zlib.zeroRunsShort	2026-12-27 11:20:31 2e56c7e	-
+Ackermann.downwards	*	-
+Ackermann.every other step	*	-
+Ackermann.flat	*	-
+Ackermann.the inner call lost	*	-
+Ackermann.one value for every x above 0	*	-
+Again.greatest	*	-
+Again.lastForgotten	*	-
+Again.lastOfEqual	*	-
+Again.neighbours	*	-
+Again.nextTo	*	-
+Again.onlyHead	*	-
+Again.shorter	*	-
+Again.stopsAtFirst	*	-
+Again.wholeLists	*	-
+AppendAssoc.the first list again in reverse	*	-
+AppendAssoc.an element twice	*	-
+AppendAssoc.one of the second list	*	-
+AppendAssoc.the second list lost	-	*		expected: what gives its first argument alone is associative too; PASSES ALL
+AppendAssoc.turned	*	-
+Bits.downToZero	*	-
+Bits.downTwo	*	-
+Bits.gapOneWay	*	-
+Bits.mask	*	-
+Bits.partHighest	*	-
+Bits.partOfThree	*	-
+Bits.seven	*	-
+Bits.shift	*	-
+Bits.sixBits	*	-
+Bits.swapped	*	-
+CorrectCompilers.a number not pushed	*	-
+CorrectCompilers.first number	*	-
+CorrectCompilers.subtracted by the machine	*	-
+CorrectCompilers.subtracted by the meaning	*	-
+CorrectCompilers.turned	*	-
+Eval.addsTwice	*	-
+Eval.backwards	*	-
+Eval.callIsTwo	*	-
+Eval.cutsBelow0	*	-
+Eval.firstOfMore	*	-
+Eval.leftTwice	*	-
+Eval.negates	*	-
+Eval.nextVariable	*	-
+Eval.nothingAtAll	*	-
+Eval.oneForUnknown	*	-
+Eval.otherWay	*	-
+Eval.sumsTheRest	*	-
+Fill.backwards	*	-
+Fill.dropsWord	*	-
+Fill.noBlank	*	-
+Fill.tooEarly	*	-
+Fill.usedForgotten	*	-
+Fill.wordALine	*	-
+FoldrUniversal.each element twice	*	-
+FoldrUniversal.from the left	*	-
+FoldrUniversal.nothing done	*	-
+FoldrUniversal.the last lost	*	-
+FoldrUniversal.the rest lost	*	-
+Folds.anyTrue	*	-
+Folds.backwards	*	-
+Folds.dropsFirst	*	-
+Folds.leavesOut	*	-
+Folds.leftOnly	*	-
+Folds.longer	*	-
+Folds.losesFirst	*	-
+Folds.otherOrder	*	-
+Gcd.absolute	*	-
+Gcd.multiple	*	-
+Gcd.one	*	-
+Gcd.partsSwapped	*	-
+Gcd.plus	*	-
+Gcd.stopsAtOnce	*	-
+Group.anyArm	*	-
+Group.closed	*	-
+Group.joinDrops	*	-
+Group.joinTurned	*	-
+Group.lastArm	*	-
+Group.once	*	-
+Group.onlyIfChosen	*	-
+Group.pushOnce	*	-
+Group.pushRestLost	*	-
+Group.restForgotten	*	-
+Group.secondOpened	*	-
+Group.skipDropped	*	-
+Group.skipKept	*	-
+GroupOf.allJoined	*	-
+GroupOf.innerFirst	*	-
+GroupOf.innerLost	*	-
+GroupOf.intoBoth	*	-
+GroupOf.notJoined	*	-
+GroupOf.oneSide	*	-
+GroupOf.outerLost	*	-
+GroupOf.secondLost	*	-
+GroupOf.secondTwo	*	-
+GroupOf.sidesTurned	*	-
+GroupOf.turned	*	-
+GroupOf.valuesCount	*	-
+GroupOf.valuesLost	*	-
+Handed.byTwo	*	-
+Handed.halfAsOften	*	-
+Handed.keepsLast	*	-
+Handed.keepsOnFailure	*	-
+Handed.leastLost	*	-
+Handed.onceAtMost	*	-
+Handed.onceMore	*	-
+Handed.thirds	*	-
+Handed.threeKept	*	-
+Keys.anywhere	*	-
+Keys.byNumber	*	-
+Keys.cardByPrice	*	-
+Keys.cardEqual	*	-
+Keys.cardLikeSuit	*	-
+Keys.dearerTurned	*	-
+Keys.dearerWhenAlike	*	-
+Keys.firstOnly	*	-
+Keys.heldEmpty	*	-
+Keys.lastValue	*	-
+Keys.noFirst	*	-
+Keys.notCheaper	*	-
+Keys.otherPrice	*	-
+Keys.sameNumber	*	-
+Keys.samePrice	*	-
+Keys.strictly	*	-
+Keys.underTurned	*	-
+Keys.vowelMissing	*	-
+Keys.vowelY	*	-
+Lefts.countsFromFive	*	-
+Lefts.countsTwice	*	-
+Lefts.digitsFromOne	*	-
+Lefts.firstKept	*	-
+Lefts.largest	*	-
+Lefts.looseOneMore	*	-
+Lefts.lowestFirst	*	-
+Lefts.productFromZero	*	-
+Lefts.sumFromOne	*	-
+Lefts.twelve	*	-
+Letters.aboveNine	*	-
+Letters.backslashToo	*	-
+Letters.capitalLow	*	-
+Letters.capitalOfAny	*	-
+Letters.capitalToHash	*	-
+Letters.doubled	*	-
+Letters.edge	*	-
+Letters.emptyNo	*	-
+Letters.hidden	*	-
+Letters.lettersOnly	*	-
+Letters.lowered	*	-
+Letters.noBackslash	*	-
+Letters.noEnd	*	-
+Letters.numberOfAny	*	-
+Letters.zToB	*	-
+Letters.zToStar	*	-
+Lift.backwards	*	-
+Lift.ignoresTop	*	-
+Lift.noGround	*	-
+Lift.noTopBelow	*	-
+Lift.oneTooHigh	*	-
+Lift.oneTooLow	*	-
+Lift.startsAtOne	*	-
+Lift.startsAtTop	*	-
+Lift.stayEnds	*	-
+Lift.stops	*	-
+Lift.twoUp	*	-
+Lift.wrapsRound	*	-
+ListISort_perm.the two lists exchanged	*	-
+ListISort_perm.evidence for another element	*	-
+ListISort_perm.loses one	*	-
+ListISort_perm.the head in the wrong place	*	-
+ListISort_perm.wrong place	*	-
+Lists.addedLong	*	-
+Lists.all	*	-
+Lists.cutOver	*	-
+Lists.cutTo16	*	-
+Lists.emptyToo	-	*		expected: the two differ only at "", where `init` has no value, and of that no property can speak; P
+Lists.firstLost	*	-
+Lists.lastOnes	*	-
+Lists.leftAlone	*	-
+Lists.less	*	-
+Lists.noneBelow	*	-
+Lists.oneMore	*	-
+Lists.onlyLong	*	-
+Lists.partsTurned	*	-
+Lists.restNone	*	-
+Lists.restShort	*	-
+Lists.withN	*	-
+Loan.nearestPound	*	-
+Loan.pennyFirst	*	-
+Loan.rateOfAll	*	-
+Loan.roundedUp	*	-
+Loan.thresholdInPounds	*	-
+Loan.thresholdToTheNearestPenny	*	-
+Loan.thresholdUp	*	-
+Loan.weeksAddedUp	*	-
+Loops.alwaysEmpty	*	-
+Loops.blankIfLonger	*	-
+Loops.equalToo	*	-
+Loops.filled	*	-
+Loops.filters	*	-
+Loops.firstLefts	*	-
+Loops.noneIfAll	*	-
+Loops.oneShort	*	-
+Loops.onlyOne	*	-
+Loops.otherWay	*	-
+Loops.turned	*	-
+MonadList.an element twice	*	-
+MonadList.the lists interleaved	*	-
+MonadList.nothing at all	-	*		expected: both sides are empty for every list; PASSES ALL
+MonadList.the first twice	*	-
+MonadList.turned	*	-
+Move.checkByOwn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Move.checkIgnored	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.gainsNothing	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.goesOnAfterTaking	*	-
+Move.jumpsAhead	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Move.jumpsOverFirst	*	-
+Move.kingStep	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Move.knightOnce	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Move.leapsOnlyToTake	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `sift`, for the moves of a king 
+Move.losesAtOwn	*	-
+Move.mayStay	*	-
+Move.neverLeft	*	-
+Move.noKnight	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Move.otherPieceHidden	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `showMoves`; PASSES ALL
+Move.pawnBothWays	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Move.slides	*	-
+Move.staysToo	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.takenNotTold	*	-
+Move.takenStays	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.takenWrong	*	-
+Move.takesItsOwn	*	-
+Move.takesNothing	*	-
+Move.throughNext	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Move.twoFromAnywhere	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Move.upTwice	*	-
+Move.whiteStaysPawn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Namesakes.a value lost	*	-
+Namesakes.an element twice	*	-
+Namesakes.the first gap ends the search	*	-
+Namesakes.the list ends early	*	-
+Namesakes.the second list first	*	-
+Numbers.alternating	*	-
+Numbers.belowZero	*	-
+Numbers.closed	*	-
+Numbers.distance	*	-
+Numbers.fromOne	*	-
+Numbers.half	*	-
+Numbers.narrowCuts	*	-
+Numbers.naturalSkips	*	-
+Numbers.odd	*	-
+Numbers.product	*	-
+Numbers.saturates	*	-
+Numbers.throughWord	*	-
+Numbers.turned	*	-
+Numbers.wideMore	*	-
+Order.back	*	-
+Order.beforeOrSame	*	-
+Order.bestFirst	*	-
+Order.bestIntZero	*	-
+Order.bestPairFirst	*	-
+Order.bySecond	*	-
+Order.cardByNumber	*	-
+Order.cardNeverSame	*	-
+Order.closedHigher	*	-
+Order.dealFirst	*	-
+Order.drops	*	-
+Order.first	*	-
+Order.front	*	-
+Order.pairByNumber	*	-
+Order.pairsDown	*	-
+Order.smallest	*	-
+Order.strictOrder	*	-
+Order.suitFirst	*	-
+Order.suitsAlike	*	-
+Order.suitsTurned	*	-
+Order.turned	*	-
+Order.wordsFirst	*	-
+PadLeft.a long list lost	*	-
+PadLeft.one missing element is not added	*	-
+PadLeft.one too many	*	-
+PadLeft.right	*	-
+PadLeft.the list lost	*	-
+Puzzle.addsOne	*	-
+Puzzle.anyBank	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.bonoNeverAlone	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.edgeIsFour	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
+Puzzle.firstOnly	*	-
+Puzzle.keepsSlower	*	-
+Puzzle.lastOnly	*	-
+Puzzle.longest	*	-
+Puzzle.losesFirst	*	-
+Puzzle.oldTime	*	-
+Puzzle.oneAtATime	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.oneOfBothLost	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.secondCounts	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.seenNot	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` 
+Puzzle.stopsAtSlower	*	-
+Puzzle.timesTurned	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
+Puzzle.torchStays	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.twoSlowest	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+RBTree_height.a black tree stays black	-	*		expected: append gives lbalS a black tree on the right only, so it never comes to this clause; PASSE
+RBTree_height.black above two reds	*	-
+RBTree_height.loses black	*	-
+RBTree_height.not balanced	*	-
+RBTree_height.red in place of black	*	-
+Rests.emptyResult	*	-
+Rests.keepsInput	*	-
+Rests.keepsOnFailure	*	-
+Rests.onceMore	*	-
+Rests.stopsAtEmpty	*	-
+Rests.stopsAtFalse	*	-
+Rests.stopsAtSame	-	*		expected: it is the same function; PASSES ALL
+Rests.twoAtATime	*	-
+Steps.allTurned	*	-
+Steps.lastLost	*	-
+Steps.looks	*	-
+Steps.noRest	*	-
+Steps.notSeven	*	-
+Steps.oneAtLeast	*	-
+Steps.sixToo	*	-
+Steps.twoFirst	*	-
+Steps.zeroAtEnd	*	-
+Strict.allNumbers	*	-
+Strict.evenBoth	*	-
+Strict.innerFirst	*	-
+Strict.intoBoth	*	-
+Strict.lazyFields	-	*		expected: it differs only where a field has no value, and of that no property can speak; PASSES ALL
+Strict.notJoined	*	-
+Strict.onlyJoins	*	-
+Strict.quotientSecond	*	-
+Strict.rest	*	-
+Strict.roundedUp	*	-
+Strict.second	*	-
+Strict.secondTwo	*	-
+Strict.shareJoins	*	-
+Strict.turned	*	-
+Sums.checkOfInput	*	-
+Sums.emptyRight	*	-
+Sums.keepsBefore	*	-
+Sums.noCheck	*	-
+Sums.startsAtOne	*	-
+Sums.statusZero	*	-
+Total.counts	*	-
+Total.firstEight	*	-
+Total.fromLeft	-	*		expected: it is the same function; PASSES ALL
+Total.largest	*	-
+Total.product	*	-
+Total.startsAtOne	*	-
+Total.stopsAtZero	*	-
+Total.withoutFirst	*	-
+Tree.halfSize	*	-
+Tree.losesLeft	*	-
+Tree.losesRight	*	-
+Tree.nothing	*	-
+Tree.otherWay	*	-
+Tree.replaces	*	-
+Tree.twice	*	-
+Twice.allTrue	*	-
+Twice.negatedBack	*	-
+Twice.negatedKeeps	*	-
+Twice.noStart	*	-
+Twice.onceIfEmpty	*	-
+Twice.one	*	-
+Twice.onlyFront	*	-
+Twice.raisedTwo	*	-
+Twice.raisedZero	*	-
+Twice.textsTurned	*	-
+Twice.zeroFirst	*	-
+Usual.anyLonger	*	-
+Usual.belowOne	*	-
+Usual.capitalYes	*	-
+Usual.down	*	-
+Usual.firstLetter	*	-
+Usual.fromZero	*	-
+Usual.oneMore	*	-
+Usual.oneShort	*	-
+Usual.onlyTrue	*	-
+Usual.product	*	-
+Usual.shortYes	*	-
+Usual.startsAtOne	*	-
+Walk.givesOld	*	-
+Walk.hundredAtMost	*	-
+Walk.lastKept	*	-
+Walk.looksAtOld	*	-
+Walk.noLower	*	-
+Walk.notZero	*	-
+Walk.sixes	*	-
+Walk.skipsOne	*	-
+Walk.startToo	*	-
+Walk.stopsAtSame	*	-
+Walk.upTo100	*	-
+Walked.emptyLost	*	-
+Walked.firstOnly	*	-
+Walked.fromOne	*	-
+Walked.largest	*	-
+Walked.oneTooMany	*	-
+Walked.product	*	-
+Walked.zeroCounts	*	-
+Zlib.all19Given	*	-
+Zlib.anyStored	*	-
+Zlib.baseWrong	*	-
+Zlib.byteTooFar	*	-
+Zlib.codeLowFirst	*	-
+Zlib.complementIgnored	*	-
+Zlib.copyFromStart	*	-
+Zlib.dictionaryIgnored	*	-
+Zlib.distance30	*	-
+Zlib.distancesAny	*	-
+Zlib.distancesLoose	*	-
+Zlib.emptyRefused	*	-
+Zlib.farAsWindow	*	-
+Zlib.farBaseOff	*	-
+Zlib.farBaseWrong	*	-
+Zlib.firstLost	*	-
+Zlib.incompleteTaken	*	-
+Zlib.kindThree	*	-
+Zlib.kindsMixed	*	-
+Zlib.lastOfZeros	*	-
+Zlib.length258	*	-
+Zlib.literalsLoose	*	-
+Zlib.littleSum	*	-
+Zlib.loneOfMany	*	-
+Zlib.loneRefused	*	-
+Zlib.noAlign	*	-
+Zlib.noCheckSum	*	-
+Zlib.nothingBefore	*	-
+Zlib.oneBlock	*	-
+Zlib.overFull	*	-
+Zlib.runPast	*	-
+Zlib.saysTheInput	*	-
+Zlib.statusOfWrong	*	-
+Zlib.statusThree	*	-
+Zlib.sumOf16Bits	*	-
+Zlib.symbol286	*	-
+Zlib.symbolsAny	*	-
+Zlib.trailerMayGoOn	*	-
+Zlib.twoRuns	*	-
+Zlib.windowIgnored	*	-
+Zlib.zeroRunsShort	*	-

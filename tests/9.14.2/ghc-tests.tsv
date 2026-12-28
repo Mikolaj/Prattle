@@ -1,0 +1,1432 @@
+# * is the last run of all these tests: 2026-12-28 02:23:23 f85060c
+# test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+ado/OrPatStrictness	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+ado/T11607	*	-
+ado/T13875	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+ado/T14163	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+ado/T15344	*	-
+ado/ado-optimal	-	*	refused: a package that is not printed
+ado/ado001	-	*	refused: a package that is not printed
+ado/ado011	*	-
+arityanal/should_run/T21652	*	-
+arityanal/should_run/T21694a	-	*	refused, though no run reaches it: a package that is not printed
+arityanal/should_run/T24296	*	-	only that it throws is checked, and not what GHC then writes on stderr
+array/should_run/T21962	-	*	refused: arrays
+array/should_run/arr001	-	*	refused: arrays; IORef, ST
+array/should_run/arr002	-	*	refused: arrays; IORef, ST
+array/should_run/arr003	-	*	refused: arrays; IORef, ST
+array/should_run/arr004	-	*	refused: arrays; IORef, ST
+array/should_run/arr005	-	*	refused: arrays; IORef, ST
+array/should_run/arr006	-	*	refused: arrays; IORef, ST
+array/should_run/arr007	-	*	refused: arrays; IORef, ST
+array/should_run/arr008	-	*	refused: arrays; IORef, ST
+array/should_run/arr009	-	*	refused: arrays; IORef, ST
+array/should_run/arr010	-	*	refused: arrays; IORef, ST
+array/should_run/arr011	-	*	refused: arrays; IORef, ST
+array/should_run/arr012	-	*	refused: arrays; IORef, ST
+array/should_run/arr013	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+array/should_run/arr014	-	*	refused: a package that is not printed
+array/should_run/arr015	-	*	refused: Double and Float
+array/should_run/arr017	-	*	refused: Double and Float
+array/should_run/arr018	-	*	refused: a package that is not printed; IORef, ST; C and raw memory
+array/should_run/arr019	-	*	refused: arrays; IORef, ST
+array/should_run/arr020	-	*	refused: arrays; IORef, ST; C and raw memory; built into GHC, not yet read
+arrows/should_compile/T21301	*	-	only that it throws is checked, and not what GHC then writes on stderr
+arrows/should_run/ArrowLambdaCase	*	-
+arrows/should_run/T3822	*	-
+arrows/should_run/arrowrun001	*	-
+arrows/should_run/arrowrun002	*	-
+arrows/should_run/arrowrun003	*	-
+arrows/should_run/arrowrun004	*	-
+callarity/should_run/StrictLet	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_fail/CheckBoundsCompareByteArray	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsCompareByteArray2	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsCompareByteArray3	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsCopyByteArray	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsIndexArray	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsReadInt64Array	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsReadInt8Array	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsReadSmallArray	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsReadWord64Array	-	*	refused: arrays
+codeGen/should_fail/CheckBoundsReadWord8ArrayAsInt32	-	*	refused: arrays; a name that the module does not have
+codeGen/should_fail/CheckBoundsReadWord8ArrayAsWord32	-	*	refused: arrays; a name that the module does not have
+codeGen/should_fail/CheckBoundsWriteArray	-	*	refused: arrays
+codeGen/should_fail/CheckOverlapCopyAddrToByteArray	-	*	refused: arrays
+codeGen/should_fail/CheckOverlapCopyByteArray	-	*	refused: arrays
+codeGen/should_run/CallConv	-	*	refused: C and raw memory
+codeGen/should_run/CgStaticPointers	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+codeGen/should_run/CgStaticPointersNoFullLazyness	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+codeGen/should_run/CheckBoundsOK	-	*	refused: Double and Float; arrays; weak pointers, stable names, compact; C and raw memory; a name th
+codeGen/should_run/CmmSwitchTest64	-	*	refused: the plugin: a pattern or a literal
+codeGen/should_run/CopySmallArray	-	*	refused: arrays; IORef, ST
+codeGen/should_run/CtzClz0	-	*	refused, though no run reaches it: exceptions caught, masks; arrays; IORef, ST; weak pointers, stab
+codeGen/should_run/NewSmallArray	-	*	refused: arrays; IORef, ST
+codeGen/should_run/OrigThunkInfo	*	-
+codeGen/should_run/SizeOfSmallArray	-	*	refused: arrays; IORef, ST
+codeGen/should_run/StaticArraySize	-	*	refused: arrays
+codeGen/should_run/StaticByteArraySize	-	*	refused: arrays
+codeGen/should_run/T10245	-	*	refused: the plugin: a pattern or a literal
+codeGen/should_run/T10246	*	-
+codeGen/should_run/T10414	-	*	refused: threads, MVar, STM; IORef, ST
+codeGen/should_run/T10521	-	*	refused: Double and Float
+codeGen/should_run/T10521b	-	*	refused: Double and Float
+codeGen/should_run/T10870	*	-
+codeGen/should_run/T12059	-	*	refused: arrays
+codeGen/should_run/T12433	*	-
+codeGen/should_run/T12622	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+codeGen/should_run/T12757	-	*	refused: a package that is not printed
+codeGen/should_run/T12855	-	*	refused: a package that is not printed
+codeGen/should_run/T13425	*	-
+codeGen/should_run/T14251	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/T14346	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T14619	-	*	refused: Double and Float
+codeGen/should_run/T14754	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T15696_1	*	-
+codeGen/should_run/T15696_2	*	-
+codeGen/should_run/T15696_3	*	-
+codeGen/should_run/T16449_2	-	*		expected: it shifts by 1000 with uncheckedIShiftL#, whose result GHC leaves open; on the machine tha
+codeGen/should_run/T16617	-	*	refused: Double and Float
+codeGen/should_run/T16846	-	*	refused, and where that is left open: no end: threads, MVar, STM
+codeGen/should_run/T1852	-	*	refused: Double and Float
+codeGen/should_run/T1861	-	*	refused: Double and Float
+codeGen/should_run/T20640a	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+codeGen/should_run/T20640b	*	-
+codeGen/should_run/T2080	*	-
+codeGen/should_run/T21141	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+codeGen/should_run/T21186	*	-
+codeGen/should_run/T22296	-	*	refused: Double and Float
+codeGen/should_run/T22798	-	*	refused: a package that is not printed
+codeGen/should_run/T23146/T23146	*	-
+codeGen/should_run/T23146/T23146_lifted	*	-
+codeGen/should_run/T23146/T23146_lifted_unlifted	*	-
+codeGen/should_run/T23146/T23146_liftedeq	*	-
+codeGen/should_run/T24264run	*	-
+codeGen/should_run/T24295a	-	*	refused: IORef, ST
+codeGen/should_run/T24295b	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+codeGen/should_run/T24664a	*	-
+codeGen/should_run/T24664b	*	-
+codeGen/should_run/T24700	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T24893	*	-
+codeGen/should_run/T25364	-	*	refused: a package that is not printed
+codeGen/should_run/T26061	-	*	refused: Double and Float
+codeGen/should_run/T26537	-	*	no answer: GHC takes too long
+codeGen/should_run/T27537	*	-
+codeGen/should_run/T27538	-	*	refused: C and raw memory
+codeGen/should_run/T2838	*	-
+codeGen/should_run/T3207	-	*	refused: a package that is not printed; a module of base outside ghc-internal; threads, MVar, STM; I
+codeGen/should_run/T3561	*	-
+codeGen/should_run/T4441	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/T5129	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T5626	*	-	only that it throws is checked, and not what GHC then writes on stderr
+codeGen/should_run/T5747	-	*	refused: Double and Float
+codeGen/should_run/T5785	*	-
+codeGen/should_run/T5900	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T6084	-	*	refused: Double and Float
+codeGen/should_run/T6146	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T7163	-	*	refused: Double and Float
+codeGen/should_run/T7319	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/T7361	*	-
+codeGen/should_run/T7600	-	*	refused: Double and Float; a package that is not printed; arrays; IORef, ST; C and raw memory; the p
+codeGen/should_run/T8103	-	*	refused: Double and Float
+codeGen/should_run/T8256	-	*	refused: C and raw memory; another primitive operation
+codeGen/should_run/T9001	*	-
+codeGen/should_run/T9013	*	-
+codeGen/should_run/T9340	-	*	no answer: no end: steps
+codeGen/should_run/T9533	*	-
+codeGen/should_run/T9533b	*	-
+codeGen/should_run/T9533c	*	-
+codeGen/should_run/T9577	-	*	refused: C and raw memory
+codeGen/should_run/Word2Float64	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/cas_int	-	*	refused: arrays; weak pointers, stable names, compact; C and raw memory
+codeGen/should_run/castFloatWord	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/cgrun001	*	-
+codeGen/should_run/cgrun002	*	-
+codeGen/should_run/cgrun003	*	-
+codeGen/should_run/cgrun004	*	-
+codeGen/should_run/cgrun005	*	-
+codeGen/should_run/cgrun006	*	-
+codeGen/should_run/cgrun007	*	-
+codeGen/should_run/cgrun008	*	-
+codeGen/should_run/cgrun009	*	-
+codeGen/should_run/cgrun010	*	-
+codeGen/should_run/cgrun011	*	-
+codeGen/should_run/cgrun012	-	*	refused: Double and Float
+codeGen/should_run/cgrun013	*	-
+codeGen/should_run/cgrun014	-	*	refused: Double and Float
+codeGen/should_run/cgrun015	-	*	refused: C and raw memory
+codeGen/should_run/cgrun016	*	-	only that it throws is checked, and not what GHC then writes on stderr
+codeGen/should_run/cgrun017	-	*	refused: Double and Float
+codeGen/should_run/cgrun018	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/cgrun019	-	*	refused: Double and Float
+codeGen/should_run/cgrun020	*	-
+codeGen/should_run/cgrun021	*	-
+codeGen/should_run/cgrun022	*	-
+codeGen/should_run/cgrun024	-	*	refused: Double and Float
+codeGen/should_run/cgrun025	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/cgrun026	-	*	refused: Double and Float; a package that is not printed; arrays; IORef, ST; C and raw memory; the p
+codeGen/should_run/cgrun027	*	-
+codeGen/should_run/cgrun028	-	*	refused: Double and Float
+codeGen/should_run/cgrun031	*	-
+codeGen/should_run/cgrun032	*	-
+codeGen/should_run/cgrun033	-	*	refused: the plugin: a pattern or a literal
+codeGen/should_run/cgrun034	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/cgrun035	-	*	refused: Double and Float
+codeGen/should_run/cgrun036	*	-
+codeGen/should_run/cgrun037	*	-
+codeGen/should_run/cgrun038	*	-
+codeGen/should_run/cgrun039	*	-
+codeGen/should_run/cgrun040	*	-
+codeGen/should_run/cgrun043	*	-
+codeGen/should_run/cgrun044	-	*	refused: Double and Float
+codeGen/should_run/cgrun045	*	-	only that it throws is checked, and not what GHC then writes on stderr
+codeGen/should_run/cgrun046	*	-
+codeGen/should_run/cgrun047	*	-
+codeGen/should_run/cgrun048	*	-
+codeGen/should_run/cgrun049	*	-
+codeGen/should_run/cgrun050	*	-
+codeGen/should_run/cgrun051	*	-	only that it throws is checked, and not what GHC then writes on stderr
+codeGen/should_run/cgrun052	*	-
+codeGen/should_run/cgrun053	*	-
+codeGen/should_run/cgrun054	*	-
+codeGen/should_run/cgrun055	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/cgrun056	*	-
+codeGen/should_run/cgrun058	-	*	no answer: no end: steps
+codeGen/should_run/cgrun059	-	*	refused: a package that is not printed
+codeGen/should_run/cgrun061	*	-
+codeGen/should_run/cgrun062	*	-
+codeGen/should_run/cgrun063	*	-
+codeGen/should_run/cgrun064	-	*	refused: arrays; IORef, ST
+codeGen/should_run/cgrun065	-	*	refused: arrays; IORef, ST
+codeGen/should_run/cgrun066	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/cgrun067	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/cgrun070	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; built into GHC, not yet read
+codeGen/should_run/cgrun071	*	-
+codeGen/should_run/cgrun072	-	*	refused: another primitive operation
+codeGen/should_run/cgrun074	*	-
+codeGen/should_run/cgrun075	-	*	refused: another primitive operation
+codeGen/should_run/cgrun076	-	*	refused: another primitive operation
+codeGen/should_run/cgrun077	*	-
+codeGen/should_run/cgrun078	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+codeGen/should_run/cgrun079	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal; another primitive 
+codeGen/should_run/cgrun080	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+codeGen/should_run/compareByteArrays	-	*	refused: arrays; IORef, ST
+codeGen/should_run/setByteArray	-	*	refused: arrays
+concurrent/prog001/concprog001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/AtomicPrimops	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T13330	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T1980	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T21651	-	*	refused: a package that is not printed; a module of base outside ghc-internal; exceptions caught, ma
+concurrent/should_run/T21969	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+concurrent/should_run/T26341	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T26341a	-	*	refused: a package that is not printed; a module of base outside ghc-internal; exceptions caught, ma
+concurrent/should_run/T26341b	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+concurrent/should_run/T27657a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T27657b	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T2910	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T2910a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T3279	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T367_letnoescape	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T4030	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T4811	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T4813	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T5238	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T5421	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T5558	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T5611	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T5611a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T5866	-	*	refused: a module of base outside ghc-internal; threads, MVar, STM
+concurrent/should_run/T7970	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/T9379	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/allocLimit1	-	*	refused: threads, MVar, STM; call stacks of the runtime, info tables; C and raw memory
+concurrent/should_run/allocLimit2	-	*	refused: a module of base outside ghc-internal; threads, MVar, STM; call stacks of the runtime, info
+concurrent/should_run/allocLimit3	-	*	refused: exceptions caught, masks; threads, MVar, STM; call stacks of the runtime, info tables; arra
+concurrent/should_run/allowinterrupt001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/async001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc002	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+concurrent/should_run/conc003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc004	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc006	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc008	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc009	-	*	refused: threads, MVar, STM; arrays; IORef, ST; weak pointers, stable names, compact; C and raw memo
+concurrent/should_run/conc010	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc013	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc014	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc015	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc015a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc016	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc017	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc017a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc018	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc020	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc022	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc024	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc025	-	*	refused: a module of base outside ghc-internal
+concurrent/should_run/conc026	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc027	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc028	-	*	refused: threads, MVar, STM
+concurrent/should_run/conc029	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc031	-	*	refused: a module of base outside ghc-internal; threads, MVar, STM
+concurrent/should_run/conc032	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc033	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc035	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc037	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc041	-	*	refused: threads, MVar, STM
+concurrent/should_run/conc042	-	*	refused: threads, MVar, STM
+concurrent/should_run/conc043	-	*	refused: threads, MVar, STM
+concurrent/should_run/conc044	-	*	refused: threads, MVar, STM
+concurrent/should_run/conc045	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc051	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc058	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc064	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc065	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc066	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc067	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc068	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc069	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc069a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc070	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc071	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc072	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/conc073	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/foreignInterruptible	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/mask001	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks
+concurrent/should_run/mask002	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+concurrent/should_run/numsparks001	-	*	refused: threads, MVar, STM
+concurrent/should_run/readMVar1	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/readMVar2	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/readMVar3	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/setnumcapabilities001	-	*	refused: a package that is not printed; a module of base outside ghc-internal; exceptions caught, ma
+concurrent/should_run/threadstatus-9333	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/throwto002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/throwto003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+concurrent/should_run/tryReadMVar1	-	*	refused: threads, MVar, STM
+concurrent/should_run/tryReadMVar2	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+console/io_char	2026-12-28 03:41:37 235949f	-
+console/io_exit	2026-12-28 03:41:37 235949f	-
+console/io_fail	2026-12-28 03:41:37 235949f	-
+console/io_fixed	2026-12-28 03:41:37 235949f	-
+console/io_ioError	2026-12-28 03:41:37 235949f	-
+console/io_lazy	2026-12-28 03:41:37 235949f	-
+console/io_line	2026-12-28 03:41:37 235949f	-
+console/io_local	2026-12-28 03:41:37 235949f	-
+console/io_long	2026-12-28 03:41:37 235949f	-
+console/io_loop	2026-12-28 03:41:37 235949f	-
+console/io_nested	2026-12-28 03:41:37 235949f	-
+console/io_neverThrown	2026-12-28 03:41:37 235949f	-
+console/io_none	2026-12-28 03:41:37 235949f	-
+console/io_order	2026-12-28 03:41:37 235949f	-
+console/io_result	2026-12-28 03:41:37 235949f	-
+console/io_stderr	2026-12-28 03:41:37 235949f	-
+console/io_throw	2026-12-28 03:41:37 235949f	-
+console/io_throwInside	2026-12-28 03:41:37 235949f	-
+console/io_throwLate	2026-12-28 03:41:37 235949f	-
+console/io_throwText	2026-12-28 03:41:37 235949f	-
+console/io_unicode	2026-12-28 03:41:37 235949f	-
+core-to-stg/T24334	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+core-to-stg/T25924/T25924	*	-	only that it throws is checked, and not what GHC then writes on stderr
+core-to-stg/T25924a	*	-
+core-to-stg/T27627/T27627	*	-
+core-to-stg/T27627a/T27627a	*	-
+core-to-stg/T27627b/T27627b	*	-
+core-to-stg/T27627c/T27627c	*	-
+core-to-stg/T27627e	*	-
+core-to-stg/T27627f/T27627f	*	-
+core-to-stg/T27704/T27704	*	-
+core-to-stg/T27704a/T27704a	*	-
+core-to-stg/T27717/T27717	*	-
+cpranal/should_run/CPRRepeat	*	-
+cpranal/should_run/T20598	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+cross/should_run/T26449	-	*	refused: a package that is not printed; a module of base outside ghc-internal
+deSugar/should_fail/DsStrictFail	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/DsDoExprFailMsg	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/DsLambdaCase	-	*	GHC refuses: DsLambdaCase.hs:6:57: error: [GHC-39999] • Ambiguous type variable ‘a0’ arising from th
+deSugar/should_run/DsMonadCompFailMsg	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/DsMultiWayIf	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+deSugar/should_run/DsPostfixOperators	*	-
+deSugar/should_run/DsStaticPointers	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+deSugar/should_run/DsStrict	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+deSugar/should_run/DsStrictData	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+deSugar/should_run/DsStrictLet	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+deSugar/should_run/Or5	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/T10215	-	*	refused: Double and Float
+deSugar/should_run/T11193	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/T11572	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/T11601	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/T11747	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+deSugar/should_run/T12595	*	-
+deSugar/should_run/T13285	*	-
+deSugar/should_run/T18151	*	-
+deSugar/should_run/T18151x	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+deSugar/should_run/T19289	*	-
+deSugar/should_run/T19680	*	-
+deSugar/should_run/T19680A	*	-
+deSugar/should_run/T20024	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/T246	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+deSugar/should_run/T3126	*	-
+deSugar/should_run/T3382	*	-
+deSugar/should_run/T5742	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+deSugar/should_run/T8952	*	-
+deSugar/should_run/T9238	-	*	refused: Double and Float
+deSugar/should_run/T9844	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+deSugar/should_run/dsrun001	*	-
+deSugar/should_run/dsrun002	*	-
+deSugar/should_run/dsrun003	*	-
+deSugar/should_run/dsrun004	*	-
+deSugar/should_run/dsrun005	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/dsrun006	*	-
+deSugar/should_run/dsrun007	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/dsrun008	*	-	only that it throws is checked, and not what GHC then writes on stderr
+deSugar/should_run/dsrun009	*	-
+deSugar/should_run/dsrun010	*	-
+deSugar/should_run/dsrun011	*	-
+deSugar/should_run/dsrun012	*	-
+deSugar/should_run/dsrun013	*	-
+deSugar/should_run/dsrun015	*	-
+deSugar/should_run/dsrun016	*	-
+deSugar/should_run/dsrun017	*	-
+deSugar/should_run/dsrun018	*	-
+deSugar/should_run/dsrun019	*	-
+deSugar/should_run/dsrun020	*	-
+deSugar/should_run/dsrun021	*	-
+deSugar/should_run/dsrun022	*	-
+deSugar/should_run/dsrun023	*	-
+deSugar/should_run/mc01	*	-
+deSugar/should_run/mc02	*	-
+deSugar/should_run/mc03	*	-
+deSugar/should_run/mc04	*	-
+deSugar/should_run/mc05	*	-
+deSugar/should_run/mc06	*	-
+deSugar/should_run/mc07	*	-
+deSugar/should_run/mc08	*	-
+default/DefaultImport01	*	-
+default/DefaultImport02	*	-
+default/DefaultImport03	*	-
+default/DefaultImport05	*	-
+default/T25858	*	-
+default/T25858v1	*	-
+default/T25858v2	*	-
+default/T25858v3	-	*	refused, though no run reaches it: a name that the module does not have
+default/T25858v4	-	*	refused, though no run reaches it: a name that the module does not have
+default/T25912	*	-
+default/default01	*	-
+default/default02	*	-
+default/default03	*	-
+default/default04	*	-
+default/default05	-	*	refused: Double and Float
+default/default06	-	*	refused: Double and Float
+default/default07	*	-
+default/default08	*	-
+default/default10	*	-
+default/default11	*	-
+deriving/should_run/T10104	-	*	refused: Double and Float
+deriving/should_run/T10447	*	-
+deriving/should_run/T10598_bug	*	-
+deriving/should_run/T10598_run	*	-
+deriving/should_run/T11535	-	*	refused: a name that the module does not have
+deriving/should_run/T14918	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/T20371	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+deriving/should_run/T2529	-	*	refused: a name that the module does not have
+deriving/should_run/T4136	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/T4528a	*	-
+deriving/should_run/T5041	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/T5628	*	-
+deriving/should_run/T5712	*	-
+deriving/should_run/T7401	*	-
+deriving/should_run/T7931	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/T9576	-	*	refused: built into GHC, not yet read
+deriving/should_run/T9830	*	-
+deriving/should_run/drvrun-foldable1	*	-
+deriving/should_run/drvrun-functor1	*	-
+deriving/should_run/drvrun001	*	-
+deriving/should_run/drvrun002	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun003	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun004	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun005	-	*	refused: a name that the module does not have
+deriving/should_run/drvrun006	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun007	*	-
+deriving/should_run/drvrun008	*	-
+deriving/should_run/drvrun009	-	*	refused: arrays; IORef, ST
+deriving/should_run/drvrun010	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun011	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun012	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun013	*	-
+deriving/should_run/drvrun014	*	-
+deriving/should_run/drvrun015	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun016	*	-
+deriving/should_run/drvrun017	-	*	refused: Double and Float
+deriving/should_run/drvrun018	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun019	*	-
+deriving/should_run/drvrun020	-	*	refused, though no run reaches it: a name that the module does not have
+deriving/should_run/drvrun021	*	-
+determinism/determ001/determinism001	-	*	refused: a package that is not printed
+dmdanal/should_run/T10148	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+dmdanal/should_run/T10218	*	-
+dmdanal/should_run/T11555a	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+dmdanal/should_run/T12368	*	-	only that it throws is checked, and not what GHC then writes on stderr
+dmdanal/should_run/T12368a	*	-	only that it throws is checked, and not what GHC then writes on stderr
+dmdanal/should_run/T13380	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+dmdanal/should_run/T13380d	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+dmdanal/should_run/T13380e	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+dmdanal/should_run/T14285	*	-
+dmdanal/should_run/T14290	*	-
+dmdanal/should_run/T17676	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+dmdanal/should_run/T19053	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+dmdanal/should_run/T21717b	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+dmdanal/should_run/T22475	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+dmdanal/should_run/T22475b	*	-
+dmdanal/should_run/T22549	*	-
+dmdanal/should_run/T23208	-	*	the plugin refuses: rules by hand in T23208_Lib, with which GHC may run another text than the printe
+dmdanal/should_run/T25439	-	*	refused: threads, MVar, STM
+dmdanal/should_run/T26416	-	*	the plugin refuses: rules by hand in M1, with which GHC may run another text than the printed one: "
+dmdanal/should_run/T2756b	*	-
+dmdanal/should_run/T27626	-	*	the plugin refuses: rules by hand in M2, with which GHC may run another text than the printed one: "
+dmdanal/should_run/T27845	-	*	the plugin refuses: rules by hand in T27845_Lib, with which GHC may run another text than the printe
+dmdanal/should_run/T27845b	-	*	the plugin refuses: rules by hand in T27845b_Lib, with which GHC may run another text than the print
+dmdanal/should_run/T7649	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+dmdanal/should_run/T8425/T8425	-	*	refused: arrays; IORef, ST
+dmdanal/should_run/T9254	*	-
+dmdanal/should_run/strun001	*	-
+dmdanal/should_run/strun002	*	-	only that it throws is checked, and not what GHC then writes on stderr
+dmdanal/should_run/strun003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+dmdanal/should_run/strun004	*	-
+exceptions/T25052	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+exceptions/T27851	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+exceptions/T27851b	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+exceptions/T27851c	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+exceptions/T27851d	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+extendedliterals/extendedliterals03	-	*	refused: Double and Float
+gadt/Session	*	-
+gadt/T9380	-	*	refused: Double and Float
+gadt/gadt2	*	-
+gadt/gadt4	*	-
+gadt/gadt5	*	-
+gadt/records	*	-
+gadt/tc	*	-
+gadt/type-rep	*	-
+gadt/ubx-records	*	-
+gadt/while	*	-
+generics/GEq/GEq1	-	*	refused: Double and Float; C and raw memory
+generics/GEq/GEq2	*	-
+generics/GFullyStrict	*	-
+generics/GFunctor/GFunctor1	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+generics/GMap/GMap1	-	*	refused: Double and Float
+generics/GShow/GShow1	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+generics/GenNewtype	*	-
+generics/T10030	*	-
+generics/T11358	*	-
+generics/T19819	*	-
+generics/Uniplate/GUniplate1	*	-
+impredicative/T2193	*	-
+indexed-types/should_run/GMapAssoc	*	-
+indexed-types/should_run/GMapTop	*	-
+indexed-types/should_run/T11465a	*	-
+indexed-types/should_run/T2985	*	-
+indexed-types/should_run/T4235	*	-
+indexed-types/should_run/T5719	*	-
+lib/base/CompareLength	-	*	refused: a module of base outside ghc-internal
+lib/base/DataTypeOrd	-	*	refused: built into GHC, not yet read
+lib/base/First-Monoid-sconcat	*	-
+lib/base/First-Semigroup-sconcat	-	*	refused: a module of base outside ghc-internal
+lib/base/InitsTails	-	*	refused: a module of base outside ghc-internal
+lib/base/Monoid_ByteArray	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; arrays; IORef, ST; weak po
+lib/base/Sort	-	*	refused: a module of base outside ghc-internal
+lib/base/T16586	-	*	refused: built into GHC, not yet read
+lib/base/T16916	-	*	refused: Double and Float
+lib/base/T17472	-	*	refused: a module of base outside ghc-internal
+lib/base/T19569b	-	*	refused, though no run reaches it: a module of base outside ghc-internal; arrays; IORef, ST; weak p
+lib/base/T24672	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+lib/base/Unsnoc	*	-
+lib/base/executablePath	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+lib/integer/T18813	-	*	refused: arrays; IORef, ST; the plugin: a pattern or a literal
+lib/integer/T19170	-	*	refused, though no run reaches it: arrays; IORef, ST; C and raw memory
+lib/integer/T19345	*	-
+lib/integer/T20066	*	-	only that it throws is checked, and not what GHC then writes on stderr
+lib/integer/T26017	-	*	refused, though no run reaches it: arrays; IORef, ST; C and raw memory
+lib/integer/gcdInteger	*	-
+lib/integer/gcdeInteger	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; the plugin: a pa
+lib/integer/integerBits	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+lib/integer/integerConversions	*	-
+lib/integer/integerGcdExt	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory
+lib/integer/integerImportExport	-	*	refused: exceptions caught, masks; arrays; IORef, ST; C and raw memory; built into GHC, nobody has r
+lib/integer/integerPowMod	-	*	refused: exceptions caught, masks; arrays; IORef, ST; C and raw memory
+lib/integer/integerRecipMod	-	*	refused: arrays; IORef, ST; C and raw memory
+lib/integer/plusMinusInteger	*	-
+libraries/array/tests/T2120	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+libraries/array/tests/T229	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+libraries/array/tests/array001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/array/tests/largeArray	-	*	refused: arrays; IORef, ST
+libraries/base/tests/AtomicModifyIORef	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/AtomicSwapIORef	-	*	refused: IORef, ST
+libraries/base/tests/CPUTime001	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/Concurrent/Chan002	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/Concurrent/Chan003	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/Concurrent/ThreadDelay001	-	*	refused: Double and Float
+libraries/base/tests/IO/IOError001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/IOError002	*	-
+libraries/base/tests/IO/T17912	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/T18832	-	*	refused: a package that is not printed; a module of base outside ghc-internal; exceptions caught, ma
+libraries/base/tests/IO/T2122	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/T21336/T21336a	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/T4144	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/T4808	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/T4855	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/T4895	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/T7853	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+libraries/base/tests/IO/bytestringread001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/countReaders001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/decodingerror001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/decodingerror002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/encoding001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/encoding002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/encoding003	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/encoding004	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/encoding005	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/encodingerror001	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/IO/finalization001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hClose001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hClose002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hDuplicateTo001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hFileSize001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hFileSize002	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/hFlush001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/hGetBuf001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/hGetBuffering001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hGetChar001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hGetContentsS001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hGetLine001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hGetLine002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hGetLine003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hGetPosn001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/hIsEOF001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hIsEOF002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hReady001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hReady002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSeek001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSeek002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSeek003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSeek004	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSetBuffering002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSetBuffering003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSetBuffering004	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/hSetEncoding001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/ioeGetErrorString001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/ioeGetFileName001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/ioeGetHandle001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/isEOF001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/misc001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/mkdirExists	-	*	refused: a package that is not printed
+libraries/base/tests/IO/newline001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openFile001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openFile002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openFile003	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/openFile004	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/openFile005	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openFile006	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openFile007	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openFile008	-	*	refused: a package that is not printed; a module of base outside ghc-internal; exceptions caught, ma
+libraries/base/tests/IO/openFile009	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/openTempFile001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/putStr001	*	-
+libraries/base/tests/IO/readFile001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/readwrite001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/readwrite002	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/IO/readwrite003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/withBinaryFile001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/withBinaryFile002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/withFile001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/withFile002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/withFileBlocking001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/IO/withFileBlocking002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/Numeric/num001	-	*	refused: Double and Float; exceptions caught, masks; arrays; IORef, ST; C and raw memory; the plugin
+libraries/base/tests/Numeric/num002	*	-
+libraries/base/tests/Numeric/num003	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/Numeric/num004	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/Numeric/num005	*	-
+libraries/base/tests/Numeric/num006	*	-
+libraries/base/tests/Numeric/num007	*	-
+libraries/base/tests/Numeric/num008	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+libraries/base/tests/Numeric/num009	-	*	refused: Double and Float
+libraries/base/tests/Numeric/num010	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+libraries/base/tests/Numeric/sqrt	-	*	refused: Double and Float
+libraries/base/tests/System/T16466	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/System/T23399	-	*	refused: C and raw memory
+libraries/base/tests/System/T5930	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/System/Timeout001	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/System/exitWith001	-	*	status unknown: exit 42, throws
+libraries/base/tests/System/getArgs001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/System/getEnv001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/System/system001	-	*	refused: a package that is not printed
+libraries/base/tests/SystemInfoTest	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/T10149	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T10412	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/T11334a	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+libraries/base/tests/T11555	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/T11760	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T12494	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T12852	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/T12874	-	*	refused, though no run reaches it: a name that the module does not have
+libraries/base/tests/T13097	*	-
+libraries/base/tests/T13525	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/T13660	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T13896	*	-
+libraries/base/tests/T14425	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/T15183	-	*	refused: threads, MVar, STM; arrays; IORef, ST; weak pointers, stable names, compact; C and raw memo
+libraries/base/tests/T15349	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T16111	*	-	only that it throws is checked, and not what GHC then writes on stderr
+libraries/base/tests/T16643	*	-
+libraries/base/tests/T16943a	*	-
+libraries/base/tests/T16943b	*	-
+libraries/base/tests/T19288	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+libraries/base/tests/T19719	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/T22816	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/T23687	-	*	refused: Double and Float; C and raw memory
+libraries/base/tests/T24807	*	-	only that it throws is checked, and not what GHC then writes on stderr
+libraries/base/tests/T2528	*	-
+libraries/base/tests/T4006	-	*	refused: a package that is not printed
+libraries/base/tests/T5943	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T5962	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+libraries/base/tests/T7034	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+libraries/base/tests/T7457	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/T7653	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T7773	-	*	refused: a package that is not printed; a module of base outside ghc-internal
+libraries/base/tests/T7787	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T8089	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T9395	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/T9532	-	*	refused, and where that is left open: no end: arrays; IORef, ST; weak pointers, stable names, compac
+libraries/base/tests/T9826	-	*	refused: a module of base outside ghc-internal; arrays; weak pointers, stable names, compact; C and 
+libraries/base/tests/Text.Printf/T1548	-	*	refused: Double and Float
+libraries/base/tests/addr001	-	*	refused: C and raw memory
+libraries/base/tests/assert	-	*	refused, though no run reaches it: threads, MVar, STM; arrays; IORef, ST; weak pointers, stable nam
+libraries/base/tests/char001	*	-
+libraries/base/tests/char002	*	-
+libraries/base/tests/clamp	-	*	refused: Double and Float
+libraries/base/tests/cstring001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/data-fixed-show-read	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/dynamic001	-	*	refused: Double and Float
+libraries/base/tests/dynamic002	-	*	refused: a package that is not printed; a module of base outside ghc-internal; arrays; IORef, ST; we
+libraries/base/tests/dynamic004	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+libraries/base/tests/dynamic005	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+libraries/base/tests/echo001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/enum01	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/enum02	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/enum03	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/enum04	-	*	refused: Double and Float; exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names,
+libraries/base/tests/enumDouble	-	*	refused: Double and Float
+libraries/base/tests/enumNumeric	-	*	refused: Double and Float
+libraries/base/tests/enumRatio	*	-
+libraries/base/tests/exceptionsrun001	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/exceptionsrun002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/fixed	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/foldableArray	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/functorOperators	*	-
+libraries/base/tests/genericNegative001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/hGetBuf002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/hGetBuf003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/hPutBuf001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/hPutBuf002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/hTell001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/hTell002	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/hWaitForInput-accurate-stdin	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/inits	-	*	no answer: no end: steps
+libraries/base/tests/inits1tails1	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/isSuffixOf	*	-
+libraries/base/tests/isValidNatural	-	*	refused: arrays; IORef, ST
+libraries/base/tests/ix001	*	-
+libraries/base/tests/lazySTexamples	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/lex001	*	-
+libraries/base/tests/list001	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/list002	*	-
+libraries/base/tests/list003	-	*	no answer: no end: steps
+libraries/base/tests/listThreads	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/listThreads1	-	*	refused: threads, MVar, STM; arrays; IORef, ST; C and raw memory
+libraries/base/tests/memo002	-	*	refused: a package that is not printed; a module of base outside ghc-internal; exceptions caught, ma
+libraries/base/tests/performGC001	-	*	refused: C and raw memory
+libraries/base/tests/qsem001	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/qsemn001	-	*	refused: a module of base outside ghc-internal; exceptions caught, masks; threads, MVar, STM; arrays
+libraries/base/tests/quotOverflow	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+libraries/base/tests/ratio001	*	-
+libraries/base/tests/read-float-double	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+libraries/base/tests/readDouble001	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+libraries/base/tests/readFixed001	-	*	refused: a module of base outside ghc-internal
+libraries/base/tests/readFloat	-	*	refused, though no run reaches it: Double and Float; arrays; IORef, ST; C and raw memory; the plugi
+libraries/base/tests/readInteger001	*	-
+libraries/base/tests/readLitChar	*	-
+libraries/base/tests/reads001	*	-
+libraries/base/tests/show001	*	-
+libraries/base/tests/showDouble	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+libraries/base/tests/stableptr003	-	*	refused: weak pointers, stable names, compact
+libraries/base/tests/stableptr005	-	*	refused: weak pointers, stable names, compact; C and raw memory
+libraries/base/tests/stimesEndo	*	-
+libraries/base/tests/take001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/tempfiles	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/text001	-	*	refused, though no run reaches it: a name that the module does not have
+libraries/base/tests/topHandler01	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/base/tests/topHandler02	-	*	refused, and where that is left open: status unknown: arrays; IORef, ST; weak pointers, stable names
+libraries/base/tests/topHandler03	-	*	refused, and where that is left open: status unknown: a package that is not printed
+libraries/base/tests/trace	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/trace001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/base/tests/tup001	-	*	refused, though no run reaches it: a name that the module does not have
+libraries/base/tests/unicode001	*	-
+libraries/base/tests/unicode002	*	-
+libraries/base/tests/unicode003	-	*	no answer: no end: steps
+libraries/base/tests/weak001	-	*	refused: a module of base outside ghc-internal; weak pointers, stable names, compact; C and raw memo
+libraries/ghc-experimental/tests/backtraces/T26806a	-	*	refused: a package that is not printed; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable
+libraries/ghc-experimental/tests/backtraces/T26806b	-	*	refused: a package that is not printed; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable
+libraries/ghc-experimental/tests/backtraces/T26806c	-	*	refused: a package that is not printed; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable
+libraries/ghc-internal/tests/backtraces/T14532a	-	*	refused: exceptions caught, masks; threads, MVar, STM; call stacks of the runtime, info tables; arra
+libraries/ghc-internal/tests/backtraces/T14532b	-	*	refused: exceptions caught, masks; threads, MVar, STM; call stacks of the runtime, info tables; arra
+libraries/ghc-internal/tests/stack-annotation/ann_frame001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; call stacks of
+libraries/ghc-internal/tests/stack-annotation/ann_frame002	-	*	refused: a package that is not printed; exceptions caught, masks; call stacks of the runtime, info t
+libraries/ghc-internal/tests/stack-annotation/ann_frame003	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; call stacks of
+libraries/ghc-internal/tests/stack-annotation/ann_frame004	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; call stacks of
+libraries/ghc-internal/tests/stack-annotation/ann_frame005	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/stm/tests/T15136	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/T16707	-	*	refused: exceptions caught, masks; threads, MVar, STM; call stacks of the runtime, info tables; arra
+libraries/stm/tests/T2411	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/cloneTChan001	-	*	refused: a package that is not printed; threads, MVar, STM
+libraries/stm/tests/stm046	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/stm047	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/stm048	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/stm050	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+libraries/stm/tests/stm054	-	*	refused: threads, MVar, STM; IORef, ST
+libraries/stm/tests/stm055	-	*	refused: threads, MVar, STM; IORef, ST
+libraries/stm/tests/stm056	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/stm061	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+libraries/stm/tests/stm064	-	*	refused: exceptions caught, masks; threads, MVar, STM
+libraries/stm/tests/stm065	-	*	refused: exceptions caught, masks; threads, MVar, STM
+libraries/template-haskell/tests/pragCompletePpr	-	*	refused: a package that is not printed
+linear/should_run/LinearTypeable	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+mdo/should_compile/mdo001	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+mdo/should_compile/mdo002	*	-
+mdo/should_compile/mdo003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+mdo/should_compile/mdo004	*	-
+mdo/should_compile/mdo005	*	-
+mdo/should_fail/mdofail006	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+mdo/should_run/mdorun001	-	*	refused: Double and Float
+mdo/should_run/mdorun002	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+mdo/should_run/mdorun003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+mdo/should_run/mdorun004	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+mdo/should_run/mdorun005	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+numeric/should_run/CarryOverflow	-	*	refused: a module of base outside ghc-internal
+numeric/should_run/FloatFnInverses	-	*	refused: Double and Float
+numeric/should_run/IntegerToFloat	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/NumDecimals	*	-
+numeric/should_run/T10011	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+numeric/should_run/T10962	*	-
+numeric/should_run/T12136	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/T15301	*	-
+numeric/should_run/T17303	*	-
+numeric/should_run/T18359	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+numeric/should_run/T18499	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+numeric/should_run/T18509	*	-
+numeric/should_run/T18515	-	*	refused: exceptions caught, masks; arrays; IORef, ST; C and raw memory
+numeric/should_run/T18604	*	-
+numeric/should_run/T19931	-	*	refused: C and raw memory
+numeric/should_run/T20291	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+numeric/should_run/T22282	*	-
+numeric/should_run/T22671	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/T24066	-	*	refused: arrays; IORef, ST
+numeric/should_run/T24245	-	*	refused: a package that is not printed
+numeric/should_run/T25653	*	-
+numeric/should_run/T26230	-	*	refused: arrays; IORef, ST; C and raw memory
+numeric/should_run/T4381	-	*	refused: Double and Float
+numeric/should_run/T4383	-	*	refused: Double and Float
+numeric/should_run/T497	*	-
+numeric/should_run/T5863	-	*	refused: Double and Float
+numeric/should_run/T7233	*	-
+numeric/should_run/T8726	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/T9407	-	*	refused: Double and Float
+numeric/should_run/T9810	-	*	refused: Double and Float
+numeric/should_run/add2	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/arith001	-	*	refused: Double and Float
+numeric/should_run/arith002	*	-
+numeric/should_run/arith003	*	-
+numeric/should_run/arith004	*	-
+numeric/should_run/arith005	-	*	refused: Double and Float
+numeric/should_run/arith006	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/arith007	*	-
+numeric/should_run/arith008	-	*	refused: Double and Float
+numeric/should_run/arith009	*	-
+numeric/should_run/arith010	*	-
+numeric/should_run/arith011	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+numeric/should_run/arith012	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/arith013	*	-
+numeric/should_run/arith014	*	-
+numeric/should_run/arith015	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/arith016	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/arith017	*	-
+numeric/should_run/arith018	*	-
+numeric/should_run/arith019	*	-
+numeric/should_run/div01	*	-
+numeric/should_run/expfloat	-	*	refused: Double and Float
+numeric/should_run/mul2	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal; another primitive 
+numeric/should_run/mul2int	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal; another primitive 
+numeric/should_run/numrun009	*	-
+numeric/should_run/numrun010	*	-
+numeric/should_run/numrun011	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/numrun012	-	*	refused: Double and Float
+numeric/should_run/numrun013	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+numeric/should_run/numrun014	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+numeric/should_run/numrun015	-	*	refused: Double and Float
+numeric/should_run/numrun016	-	*	refused: Double and Float; a module of base outside ghc-internal; arrays; IORef, ST; C and raw memor
+numeric/should_run/quotRem2	-	*	refused: arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal; another primitive 
+numeric/should_run/quotRem2Large	-	*	refused: a module of base outside ghc-internal; another primitive operation
+overloadedlists/should_run/overloadedlistsrun01	*	-
+overloadedlists/should_run/overloadedlistsrun02	*	-
+overloadedlists/should_run/overloadedlistsrun03	*	-
+overloadedlists/should_run/overloadedlistsrun04	*	-
+overloadedlists/should_run/overloadedlistsrun05	*	-
+overloadedrecflds/should_run/T11228	*	-
+overloadedrecflds/should_run/T11671_run	*	-
+overloadedrecflds/should_run/T12243	*	-
+overloadedrecflds/should_run/T17551b	*	-
+overloadedrecflds/should_run/hasfieldrun01	*	-
+overloadedrecflds/should_run/hasfieldrun02	*	-
+overloadedrecflds/should_run/hasfieldrun03	*	-
+overloadedrecflds/should_run/overloadedlabelsrun01	*	-
+overloadedrecflds/should_run/overloadedlabelsrun02	*	-
+overloadedrecflds/should_run/overloadedlabelsrun03	*	-
+overloadedrecflds/should_run/overloadedlabelsrun04	*	-
+overloadedrecflds/should_run/overloadedrecflds_generics	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+overloadedrecflds/should_run/overloadedrecfldsrun01	*	-
+overloadedrecflds/should_run/overloadedrecfldsrun02	*	-
+overloadedrecflds/should_run/overloadedrecfldsrun03	*	-
+overloadedrecflds/should_run/overloadedrecfldsrun04	*	-
+overloadedrecflds/should_run/overloadedrecfldsrun05	*	-
+overloadedrecflds/should_run/overloadedrecfldsrun07	*	-
+overloadedstrings/should_run/overloadedstringsrun01	*	-
+parser/should_compile/T15730a	-	*	refused: Double and Float
+parser/should_compile/proposal-229f	*	-
+parser/should_run/BinaryLiterals0	*	-
+parser/should_run/BinaryLiterals1	*	-
+parser/should_run/BinaryLiterals2	*	-
+parser/should_run/HexFloatLiterals	-	*	refused: Double and Float
+parser/should_run/LexNegLit	*	-
+parser/should_run/MultilineStrings	-	*	refused: a module of base outside ghc-internal
+parser/should_run/MultilineStringsOverloaded	-	*	refused: a package that is not printed
+parser/should_run/NegativeZero	-	*	refused: Double and Float
+parser/should_run/NumericUnderscores0	-	*	refused: Double and Float
+parser/should_run/NumericUnderscores1	-	*	refused: Double and Float
+parser/should_run/ParserMultiWayIf	*	-
+parser/should_run/RecordDotSyntax1	*	-
+parser/should_run/RecordDotSyntax2	*	-
+parser/should_run/RecordDotSyntax3	*	-
+parser/should_run/RecordDotSyntax4	*	-
+parser/should_run/RecordDotSyntax5	-	*	refused: Double and Float
+parser/should_run/T10807	*	-
+parser/should_run/T1344	*	-
+parser/should_run/T25375	*	-
+parser/should_run/T25609	*	-
+parser/should_run/T25784	*	-
+parser/should_run/T25937	*	-
+parser/should_run/T26415	*	-
+parser/should_run/operator	-	*	refused, though no run reaches it: a name that the module does not have
+parser/should_run/operator2	*	-
+parser/should_run/readRun001	*	-
+parser/should_run/readRun002	-	*	refused: Double and Float
+parser/should_run/readRun003	-	*	refused: Double and Float
+parser/should_run/readRun004	-	*	refused: Double and Float
+parser/unicode/T1744	*	-
+parser/unicode/utf8_024	*	-
+patsyn/should_run/T11224	*	-
+patsyn/should_run/T13688	*	-
+patsyn/should_run/T14228	*	-
+patsyn/should_run/T24552	*	-
+patsyn/should_run/T9783	*	-
+patsyn/should_run/bidir-explicit	*	-
+patsyn/should_run/bidir-explicit-scope	*	-
+patsyn/should_run/eval	*	-
+patsyn/should_run/ex-prov-run	*	-
+patsyn/should_run/match	*	-
+patsyn/should_run/match-unboxed	*	-
+patsyn/should_run/records-poly-update	*	-
+patsyn/should_run/records-run	*	-
+patsyn/should_run/unboxed-wrapper	*	-
+polykinds/Freeman	*	-
+polykinds/MonoidsFD	*	-
+polykinds/MonoidsTF	*	-
+polykinds/PolyKinds09	*	-
+polykinds/PolyKinds10	*	-
+primops/should_run/ArithInt16	*	-
+primops/should_run/ArithInt32	*	-
+primops/should_run/ArithInt8	-	*	no answer: no end: steps
+primops/should_run/ArithWord16	*	-
+primops/should_run/ArithWord32	*	-
+primops/should_run/ArithWord8	-	*	no answer: no end: steps
+primops/should_run/CStringLength	-	*	refused: IORef, ST; C and raw memory
+primops/should_run/CmpInt16	*	-
+primops/should_run/CmpInt32	*	-
+primops/should_run/CmpInt8	-	*	no answer: no end: steps
+primops/should_run/CmpWord16	*	-
+primops/should_run/CmpWord32	*	-
+primops/should_run/CmpWord8	-	*	no answer: no end: steps
+primops/should_run/FMA_Primops	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+primops/should_run/LevPolyPtrEquality1	-	*	refused: arrays
+primops/should_run/LevPolyPtrEquality2	-	*		expected: it tests whether two pointers are the same, and on the machine the answer is always no; dif
+primops/should_run/NonNativeSwitch	*	-
+primops/should_run/ShowPrim	-	*	refused: Double and Float
+primops/should_run/ShrinkSmallMutableArrayA	-	*	refused: arrays
+primops/should_run/ShrinkSmallMutableArrayB	-	*	refused: arrays; C and raw memory
+primops/should_run/T10481	*	-	only that it throws is checked, and not what GHC then writes on stderr
+primops/should_run/T11296	-	*	refused: arrays
+primops/should_run/T12492	-	*	refused: call stacks of the runtime, info tables; arrays; built into GHC, not yet read
+primops/should_run/T13825-compile	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+primops/should_run/T14664	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+primops/should_run/T16164	-	*	refused: another primitive operation
+primops/should_run/T21624	-	*	refused: another primitive operation
+primops/should_run/T22710	-	*	refused: arrays; IORef, ST
+primops/should_run/T23071	-	*	refused: threads, MVar, STM; arrays; IORef, ST; C and raw memory
+primops/should_run/T24496	-	*	refused: Double and Float
+primops/should_run/T4442	-	*	refused: Double and Float; arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory
+primops/should_run/T6026	*	-
+primops/should_run/T6135	-	*	refused: Double and Float
+primops/should_run/T7689	*	-
+primops/should_run/T9430	-	*	refused: another primitive operation
+primops/should_run/UnalignedAddrPrimOps	-	*	refused: Double and Float; arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory
+primops/should_run/UnliftedArray1	-	*	refused: arrays
+primops/should_run/UnliftedArray2	-	*	refused: arrays
+primops/should_run/UnliftedArrayCAS	-	*	refused: arrays
+primops/should_run/UnliftedMVar	-	*	refused: threads, MVar, STM
+primops/should_run/UnliftedMutVar1	-	*	refused: IORef, ST
+primops/should_run/UnliftedMutVar2	-	*	refused: IORef, ST
+primops/should_run/UnliftedMutVar3	-	*	refused: IORef, ST
+primops/should_run/UnliftedMutVarCAS	-	*	refused: IORef, ST
+primops/should_run/UnliftedSmallArray1	-	*	refused: arrays
+primops/should_run/UnliftedSmallArray2	-	*	refused: arrays
+primops/should_run/UnliftedStablePtr	-	*	refused: weak pointers, stable names, compact; C and raw memory
+primops/should_run/UnliftedTVar1	-	*	refused: threads, MVar, STM
+primops/should_run/UnliftedTVar2	-	*	refused: threads, MVar, STM
+primops/should_run/UnliftedWeakPtr	-	*	refused: threads, MVar, STM; arrays; IORef, ST; weak pointers, stable names, compact; C and raw memo
+process/T1780	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+process/T3231	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+process/T3994	-	*	not tried: a command before the compiler: $MAKE -s --no-print-directory T3994app
+process/T4198	-	*	not tried: a command before the compiler: {compiler} exitminus1.c -no-hs-main -o exitminus1
+process/T4889	-	*	refused: a package that is not printed
+process/T8343	-	*	refused: a package that is not printed; a module of base outside ghc-internal
+process/process001	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+process/process002	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+process/process003	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+process/process004	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+process/process006	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+process/process007	-	*	not tried: a command before the compiler: $MAKE -s --no-print-directory process007_fd
+process/process008	-	*	refused: a package that is not printed
+process/process009	-	*	refused: a package that is not printed
+process/process010	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+process/processT251	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+programs/10queens/10queens	-	*	no answer: no end: steps
+programs/Queens/queens	*	-
+programs/andre_monad/andre_monad	*	-
+programs/andy_cherry/andy_cherry	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/barton-mangler-bug/barton-mangler-bug	-	*	refused: Double and Float
+programs/cholewo-eval/cholewo-eval	-	*	refused: Double and Float
+programs/cvh_unboxing/cvh_unboxing	*	-
+programs/fast2haskell/fast2haskell	-	*	refused: Double and Float
+programs/fun_insts/fun_insts	-	*	refused: Double and Float
+programs/galois_raytrace/galois_raytrace	-	*	refused: Double and Float; a package that is not printed; exceptions caught, masks; threads, MVar, S
+programs/jl_defaults/jl_defaults	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/joao-circular/joao-circular	-	*	refused: Double and Float; exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak poi
+programs/jq_readsPrec/jq_readsPrec	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/jtod_circint/jtod_circint	*	-
+programs/jules_xref/jules_xref	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/jules_xref2/jules_xref2	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/launchbury/launchbury	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/lennart_range/lennart_range	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+programs/lex/lex	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/life_space_leak/life_space_leak	*	-
+programs/north_array/north_array	-	*	refused: Double and Float; arrays; IORef, ST
+programs/record_upd/record_upd	*	-
+programs/rittri/rittri	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+programs/sanders_array/sanders_array	-	*	refused: arrays; IORef, ST
+programs/seward-space-leak/seward-space-leak	-	*	no answer: no end: steps
+programs/strict_anns/strict_anns	*	-
+programs/thurston-modular-arith/thurston-modular-arith	*	-
+qualifieddo/should_run/qdorun001	*	-
+qualifieddo/should_run/qdorun002	*	-
+qualifieddo/should_run/qdorun003	*	-
+qualifieddo/should_run/qdorun004	*	-
+qualifieddo/should_run/qdorun005	*	-
+qualifieddo/should_run/qdorun006	*	-
+qualifieddo/should_run/qdorun007	*	-
+quantified-constraints/T17267d	*	-
+quasiquotation/T4491/T4491	*	-
+quasiquotation/qq005/qq005	*	-
+quotes/LiftErrMsgDefer	-	*	refused: threads, MVar, STM; IORef, ST; built into GHC, not yet read
+quotes/T20893	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+quotes/T24750	*	-
+quotes/T3572	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+quotes/T8633	*	-
+quotes/TH_ppr1	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+quotes/TH_spliceViewPat/TH_spliceViewPat	*	-
+rebindable/RebindableFailA	*	-	only that it throws is checked, and not what GHC then writes on stderr
+rebindable/RebindableFailB	*	-
+rebindable/T19918	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+rebindable/T5038	*	-
+rebindable/pattern-fails	*	-
+rebindable/rebindable10	*	-
+rebindable/rebindable2	*	-
+rebindable/rebindable3	*	-
+rebindable/rebindable4	*	-
+rebindable/rebindable5	*	-
+rebindable/rebindable7	*	-
+rebindable/simple-rec	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+rename/should_compile/T14032b	*	-
+rename/should_compile/T24732	-	*	refused: a module of base outside ghc-internal
+rename/should_compile/T5592	*	-
+rename/should_compile/rn039	*	-
+rep-poly/RepPolyTuple2	-	*	refused: Double and Float
+rep-poly/RepPolyTuple2b	-	*	refused: Double and Float
+run	2026-12-28 03:41:37 235949f	-
+safeHaskell/safeLanguage/SafeLang04	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+safeHaskell/safeLanguage/SafeLang05	*	-
+safeHaskell/safeLanguage/SafeLang09	*	-	only that it throws is checked, and not what GHC then writes on stderr
+safeHaskell/safeLanguage/SafeLang11	*	-
+safeHaskell/safeLanguage/SafeLang15	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+simplCore/prog003/simplCore-oneShot	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_fail/T7411	-	*	refused: a package that is not printed
+simplCore/should_run/AmapCoerce	-	*		expected: the expected text is that of optimised code, and here every test is compiled at -O0, where
+simplCore/should_run/AppIsHNF	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/NumConstantFolding	*	-
+simplCore/should_run/NumConstantFolding16	*	-
+simplCore/should_run/NumConstantFolding32	*	-
+simplCore/should_run/NumConstantFolding8	*	-
+simplCore/should_run/SeqRule	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T11172	*	-
+simplCore/should_run/T11731	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T12689a	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T13172	*	-
+simplCore/should_run/T13227	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T13429	*	-
+simplCore/should_run/T13429_2	*	-
+simplCore/should_run/T13750	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T14178	-	*	exits, status unknown: raise
+simplCore/should_run/T14868	*	-
+simplCore/should_run/T14894	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T14965	*	-
+simplCore/should_run/T15114	*	-
+simplCore/should_run/T15436	*	-
+simplCore/should_run/T15840	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T15840a	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T16066	-	*	refused: threads, MVar, STM
+simplCore/should_run/T16208	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T16893/T16893	-	*	refused: a package that is not printed; arrays; IORef, ST; weak pointers, stable names, compact; C a
+simplCore/should_run/T17151	-	*	refused: IORef, ST; built into GHC, not yet read
+simplCore/should_run/T17206	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T17744	-	*	refused: a package that is not printed
+simplCore/should_run/T18012	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T18638	-	*	refused: IORef, ST
+simplCore/should_run/T19313	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T19413	-	*	refused: threads, MVar, STM; IORef, ST
+simplCore/should_run/T19569a	-	*	refused: Double and Float; exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak poi
+simplCore/should_run/T20749	*	-
+simplCore/should_run/T20836	*	-
+simplCore/should_run/T2110	-	*		expected: the expected text is that of optimised code, and here every test is compiled at -O0, where
+simplCore/should_run/T21229	*	-
+simplCore/should_run/T21575	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T21575b	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T22448	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T22998	*	-
+simplCore/should_run/T23134	*	-
+simplCore/should_run/T23184	*	-
+simplCore/should_run/T23289	*	-
+simplCore/should_run/T23429	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T24359b	*	-
+simplCore/should_run/T24725	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T25096	-	*	refused: threads, MVar, STM; IORef, ST
+simplCore/should_run/T26323	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T27005	-	*	refused: a package that is not printed
+simplCore/should_run/T27071	*	-
+simplCore/should_run/T2756	*	-
+simplCore/should_run/T27703/T27703	-	*	the plugin refuses: rules by hand in Lib, with which GHC may run another text than the printed one: 
+simplCore/should_run/T3403	*	-
+simplCore/should_run/T3591	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T3959	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T3972	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T3983	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplCore/should_run/T457	*	-	only that it throws is checked, and not what GHC then writes on stderr
+simplCore/should_run/T4814	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T5315	*	-
+simplCore/should_run/T5441	-	*	refused: built into GHC, not yet read
+simplCore/should_run/T5453	*	-
+simplCore/should_run/T5587	*	-	only that it throws is checked, and not what GHC then writes on stderr
+simplCore/should_run/T5603	-	*	refused: Double and Float
+simplCore/should_run/T5625	*	-	only that it throws is checked, and not what GHC then writes on stderr
+simplCore/should_run/T5915	*	-
+simplCore/should_run/T5920	-	*	no answer: no end: steps
+simplCore/should_run/T5997	-	*	refused: Double and Float
+simplCore/should_run/T7101	*	-
+simplCore/should_run/T7611	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/T7924	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+simplCore/should_run/T9128	*	-
+simplCore/should_run/T9390	-	*	refused: arrays; IORef, ST
+simplCore/should_run/UnliftedArgRule	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/runST	-	*	refused: IORef, ST
+simplCore/should_run/simplrun001	*	-
+simplCore/should_run/simplrun002	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/simplrun003	*	-
+simplCore/should_run/simplrun004	-	*	no answer: no end: steps
+simplCore/should_run/simplrun005	*	-
+simplCore/should_run/simplrun007	*	-
+simplCore/should_run/simplrun008	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/simplrun009	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplCore/should_run/simplrun011	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+simplStg/should_run/T13536	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+simplStg/should_run/T23783	-	*	refused: threads, MVar, STM; call stacks of the runtime, info tables; C and raw memory
+simplStg/should_run/T27005a	-	*	refused: a package that is not printed
+simplStg/should_run/T27831	-	*	refused: a package that is not printed; exceptions caught, masks; arrays; IORef, ST; weak pointers, 
+simplStg/should_run/T27857	*	-
+simplStg/should_run/T9291	-	*		expected: the expected text is that of optimised code, and here every test is compiled at -O0, where
+simplStg/should_run/inferTags001	*	-
+simplStg/should_run/inferTags007	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/Lift_ByteArray	-	*	refused: a module of base outside ghc-internal
+th/T10620	*	-
+th/T10697_decided_1	*	-
+th/T10697_decided_2	*	-
+th/T10697_decided_3	-	*		expected: it prints what GHC decides about the fields of a type under -O2, and here every test is co
+th/T10697_source	*	-
+th/T10704	*	-
+th/T10734	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T10820	*	-
+th/T11345	*	-
+th/T11463	*	-
+th/T12073	*	-
+th/T12403	*	-
+th/T12478_1	*	-
+th/T12478_2	*	-
+th/T13473	*	-
+th/T13618	*	-
+th/T13885	*	-
+th/T13887	*	-
+th/T14060	*	-
+th/T14741	*	-
+th/T15843	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/T16881	*	-
+th/T18102b	*	-
+th/T1830_3	-	*	refused: Double and Float
+th/T1835	*	-
+th/T19363	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T19373	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T20185	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/T20454	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T20711	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T20842	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T20868	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T21723	-	*	refused: a package that is not printed
+th/T21920	*	-
+th/T21942	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T23829_tardy	-	*	refused, though no run reaches it: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST;
+th/T23927	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T23954	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T23962	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T23968	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T23971	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T23986	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T24111	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T24190	*	-
+th/T24308	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T24997	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T25083	*	-
+th/T25256	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/T3920	*	-
+th/T5379	*	-
+th/T5410	*	-
+th/T7064	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+th/T7910	*	-
+th/T8186	*	-
+th/T9022	-	*	refused: a package that is not printed
+th/TH_BytesShowEqOrd	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/TH_ExplicitForAllRules	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
+th/TH_MultilineStrings	-	*	refused, though no run reaches it: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST;
+th/TH_StaticPointers	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+th/TH_StringPrimL	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/TH_finalizer2	*	-
+th/TH_implicitParams	*	-
+th/TH_lookupName	*	-
+th/TH_namePackage	*	-
+th/TH_nameSpace	*	-
+th/TH_recover	*	-
+th/TH_recursiveDo	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+th/TH_repE2	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+th/TH_repGuardOutput	*	-
+th/TH_repPrimOutput	-	*	refused: Double and Float
+th/TH_repPrimOutput2	-	*	refused: Double and Float
+th/TH_spliceE1	*	-
+th/TH_spliceE4	*	-
+th/TH_spliceE5	*	-
+th/TH_tuple1	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/TH_typed1	*	-
+th/TH_typed2	*	-
+th/TH_typed5	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+th/TH_unresolvedInfix	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/TH_viewPatPrint	-	*	refused: a package that is not printed; exceptions caught, masks; threads, MVar, STM; arrays; IORef,
+th/TH_where	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+th/overloaded/TH_overloaded_csp	-	*	refused, though no run reaches it: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST;
+th/overloaded/TH_overloaded_extract	-	*	refused, though no run reaches it: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST;
+type-data/should_run/T22332a	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+type-data/should_run/T22500	-	*	refused: a package that is not printed; threads, MVar, STM; IORef, ST
+type-data/should_run/T22948a	*	-
+type-data/should_run/T24620	*	-
+typecheck/should_compile/T17343	*	-	only that it throws is checked, and not what GHC then writes on stderr
+typecheck/should_compile/tc159	*	-
+typecheck/should_fail/tcfail149	*	-
+typecheck/should_run/DefaultExceptionContext	-	*	refused, though no run reaches it: arrays; IORef, ST; weak pointers, stable names, compact; C and r
+typecheck/should_run/Defer01	*	-
+typecheck/should_run/EtaExpandLevPoly	*	-
+typecheck/should_run/IPLocation	*	-
+typecheck/should_run/IPRun	*	-
+typecheck/should_run/LevPolyResultInst	-	*	refused: arrays; IORef, ST
+typecheck/should_run/StrictPats	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+typecheck/should_run/T10284	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+typecheck/should_run/T10845	*	-
+typecheck/should_run/T10846	*	-
+typecheck/should_run/T11049	*	-	only that it throws is checked, and not what GHC then writes on stderr
+typecheck/should_run/T11120	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T11230	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
+typecheck/should_run/T11715	-	*	refused: Double and Float; arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory
+typecheck/should_run/T12809	-	*	refused: Double and Float; arrays; IORef, ST; C and raw memory; the plugin: a pattern or a literal
+typecheck/should_run/T13435	*	-
+typecheck/should_run/T13838	*	-	only that it throws is checked, and not what GHC then writes on stderr
+typecheck/should_run/T14218	*	-
+typecheck/should_run/T14236	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T14341	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T14925	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T15598	*	-
+typecheck/should_run/T1624	*	-
+typecheck/should_run/T16453M0	*	-
+typecheck/should_run/T16453M1	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+typecheck/should_run/T16453M2	*	-
+typecheck/should_run/T16453M3	*	-
+typecheck/should_run/T16453M4	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+typecheck/should_run/T16453M5	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+typecheck/should_run/T16453M6	-	*	refused: a name that the module does not have
+typecheck/should_run/T16646	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T17104	*	-
+typecheck/should_run/T1735	-	*	refused, though no run reaches it: Double and Float; arrays; IORef, ST; weak pointers, stable names
+typecheck/should_run/T17594e	*	-
+typecheck/should_run/T18324	*	-
+typecheck/should_run/T18627	*	-
+typecheck/should_run/T19397M0	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+typecheck/should_run/T19397M1	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
+typecheck/should_run/T19397M2	-	*	refused: a name that the module does not have
+typecheck/should_run/T19397M3	-	*	refused: a name that the module does not have
+typecheck/should_run/T19397M4	-	*	refused: a name that the module does not have
+typecheck/should_run/T20768	*	-
+typecheck/should_run/T21973a	*	-	only that it throws is checked, and not what GHC then writes on stderr
+typecheck/should_run/T21973b	-	*	no answer: no end: steps
+typecheck/should_run/T22086	*	-
+typecheck/should_run/T22510	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T23761	*	-
+typecheck/should_run/T23761b	*	-
+typecheck/should_run/T24411	*	-
+typecheck/should_run/T25529	*	-
+typecheck/should_run/T25998	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T2722	*	-
+typecheck/should_run/T3500a	*	-
+typecheck/should_run/T3500b	*	-
+typecheck/should_run/T3731-short	*	-
+typecheck/should_run/T4809	*	-
+typecheck/should_run/T5570	-	*	refused: Double and Float
+typecheck/should_run/T5573a	*	-
+typecheck/should_run/T5573b	-	*	refused: Double and Float
+typecheck/should_run/T5751	*	-
+typecheck/should_run/T5759	*	-
+typecheck/should_run/T5913	*	-
+typecheck/should_run/T6117	*	-
+typecheck/should_run/T7023	*	-
+typecheck/should_run/T7126	*	-
+typecheck/should_run/T7748	*	-
+typecheck/should_run/T8492	*	-
+typecheck/should_run/T8739	*	-
+typecheck/should_run/T9497a-run	-	*	refused: built into GHC, not yet read
+typecheck/should_run/T9497b-run	-	*	refused: built into GHC, not yet read
+typecheck/should_run/T9497c-run	-	*	refused: built into GHC, not yet read
+typecheck/should_run/T9858c	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/T9858d	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/TcCoercible	*	-
+typecheck/should_run/TcNullaryTC	*	-
+typecheck/should_run/TcTypeNatSimpleRun	*	-
+typecheck/should_run/TcTypeSymbolSimpleRun	*	-
+typecheck/should_run/TestTypeableBinary	-	*	refused: a package that is not printed; arrays; IORef, ST; weak pointers, stable names, compact; C a
+typecheck/should_run/TypeOf	-	*	refused: Double and Float
+typecheck/should_run/TypeRep	-	*	refused: arrays; IORef, ST; weak pointers, stable names, compact; C and raw memory; built into GHC, 
+typecheck/should_run/TypeableEq	-	*	refused: a module of base outside ghc-internal; arrays; IORef, ST; weak pointers, stable names, comp
+typecheck/should_run/UnliftedNewtypesCoerceRun	*	-
+typecheck/should_run/UnliftedNewtypesDependentFamilyRun	*	-
+typecheck/should_run/UnliftedNewtypesFamilyRun	*	-
+typecheck/should_run/UnliftedNewtypesIdentityRun	*	-
+typecheck/should_run/UnliftedNewtypesRun	*	-
+typecheck/should_run/church	*	-
+typecheck/should_run/mc17	*	-
+typecheck/should_run/tcrun001	*	-
+typecheck/should_run/tcrun002	*	-
+typecheck/should_run/tcrun003	*	-
+typecheck/should_run/tcrun004	-	*	refused, though no run reaches it: Double and Float
+typecheck/should_run/tcrun005	*	-
+typecheck/should_run/tcrun006	*	-
+typecheck/should_run/tcrun008	*	-
+typecheck/should_run/tcrun009	*	-
+typecheck/should_run/tcrun010	*	-
+typecheck/should_run/tcrun011	*	-
+typecheck/should_run/tcrun012	*	-
+typecheck/should_run/tcrun013	*	-
+typecheck/should_run/tcrun014	*	-
+typecheck/should_run/tcrun015	*	-
+typecheck/should_run/tcrun016	*	-
+typecheck/should_run/tcrun017	*	-
+typecheck/should_run/tcrun018	*	-
+typecheck/should_run/tcrun019	*	-
+typecheck/should_run/tcrun020	*	-
+typecheck/should_run/tcrun021	*	-
+typecheck/should_run/tcrun023	*	-
+typecheck/should_run/tcrun024	*	-
+typecheck/should_run/tcrun025	*	-
+typecheck/should_run/tcrun026	*	-
+typecheck/should_run/tcrun027	-	*	refused: Double and Float
+typecheck/should_run/tcrun028	*	-
+typecheck/should_run/tcrun029	*	-
+typecheck/should_run/tcrun030	*	-
+typecheck/should_run/tcrun031	*	-
+typecheck/should_run/tcrun032	*	-
+typecheck/should_run/tcrun033	*	-
+typecheck/should_run/tcrun034	*	-
+typecheck/should_run/tcrun035	*	-
+typecheck/should_run/tcrun036	*	-
+typecheck/should_run/tcrun037	*	-
+typecheck/should_run/tcrun038	*	-
+typecheck/should_run/tcrun039	*	-
+typecheck/should_run/tcrun040	-	*	refused: arrays; weak pointers, stable names, compact; C and raw memory
+typecheck/should_run/tcrun041	*	-
+typecheck/should_run/tcrun043	-	*	refused: Double and Float
+typecheck/should_run/tcrun044	*	-
+typecheck/should_run/tcrun046	*	-
+typecheck/should_run/tcrun047	*	-
+typecheck/should_run/tcrun048	-	*	refused: Double and Float
+typecheck/should_run/tcrun049	*	-
+typecheck/should_run/tcrun050	*	-
+typecheck/should_run/tcrun051	*	-
+typecheck/should_run/testeq2	*	-
+typecheck/testeq1/typecheck.testeq1	*	-
+unboxedsums/T12375	*	-
+unboxedsums/T19645	-	*	refused: Double and Float
+unboxedsums/empty_sum	*	-
+unboxedsums/thunk	*	-
+unboxedsums/unarise	*	-
+unboxedsums/unboxedsums1	-	*	refused: Double and Float
+unboxedsums/unboxedsums10	*	-
+unboxedsums/unboxedsums11	*	-
+unboxedsums/unboxedsums2	-	*	refused: Double and Float; exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak poi
+unboxedsums/unboxedsums3	-	*	refused: Double and Float
+unboxedsums/unboxedsums6	-	*	refused: Double and Float
+unboxedsums/unboxedsums7	*	-
+unboxedsums/unboxedsums8	*	-
+unboxedsums/unboxedsums9	*	-
+unboxedsums/unpack_sums_1	*	-
+unboxedsums/unpack_sums_3	*	-
+unboxedsums/unpack_sums_4	*	-
+unboxedsums/unpack_sums_6	-	*	refused: a package that is not printed
+unboxedsums/unpack_sums_8	*	-
+unlifted-datatypes/should_run/T23549	*	-
+unlifted-datatypes/should_run/UnlData1	*	-
+unlifted-datatypes/should_run/UnlGadt1	*	-	only that it throws is checked, and not what GHC then writes on stderr
+unsatisfiable/T23816	-	*	refused: built into GHC, not yet read
+unsatisfiable/UnsatDefer	-	*	refused: Double and Float

@@ -10,19 +10,30 @@ names.
 """
 import json, os, re, shutil, subprocess, sys
 kit = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MADE = os.path.realpath(os.environ.get('MADE') or f'{kit}/made'); d = f'{MADE}/plants/pool'; bad = asked = 0
+# what GHC gives for four rows over the unchanged texts. It is not in MADE
+# itself: there `run` would remove for a while what `ok` and the check `reached`
+# read, and these may run at the same time
+KEPT = f'{MADE}/plants/answers'
 LIFT, LISTS = ('Lift', 'checked/programs/Lift.hs'), ('tests/Literals', 'checked/tests/Literals.hs'); PY = sys.executable
-# what GHC gave for these rows, if their step `run` has not been run yet
+def links(to):
+    """a MADE that consists of links, without the rows of the matrix"""
+    shutil.rmtree(to, ignore_errors=True); os.makedirs(f'{to}/matrix')
+    for x in os.listdir(MADE):
+        if x not in ('matrix', 'plants', 'tests.lock'): os.symlink(f'{MADE}/{x}', f'{to}/{x}')
+    for o in 'cases-O0', 'cases-O1': os.makedirs(f'{MADE}/matrix/{o}', exist_ok=True); os.symlink(f'{MADE}/matrix/{o}', f'{to}/matrix/{o}')
+links(KEPT)
+# answers that MADE has are copied; `run` draws those of older texts again, and
+# would do so in a gap too, which would then disappear
 for r, f in LIFT, LISTS, ('Lists', 'checked/programs/Lists.hs'), ('Steps', 'checked/programs/Steps.hs'):
-    if not os.path.exists(f'{MADE}/matrix/{r}/pool.json'): subprocess.run([PY, f'{kit}/checked/run.py', r, f], stdout=subprocess.DEVNULL, cwd=kit)
+    os.makedirs(f'{KEPT}/matrix/{r}')
+    if os.path.exists(f'{MADE}/matrix/{r}/pool.json'): shutil.copy(f'{MADE}/matrix/{r}/pool.json', f'{KEPT}/matrix/{r}')
+    subprocess.run([PY, f'{kit}/checked/run.py', r, f], stdout=subprocess.DEVNULL, cwd=kit, env={**os.environ, 'MADE': KEPT})
 
 def fresh(r=None, change=None):
     """makes a MADE of links, with what GHC gave for the row R after this change"""
-    shutil.rmtree(d, ignore_errors=True); os.makedirs(f'{d}/matrix')
-    for x in os.listdir(MADE):
-        if x not in ('matrix', 'plants', 'tests.lock'): os.symlink(f'{MADE}/{x}', f'{d}/{x}')
-    for o in 'cases-O0', 'cases-O1': os.symlink(f'{MADE}/matrix/{o}', f'{d}/matrix/{o}')
+    links(d)
     if r:
-        os.makedirs(f'{d}/matrix/{r}'); shutil.copy(f'{MADE}/matrix/{r}/names', f'{d}/matrix/{r}'); p = json.load(open(f'{MADE}/matrix/{r}/pool.json')); change(p); json.dump(p, open(f'{d}/matrix/{r}/pool.json', 'w'))
+        os.makedirs(f'{d}/matrix/{r}'); shutil.copy(f'{KEPT}/matrix/{r}/names', f'{d}/matrix/{r}'); p = json.load(open(f'{KEPT}/matrix/{r}/pool.json')); change(p); json.dump(p, open(f'{d}/matrix/{r}/pool.json', 'w'))
 def copied(change):
     """makes a copy of the kit without what is generated, for a change of its
     texts
@@ -34,13 +45,16 @@ def copied(change):
     change(k); return k
 def answers(lines):
     """replaces the machine by one with other answers: (`shared` or `named`,
-    number of the question) -> words
+    number of the question) -> words. What is `beyond` with sharing is so at
+    the second try too, which leaves a file `again`; what is `short` is not
     """
     os.remove(f'{d}/tools'); os.makedirs(f'{d}/tools')
     for x in os.listdir(f'{MADE}/tools'):
         if x != 'machine': os.symlink(f'{MADE}/tools/{x}', f'{d}/tools/{x}')
     rules = lambda how: ' '.join(f'NR == {n} {{print $1, $2, "{w}"; next}}' for (h, n), w in lines.items() if h == how)
-    open(f'{d}/tools/machine', 'w').write(f"#!/bin/sh\ncase $1 in --shared) '{MADE}/tools/machine' \"$@\" | awk '{rules('shared')} {{print}}' ;; *) '{MADE}/tools/machine' \"$@\" | awk '{rules('named')} {{print}}' ;; esac\n"); os.chmod(f'{d}/tools/machine', 0o755)
+    again = '{print $1, $2, "beyond"; next}' if ('shared', 'beyond') in {(h, w) for (h, _), w in lines.items()} else ''
+    of = lambda rules: f"'{MADE}/tools/machine' \"$@\" | awk '{rules} {{print}}'"
+    open(f'{d}/tools/machine', 'w').write(f"#!/bin/sh\ncase \"$1 $3\" in '--shared 20000000') {of(rules('shared') + ' ' + rules('short'))} ;; --shared*) echo >> '{d}/again'; {of(again)} ;; *) {of(rules('named'))} ;; esac\n"); os.chmod(f'{d}/tools/machine', 0o755)
 def said(script, *args, k=kit, **env):
     x = subprocess.run([PY, f'{k}/{script}', *args], capture_output=True, text=True, cwd=k, env={**os.environ, 'MADE': d, **env}); return x.stdout + x.stderr[-500:]
 def gap(what, want, text):
@@ -79,6 +93,11 @@ gap('a throw of the machine only by name', 'weaker: it throws where GHC has a va
 gap('a function inside a value', '1 with a function inside', run(LIFT, inside, {('shared', 1): '1/1 closure', ('named', 1): '1/1 closure'}))
 def alone0(p): partly(p); drop(p)
 gap('another value of the machine, at an undefined argument that -O1 has no value for', 'different with sharing', run(LIFT, alone0, {('shared', 1): '0/1 7', ('named', 1): '0/1 7'}))
+# `ride` is the first name of its row
+def drawn(): cs = [c[2] for c in json.load(open(f'{KEPT}/matrix/Lift/pool.json'))['calls'] if c[0] == 'ride']; return cs.index('drawn') + 1
+gap('a drawn call that needs more steps of the machine than it gets at first, as when GHC has a value in time only on a fast computer', 'Lift.ride\tpassed', lambda: run(LIFT, same, {('short', drawn()): 'beyond'})())
+def twice(p): p['calls'][0][4] = p['also'][0][4] = 'endless'
+gap('a call without a value in GHC, which the machine runs only once', 'not again', lambda: (run(LIFT, twice, {('shared', 1): 'beyond'})(), 'again' if os.path.exists(f'{d}/again') else 'not again')[1])
 def two(p): p['also'][1][4] = '0/1 7'
 for want in 'no end, within the steps', 'and GHC at -O1 differs': gap(f'two kinds of trouble, {want}', want, run(LIFT, two, {('shared', 1): 'beyond', ('named', 1): 'beyond'}))
 
@@ -109,7 +128,7 @@ def longer(change=None, machine=None):
     return text
 def question(n):
     """the number of the question about the end of this list, in the row LISTS"""
-    at = f'{MADE}/matrix/{LISTS[0]}'; calls = [c[0] for c in json.load(open(f'{at}/pool.json'))['calls']]; names = [l.split('\t')[0] for l in open(f'{at}/names')]; return sum(calls.count(x) + 1 for x in names[:names.index(n) + 1])
+    at = f'{KEPT}/matrix/{LISTS[0]}'; calls = [c[0] for c in json.load(open(f'{at}/pool.json'))['calls']]; names = [l.split('\t')[0] for l in open(f'{at}/names')]; return sum(calls.count(x) + 1 for x in names[:names.index(n) + 1])
 def ended(p): p['ends']['xs'] = ['end', '200', '']
 gap('a list that ends at the last compared element, only at -O1', 'GHC at -O1 differs: the list ends after 200', longer(ended)); gap('a list that ends there, only on the machine', 'different: the list of the machine ends after 200', longer(None, {('shared', 201): '0/0', ('named', 201): '0/0'}))
 gap('a list whose end the machine does not reach', 'no end, within the steps: the end of Literals.each_char', lambda: run(LISTS, same, {('shared', question('each_char')): 'beyond'})())
