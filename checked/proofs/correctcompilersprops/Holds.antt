@@ -1,0 +1,36 @@
+-- by hand: that the property of CorrectCompilersProps holds
+from Deep.Bounded program names As shape Rs laws use fits
+from Deep.EqEqIntDict use eqInt_dict
+from Deep.EqEqListEq use eqList_eq
+from Deep.EqEqListIntDict use eq_list_int_dict
+from Deep.EqEqMaybeEq use eqMaybe_eq-same
+from Deep.EqGeneralizedCorrectnessPRight use generalizedCorrectnessP'_right
+from Deep.Law use generalizedCorrectnessP'-law
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Own use Expr_, Op
+from Deep.Program use program
+from Deep.Rules use Rel
+from Deep.Says use p_generalizedCorrectnessP'_says
+from Deep.Types use box, int, list
+from Prim.Native.Nat use ℕ
+from RattleIntegers.Integer use ℤ
+from std.Bool use Bool, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+-- `==` returns `True` for a number compared with itself, for a list if the `==`
+-- of its elements does, and so for a stack
+same-int : (x : ℤ) → eqInt_dict.0 x x ≡ true
+same-int x = grind
+
+itself : (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) (d : (Vars 0 → Vars 0 → Bool) × (Vars 0 → Vars 0 → Bool))
+    → ((x : Vars 0) → d.0 x x ≡ true) → (xs : List (Vars 0)) → eqList_eq Vars VarRs d xs xs ≡ true
+unfolding eqList_eq
+itself Vars VarRs d same [] = refl
+itself Vars VarRs d same (x ∷ xs) = rw (same x, itself Vars VarRs d same xs) refl
+
+same-stack : (s : List ℤ) → eq_list_int_dict.0 s s ≡ true
+same-stack s = itself _ _ eqInt_dict same-int s
+
+pub p_generalizedCorrectnessP'-holds : (e : Expr_) (s : List ℤ) → fits (list (box int)) s ≡ true → (c : List Op) → p_generalizedCorrectnessP'_says e s c
+p_generalizedCorrectnessP'-holds e s within c = rw (generalizedCorrectnessP'-law e s c) (eqMaybe_eq-same _ _ eq_list_int_dict same-stack (generalizedCorrectnessP'_right e s c))

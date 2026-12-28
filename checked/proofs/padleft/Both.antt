@@ -1,0 +1,36 @@
+-- What GHC's Core of the two sides of the law evaluates to: one value, for all
+-- arguments for which the premises hold. The theorem follows from `Law.antt`
+-- and from the theorems about the two functions on the machine.
+mod Both (As : ℕ → Type 0) (Rs : (i : ℕ) → Rel program (As i)) where
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Named use names
+from Deep.Rules program use of, with
+from Deep.Program use Name, program, z`leftPadObvious_left, z`leftPadObvious_right
+from Deep.Related program names As (λ _. none) Rs use rel
+from Deep.Rules use Rel
+from Deep.Types use any, box, int, list
+from Prim.Native.Nat use ℕ
+from RattleIntegers.Integer use leb_ℤ, negsuc, pos, ℤ, ◌+ℤ◌
+from std.Bool use true
+from std.List use List
+from std.Option use none
+from std.Path use refl, subst, sym, ◌≡◌
+from Deep.EqLeftPadObviousLeft As Rs use leftPadObvious_left, leftPadObvious_left-machine
+from Deep.EqSize As Rs use size_
+from Deep.EqLeftPadObviousRight As Rs use leftPadObvious_right-machine
+from Deep.Law As Rs use leftPadObvious-law
+
+pub leftPadObvious-both : (n : ℤ) (n_thunk : Thunk Name)
+    → (rel (box int)).is n (of n_thunk)
+    → (c : As 0) (c_thunk : Thunk Name)
+    → (rel (any 0)).is c (of c_thunk)
+    → (xs : List (As 0)) (xs_thunk : Thunk Name)
+    → (rel (list (any 0))).is xs (of xs_thunk)
+    → leb_ℤ (pos 0) (size_ xs) ≡ true
+    → leb_ℤ (negsuc 9223372036854775807 +ℤ size_ xs) n ≡ true
+    → (v : List (As 0))
+      × (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`leftPadObvious_left))) n_thunk) c_thunk) xs_thunk)
+      × (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`leftPadObvious_right))) n_thunk) c_thunk) xs_thunk)
+leftPadObvious-both n n_thunk n_is c c_thunk c_is xs xs_thunk xs_is p2 p3 =
+    (leftPadObvious_left n c xs, leftPadObvious_left-machine n n_thunk n_is c c_thunk c_is xs xs_thunk xs_is refl,
+      subst (λ v. (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`leftPadObvious_right))) n_thunk) c_thunk) xs_thunk)) (sym (leftPadObvious-law n c xs n_is.good.2.good.1 p2 p3)) (leftPadObvious_right-machine n n_thunk n_is c c_thunk c_is xs xs_thunk xs_is refl))

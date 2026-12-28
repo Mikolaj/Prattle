@@ -1,0 +1,16 @@
+-- The law `fuse_step` of `FoldrUniversalSides.hs` for the plain functions;
+-- `Both.antt` states it for the Core.
+mod Law (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqFoldrOf Vars VarRs use foldr
+from Deep.EqFuseStepLeft Vars VarRs use fuse_step_left
+from Deep.EqFuseStepRight Vars VarRs use fuse_step_right
+from Deep.Own use L, c_, emp
+from Deep.Program use program
+from Deep.Rules use Rel
+from Prim.Native.Nat use ℕ
+from std.Path use ◌≡◌
+
+pub fuse_step-law : (f : Vars 0 → Vars 1 → Vars 1) (h : Vars 1 → Vars 2) (e : Vars 1) (g : Vars 0 → Vars 2 → Vars 2) (x : Vars 0) (xs : L (Vars 0))
+    → ((a : Vars 0) (b : Vars 1) → h (f a b) ≡ g a (h b)) → fuse_step_left f h e g x xs ≡ fuse_step_right f h e g x xs
+unfolding fuse_step_left fuse_step_right foldr
+fuse_step-law f h e g x xs thm = thm x _

@@ -1,0 +1,15 @@
+-- by hand: insertSort
+
+insertSort d nil = (nil, nilPerm)
+insertSort d (cons x xs) =
+    let r : List_ (Vars 0) × Perm (Vars 0) = insertSort d xs in
+    let s : List_ (Vars 0) × Ins (Vars 0) = insert d x r.0 in
+    (s.0, consPerm x xs r.0 s.0 s.1 r.1)
+
+insertSort_size (_, (l, _)) = list__nodes Vars l
+
+unfolding list__nodes fine fits fits_with level level_at fits_all
+insertSort-solves G (d, (nil, _)) calls good = insertSort-is G d nil
+insertSort-solves G (d, (cons x xs, _)) calls good =
+    let call : G d xs ≡ gives (insertSort d xs) = calls (d, (xs, tt)) omega grind in
+    insertSort-is G d (cons x xs) ∙ rw call grind_qf

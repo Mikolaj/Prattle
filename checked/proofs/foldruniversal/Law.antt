@@ -1,0 +1,17 @@
+-- The law `foldrUniversal` of `FoldrUniversalSides.hs` for the plain functions;
+-- `Both.antt` states it for the Core.
+mod Law (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqFoldrOf Vars VarRs use foldr
+from Deep.EqFoldrUniversalLeft Vars VarRs use foldrUniversal_left
+from Deep.EqFoldrUniversalRight Vars VarRs use foldrUniversal_right
+from Deep.Own use L, c_, emp
+from Deep.Program use program
+from Deep.Rules use Rel
+from Prim.Native.Nat use ℕ
+from std.Path use ap, ◌∙◌, ◌≡◌
+
+pub foldrUniversal-law : (f : Vars 0 → Vars 1 → Vars 1) (h : L (Vars 0) → Vars 1) (e : Vars 1) (ys : L (Vars 0))
+    → (h emp ≡ e) → ((x : Vars 0) (xs : L (Vars 0)) → h (c_ x xs) ≡ f x (h xs)) → foldrUniversal_left f h e ys ≡ foldrUniversal_right f h e ys
+unfolding foldrUniversal_left foldrUniversal_right foldr
+foldrUniversal-law f h e emp base step = base
+foldrUniversal-law f h e (c_ x xs) base step = step x xs ∙ ap (f x) (foldrUniversal-law f h e xs base step)

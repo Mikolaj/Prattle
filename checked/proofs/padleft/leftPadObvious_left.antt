@@ -1,0 +1,5 @@
+-- by hand: leftPadObvious_left
+
+leftPadObvious_left n c xs = leftPad n c xs
+
+leftPadObvious_left-solves G (n, (c, (xs, _))) calls good = leftPadObvious_left-is G n c xs

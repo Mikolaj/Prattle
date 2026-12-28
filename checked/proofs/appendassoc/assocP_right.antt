@@ -1,0 +1,5 @@
+-- by hand: assocP_right
+
+assocP_right xs ys zs = (xs ++ ys) ++ zs
+
+assocP_right-solves G (xs, (ys, (zs, _))) calls good = assocP_right-is G xs ys zs

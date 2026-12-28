@@ -1,0 +1,5 @@
+loses black	Node R x (Node B lx ll lr') (Node B rx rl' rr)	Node R x (Node R lx ll lr') (Node B rx rl' rr)
+black above two reds	Node R x (Node R lx ll lr') (Node R rx rl' rr)	Node B x (Node R lx ll lr') (Node R rx rl' rr)
+not balanced	lbalS lx ll (Node B rx lrl rr)	Node R lx ll (Node B rx lrl rr)
+a black tree stays black	rbal z b (makeRed c)	rbal z b c	passes: append calls lbalS only with a black tree on the right, so this clause is never reached
+red in place of black	= Node B x l r	= Node R x l r

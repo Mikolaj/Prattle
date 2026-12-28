@@ -1,0 +1,5 @@
+-- by hand: andThen
+
+andThen y g = gt_gt_eq y g
+
+andThen-solves G (y, (g, _)) calls good = andThen-is G y g

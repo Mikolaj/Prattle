@@ -1,0 +1,36 @@
+-- A use of `leftPadObvious-both`, with all its premises met: the number 3, the
+-- element 7 and the list `[1]`.
+mod BothCase where
+
+from Deep.Both Numbers NumbersR use leftPadObvious-both
+from Deep.Machine use delayed, ∅
+from Deep.Named use names
+from Deep.Numbers use Numbers, NumbersR
+from Deep.Program use program, z`leftPadObvious_left, z`leftPadObvious_right
+from Deep.Related program names Numbers (λ _. none) NumbersR use rel
+from Deep.Met program names Numbers (λ _. none) NumbersR (λ _ _ is. absurd cc) use Some, a_nat, an_int, boxed, item, no_items
+from Deep.Rules program use of, with
+from Deep.Types use any, box, int, list
+from Deep.Int64 use fits_int, wrap_int
+from Prim.Native.Nat use ℕ
+from Deep.EqSize Numbers NumbersR use size_
+from RattleIntegers.Integer use pos
+from std.List use List
+from std.Option use none
+from std.Path use refl
+
+abbrev pub n : Some (box int)
+unfolding fits_int
+n = boxed int (an_int (pos 3) refl)
+
+abbrev pub c : Some (any 0)
+c = a_nat 7
+
+abbrev pub xs : Some (list (any 0))
+xs = item (any 0) (a_nat 1) (no_items (any 0))
+
+pub leftPadObvious-case : (v : List ℕ)
+  × (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`leftPadObvious_left))) n.1) c.1) xs.1)
+  × (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`leftPadObvious_right))) n.1) c.1) xs.1)
+unfolding an_int boxed item no_items size_ wrap_int n
+leftPadObvious-case = leftPadObvious-both n.0 n.1 n.2 c.0 c.1 c.2 xs.0 xs.1 xs.2 refl refl

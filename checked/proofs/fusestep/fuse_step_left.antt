@@ -1,0 +1,5 @@
+-- by hand: fuse_step_left
+
+fuse_step_left f h e g x xs = h (foldr f e (c_ x xs))
+
+fuse_step_left-solves G (f, (h, (e, (g, (x, (xs, _)))))) calls good = fuse_step_left-is G f h e g x xs

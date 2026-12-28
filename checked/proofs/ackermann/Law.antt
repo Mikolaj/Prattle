@@ -1,0 +1,35 @@
+-- The law of `AckermannSides.hs` for the plain functions, and a proof that both
+-- sides are good where its premises hold; `Both.antt` states it for the Core.
+from Deep.EqAck use ack, ideal, ideal-above
+from Deep.EqLemma3GenLeft use lemma3_gen_left, lemma3_gen_left_ok
+from Deep.EqLemma3GenRight use lemma3_gen_right, lemma3_gen_right_ok
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌
+from RattleIntegers.Integer use leb_ℤ, ltb_ℤ, pos, positive_part, ℤ
+from std.Bool use true
+from std.Path use subst, ◌≡◌
+
+one-more : (n x : ℕ) → ideal n x < ideal n (suc x)
+unfolding ideal
+one-more zero x = omega
+one-more (suc n) x = omega (ideal-above n (ideal (suc n) x))
+
+more : (n x d : ℕ) → ideal n x < ideal n (suc (d + x))
+more n x zero = grind (one-more n x)
+more n x (suc d) = grind (more n x d, one-more n (suc (d + x)))
+
+-- lemma3_gen over the natural numbers
+rises : (n x y : ℕ) → x < y → ideal n x < ideal n y
+rises n x y low = subst (λ z. ideal n x < ideal n z) omega (more n x (y - suc x))
+
+pub lemma3_gen-law : (n x y : ℤ) → leb_ℤ (pos 0) n ≡ true → leb_ℤ (pos 0) x ≡ true → ltb_ℤ x y ≡ true
+    → ideal (positive_part n) (positive_part y) < 9223372036854775808 → ltb_ℤ (lemma3_gen_left n x y) (lemma3_gen_right n x y) ≡ true
+unfolding lemma3_gen_left lemma3_gen_right ack
+lemma3_gen-law n x y on ox low fits = grind (rises (positive_part n) (positive_part x) (positive_part y) grind)
+
+pub lemma3_gen_left-good : (n x y : ℤ) → leb_ℤ (pos 0) n ≡ true → leb_ℤ (pos 0) x ≡ true → ltb_ℤ x y ≡ true
+    → ideal (positive_part n) (positive_part y) < 9223372036854775808 → lemma3_gen_left_ok (n, (x, (y, tt))) ≡ true
+lemma3_gen_left-good n x y on ox low fits = grind (rises (positive_part n) (positive_part x) (positive_part y) grind)
+
+pub lemma3_gen_right-good : (n x y : ℤ) → leb_ℤ (pos 0) n ≡ true → leb_ℤ (pos 0) x ≡ true → ltb_ℤ x y ≡ true
+    → ideal (positive_part n) (positive_part y) < 9223372036854775808 → lemma3_gen_right_ok (n, (x, (y, tt))) ≡ true
+lemma3_gen_right-good n x y on ox low fits = grind

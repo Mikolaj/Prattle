@@ -1,0 +1,30 @@
+-- What GHC's Core of the two sides of the law evaluates to: one value, for all
+-- arguments for which the premises hold. The theorem follows from `Law.antt`
+-- and from the theorems about the two functions on the machine.
+mod Both (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Named use names
+from Deep.Rules program use of, with
+from Deep.Own use List_, OwnAs, OwnRs, list_1_ty, list_2_ty, list_3_ty, own_shape
+from Deep.Program use Name, program, z`associativity_left, z`associativity_right
+from Deep.Related program names (OwnAs Vars) (own_shape Vars) (OwnRs Vars program names VarRs) use rel
+from Deep.Rules use Rel
+from Deep.Types use any, pure
+from Prim.Native.Nat use ℕ
+from std.Path use refl, subst, sym
+from Deep.EqAssociativityLeft Vars VarRs use associativity_left, associativity_left-machine
+from Deep.EqAssociativityRight Vars VarRs use associativity_right-machine
+from Deep.Law Vars VarRs use associativity-law
+
+pub associativity-both : (x : List_ (Vars 0)) (x_thunk : Thunk Name)
+    → (rel list_1_ty).is x (of x_thunk)
+    → (f : (Vars 0) → List_ (Vars 1)) (f_thunk : Thunk Name)
+    → (rel (pure (any 3) list_2_ty)).is f (of f_thunk)
+    → (g : (Vars 1) → List_ (Vars 2)) (g_thunk : Thunk Name)
+    → (rel (pure (any 4) list_3_ty)).is g (of g_thunk)
+    → (v : List_ (Vars 2))
+      × (rel list_3_ty).is v (with (with (with (of (delayed ∅ (program z`associativity_left))) x_thunk) f_thunk) g_thunk)
+      × (rel list_3_ty).is v (with (with (with (of (delayed ∅ (program z`associativity_right))) x_thunk) f_thunk) g_thunk)
+associativity-both x x_thunk x_is f f_thunk f_is g g_thunk g_is =
+    (associativity_left x f g, associativity_left-machine x x_thunk x_is f f_thunk f_is g g_thunk g_is refl,
+      subst (λ v. (rel list_3_ty).is v (with (with (with (of (delayed ∅ (program z`associativity_right))) x_thunk) f_thunk) g_thunk)) (sym (associativity-law x f g)) (associativity_right-machine x x_thunk x_is f f_thunk f_is g g_thunk g_is refl))

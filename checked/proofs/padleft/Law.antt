@@ -1,0 +1,27 @@
+-- The law of `PadLeftSides.hs` for the plain functions; `Both.antt` states it
+-- for the Core.
+mod Law (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqLeftPad Vars VarRs use leftPad
+from Deep.EqLeftPadObviousLeft Vars VarRs use leftPadObvious_left
+from Deep.EqLeftPadObviousRight Vars VarRs use leftPadObvious_right
+from Deep.EqReplicate Vars VarRs use replicate
+from Deep.EqSize Vars VarRs use size_
+from Deep.Int64 use fits_int, wrap_int, wrap_int-same
+from Deep.Program use program
+from Deep.Rules use Rel
+from Prim.Native.Nat use ℕ
+from RattleIntegers.Integer use leb_ℤ, ltb_ℤ, negsuc, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from std.Bool use Bool, cond, true
+from std.List use List, ◌++◌
+from std.Path use ap, refl, ◌≡◌
+
+-- where n - s does not wrap around, it is above 0 exactly if s is below n
+same-test : (n s : ℤ) → fits_int n ≡ true → leb_ℤ (pos 0) s ≡ true → leb_ℤ (negsuc 9223372036854775807 +ℤ s) n ≡ true
+    → ltb_ℤ (pos 0) (wrap_int (n -ℤ s)) ≡ ltb_ℤ s n
+unfolding fits_int
+same-test n s in_ natural above = rw (wrap_int-same (n -ℤ s) grind) grind
+
+pub leftPadObvious-law : (n : ℤ) (c : Vars 0) (xs : List (Vars 0)) → fits_int n ≡ true → leb_ℤ (pos 0) (size_ xs) ≡ true
+    → leb_ℤ (negsuc 9223372036854775807 +ℤ size_ xs) n ≡ true → leftPadObvious_left n c xs ≡ leftPadObvious_right n c xs
+unfolding leftPadObvious_left leftPadObvious_right leftPad
+leftPadObvious-law n c xs in_ natural above = ap (λ b. cond b (replicate (wrap_int (n -ℤ size_ xs)) c ++ xs) xs) (same-test n (size_ xs) in_ natural above)

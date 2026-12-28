@@ -1,0 +1,5 @@
+flat	x + 2	2
+downwards	x + 2	2 - x
+every other step	x + 2	x `div` 2 + 2
+the inner call lost	ack (n-1) (ack n (x-1))	ack (n-1) (x-1)
+one value for every x above 0	ack (n-1) (ack n (x-1))	ack (n-1) 2

@@ -1,0 +1,12 @@
+-- by hand: PadLeft`size
+
+size_ [] = pos 0
+size_ (x ∷ xs) = wrap_int (pos 1 +ℤ size_ xs)
+
+size__size (xs, _) = length xs
+
+unfolding fine fits fits_with
+size_-solves G ([], _) calls good = size_-is G []
+size_-solves G (x ∷ xs, _) calls good =
+    let call : G xs ≡ gives (size_ xs) = calls (xs, tt) omega grind in
+    size_-is G (x ∷ xs) ∙ rw call refl

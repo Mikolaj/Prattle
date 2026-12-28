@@ -1,0 +1,34 @@
+-- A use of `generalizedCorrectnessP'-both`, with all its premises met: the
+-- expression `Add (Val 1) (Val 2)`, the stack `[5]` and the code `[ADD]`.
+mod BothCase where
+
+from Deep.Both use generalizedCorrectnessP'-both
+from Deep.Machine use delayed, ∅
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Own use expr__ty, op__ty
+from Deep.Program use program, z`generalizedCorrectnessP'_left, z`generalizedCorrectnessP'_right
+from Deep.Related program names As shape Rs use rel
+from Deep.Met program names As shape Rs laws use Some, an_int, boxed, item, made_of, no_items
+from Deep.Rules program use of, with
+from Deep.Types use box, int, list, maybe
+from Deep.Int64 use fits_int
+from RattleIntegers.Integer use pos, ℤ
+from std.List use List
+from std.Option use Option
+from std.Path use refl
+
+abbrev pub e : Some expr__ty
+unfolding fits_int
+e = made_of 0 refl 1 (made_of 0 refl 0 (boxed int (an_int (pos 2) refl), tt) _ refl, (made_of 0 refl 0 (boxed int (an_int (pos 1) refl), tt) _ refl, tt)) _ refl
+
+abbrev pub s : Some (list (box int))
+unfolding fits_int
+s = item (box int) (boxed int (an_int (pos 5) refl)) (no_items (box int))
+
+abbrev pub c : Some (list op__ty)
+c = item op__ty (made_of 1 refl 1 tt _ refl) (no_items op__ty)
+
+pub generalizedCorrectnessP'-case : (v : Option (List ℤ))
+  × (rel (maybe (list (box int)))).is v (with (with (with (of (delayed ∅ (program z`generalizedCorrectnessP'_left))) e.1) s.1) c.1)
+  × (rel (maybe (list (box int)))).is v (with (with (with (of (delayed ∅ (program z`generalizedCorrectnessP'_right))) e.1) s.1) c.1)
+generalizedCorrectnessP'-case = generalizedCorrectnessP'-both e.0 e.1 e.2 s.0 s.1 s.2 c.0 c.1 c.2

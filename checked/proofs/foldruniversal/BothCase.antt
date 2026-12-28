@@ -1,0 +1,59 @@
+-- A use of `foldrUniversal-both`, with all its premises met: f gives its first
+-- argument, h the first element of a list, or 0 where there is none, and e is
+-- 0; the list is `C 1 Emp`.
+mod BothCase where
+
+from Deep.Both Numbers NumbersR use foldrUniversal-both
+from Deep.Core use Alts, alt, case, lam, lit, no_alt, var
+from Deep.Machine use Thunk, append, apply, built, choose, closure, delayed, enter, give, look, number, ready, select, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Named use names
+from Deep.Numbers use Numbers, NumbersR
+from Deep.Own use L, OwnAs, OwnRs, c_, emp, l__ty, own_laws, own_shape
+from Deep.Program use Name, program, z`foldrUniversal_left, z`foldrUniversal_right
+from Deep.Related program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) use rel
+from Deep.Met program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) (own_laws Numbers program names NumbersR) use Some, a_nat, made_of
+from Deep.Rules program use Settles, of, steps-add, with
+from Deep.Types use any, pure
+from Prim.Native.Nat use suc, ℕ, ◌+◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+-- `λ x r. x`
+abbrev pub f : Some (pure (any 1) (pure (any 2) (any 2)))
+unfolding steps step give apply enter look
+f = (λ x r. x, ready (closure ∅ (lam (var 1))), record { on = λ x t of_x. record { on = λ r u of_r. (rel (any 2)).back 4 x _ of_x } })
+
+unfoldable pub first : L ℕ → ℕ
+first emp = 0
+first (c_ x xs) = x
+
+-- `λ ys. case ys of { Emp -> 0; C x xs -> x }` on the machine
+abbrev pub alts : Alts Name
+alts = alt 0 (lit 0) (alt 1 (var 1) no_alt)
+
+pub first-right : (ys : L ℕ) (t : Thunk Name) → (rel l__ty).is ys (of t) → (rel (any 2)).is (first ys) (λ rest. t at select (∅ ▹ t) alts rest)
+unfolding first steps step give choose append enter look
+first-right emp t of_ys =
+    let (env, is, empty) = of_ys.good in
+    record { turns = of_ys.turns + 2; value = number 0;
+      there = λ rest. steps-add of_ys.turns 2 _ ∙ ap (steps program 2) (of_ys.there _ ∙ ap (λ v. ready v at select (∅ ▹ t) alts rest) (is ∙ ap (built 0) empty)); good = refl }
+first-right (c_ x xs) t of_ys =
+    let (env, is, (r1, t1, e1, (r0, t0, e0, no-more, of_x), of_xs)) = of_ys.good in
+    let whole : of_ys.value ≡ built 1 (∅ ▹ t0 ▹ t1) = rw (is, e1, e0, no-more) refl in
+    record { turns = of_ys.turns + (suc (suc of_x.turns)); value = of_x.value;
+      there = λ rest. steps-add of_ys.turns _ _ ∙ ap (steps program (suc (suc of_x.turns))) (of_ys.there _ ∙ ap (λ v. ready v at select (∅ ▹ t) alts rest) whole) ∙ of_x.there rest; good = of_x.good }
+
+abbrev pub h : Some (pure l__ty (any 2))
+unfolding steps step give apply enter look
+h = (first, ready (closure ∅ (case (var 0) alts)), record { on = λ ys t of_ys. (rel (any 2)).back 3 (first ys) _ (first-right ys t of_ys) })
+
+abbrev pub e : Some (any 2)
+e = a_nat 0
+
+abbrev pub ys : Some l__ty
+ys = made_of 0 refl 1 (made_of 0 refl 0 tt _ refl, (a_nat 1, tt)) _ refl
+
+pub foldrUniversal-case : (v : ℕ)
+  × (rel (any 2)).is v (with (with (with (with (of (delayed ∅ (program z`foldrUniversal_left))) f.1) h.1) e.1) ys.1)
+  × (rel (any 2)).is v (with (with (with (with (of (delayed ∅ (program z`foldrUniversal_right))) f.1) h.1) e.1) ys.1)
+unfolding a_nat first h
+foldrUniversal-case = foldrUniversal-both f.0 f.1 f.2 h.0 h.1 h.2 e.0 e.1 e.2 ys.0 ys.1 ys.2 refl (λ _ _. refl)

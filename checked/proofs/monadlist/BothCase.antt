@@ -1,0 +1,30 @@
+-- A use of `associativity-both`, with all its premises met: the list of 1 and
+-- 2, and two functions that always return the list of 3 and the list of 4.
+mod BothCase where
+
+from Deep.Both Numbers NumbersR use associativity-both
+from Deep.Machine use delayed, ∅
+from Deep.Named use names
+from Deep.Numbers use Numbers, NumbersR
+from Deep.Own use List_, OwnAs, OwnRs, list_1_ty, list_2_ty, list_3_ty, own_laws, own_shape
+from Deep.Program use program, z`associativity_left, z`associativity_right
+from Deep.Related program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) use rel
+from Deep.Met program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) (own_laws Numbers program names NumbersR) use Some, a_nat, always, made_of
+from Deep.Rules program use of, with
+from Deep.Types use any, pure
+from Prim.Native.Nat use ℕ
+from std.Path use refl
+
+abbrev pub x : Some list_1_ty
+x = made_of 0 refl 1 (made_of 0 refl 1 (made_of 0 refl 0 tt _ refl, (a_nat 2, tt)) _ refl, (a_nat 1, tt)) _ refl
+
+abbrev pub f : Some (pure (any 3) list_2_ty)
+f = always (any 3) list_2_ty (made_of 1 refl 1 (made_of 1 refl 0 tt _ refl, (a_nat 3, tt)) _ refl)
+
+abbrev pub g : Some (pure (any 4) list_3_ty)
+g = always (any 4) list_3_ty (made_of 2 refl 1 (made_of 2 refl 0 tt _ refl, (a_nat 4, tt)) _ refl)
+
+pub associativity-case : (v : List_ ℕ)
+  × (rel list_3_ty).is v (with (with (with (of (delayed ∅ (program z`associativity_left))) x.1) f.1) g.1)
+  × (rel list_3_ty).is v (with (with (with (of (delayed ∅ (program z`associativity_right))) x.1) f.1) g.1)
+associativity-case = associativity-both x.0 x.1 x.2 f.0 f.1 f.2 g.0 g.1 g.2

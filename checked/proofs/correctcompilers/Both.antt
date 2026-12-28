@@ -1,0 +1,30 @@
+-- What GHC's Core of the two sides of the law evaluates to: one value, for all
+-- arguments for which the premises hold. The theorem follows from `Law.antt`
+-- and from the theorems about the two functions on the machine.
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Mono use As, Rs, names, shape
+from Deep.Rules program use of, with
+from Deep.Own use Expr_, Op, expr__ty, op__ty
+from Deep.Program use Name, program, z`generalizedCorrectnessP'_left, z`generalizedCorrectnessP'_right
+from Deep.Related program names As shape Rs use rel
+from Deep.Types use box, int, list, maybe
+from RattleIntegers.Integer use ℤ
+from std.List use List
+from std.Option use Option
+from std.Path use refl, subst, sym
+from Deep.EqGeneralizedCorrectnessPLeft use generalizedCorrectnessP'_left, generalizedCorrectnessP'_left-machine
+from Deep.EqGeneralizedCorrectnessPRight use generalizedCorrectnessP'_right-machine
+from Deep.Law use generalizedCorrectnessP'-law
+
+pub generalizedCorrectnessP'-both : (e : Expr_) (e_thunk : Thunk Name)
+    → (rel expr__ty).is e (of e_thunk)
+    → (s : List ℤ) (s_thunk : Thunk Name)
+    → (rel (list (box int))).is s (of s_thunk)
+    → (c : List Op) (c_thunk : Thunk Name)
+    → (rel (list op__ty)).is c (of c_thunk)
+    → (v : Option (List ℤ))
+      × (rel (maybe (list (box int)))).is v (with (with (with (of (delayed ∅ (program z`generalizedCorrectnessP'_left))) e_thunk) s_thunk) c_thunk)
+      × (rel (maybe (list (box int)))).is v (with (with (with (of (delayed ∅ (program z`generalizedCorrectnessP'_right))) e_thunk) s_thunk) c_thunk)
+generalizedCorrectnessP'-both e e_thunk e_is s s_thunk s_is c c_thunk c_is =
+    (generalizedCorrectnessP'_left e s c, generalizedCorrectnessP'_left-machine e e_thunk e_is s s_thunk s_is c c_thunk c_is refl,
+      subst (λ v. (rel (maybe (list (box int)))).is v (with (with (with (of (delayed ∅ (program z`generalizedCorrectnessP'_right))) e_thunk) s_thunk) c_thunk)) (sym (generalizedCorrectnessP'-law e s c)) (generalizedCorrectnessP'_right-machine e e_thunk e_is s s_thunk s_is c c_thunk c_is refl))

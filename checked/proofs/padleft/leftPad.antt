@@ -1,0 +1,5 @@
+-- by hand: PadLeft`leftPad
+
+leftPad n c xs = cond (ltb_ℤ (pos 0) (wrap_int (n -ℤ size_ xs))) (replicate (wrap_int (n -ℤ size_ xs)) c ++ xs) xs
+
+leftPad-solves G (n, (c, (xs, _))) calls good = leftPad-is G n c xs ∙ grind_qf

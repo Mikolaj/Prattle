@@ -1,0 +1,18 @@
+-- by hand: CorrectCompilers`exec
+
+exec [] s = some s
+exec (push n ∷ c) s = exec c (n ∷ s)
+exec (Op.add ∷ c) (m ∷ n ∷ s) = exec c (wrap_int (n +ℤ m) ∷ s)
+exec (Op.add ∷ c) (m ∷ []) = none
+exec (Op.add ∷ c) [] = none
+
+exec_size (c, _) = length c
+
+unfolding fine fits fits_with level level_at fits_all
+exec-solves G ([], (s, _)) calls good = exec-is G [] s
+exec-solves G (push n ∷ c, (s, _)) calls good =
+    exec-is G (push n ∷ c) s ∙ calls (c, (n ∷ s, tt)) omega grind
+exec-solves G (Op.add ∷ c, (m ∷ n ∷ s, _)) calls good =
+    exec-is G (Op.add ∷ c) (m ∷ n ∷ s) ∙ calls (c, (wrap_int (n +ℤ m) ∷ s, tt)) omega (grind (wrap_int-fits (n +ℤ m)))
+exec-solves G (Op.add ∷ c, (m ∷ [], _)) calls good = exec-is G (Op.add ∷ c) (m ∷ [])
+exec-solves G (Op.add ∷ c, ([], _)) calls good = exec-is G (Op.add ∷ c) []

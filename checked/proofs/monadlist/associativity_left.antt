@@ -1,0 +1,16 @@
+-- by hand: associativity_left
+
+associativity_left x f g = andThen (gt_gt_eq x f) g
+
+-- see bind.antt: the same for `andThen` at the lists that f and g return, and
+-- for its argument
+andThen-there : Computes z`andThen andThen_at andThen_at_F
+andThen-there = record { on = λ ys t of_ys. record { on = λ g u of_g. (andThen-right.on ys t of_ys).on g u (record { on = λ y s of_y. of_g.on y s of_y }) } }
+
+associativity_left_table-right G of_G =
+    table_of-right _ _ _
+      (with_top-right z`andThen andThen_at andThen_at_F _ andThen-there
+        (with_top-right MonadList`>>= gt_gt_eq_type (if_ gt_gt_eq_type gt_gt_eq_ok gt_gt_eq_F) _ gt_gt_eq-right no_tops-right))
+      no_loops-right no_args-right
+
+associativity_left-solves G (x, (f, (g, _))) calls good = associativity_left-is G x f g

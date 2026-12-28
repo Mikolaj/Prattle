@@ -1,0 +1,16 @@
+-- by hand: insert
+
+unfoldable pub placed : Bool → Vars 0 → Vars 0 → List_ (Vars 0) → List_ (Vars 0) × Ins (Vars 0) → List_ (Vars 0) × Ins (Vars 0)
+placed true y x xs r = (cons y (cons x xs), here_ y (cons x xs))
+placed false y x xs r = (cons x r.0, there y x xs r.0 r.1)
+
+insert d y nil = (cons y nil, here_ y nil)
+insert d y (cons x xs) = placed (d.3 y x) y x xs (insert d y xs)
+
+insert_size (_, (_, (l, _))) = list__nodes Vars l
+
+unfolding placed list__nodes fine fits fits_with level level_at fits_all
+insert-solves G (d, (y, (nil, _))) calls good = insert-is G d y nil
+insert-solves G (d, (y, (cons x xs, _))) calls good =
+    let call : G d y xs ≡ gives (insert d y xs) = calls (d, (y, (xs, tt))) omega grind in
+    insert-is G d y (cons x xs) ∙ rw call grind_qf

@@ -1,0 +1,17 @@
+-- The law of `CorrectCompilersSides.hs` for the plain functions; `Both.antt`
+-- states it for the Core.
+from Deep.EqCompApp use compApp, compApp_compApp
+from Deep.EqEval use eval
+from Deep.EqExec use exec
+from Deep.EqGeneralizedCorrectnessPLeft use generalizedCorrectnessP'_left
+from Deep.EqGeneralizedCorrectnessPRight use generalizedCorrectnessP'_right
+from Deep.Own use Expr_, Op, push, val_
+from RattleIntegers.Integer use ℤ
+from std.List use List, ◌∷◌
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+pub generalizedCorrectnessP'-law : (e : Expr_) (s : List ℤ) (c : List Op) → generalizedCorrectnessP'_left e s c ≡ generalizedCorrectnessP'_right e s c
+unfolding generalizedCorrectnessP'_left generalizedCorrectnessP'_right compApp compApp_compApp eval exec
+generalizedCorrectnessP'-law (val_ n) s c = refl
+generalizedCorrectnessP'-law (Expr_.add x y) s c =
+    generalizedCorrectnessP'-law x s (compApp y (Op.add ∷ c)) ∙ generalizedCorrectnessP'-law y (eval x ∷ s) (Op.add ∷ c)

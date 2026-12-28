@@ -1,0 +1,16 @@
+-- by hand: MonadList`++
+
+plus_plus nil ys = ys
+plus_plus (cons x xs) ys = cons x (plus_plus xs ys)
+
+unfoldable pub elements : {A : Type 0} → List_ A → ℕ
+elements nil = 0
+elements (cons x xs) = suc (elements xs)
+
+plus_plus_size (xs, _) = elements xs
+
+unfolding elements fine fits fits_with level level_at fits_all
+plus_plus-solves G (nil, (ys, _)) calls good = plus_plus-is G nil ys
+plus_plus-solves G (cons x xs, (ys, _)) calls good =
+    let call : G xs ys ≡ gives (plus_plus xs ys) = calls (xs, (ys, tt)) omega grind in
+    plus_plus-is G (cons x xs) ys ∙ rw call refl

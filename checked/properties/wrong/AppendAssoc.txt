@@ -1,0 +1,5 @@
+turned	x:(xs ++ ys)	x:(ys ++ xs)
+an element twice	x:(xs ++ ys)	x:x:(xs ++ ys)
+the first list again in reverse	x:(xs ++ ys)	x:(xs ++ (x:ys))
+one of the second list	[]     ++ ys = ys	[]     ++ ys = take 1 ys
+the second list lost	[]     ++ ys = ys	[]     ++ ys = []	passes: a function that returns its first argument is associative too

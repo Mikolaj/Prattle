@@ -1,0 +1,31 @@
+-- by hand: append
+
+unfoldable pub joined : Color → Vars 0 → RBTree (Vars 0) → Vars 0 → RBTree (Vars 0) → RBTree (Vars 0) → RBTree (Vars 0)
+joined c x a z (node r_ y b d) e = node r_ y (node c x a b) (node c z d e)
+joined r_ x a z t e = node r_ x a (node r_ z t e)
+joined b_ x a z t e = lbalS x a (node b_ z t e)
+
+append y leaf r = r
+append y l leaf = l
+append y (node r_ x a b) (node r_ z d e) = joined r_ x a z (append y b d) e
+append y (node b_ x a b) (node b_ z d e) = joined b_ x a z (append y b d) e
+append y (node b_ x a b) (node r_ z d e) = node r_ z (append y (node b_ x a b) d) e
+append y (node r_ x a b) (node b_ z d e) = node r_ x a (append y b (node b_ z d e))
+
+append_size (_, (l, (r, _))) = rbTree_nodes Vars l + rbTree_nodes Vars r
+
+unfolding joined rbTree_nodes fine fits fits_with level level_at fits_all
+append-solves G (y, (leaf, (r, _))) calls good = append-is G y leaf r
+append-solves G (y, (node c x a b, (leaf, _))) calls good = append-is G y (node c x a b) leaf ∙ grind_qf
+append-solves G (y, (node r_ x a b, (node r_ z d e, _))) calls good =
+    let call : G y b d ≡ gives (append y b d) = calls (y, (b, (d, tt))) omega grind in
+    append-is G y (node r_ x a b) (node r_ z d e) ∙ rw call grind_qf
+append-solves G (y, (node b_ x a b, (node b_ z d e, _))) calls good =
+    let call : G y b d ≡ gives (append y b d) = calls (y, (b, (d, tt))) omega grind in
+    append-is G y (node b_ x a b) (node b_ z d e) ∙ rw call grind_qf
+append-solves G (y, (node b_ x a b, (node r_ z d e, _))) calls good =
+    let call : G y (node b_ x a b) d ≡ gives (append y (node b_ x a b) d) = calls (y, (node b_ x a b, (d, tt))) omega grind in
+    append-is G y (node b_ x a b) (node r_ z d e) ∙ rw call refl
+append-solves G (y, (node r_ x a b, (node b_ z d e, _))) calls good =
+    let call : G y b (node b_ z d e) ≡ gives (append y b (node b_ z d e)) = calls (y, (b, (node b_ z d e, tt))) omega grind in
+    append-is G y (node r_ x a b) (node b_ z d e) ∙ rw call refl

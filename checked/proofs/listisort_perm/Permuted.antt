@@ -1,0 +1,62 @@
+-- What GHC's Core of `insertSort` of `programs/ListISort_perm.hs` evaluates to:
+-- a list, and evidence that this list is a permutation of the argument, for any
+-- type and any instance of `Ord` whose methods have a value at each argument,
+-- whether or not it obeys a law.
+-- Liquid Haskell states this by the signature of `insertSort`, `(res :: List a,
+-- {v:_ | prop v = (Perm xs res)})`. What a piece of evidence proves is given
+-- there by the rules `Here` and `There` of `Ins`, and `NilPerm` and `ConsPerm`
+-- of `Perm`; `InsRule` and `PermRule` are these four, one by one, with the
+-- equality of AnTT.
+mod Permuted (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqInsert Vars VarRs use insert, placed
+from Deep.EqInsertSort Vars VarRs use insertSort, insertSort-machine
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Named use names
+from Deep.Own use Ins, List_, Ordering, OwnAs, OwnRs, Perm, cons, consPerm, here_, list__ty, nil, nilPerm, ord_dict_ty, own_shape, perm_ty, there
+from Deep.Program use Name, program, z`insertSort
+from Deep.Related program names (OwnAs Vars) (own_shape Vars) (OwnRs Vars program names VarRs) use rel
+from Deep.Rules use Rel
+from Deep.Rules program use of, with
+from Deep.Types use both
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, false, true
+from std.Path use refl, ◌≡◌
+
+-- an instance of `Ord`: `==` and `/=`, `compare`, `<`, `<=`, `>`, `>=`, `max`
+-- and `min`
+abbrev pub OrdOf : Type 0 → Type 0
+OrdOf A = ((A → A → Bool) × (A → A → Bool)) × (A → A → Ordering) × (A → A → Bool) × (A → A → Bool) × (A → A → Bool) × (A → A → Bool) × (A → A → A) × (A → A → A)
+
+-- the third list is the second one with m inserted
+abbrev pub InsRule : Vars 0 → List_ (Vars 0) → List_ (Vars 0) → Ins (Vars 0) → Type 0
+InsRule m ns mns (here_ m' ms) = (m ≡ m') × (ns ≡ ms) × (mns ≡ cons m ms)
+InsRule m ns mns (there m' n ns' mns' p) = (m ≡ m') × (ns ≡ cons n ns') × (mns ≡ cons n mns') × InsRule m ns' mns' p
+
+-- the second list is a permutation of the first
+abbrev pub PermRule : List_ (Vars 0) → List_ (Vars 0) → Perm (Vars 0) → Type 0
+PermRule xs ys nilPerm = (xs ≡ nil) × (ys ≡ nil)
+PermRule xs ys (consPerm m ms ns mns i p) = (xs ≡ cons m ms) × (ys ≡ mns) × InsRule m ns mns i × PermRule ms ns p
+
+placed-rule : (b : Bool) (y x : Vars 0) (xs : List_ (Vars 0)) (r : List_ (Vars 0) × Ins (Vars 0)) → InsRule y xs r.0 r.1 → InsRule y (cons x xs) (placed b y x xs r).0 (placed b y x xs r).1
+unfolding placed
+placed-rule true y x xs r is = (refl, refl, refl)
+placed-rule false y x xs r is = (refl, refl, refl, is)
+
+insert-rule : (d : OrdOf (Vars 0)) (y : Vars 0) (xs : List_ (Vars 0)) → InsRule y xs (insert d y xs).0 (insert d y xs).1
+unfolding insert
+insert-rule d y nil = (refl, refl, refl)
+insert-rule d y (cons x xs) = placed-rule (d.3 y x) y x xs (insert d y xs) (insert-rule d y xs)
+
+pub insertSort-law : (d : OrdOf (Vars 0)) (xs : List_ (Vars 0)) → PermRule xs (insertSort d xs).0 (insertSort d xs).1
+unfolding insertSort
+insertSort-law d nil = (refl, refl)
+insertSort-law d (cons x xs) = (refl, refl, insert-rule d x (insertSort d xs).0, insertSort-law d xs)
+
+pub insertSort-perm : (d : OrdOf (Vars 0)) (d_thunk : Thunk Name)
+    → (rel ord_dict_ty).is d (of d_thunk)
+    → (xs : List_ (Vars 0)) (xs_thunk : Thunk Name) → (rel list__ty).is xs (of xs_thunk)
+    → (v : List_ (Vars 0) × Perm (Vars 0))
+      × (rel (both list__ty perm_ty)).is v (with (with (of (delayed ∅ (program z`insertSort))) d_thunk) xs_thunk)
+      × PermRule xs v.0 v.1
+insertSort-perm d d_thunk d_is xs xs_thunk xs_is =
+    (insertSort d xs, insertSort-machine d d_thunk d_is xs xs_thunk xs_is refl, insertSort-law d xs)

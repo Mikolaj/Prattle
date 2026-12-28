@@ -1,0 +1,40 @@
+-- The law of `MonadListSides.hs` for the plain functions; `Both.antt` states it
+-- for the Core.
+mod Law (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqAndThen use andThen
+from Deep.EqAssociativityLeft use associativity_left
+from Deep.EqAssociativityRight use after, associativity_right
+from Deep.EqGtGtEq use gt_gt_eq
+from Deep.EqPlusPlus use plus_plus
+from Deep.Own use List_, cons, nil
+from Deep.Program use program
+from Deep.Rules use Rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use no_vars, with_var
+from Prim.Native.Nat use ℕ
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- `++` at one type
+abbrev join : (A : Type 0) → Rel program A → List_ A → List_ A → List_ A
+join A R = plus_plus (with_var A no_vars) (with_rel R no_rels)
+
+join-assoc : (A : Type 0) (R : Rel program A) (xs ys zs : List_ A) → join A R (join A R xs ys) zs ≡ join A R xs (join A R ys zs)
+unfolding plus_plus
+join-assoc A R nil ys zs = refl
+join-assoc A R (cons x xs) ys zs = ap (cons x) (join-assoc A R xs ys zs)
+
+-- `>>=` at any two types, As 0 and As 1, distributes over `++`
+bind-join : (As : ℕ → Type 0) (Rs : (i : ℕ) → Rel program (As i)) (xs ys : List_ (As 0)) (g : As 0 → List_ (As 1))
+    → gt_gt_eq As Rs (join (As 0) (Rs 0) xs ys) g ≡ join (As 1) (Rs 1) (gt_gt_eq As Rs xs g) (gt_gt_eq As Rs ys g)
+unfolding gt_gt_eq plus_plus
+bind-join As Rs nil ys g = refl
+bind-join As Rs (cons x xs) ys g =
+    ap (join (As 1) (Rs 1) (g x)) (bind-join As Rs xs ys g) ∙ sym (join-assoc (As 1) (Rs 1) (g x) (gt_gt_eq As Rs xs g) (gt_gt_eq As Rs ys g))
+
+pub associativity-law : (x : List_ (Vars 0)) (f : Vars 0 → List_ (Vars 1)) (g : Vars 1 → List_ (Vars 2))
+    → associativity_left Vars VarRs x f g ≡ associativity_right Vars VarRs x f g
+unfolding associativity_left associativity_right after andThen gt_gt_eq
+associativity-law nil f g = refl
+associativity-law (cons x xs) f g =
+    bind-join (with_var (Vars 1) (with_var (Vars 2) no_vars)) (with_rel (VarRs 1) (with_rel (VarRs 2) no_rels)) (f x) _ g
+    ∙ ap (join (Vars 2) (VarRs 2) _) (associativity-law xs f g)

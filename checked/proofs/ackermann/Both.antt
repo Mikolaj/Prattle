@@ -1,0 +1,35 @@
+-- What GHC's Core of the two sides of the law evaluates to: two numbers
+-- of which the first is smaller, for all arguments for which the premises
+-- hold. The theorem follows from `Law.antt` and from the theorems about the two
+-- functions on the machine.
+from Deep.EqAck use ideal
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Mono use As, Rs, names, shape
+from Deep.Rules program use of, with
+from Deep.Program use Name, program, z`lemma3_gen_left, z`lemma3_gen_right
+from Deep.Related program names As shape Rs use rel
+from Deep.Types use box, int
+from Prim.Native.Nat use ◌<◌
+from RattleIntegers.Integer use leb_ℤ, ltb_ℤ, pos, positive_part, ℤ
+from std.Bool use true
+from std.Path use ◌≡◌
+from Deep.EqLemma3GenLeft use lemma3_gen_left, lemma3_gen_left-machine
+from Deep.EqLemma3GenRight use lemma3_gen_right, lemma3_gen_right-machine
+from Deep.Law use lemma3_gen-law, lemma3_gen_left-good, lemma3_gen_right-good
+
+pub lemma3_gen-both : (n : ℤ) (n_thunk : Thunk Name)
+    → (rel (box int)).is n (of n_thunk)
+    → (x : ℤ) (x_thunk : Thunk Name)
+    → (rel (box int)).is x (of x_thunk)
+    → (y : ℤ) (y_thunk : Thunk Name)
+    → (rel (box int)).is y (of y_thunk)
+    → leb_ℤ (pos 0) n ≡ true
+    → leb_ℤ (pos 0) x ≡ true
+    → ltb_ℤ x y ≡ true
+    → ideal (positive_part n) (positive_part y) < 9223372036854775808
+    → (v : ℤ) × (w : ℤ)
+      × (rel (box int)).is v (with (with (with (of (delayed ∅ (program z`lemma3_gen_left))) n_thunk) x_thunk) y_thunk)
+      × (rel (box int)).is w (with (with (with (of (delayed ∅ (program z`lemma3_gen_right))) n_thunk) x_thunk) y_thunk)
+      × (ltb_ℤ v w ≡ true)
+lemma3_gen-both n n_thunk n_is x x_thunk x_is y y_thunk y_is p1 p2 p3 p4 =
+    (lemma3_gen_left n x y, lemma3_gen_right n x y, lemma3_gen_left-machine n n_thunk n_is x x_thunk x_is y y_thunk y_is (lemma3_gen_left-good n x y p1 p2 p3 p4), lemma3_gen_right-machine n n_thunk n_is x x_thunk x_is y y_thunk y_is (lemma3_gen_right-good n x y p1 p2 p3 p4), lemma3_gen-law n x y p1 p2 p3 p4)
