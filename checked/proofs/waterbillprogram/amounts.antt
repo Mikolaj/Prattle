@@ -1,0 +1,126 @@
+-- by hand: WaterBill`amounts -in=Num`$fNumInteger
+from Deep.EqEqIntegerDict use eqInteger_dict
+from Deep.EqIntegralIntegerDict use integralInteger_dict
+from Deep.EqNumIntegerDict use numInteger_dict
+from Deep.Places use all_pos, back, back-all, counted, from_, is_pos, naturals, none_below, one-to, summed
+from Deep.Shared use insert, is_at, most_lost, rounded, shares, sum_of, topped_up
+from native.List use take as first, take-nil
+from std.Path use sym
+
+-- the amounts, with one cent more at the lucky places
+mod amounts_ds2 (luckyPlaces : _) where
+  amounts_ds2 [] = []
+  amounts_ds2 (p ∷ ps) = cond (elem eqInteger_dict p.0 luckyPlaces) (p.1 +ℤ pos 1) p.1 ∷ amounts_ds2 ps
+
+  amounts_ds2_size (ps, _) = length ps
+
+  unfolding fine fits fits_with eqInteger_dict
+  amounts_ds2-solves G ([], _) calls good = amounts_ds2-is G []
+  amounts_ds2-solves G (p ∷ ps, _) calls good =
+      let call : G ps ≡ gives (amounts_ds2 ps) = calls (ps, tt) omega grind in
+      amounts_ds2-is G (p ∷ ps) ∙ rw call (decide (elem eqInteger_dict p.0 luckyPlaces) (λ is. rw is refl) (λ no. rw no refl))
+
+-- each part of the bill, rounded down, and what was lost
+mod amounts_ds1 (cents whole_ : _) where
+  amounts_ds1 [] = []
+  amounts_ds1 (p ∷ ps) = (floor_quot (cents *ℤ p) whole_, floor_rem (cents *ℤ p) whole_) ∷ amounts_ds1 ps
+
+  amounts_ds1_size (ps, _) = length ps
+
+  amounts_ds1_ok _ = not (eqb_ℤ whole_ (pos 0))
+
+  unfolding fine fits fits_with
+  amounts_ds1-solves G ([], _) calls good = amounts_ds1-is G []
+  amounts_ds1-solves G (p ∷ ps, _) calls good =
+      let call : G ps ≡ gives (amounts_ds1 ps) = calls (ps, tt) omega grind in
+      let some_ : eqb_ℤ whole_ (pos 0) ≡ false = grind in
+      amounts_ds1-is G (p ∷ ps) ∙ rw (some_, call) refl
+
+abbrev total_of : List ℤ → ℤ
+total_of ps = foldr3 (amounts_arg5 amounts_arg3) amounts_arg4 ps (pos 0)
+
+abbrev spread : ℤ → List ℤ → Outcome (List (ℤ × ℤ))
+spread c ps = cond (not (eqb_ℤ (total_of ps) (pos 0))) (gives (amounts_ds1 c (total_of ps) ps)) throws
+
+abbrev places : List ℤ → Outcome (List ℤ)
+places ps = on (genericLength numInteger_dict ps) λ n. cond (ltb (positive_part n + 0) (1 + negative_part n) || true) (gives (up_list (pos 1) (pos 1) n)) throws
+
+amounts-is : (G : Fn As amounts_type) (c : ℤ) (ps : List ℤ) → amounts_body G c ps
+    ≡ on
+        (on {B = List (ℤ × ℤ) → Outcome (List ℤ)}
+          (on (on (on (spread c ps) λ it. gives (unzip it).0) λ down. gives (c -ℤ total_of down)) λ missing.
+            on (on (on (on (places ps) λ xs. on (on (spread c ps) λ it. gives (unzip it).1) λ lost. gives (zip xs lost))
+              λ xs. gives (foldr2 (insertBy amounts_arg2) [] xs)) λ xs. gives (map amounts_arg1 xs)) λ xs. genericTake integralInteger_dict missing xs)
+          λ lucky. gives λ xs. gives (amounts_ds2 lucky xs))
+        λ f. on (on (places ps) λ xs. on (on (spread c ps) λ it. gives (unzip it).0) λ down. gives (zip xs down)) λ xs. f xs
+amounts-is G c ps = sym refl
+
+-- ---- for numbers that are not negative
+
+abbrev pairs : List (ℕ × ℕ) → List (ℤ × ℤ)
+pairs [] = []
+pairs (p ∷ ps) = (pos p.0, pos p.1) ∷ pairs ps
+
+taken : (z : ℤ) (xs : List ℤ) → genericTake integralInteger_dict z xs ≡ gives (first (positive_part z) xs)
+unfolding genericTake integralInteger_dict on
+taken z [] = grind (take-nil (positive_part z))
+taken (pos zero) (x ∷ xs) = refl
+taken (pos (suc n)) (x ∷ xs) = let less : pos (suc n) -ℤ pos 1 ≡ pos n = grind integers in rw (less, taken (pos n) xs) grind
+taken (negsuc n) (x ∷ xs) = grind
+
+as-many : (ns : List ℕ) → length (all_pos ns) ≡ length ns
+as-many [] = refl
+as-many (n ∷ ns) = ap suc (as-many ns)
+
+all-places : (ns : List ℕ) → places (all_pos ns) ≡ gives (from_ 1 (length ns))
+unfolding on
+all-places ns = rw (counted ℤ (rel whole) (all_pos ns), as-many ns, one-to (length ns)) grind
+
+abbrev lost_in : ℕ → ℕ → List ℕ → List ℕ
+lost_in c w [] = []
+lost_in c w (n ∷ ns) = c * n % w ∷ lost_in c w ns
+
+spread-is : (c w : ℕ) (ns : List ℕ) → unzip (amounts_ds1 (pos c) (pos w) (all_pos ns)) ≡ (all_pos (rounded c w ns), all_pos (lost_in c w ns))
+unfolding unzip amounts_ds1 floor_quot floor_rem
+spread-is c w [] = refl
+spread-is c w (n ∷ ns) = rw (spread-is c w ns) refl
+
+inserted : (new : ℕ × ℕ) (ps : List (ℕ × ℕ)) → insertBy amounts_arg2 (pos new.0, pos new.1) (pairs ps) ≡ pairs (insert new ps)
+unfolding insertBy amounts_arg2
+inserted new [] = refl
+inserted new (old ∷ ps) = decide (ltb new.1 old.1) (λ is. rw (is, inserted new ps) grind) (λ no. rw no grind)
+
+sorted : (c w k : ℕ) (ns : List ℕ) → foldr2 (insertBy amounts_arg2) [] (zip (from_ k (length ns)) (all_pos (lost_in c w ns))) ≡ pairs (most_lost c w k ns)
+unfolding foldr2 Deep.EqFoldrOf.foldr_go zip
+sorted c w k [] = refl
+sorted c w k (n ∷ ns) = rw (sorted c w (k + 1) ns) (inserted (k, c * n % w) (most_lost c w (k + 1) ns))
+
+lucky-is : (k m : ℕ) (ps : List (ℕ × ℕ)) → elem eqInteger_dict (pos k) (first m (map amounts_arg1 (pairs ps))) ≡ is_at k (first m ps)
+unfolding elem eqInteger_dict map amounts_arg1
+lucky-is k zero ps = refl
+lucky-is k (suc m) [] = refl
+lucky-is k (suc m) (p ∷ ps) = rw (lucky-is k m ps) grind
+
+topped : (c w : ℕ) (ps : List (ℕ × ℕ)) (m k : ℕ) (ns : List ℕ)
+    → amounts_ds2 (first m (map amounts_arg1 (pairs ps))) (zip (from_ k (length ns)) (all_pos (rounded c w ns))) ≡ all_pos (topped_up (first m ps) k (rounded c w ns))
+unfolding amounts_ds2 zip
+topped c w ps m k [] = refl
+topped c w ps m k (n ∷ ns) = rw (lucky-is k m ps, topped c w ps m (k + 1) ns) (decide (is_at k (first m ps)) (λ is. rw is refl) (λ no. rw no refl))
+
+amounts c ps = all_pos (shares (positive_part c) (naturals ps))
+
+amounts_ok (c, (ps, _)) = is_pos c && none_below ps && not (eqb (sum_of (naturals ps)) 0)
+
+by : (G : Fn As amounts_type) (c : ℕ) (ns : List ℕ) → eqb (sum_of ns) 0 ≡ false → amounts_body G (pos c) (all_pos ns) ≡ gives (all_pos (shares c ns))
+unfolding on foldr3 Deep.EqFoldrOf.foldr_go amounts_arg3 amounts_arg4 amounts_arg5
+by G c ns some_ =
+    let w = sum_of ns in
+    let total : (ms : List ℕ) → total_of (all_pos ms) ≡ pos (sum_of ms) = λ ms. summed (foldr3 (amounts_arg5 amounts_arg3) amounts_arg4) (λ z. refl) (λ x xs z. refl) ms 0 ∙ ap pos omega in
+    let real : eqb_ℤ (pos w) (pos 0) ≡ false = grind in
+    let missing : positive_part (pos c -ℤ pos (sum_of (rounded c w ns))) ≡ c - sum_of (rounded c w ns) = grind integers in
+    amounts-is G (pos c) (all_pos ns)
+      ∙ rw (all-places ns, total ns, real, spread-is c w ns, total (rounded c w ns), sorted c w 1 ns, taken _ _, missing, topped c w (most_lost c w 1 ns) (c - sum_of (rounded c w ns)) 1 ns) refl
+
+amounts-solves G (c, (ps, _)) calls good =
+    let same : amounts_body G (pos (positive_part c)) (all_pos (naturals ps)) ≡ amounts_body G c ps = rw (back c grind_qf, back-all ps grind_qf) refl in
+    sym same ∙ by G (positive_part c) (naturals ps) grind_qf

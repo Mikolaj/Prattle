@@ -1,0 +1,34 @@
+-- Numbers and amounts, as the Core shows them and as `Shared.antt` defines
+-- them, for the hand files that show some.
+mod Shown where
+from Deep.EqIntegerToString use decimal, decimal-last, decimal_in, signed
+from Deep.EqMoney use money
+from Deep.EqShowIntegerShowsPrec use showInteger_showsPrec
+from Deep.Cases use decide
+from Deep.Int64 use floor_quot, floor_rem
+from Deep.Shared use with_point
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌/◌, ◌<◌
+from RattleIntegers.Integer use ltb_ℤ, pos
+from native.Bool use ltb
+from std.Bool use cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+pub shown : (n : ℕ) → showInteger_showsPrec (pos 0) (pos n) [] ≡ decimal n []
+unfolding signed showInteger_showsPrec
+shown n = let up : ltb_ℤ (pos n) (pos 0) ≡ false = grind in rw up refl
+
+two-digits : (r : ℕ) → r < 100 → cond (ltb r 10) [ 48 ] [] ++ decimal r [] ≡ [ 48 + r / 10, 48 + r % 10 ]
+unfolding decimal_in decimal
+two-digits r low = decide (ltb r 10) (λ is. rw is grind) (λ no. rw no (by r no low))
+  where
+    by : (r : ℕ) → ltb r 10 ≡ false → r < 100 → decimal_in r (r / 10) [ 48 + r % 10 ] ≡ [ 48 + r / 10, 48 + r % 10 ]
+    by zero over low = absurd cc
+    by (suc r) over low = let high : ltb (suc r / 10) 10 ≡ true = grind in rw high refl
+
+pub money-is : (c : ℕ) → money (pos c) ≡ with_point c
+unfolding money floor_quot floor_rem
+money-is c =
+    let test : ltb_ℤ (pos (c % 100)) (pos 10) ≡ ltb (c % 100) 10 = grind in
+    let last : c % 100 % 10 ≡ c % 10 = grind in
+    rw (shown (c / 100), shown (c % 100), test) (ap (λ r. decimal (c / 100) [] ++ 46 ∷ r) (two-digits (c % 100) grind ∙ rw last refl))

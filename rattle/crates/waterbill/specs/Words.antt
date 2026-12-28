@@ -1,0 +1,68 @@
+-- What the contracts of the helpers in `src/lib.rt` use besides the definitions
+-- of F, those of the kit's `Shared.antt`. The contract of `run`, and so the
+-- theorem, names none of these.
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌*◌, ◌+◌
+from Deep.EqEqListCharDict use eq_list_char_dict
+from Deep.EqIntegerToString use decimal
+from Deep.Mono use As, Rs, names, shape
+from Deep.Own use Either, left_, right_
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Shared use Meter, insert, is_number, number_from
+from Deep.Types use box, char, list, no_vars, with_var
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIntegers.Integer use ltb_ℤ, pos, positive_part, ℤ
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from Deep.EqElem (with_var (List ℕ) no_vars) (with_rel (rel (list (box char))) no_rels) use elem
+
+-- the number that a word writes
+abbrev pub number_in : List ℕ → Option ℕ
+number_in word = cond (is_number word) (some (number_from 0 word)) none
+
+-- what `numbers` has instead of a number below 0: nothing
+abbrev pub measured : Option Meter → Option (List ℕ × Option ℕ)
+measured none = none
+measured (some m) = some (m.0, cond (ltb_ℤ m.1 (pos 0)) none (some (positive_part m.1)))
+
+-- what is wrong with a line, or what it says, in the types of the crate
+abbrev pub plain_number : Either (List ℕ) ℤ → Result ℕ (List ℕ)
+plain_number (left_ why) = Err why
+plain_number (right_ n) = Ok (positive_part n)
+
+abbrev pub plain_plot : Either (List ℕ) Meter → Result (List ℕ × ℕ) (List ℕ)
+plain_plot (left_ why) = Err why
+plain_plot (right_ m) = Ok (m.0, positive_part m.1)
+
+-- line N: REASON
+abbrev pub mistake : (number : ℕ) (why : List ℕ) → List ℕ
+mistake number why = [ 108, 105, 110, 101, 32 ] ++ decimal number [] ++ 58 ∷ 32 ∷ why ++ [ 10 ]
+
+-- what each part loses by rounding
+abbrev pub lost : (cents whole : ℕ) → List ℕ → List ℕ
+lost cents whole [] = []
+lost cents whole (part ∷ others) = cents * part % whole ∷ lost cents whole others
+
+-- each place, from `place` on, with what was lost there, the largest loss first
+abbrev pub sorted : (place : ℕ) → List ℕ → List (ℕ × ℕ)
+sorted place [] = []
+sorted place (one ∷ others) = insert (place, one) (sorted (place + 1) others)
+
+abbrev pub places : List (ℕ × ℕ) → List ℕ
+places [] = []
+places (one ∷ others) = one.0 ∷ places others
+
+abbrev pub is_place : ℕ → List ℕ → Bool
+is_place place [] = false
+is_place place (one ∷ others) = eqb place one || is_place place others
+
+-- one cent more for each place that is among the lucky ones
+abbrev pub with_more : (lucky : List ℕ) (place : ℕ) → List ℕ → List ℕ
+with_more lucky place [] = []
+with_more lucky place (cents ∷ others) = cond (is_place place lucky) (cents + 1) cents ∷ with_more lucky (place + 1) others
+
+abbrev pub is_among : List ℕ → List (List ℕ) → Bool
+is_among name names = elem eq_list_char_dict name names

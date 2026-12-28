@@ -1,0 +1,107 @@
+-- by hand: WaterBill`divide -in=Num`$fNumInteger -in=Bignum_Integer`$fOrdInteger
+from Deep.EqNumIntegerDict use numInteger_dict
+from Deep.EqUnwords use unwords_go
+from Deep.Places use all_pos, back, counted, is_pos, naturals, summed, there-all
+from Deep.Shared use divided, last_lines, parts_of, plot_lines, shares, sum_of, too_much, uses
+from Deep.Shown use money-is, shown
+from std.List use append-nil, append_assoc
+from std.Path use sym
+
+-- each part, where the main use is not 0
+mod divide_ds (n_ loss : _) where
+  divide_ds [] = []
+  divide_ds (p ∷ ps) = (n_ *ℤ p.1 +ℤ loss) ∷ divide_ds ps
+
+  divide_ds_size (ps, _) = length ps
+
+  unfolding fine fits fits_with
+  divide_ds-solves G ([], _) calls good = divide_ds-is G []
+  divide_ds-solves G (p ∷ ps, _) calls good =
+      let call : G ps ≡ gives (divide_ds ps) = calls (ps, tt) omega grind in
+      divide_ds-is G (p ∷ ps) ∙ rw call refl
+
+-- plots with a use that is not below 0, converted to `Integer` and back
+abbrev pub used_plots : List (List ℕ × ℕ) → List (List ℕ × ℤ)
+used_plots [] = []
+used_plots (p ∷ ps) = (p.0, pos p.1) ∷ used_plots ps
+
+uses-are : (ps : List (List ℕ × ℕ)) → map divide_arg1 (used_plots ps) ≡ all_pos (uses ps)
+unfolding map divide_arg1
+uses-are [] = refl
+uses-are (p ∷ ps) = ap (pos p.1 ∷◌) (uses-are ps)
+
+alike : (m n l : ℕ) (ps : List (List ℕ × ℕ)) → eqb m 0 ≡ true → map divide_arg3 (used_plots ps) ≡ all_pos (parts_of m n l ps)
+unfolding map divide_arg3
+alike m n l [] is = refl
+alike m n l (p ∷ ps) is = rw (is, alike m n l ps is) refl
+
+by-use : (m n l : ℕ) (ps : List (List ℕ × ℕ)) → eqb m 0 ≡ false → divide_ds (pos n) (pos l) (used_plots ps) ≡ all_pos (parts_of m n l ps)
+unfolding divide_ds
+by-use m n l [] some_ = refl
+by-use m n l (p ∷ ps) some_ = rw (some_, by-use m n l ps some_) refl
+
+-- all parts together
+together : (m n l : ℕ) (ps : List (List ℕ × ℕ)) → eqb m 0 ≡ false → sum_of (parts_of m n l ps) ≡ n * sum_of (uses ps) + length ps * l
+together m n l [] some_ = omega
+together m n l (p ∷ ps) some_ = rw (some_, together m n l ps some_) omega
+
+lines-are : (ps : List (List ℕ × ℕ)) (cs : List ℕ) → unlines (zipWith divide_arg2 (used_plots ps) (all_pos cs)) ≡ plot_lines ps cs
+unfolding unlines zipWith Deep.EqZipWith.zipWith_go divide_arg2 unwords unwords_go
+lines-are [] cs = refl
+lines-are (p ∷ ps) [] = refl
+lines-are (p ∷ ps) (a ∷ cs) = rw (shown p.1, money-is a, lines-are ps cs) (simp (append-nil, append_assoc))
+
+length-same : (ps : List (List ℕ × ℕ)) → length (used_plots ps) ≡ length ps
+length-same [] = refl
+length-same (p ∷ ps) = ap suc (length-same ps)
+
+much-are : (m u : ℕ) → unlines [ 112 ∷ 108 ∷ 111 ∷ 116 ∷ 115 ∷ 32 ∷ 117 ∷ 115 ∷ 101 ∷ 32 ∷ (showInteger_showsPrec (pos 0) (pos u) [] ++ 44 ∷ 32 ∷ 109 ∷ 97 ∷ 105 ∷ 110 ∷ 32 ∷ 111 ∷ 110 ∷ 108 ∷ 121 ∷ 32 ∷ showInteger_showsPrec (pos 0) (pos m) []) ] ≡ too_much m u
+unfolding unlines
+much-are m u = rw (shown u, shown m) (simp append_assoc)
+
+last-are : (c m u : ℕ) → unlines [ unwords [ [ 108, 111, 115, 115 ], showInteger_showsPrec (pos 0) (pos (m - u)) [] ], unwords [ [ 116, 111, 116, 97, 108 ], showInteger_showsPrec (pos 0) (pos m) [], money (pos c) ] ] ≡ last_lines c m u
+unfolding unlines unwords unwords_go
+last-are c m u = rw (shown (m - u), shown m, money-is c) (simp (append-nil, append_assoc))
+
+amounts-at : (c : ℕ) (ns : List ℕ) → eqb (sum_of ns) 0 ≡ false → (amounts (pos c) (all_pos ns) ≡ all_pos (shares c ns)) × (amounts_ok (pos c, (all_pos ns, tt)) ≡ true)
+unfolding amounts
+amounts-at c ns some_ = let (same, good) = there-all ns in (rw same refl, rw (same, good, some_) refl)
+
+abbrev pub back_plots : List (List ℕ × ℤ) → List (List ℕ × ℕ)
+back_plots [] = []
+back_plots (p ∷ ps) = (p.0, positive_part p.1) ∷ back_plots ps
+
+abbrev pub all_right : List (List ℕ × ℤ) → Bool
+all_right [] = true
+all_right (p ∷ ps) = is_pos p.1 && all_right ps
+
+divide c m ps = divided (positive_part c) (positive_part m) (back_plots ps)
+
+divide_ok (c, (m, (ps, _))) = is_pos c && is_pos m && all_right ps && not (eqb (length ps) 0)
+
+back-same : (ps : List (List ℕ × ℤ)) → all_right ps ≡ true → used_plots (back_plots ps) ≡ ps
+back-same [] good = refl
+back-same (p ∷ ps) good = rw (back p.1 grind_qf, back-same ps grind_qf) refl
+
+by : (G : Fn As divide_type) (c m : ℕ) (q : List ℕ × ℕ) (qs : List (List ℕ × ℕ)) → divide_body G (pos c) (pos m) (used_plots (q ∷ qs)) ≡ gives (divided c m (q ∷ qs))
+unfolding on foldr Deep.EqFoldrOf.foldr_go divide_arg4 divide_arg5 divide_arg6
+by G c m q qs =
+    let ps = q ∷ qs in
+    let u = sum_of (uses ps) in
+    let total : foldr (divide_arg6 divide_arg4) divide_arg5 (map divide_arg1 (used_plots ps)) (pos 0) ≡ pos u =
+      rw (uses-are ps) (summed (foldr (divide_arg6 divide_arg4) divide_arg5) (λ z. refl) (λ x xs z. refl) (uses ps) 0 ∙ ap pos omega) in
+    let test : ltb_ℤ (pos m) (pos u) ≡ ltb m u = grind in
+    let none : eqb_ℤ (pos m) (pos 0) ≡ eqb m 0 = grind in
+    divide-is G (pos c) (pos m) (used_plots ps) ∙ rw (total, test) (decide (ltb m u)
+      (λ much. rw (much, much-are m u) refl)
+      (λ enough. let loss : pos m -ℤ pos u ≡ pos (m - u) = grind integers in rw (enough, loss) (decide (eqb m 0)
+        (λ is. let (same, fine_) = amounts-at c (parts_of m (length ps) (m - u) ps) (rw is grind) in
+          rw (none ∙ is, alike m (length ps) (m - u) ps is, fine_, same, lines-are ps (shares c (parts_of m (length ps) (m - u) ps)), last-are c m u) refl)
+        (λ some_. let (same, fine_) = amounts-at c (parts_of m (length ps) (m - u) ps) (rw (together m (length ps) (m - u) ps some_) grind) in
+          rw (none ∙ some_, counted (List ℕ × ℤ) (rel (both (list (box char)) whole)) (used_plots ps), length-same ps, by-use m (length ps) (m - u) ps some_, fine_, same, lines-are ps (shares c (parts_of m (length ps) (m - u) ps)), last-are c m u) refl))))
+
+divide-solves G (c, (m, ([], _))) calls good = grind_qf
+divide-solves G (c, (m, (p ∷ ps, _))) calls good =
+    let same : divide_body G (pos (positive_part c)) (pos (positive_part m)) (used_plots (back_plots (p ∷ ps))) ≡ divide_body G c m (p ∷ ps) =
+      rw (back c grind_qf, back m grind_qf, back-same (p ∷ ps) grind_qf) refl in
+    sym same ∙ by G (positive_part c) (positive_part m) (p.0, positive_part p.1) (back_plots ps)

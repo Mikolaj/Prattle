@@ -1,0 +1,66 @@
+-- The plot lines, each checked with the names before it: as the Core does it
+-- with `inits`, and as `Shared.antt` does it.
+mod Plots where
+from Deep.Cases use decide
+from Deep.EqCheckPlot use checkPlot, checkPlot_ds
+from Deep.EqCheckPlots use checkPlots, checkPlots_arg1, checkPlots_arg2
+from Deep.EqReadMeter use readMeter
+from Deep.Mono use As, Rs, names, shape
+from Deep.Own use Either, SnocBuilder, left_, right_, snocBuilder
+from Deep.Program use program
+from Deep.Reading use all_low, meter-is
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Shared use Meter, check_plot, check_plots, read_meter, with_name
+from Deep.EqReverse use reverse, reverse_rev
+from Deep.Own use either_1_ty, snocBuilder_ty
+from Deep.Types use both, box, char, list, maybe, no_vars, whole, with_var
+from Deep.EqScanl use scanl', scanl'_scanlGo'
+from Prim.Native.Nat use bit_and, zero, ℕ, ◌+◌, ◌%◌
+from native.Bool use eqb, ltb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Deep.EqMap (with_var (SnocBuilder (Option (Meter))) (with_var (List (Option (Meter))) no_vars)) (with_rel (rel snocBuilder_ty) (with_rel (rel (list (maybe (both (list (box char)) whole)))) no_rels)) use map as map2
+from Deep.EqZipWith (with_var (List (Option (Meter))) (with_var (Option (Meter)) (with_var (Either (List ℕ) (Meter)) no_vars))) (with_rel (rel (list (maybe (both (list (box char)) whole)))) (with_rel (rel (maybe (both (list (box char)) whole))) (with_rel (rel either_1_ty) no_rels))) use zipWith_go
+from Deep.EqMap (with_var (List (List ℕ)) (with_var (Option (Meter)) no_vars)) (with_rel (rel (list (list (box char)))) (with_rel (rel (maybe (both (list (box char)) whole))) no_rels)) use map
+
+abbrev pub all_lines : List (List (List ℕ)) → Bool
+all_lines [] = true
+all_lines (ws ∷ others) = all_low ws && all_lines others
+
+plot-is : (ms : List (Option Meter)) (o : Option Meter) → checkPlot ms o ≡ check_plot (checkPlot_ds ms) o
+unfolding checkPlot
+plot-is ms none = refl
+plot-is ms (some m) = refl
+
+names-more : (ms : List (Option (Meter))) (o : Option Meter) → checkPlot_ds (ms ++ [ o ]) ≡ with_name o (checkPlot_ds ms)
+unfolding checkPlot_ds
+names-more [] none = refl
+names-more [] (some m) = refl
+names-more (none ∷ ms) o = names-more ms o
+names-more (some a ∷ ms) none = ap (a.0 ∷◌) (names-more ms none)
+names-more (some a ∷ ms) (some m) = ap (a.0 ∷◌) (names-more ms (some m))
+
+turned : (xs ys : List (Option (Meter))) → reverse_rev xs ys ≡ reverse_rev xs [] ++ ys
+unfolding reverse_rev
+turned [] ys = refl
+turned (x ∷ xs) ys = turned xs (x ∷ ys) ∙ rw (turned xs [ x ]) (sym (append_assoc (reverse_rev xs []) [ x ] ys))
+
+one-more : (s : SnocBuilder (Option (Meter))) (x : Option (Meter)) → checkPlots_arg2 (checkPlots_arg1 s x) ≡ checkPlots_arg2 s ++ [ x ]
+unfolding checkPlots_arg1 checkPlots_arg2 reverse reverse_rev
+one-more (snocBuilder n front back) x =
+    let far : front ++ reverse_rev back [ x ] ≡ (front ++ reverse_rev back []) ++ [ x ] = rw (turned back [ x ]) (sym (append_assoc front (reverse_rev back []) [ x ])) in
+    let m = (n + 1) % 18446744073709551616 in
+    decide (ltb m 255) (λ is. rw is far) (λ no. decide (eqb (bit_and m ((m + 1) % 18446744073709551616)) 0) (λ is. rw (no, is) (append-nil (front ++ reverse_rev back [ x ]) ∙ far)) (λ other. rw (no, other) far))
+
+each : (s : SnocBuilder (Option (Meter))) (ls : List (List (List ℕ))) → all_lines ls ≡ true
+    → zipWith_go checkPlot (map2 checkPlots_arg2 (scanl'_scanlGo' checkPlots_arg1 s (map readMeter ls))) (map readMeter ls) ≡ check_plots (checkPlot_ds (checkPlots_arg2 s)) ls
+unfolding zipWith_go map scanl'_scanlGo'
+each s [] good = refl
+each s (ws ∷ others) good = rw (meter-is ws grind_qf, plot-is (checkPlots_arg2 s) (read_meter ws), each (checkPlots_arg1 s (read_meter ws)) others grind_qf, one-more s (read_meter ws), names-more (checkPlots_arg2 s) (read_meter ws)) refl
+
+pub plots-are : (ls : List (List (List ℕ))) → all_lines ls ≡ true → checkPlots ls ≡ check_plots [] ls
+unfolding checkPlots Deep.EqZipWith.zipWith scanl' checkPlots_arg2 reverse reverse_rev checkPlot_ds
+plots-are ls good = each (snocBuilder 0 [] []) ls good

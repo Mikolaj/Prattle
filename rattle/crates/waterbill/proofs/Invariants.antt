@@ -1,0 +1,82 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Deep.EqBreak use break
+from Deep.EqEqString use eqString
+from Deep.EqLines use lines
+from Deep.Shared use all_digits, is_point, not_empty, number_from, pieces
+from Rattle.waterbill.crate.given use check_plots-given, first_places-given, has_place-given, insert-given, is_among-given, is_same-given, most_lost-given, numbered-given, parts_of-given, point_at-given, push_plots-given, read_number-given, round_down-given, sum_of-given, top_up-given, used_by-given, words_of-given
+from Rattle.waterbill.crate.proofs.Text use begun
+use Rattle.waterbill.specs as specs
+from native.List use drop, length, take
+from std.List use List, [], ◌++◌
+from std.Path use ◌≡◌
+
+abbrev pub numbered {𝓁} : numbered-given {𝓁, _}
+numbered = record { loop-c = λ now. now.kept ++ specs.numbered now.number (begun now.line (lines now.c-iterator)) ≡ specs.numbered 1 (lines now.input.now) }
+
+abbrev pub words_of {𝓁} : words_of-given {𝓁, _}
+words_of = record { loop-c = λ now. now.words ++ not_empty (begun now.word (pieces now.c-iterator)) ≡ specs.words_of now.line.now }
+
+abbrev pub read_number {𝓁} : read_number-given {𝓁, _}
+read_number = record { loop-c = λ now. (all_digits now.c-iterator ≡ all_digits now.word.now) × (number_from now.number now.c-iterator ≡ number_from 0 now.word.now) }
+
+abbrev pub point_at {𝓁} : point_at-given {𝓁, _}
+point_at = record { loop-i = λ now. now.i + length (break is_point (drop now.i now.word.now)).0 ≡ length (break is_point now.word.now).0 }
+
+abbrev pub is_same {𝓁} : is_same-given {𝓁, _}
+is_same = record { loop-i = λ now. eqString (drop now.i now.one.now) (drop now.i now.other.now) ≡ eqString now.one.now now.other.now }
+
+abbrev pub is_among {𝓁} : is_among-given {𝓁, _}
+is_among = record { loop-one = λ now. specs.is_among now.name.now now.one-iterator ≡ specs.is_among now.name.now now.names.now }
+
+abbrev pub check_plots {𝓁} : check_plots-given {𝓁, _}
+check_plots = record {
+  loop-line = λ now. let left = specs.check_plots now.earlier (specs.words_in now.line-iterator) in let all = specs.check_plots [] (specs.words_in now.lines.now) in
+      (now.mistakes.old ++ specs.tell now.line-iterator left ≡ now.args.mistakes.old ++ specs.tell now.lines.now all) × (now.plots ++ specs.right_ones left ≡ specs.right_ones all);
+}
+
+abbrev pub push_plots {𝓁} : push_plots-given {𝓁, _}
+push_plots = record { loop-plot = λ now. now.out.old ++ specs.plot_lines now.plot-iterator now.amounts.now ≡ now.args.out.old ++ specs.plot_lines now.plots.now now.args.amounts.now }
+
+abbrev pub used_by {𝓁} : used_by-given {𝓁, _}
+used_by = record {
+  loop-plot = λ now. (now.used + specs.sum_of (specs.uses now.plot-iterator) ≡ specs.sum_of (specs.uses now.plots.now)) × (now.count + length now.plot-iterator ≡ length now.plots.now);
+}
+
+abbrev pub parts_of {𝓁} : parts_of-given {𝓁, _}
+parts_of = record {
+  loop-plot = λ now. now.parts ++ specs.parts_of now.main.now now.count.now now.loss.now now.plot-iterator ≡ specs.parts_of now.main.now now.count.now now.loss.now now.plots.now;
+}
+
+abbrev pub sum_of {𝓁} : sum_of-given {𝓁, _}
+sum_of = record { loop-number = λ now. now.sum + specs.sum_of now.number-iterator ≡ specs.sum_of now.numbers.now }
+
+abbrev pub round_down {𝓁} : round_down-given {𝓁, _}
+round_down = record {
+  loop-part = λ now. (now.rounded ++ specs.rounded now.cents.now now.whole.now now.part-iterator ≡ specs.rounded now.cents.now now.whole.now now.parts.now)
+      × (now.lost ++ specs.lost now.cents.now now.whole.now now.part-iterator ≡ specs.lost now.cents.now now.whole.now now.parts.now);
+}
+
+abbrev pub most_lost {𝓁} : most_lost-given {𝓁, _}
+most_lost = record {
+  loop-rest = λ now. (seen : List ℕ) × (now.args.lost.now ≡ now.rest.now ++ seen) × (now.places ≡ specs.sorted (length now.rest.now + 1) seen);
+  loop-rest-measure = λ now. length now.rest;
+}
+
+abbrev pub insert {𝓁} : insert-given {𝓁, _}
+insert = record {
+  loop-i = λ now. (take now.i now.places.old ++ specs.insert (now.place, now.lost) (drop now.i now.places.old) ≡ specs.insert (now.place, now.lost) now.args.places.old)
+      × (now.i ≤ length now.places.old) × (now.places.old ≡ now.args.places.old);
+  loop-i-measure = λ now. length now.places - now.i;
+}
+
+abbrev pub first_places {𝓁} : first_places-given {𝓁, _}
+first_places = record { loop-one_place = λ now. now.first ++ specs.places (take now.left now.one_place-iterator) ≡ specs.places (take now.args.count now.places.now) }
+
+abbrev pub top_up {𝓁} : top_up-given {𝓁, _}
+top_up = record { loop-i = λ now. now.topped ++ specs.with_more now.lucky.now (now.i + 1) (drop now.i now.amounts.now) ≡ specs.with_more now.lucky.now 1 now.amounts.now }
+
+abbrev pub has_place {𝓁} : has_place-given {𝓁, _}
+has_place = record { loop-one = λ now. specs.is_place now.place now.one-iterator ≡ specs.is_place now.place now.places.now }

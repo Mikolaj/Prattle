@@ -1,0 +1,58 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌<◌
+from Rattle.numbers.crate.given use divided-given, last_step-given, minus-given, plus-given, plus_times-given, push_digits-given, times-given, without_zeros-given
+from Rattle.numbers.crate.proofs.Reckon use Adding, Seen, Taking, written
+from Rattle.numbers.specs use AreDigits, decimal, low
+from native.List use length
+from std.List use [], ◌++◌
+from std.Path use ◌≡◌
+
+abbrev pub plus {𝓁} : plus-given {𝓁, _}
+plus = record {
+  each = λ now. Adding (now.args.a.now + now.args.b.now) now.digits now.x.now now.y.now now.carry;
+  each-measure = λ now. length now.x + length now.y;
+}
+
+abbrev pub minus {𝓁} : minus-given {𝓁, _}
+minus = record {
+  each = λ now. Taking now.args.a.now now.args.b.now now.digits now.x.now now.y.now now.borrow;
+  each-measure = λ now. length now.x + length now.y;
+}
+
+abbrev pub times {𝓁} : times-given {𝓁, _}
+times = record {
+  loop-rest = λ now. Seen now.args.a.now now.rest.now (λ n. now.product ≡ n * now.args.b.now);
+  loop-rest-measure = λ now. length now.rest;
+}
+
+abbrev pub plus_times {𝓁} : plus_times-given {𝓁, _}
+plus_times = record {
+  loop-left = λ now. now.sum + now.left * now.args.number.now ≡ now.args.sum + now.args.count * now.args.number.now;
+  loop-left-measure = λ now. now.left;
+}
+
+abbrev pub divided {𝓁} : divided-given {𝓁, _}
+divided = record {
+  loop-rest = λ now. Seen now.args.a.now now.rest.now (λ n. (n ≡ now.quotient * now.args.b.now + now.left) × (now.left < now.args.b.now));
+  loop-rest-measure = λ now. length now.rest;
+}
+
+abbrev pub last_step {𝓁} : last_step-given {𝓁, _}
+last_step = record {
+  loop-left = λ now. (now.digit * now.args.b.now + now.left ≡ now.args.a) × (now.digit < 10);
+  loop-left-measure = λ now. now.left;
+}
+
+abbrev pub push_digits {𝓁} : push_digits-given {𝓁, _}
+push_digits = record {
+  loop-rest = λ now. AreDigits now.rest.now × (now.out.old ++ written now.rest.now [] ≡ now.args.out.old ++ decimal (low now.args.digits.now) []);
+  loop-rest-measure = λ now. length now.rest;
+}
+
+abbrev pub without_zeros {𝓁} : without_zeros-given {𝓁, _}
+without_zeros = record {
+  loop-rest = λ now. AreDigits now.rest.now × (low now.rest.now ≡ low now.args.digits.now);
+  loop-rest-measure = λ now. length now.rest;
+}

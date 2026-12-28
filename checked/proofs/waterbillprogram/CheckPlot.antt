@@ -1,0 +1,17 @@
+-- by tool: WaterBill`checkPlot
+
+mod checkPlot_ds where
+  checkPlot_ds [] = []
+  checkPlot_ds (none ∷ xs) = checkPlot_ds xs
+  checkPlot_ds (some a ∷ b) = a.0 ∷ checkPlot_ds b
+
+  checkPlot_ds_size (x1, _) = length x1
+
+  unfolding fine fits fits_with
+  checkPlot_ds-solves G ([], _) calls good = checkPlot_ds-is G []
+  checkPlot_ds-solves G (none ∷ xs, _) calls good =
+      let call : G xs ≡ gives (checkPlot_ds xs) = calls (xs, tt) omega grind in
+      checkPlot_ds-is G (none ∷ xs) ∙ rw call grind
+  checkPlot_ds-solves G (some a ∷ b, _) calls good =
+      let call : G b ≡ gives (checkPlot_ds b) = calls (b, tt) omega grind in
+      checkPlot_ds-is G (some a ∷ b) ∙ rw call grind

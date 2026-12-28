@@ -3,3 +3,4 @@ sums 0 \x04\x01\x02 \x01\x03
 fill 0 - -
 loan 0 plan1\x20weekly\x20650.00\n 11\n
 payslip 0 1500\nMon\x2008:00-16:30\nSun\x2010:00-12:00\n Hours\x2010:30\nOvertime\x200:00\nSunday\x202:00\nPay\x20172.50\n
+waterbill 0 bill\x201.00\nmain\x200\x203\na\x200\x202\nb\x200\x201\n a\x202\x200.67\nb\x201\x200.33\nloss\x200\ntotal\x203\x201.00\n

@@ -1,0 +1,11 @@
+-- by tool: WaterBill`checkBill
+
+checkBill [] = left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]
+checkBill (x ∷ []) = cond (eqString x [ 98, 105, 108, 108 ]) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ])
+checkBill (x ∷ y ∷ []) = cond (eqString x [ 98, 105, 108, 108 ]) (elim (break checkBill_arg1 y).1 [ [] ↦ left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ] | x2 ∷ xs ↦ cond (eqb x2 46) (elim xs [ [] ↦ left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ] | x3 ∷ xs2 ↦ elim xs2 [ [] ↦ left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ] | x4 ∷ xs3 ↦ elim xs3 [ [] ↦ cond (isNumber (break checkBill_arg1 y).0) (cond (isNumber [ x3, x4 ]) (right_ (read_ ((break checkBill_arg1 y).0 ++ x3 ∷ x4 ∷ []))) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ])) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]) | x5 ∷ xs4 ↦ left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ] ] ] ]) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]) ]) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ])
+checkBill (x ∷ y ∷ z ∷ zs) = cond (eqString x [ 98, 105, 108, 108 ]) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]) (left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ])
+
+checkBill-solves G ([], _) calls good = checkBill-is G []
+checkBill-solves G (x ∷ [], _) calls good = checkBill-is G (x ∷ []) ∙ grind
+checkBill-solves G (x ∷ y ∷ [], _) calls good = checkBill-is G (x ∷ y ∷ []) ∙ grind
+checkBill-solves G (x ∷ y ∷ z ∷ zs, _) calls good = checkBill-is G (x ∷ y ∷ z ∷ zs) ∙ grind

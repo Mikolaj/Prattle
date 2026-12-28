@@ -1,0 +1,10 @@
+-- F, the plain functions that the contracts name, is handwritten
+-- in the kit's tree, where it is proved equal to GHC's Core:
+-- `checked/proofs/waterbillprogram/Shared.antt`.
+pub mod Words
+pub from Deep.Chars use is_digit
+pub from Deep.EqBreak use break
+pub from Deep.EqEqString use eqString
+pub from Deep.EqLines use lines
+pub from Deep.Shared use amount, answered, check_bill, check_main, check_plot, check_plots, divided, insert, is_point, keep, numbered, parts_of, plot_lines, prototype, read_bill, read_meter, right_ones, rounded, shares, sum_of, tell, uses, words_in, words_of
+pub from Words use *

@@ -1,0 +1,229 @@
+//! Whole numbers without a bound, reckoned digit by digit. A contract sees a `Number` as the number itself, so what
+//! stands above this crate names no digits. It is meant to be right and short, and not to be fast.
+
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from native.Bool use ltb };
+use std::marker::Model;
+
+/// The decimal digits, least significant first; there may be zeros at the most significant end.
+#[derive(Drop)]
+pub struct Number {
+    digits: Vec<u8>,
+    ghost small: { specs.AreDigits digits },
+}
+
+impl Model for Number {
+    ghost Value = { ℕ };
+    ghost Number = { λ digits. specs.low digits };
+}
+
+pub fn zero() -> Number
+    ensures { result ≡ 0 }
+{
+    Number { digits: Vec::new() }
+}
+
+pub fn one() -> Number
+    ensures { result ≡ 1 }
+{
+    with_digit(&zero(), 1)
+}
+
+/// The number with one more digit at its least significant end.
+pub fn with_digit(number: &Number, digit: u8) -> Number
+    requires { digit < 10 }
+    ensures { result ≡ 10 * number.now + digit }
+{
+    let mut digits = Vec::new();
+    digits.push(digit);
+    digits.extend_from_slice(&number.digits);
+    Number { digits }
+}
+
+pub fn copy(number: &Number) -> Number
+    ensures { result ≡ number.now }
+{
+    plus(number, &zero())
+}
+
+pub fn plus(a: &Number, b: &Number) -> Number
+    ensures { result ≡ a.now + b.now }
+{
+    let mut digits = Vec::new();
+    let mut x: &[u8] = &a.digits;
+    let mut y: &[u8] = &b.digits;
+    let mut carry = 0;
+    'each: while !x.is_empty() || !y.is_empty() {
+        let (d, x_rest) = first_digit(x);
+        let (e, y_rest) = first_digit(y);
+        x = x_rest;
+        y = y_rest;
+        let sum = d + e + carry;
+        digits.push(sum % 10);
+        carry = sum / 10;
+    }
+    if carry != 0 {
+        digits.push(carry);
+    }
+    Number { digits }
+}
+
+/// `a - b`, or `None` where that is below 0.
+pub fn minus(a: &Number, b: &Number) -> Option<Number>
+    ensures { result ≡ specs.difference a.now b.now }
+{
+    let mut digits = Vec::new();
+    let mut x: &[u8] = &a.digits;
+    let mut y: &[u8] = &b.digits;
+    let mut borrow = 0;
+    'each: while !x.is_empty() || !y.is_empty() {
+        let (d, x_rest) = first_digit(x);
+        let (e, y_rest) = first_digit(y);
+        x = x_rest;
+        y = y_rest;
+        let rest = 10 + d - e - borrow;
+        digits.push(rest % 10);
+        borrow = 1 - rest / 10;
+    }
+    if borrow != 0 {
+        return None;
+    }
+    Some(Number { digits })
+}
+
+pub fn is_less(a: &Number, b: &Number) -> bool
+    ensures { result ≡ ltb a.now b.now }
+{
+    minus(a, b).is_none()
+}
+
+pub fn is_zero(number: &Number) -> bool
+    ensures { result ≡ eqb number.now 0 }
+{
+    is_less(number, &one())
+}
+
+pub fn times(a: &Number, b: &Number) -> Number
+    ensures { result ≡ a.now * b.now }
+{
+    let mut product = zero();
+    let mut rest: &[u8] = &a.digits;
+    while let Some((&d, front)) = rest.split_last() {
+        rest = front;
+        product = plus_times(with_digit(&product, 0), d, b);
+    }
+    product
+}
+
+/// `sum + count * number`
+fn plus_times(sum: Number, count: u8, number: &Number) -> Number
+    ensures { result ≡ sum + count * number.now }
+{
+    let mut sum = sum;
+    let mut left = count;
+    while left > 0 {
+        left -= 1;
+        sum = plus(&sum, number);
+    }
+    sum
+}
+
+/// The quotient and the remainder. Where `b` is 0 they are 0 and `a`, as in the contracts' arithmetic.
+pub fn divided(a: &Number, b: &Number) -> (Number, Number)
+    ensures { result ≡ (a.now / b.now, a.now % b.now) }
+{
+    let mut quotient = zero();
+    let mut left = zero();
+    if is_zero(b) {
+        return (quotient, copy(a));
+    }
+    let mut rest: &[u8] = &a.digits;
+    while let Some((&d, front)) = rest.split_last() {
+        rest = front;
+        let (digit, after) = last_step(with_digit(&left, d), b);
+        quotient = with_digit(&quotient, digit);
+        left = after;
+    }
+    (quotient, left)
+}
+
+/// How often `b` goes into `a`, less than 10 times, and what is left.
+fn last_step(a: Number, b: &Number) -> (u8, Number)
+    requires { a < 10 * b.now }
+    ensures sum { result.0 * b.now + result.1 ≡ a }
+    ensures small { (result.0 < 10) × (result.1 < b.now) }
+{
+    let mut left = a;
+    let mut digit = 0;
+    while let Some(less) = minus(&left, b) {
+        left = less;
+        digit += 1;
+    }
+    (digit, left)
+}
+
+/// Appends the number to `out`, without needless leading zeros.
+pub fn push_decimal(number: &Number, out: &mut Vec<u8>)
+    ensures { out.new ≡ out.old ++ specs.decimal number.now [] }
+{
+    push_digits(&number.digits, out);
+}
+
+/// Appends a number of hundredths to `out`, with a point before the last two digits.
+pub fn push_hundredths(number: &Number, out: &mut Vec<u8>)
+    ensures { out.new ≡ out.old ++ specs.hundredths number.now }
+{
+    let (last, rest) = first_digit(&number.digits);
+    let (tens, rest) = first_digit(rest);
+    push_digits(rest, out);
+    out.push(b'.');
+    out.push(b'0' + tens);
+    out.push(b'0' + last);
+}
+
+fn push_digits(digits: &[u8], out: &mut Vec<u8>)
+    requires { specs.AreDigits digits.now }
+    ensures { out.new ≡ out.old ++ specs.decimal (specs.low digits.now) [] }
+{
+    let mut rest = without_zeros(digits);
+    if rest.is_empty() {
+        out.push(b'0');
+        return;
+    }
+    while let Some((&d, front)) = rest.split_last() {
+        rest = front;
+        out.push(b'0' + d);
+    }
+}
+
+/// The digits without zeros at the most significant end.
+fn without_zeros(digits: &[u8]) -> &[u8]
+    requires { specs.AreDigits digits.now }
+    ensures digits { specs.AreDigits result.now }
+    ensures same { specs.low result.now ≡ specs.low digits.now }
+    ensures leads { (result.now ≡ []) ⊎ specs.Leads result.now }
+{
+    let mut rest = digits;
+    while let Some((&d, front)) = rest.split_last() {
+        if d != 0 {
+            return rest;
+        }
+        rest = front;
+    }
+    rest
+}
+
+/// The least significant digit, which is 0 if there is none, and the others.
+fn first_digit(digits: &[u8]) -> (u8, &[u8])
+    requires { specs.AreDigits digits.now }
+    ensures value { specs.low digits.now ≡ result.0 + 10 * specs.low result.1.now }
+    ensures small { (result.0 < 10) × specs.AreDigits result.1.now }
+    ensures shorter { length result.1.now ≡ length digits.now - 1 }
+{
+    match digits.split_first() {
+        Some((&d, rest)) => (d, rest),
+        None => (0, digits),
+    }
+}

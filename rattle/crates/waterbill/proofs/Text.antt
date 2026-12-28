@@ -1,0 +1,176 @@
+-- Facts about F, the kit's `Shared.antt`, for the bytes of the input: splitting
+-- it into lines and words from the front, reading a number and an amount,
+-- comparing names. There is no program code here.
+mod Text where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Deep.Chars use is_digit
+from Deep.EqBreak use break
+from Deep.EqEqCharDict use eqChar_dict
+from Deep.EqEqString use eqString
+from Deep.EqLines use in_front, lines
+from Deep.Shared use amount, is_number, keep, not_empty, number_from, numbered, pieces, words_of
+from Rattle.waterbill.specs use is_among, number_in
+from native.Bool use eqb
+from native.List use drop, get_elem?, length, take
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], append-nil, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use box, char, list, no_vars, with_var
+from Deep.EqElem (with_var (List ℕ) no_vars) (with_rel (rel (list (box char))) no_rels) use elem
+from Deep.EqEqListEq (with_var ℕ no_vars) (with_rel (rel (box char)) no_rels) use eqList_eq
+
+-- ---- lines and words
+
+-- the bytes of a line or a word that has been started, in front of the pieces
+-- of the rest
+abbrev pub begun : List ℕ → List (List ℕ) → List (List ℕ)
+begun [] rest = rest
+begun (c ∷ cs) rest = in_front c (begun cs rest)
+
+pub begun-more : (cs : List ℕ) (c : ℕ) (rest : List (List ℕ)) → begun (cs ++ [ c ]) rest ≡ begun cs (in_front c rest)
+begun-more [] c rest = refl
+begun-more (x ∷ cs) c rest = ap (in_front x) (begun-more cs c rest)
+
+begun-front : (cs piece : List ℕ) (rest : List (List ℕ)) → begun cs (piece ∷ rest) ≡ (cs ++ piece) ∷ rest
+unfolding in_front
+begun-front [] piece rest = refl
+begun-front (c ∷ cs) piece rest = rw (begun-front cs piece rest) refl
+
+begun-last : (cs : List ℕ) → (length cs ≡ 0 → ⊥) → begun cs [] ≡ [ cs ]
+unfolding in_front
+begun-last [] some_c = absurd (some_c refl)
+begun-last (c ∷ []) some_c = refl
+begun-last (c ∷ d ∷ cs) some_c = rw (begun-last (d ∷ cs) (λ is. absurd omega)) refl
+
+abbrev pub as_word : List ℕ → List (List ℕ)
+as_word [] = []
+as_word (c ∷ cs) = [ c ∷ cs ]
+
+pub as-word : (word : List ℕ) → (length word ≡ 0 → ⊥) → as_word word ≡ [ word ]
+as-word [] some_c = absurd (some_c refl)
+as-word (c ∷ cs) some_c = refl
+
+pub as-none : (word : List ℕ) → length word ≡ 0 → as_word word ≡ []
+as-none [] is = refl
+as-none (c ∷ cs) is = absurd omega
+
+word-front : (word : List ℕ) (others : List (List ℕ)) → not_empty ((word ++ []) ∷ others) ≡ as_word word ++ not_empty others
+word-front [] others = refl
+word-front (c ∷ cs) others = rw (append-nil cs) refl
+
+pub words-space : (word cs : List ℕ) → not_empty (begun word (pieces (32 ∷ cs))) ≡ as_word word ++ words_of cs
+words-space word cs = rw (begun-front word [] (pieces cs)) (word-front word (pieces cs))
+
+pub words-more : (word cs : List ℕ) (c : ℕ) → (c ≡ 32 → ⊥) → begun (word ++ [ c ]) (pieces cs) ≡ begun word (pieces (c ∷ cs))
+words-more word cs c other = let test : eqb c 32 ≡ false = grind in begun-more word c (pieces cs) ∙ rw test refl
+
+pub words-end : (word : List ℕ) → not_empty (begun word (pieces [])) ≡ as_word word
+words-end word = rw (begun-front word [] []) (word-front word [] ∙ append-nil (as_word word))
+
+pub keep-front : (n : ℕ) (words : List (List ℕ)) (rest : List (ℕ × List (List ℕ))) → keep n words rest ≡ keep n words [] ++ rest
+keep-front n [] rest = refl
+keep-front n (w ∷ ws) rest = refl
+
+pub lines-feed : (line cs : List ℕ) (n : ℕ) → numbered n (begun line (lines (10 ∷ cs))) ≡ keep n (words_of line) [] ++ numbered (n + 1) (lines cs)
+unfolding lines
+lines-feed line cs n = rw (begun-front line [] (lines cs), append-nil line) (keep-front n (words_of line) (numbered (n + 1) (lines cs)))
+
+pub lines-more : (line cs : List ℕ) (c : ℕ) → (c ≡ 10 → ⊥) → begun (line ++ [ c ]) (lines cs) ≡ begun line (lines (c ∷ cs))
+unfolding lines
+lines-more line cs c other = let test : eqb c 10 ≡ false = grind in begun-more line c (lines cs) ∙ rw test refl
+
+pub lines-end : (line : List ℕ) (n : ℕ) → (length line ≡ 0 → ⊥) → numbered n (begun line (lines [])) ≡ keep n (words_of line) []
+unfolding lines
+lines-end line n some_c = rw (begun-last line some_c) refl
+
+pub lines-none : (line : List ℕ) (n : ℕ) → length line ≡ 0 → numbered n (begun line (lines [])) ≡ []
+unfolding lines
+lines-none [] n is = refl
+lines-none (c ∷ cs) n is = absurd omega
+
+-- ---- numbers
+
+pub digit-range : (c : ℕ) → is_digit c ≡ true → (48 ≤ c) × (c ≤ 57)
+unfolding is_digit
+digit-range c is = grind
+
+pub cut : (stops : ℕ → Bool) (cs : List ℕ) → let n = length (break stops cs).0 in (n ≤ length cs) × (take n cs ≡ (break stops cs).0) × (drop n cs ≡ (break stops cs).1)
+unfolding break
+cut stops [] = (omega, refl, refl)
+cut stops (c ∷ cs) = by (stops c) (cut stops cs)
+  where
+    n : ℕ
+    n = length (break stops cs).0
+    by : (b : Bool) → (n ≤ length cs) × (take n cs ≡ (break stops cs).0) × (drop n cs ≡ (break stops cs).1)
+        → let it : List ℕ × List ℕ = cond b ([], c ∷ cs) (c ∷ (break stops cs).0, (break stops cs).1) in (length it.0 ≤ suc (length cs)) × (take (length it.0) (c ∷ cs) ≡ it.0) × (drop (length it.0) (c ∷ cs) ≡ it.1)
+    by true _ = (omega, refl, refl)
+    by false (most, front, back) = (omega most, ap (c ∷◌) front, back)
+
+pub number-append : (before : ℕ) (one other : List ℕ) → number_from before (one ++ other) ≡ number_from (number_from before one) other
+number-append before [] other = refl
+number-append before (d ∷ one) other = number-append (10 * before + (d - 48)) one other
+
+pub amount-not : (whole rest : List ℕ) → (length rest ≡ 3 → ⊥) → amount whole rest ≡ none
+amount-not whole [] other = refl
+amount-not whole (_ ∷ []) other = refl
+amount-not whole (_ ∷ _ ∷ []) other = refl
+amount-not whole (_ ∷ _ ∷ _ ∷ []) other = absurd (other refl)
+amount-not whole (_ ∷ _ ∷ _ ∷ _ ∷ _) other = refl
+
+-- a number, followed by two more digits
+abbrev pub two_more_of : (digits : Bool) (c d : ℕ) → Option ℕ → Option ℕ
+two_more_of digits c d none = none
+two_more_of digits c d (some n) = cond digits (some (10 * (10 * n + (c - 48)) + (d - 48))) none
+
+pub amount-is : (whole rest : List ℕ) (c d : ℕ) → length rest ≡ 3 → get_elem? rest 1 ≡ some c → get_elem? rest 2 ≡ some d → amount whole rest ≡ two_more_of (is_digit c && is_digit d) c d (number_in whole)
+amount-is whole [] c d three first second = absurd omega
+amount-is whole (_ ∷ []) c d three first second = absurd omega
+amount-is whole (_ ∷ _ ∷ []) c d three first second = absurd omega
+amount-is whole (_ ∷ c' ∷ d' ∷ []) c d three first second =
+    let c_is : c' ≡ c = cc in let d_is : d' ≡ d = cc in rw (c_is, d_is, number-append 0 whole [ c, d ]) (by (is_number whole) (is_digit c) (is_digit d))
+  where
+    by : (w x y : Bool) → let n = number_from 0 whole in let m = 10 * (10 * n + (c - 48)) + (d - 48) in cond (w && (x && (y && true))) (some m) none ≡ two_more_of (x && y) c d (cond w (some n) none)
+    by false x y = refl
+    by true false y = refl
+    by true true false = refl
+    by true true true = refl
+amount-is whole (_ ∷ _ ∷ _ ∷ _ ∷ _) c d three first second = absurd omega
+
+-- ---- names
+
+pub same-length : (one other : List ℕ) → (length one ≡ length other → ⊥) → eqString one other ≡ false
+unfolding eqString
+same-length [] [] apart = absurd (apart refl)
+same-length [] (d ∷ other) apart = refl
+same-length (c ∷ one) [] apart = refl
+same-length (c ∷ one) (d ∷ other) apart = rw (same-length one other (λ is. apart (ap suc is))) (by (eqb c d))
+  where
+    by : (b : Bool) → cond b false false ≡ false
+    by true = refl
+    by false = refl
+
+-- `==` of the instance for strings is `eqString`
+same-name : (one other : List ℕ) → eqList_eq eqChar_dict one other ≡ eqString one other
+unfolding eqString eqList_eq
+same-name [] [] = refl
+same-name [] (d ∷ other) = refl
+same-name (c ∷ one) [] = refl
+same-name (c ∷ one) (d ∷ other) = by (eqb c d) (same-name one other)
+  where
+    by : (b : Bool) → eqList_eq eqChar_dict one other ≡ eqString one other → cond (cond b true false) (eqList_eq eqChar_dict one other) false ≡ cond b (eqString one other) false
+    by true is = is
+    by false is = refl
+
+pub among-more : (name one : List ℕ) (names : List (List ℕ)) → is_among name (one ∷ names) ≡ cond (eqString name one) true (is_among name names)
+unfolding elem
+among-more name one names = ap (λ b. cond b true (is_among name names)) (same-name name one)
+
+pub among-none : (name : List ℕ) → is_among name [] ≡ false
+unfolding elem
+among-none name = refl
