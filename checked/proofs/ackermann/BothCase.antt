@@ -1,0 +1,36 @@
+-- A use of `lemma3_gen-both`, with all its premises met: n is 2, x is 1 and y
+-- is 2.
+mod BothCase where
+
+from Deep.Both use lemma3_gen-both
+from Deep.Machine use delayed, ∅
+from Deep.Mono use As, Rs, laws, names, shape
+from Deep.Program use program, z`lemma3_gen_left, z`lemma3_gen_right
+from Deep.Related program names As shape Rs use rel
+from Deep.Met program names As shape Rs laws use Some, an_int, boxed
+from Deep.Rules program use of, with
+from Deep.Types use box, int
+from Deep.Int64 use fits_int
+from Deep.EqAck use ideal
+from RattleIntegers.Integer use ltb_ℤ, pos, ℤ
+from std.Bool use true
+from std.Path use refl, ◌≡◌
+
+abbrev pub n : Some (box int)
+unfolding fits_int
+n = boxed int (an_int (pos 2) refl)
+
+abbrev pub x : Some (box int)
+unfolding fits_int
+x = boxed int (an_int (pos 1) refl)
+
+abbrev pub y : Some (box int)
+unfolding fits_int
+y = boxed int (an_int (pos 2) refl)
+
+pub lemma3_gen-case : (v : ℤ) × (w : ℤ)
+  × (rel (box int)).is v (with (with (with (of (delayed ∅ (program z`lemma3_gen_left))) n.1) x.1) y.1)
+  × (rel (box int)).is w (with (with (with (of (delayed ∅ (program z`lemma3_gen_right))) n.1) x.1) y.1)
+  × (ltb_ℤ v w ≡ true)
+unfolding an_int boxed ideal n x y
+lemma3_gen-case = lemma3_gen-both n.0 n.1 n.2 x.0 x.1 x.2 y.0 y.1 y.2 refl refl refl omega

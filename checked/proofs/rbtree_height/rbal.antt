@@ -1,0 +1,22 @@
+-- by hand: rbal
+
+-- with a red tree on the right: where one of its children is red too, the two
+-- red nodes are separated; the right child is checked first
+unfoldable pub under : Vars 0 → RBTree (Vars 0) → Vars 0 → RBTree (Vars 0) → RBTree (Vars 0) → RBTree (Vars 0)
+under x a y b (node r_ z c d) = node r_ y (node b_ x a b) (node b_ z c d)
+under x a z (node r_ y b c) leaf = node r_ y (node b_ x a b) (node b_ z c leaf)
+under x a z (node r_ y b c) (node b_ w d e) = node r_ y (node b_ x a b) (node b_ z c (node b_ w d e))
+under x a y leaf leaf = node b_ x a (node r_ y leaf leaf)
+under x a y leaf (node b_ w d e) = node b_ x a (node r_ y leaf (node b_ w d e))
+under x a y (node b_ w c d) leaf = node b_ x a (node r_ y (node b_ w c d) leaf)
+under x a y (node b_ w c d) (node b_ z d' e) = node b_ x a (node r_ y (node b_ w c d) (node b_ z d' e))
+
+rbal x a leaf = node b_ x a leaf
+rbal x a (node b_ y b c) = node b_ x a (node b_ y b c)
+rbal x a (node r_ y b c) = under x a y b c
+
+unfolding under
+rbal-solves G (x, (a, (leaf, _))) calls good = rbal-is G x a leaf ∙ grind_qf
+rbal-solves G (x, (a, (node b_ y b c, _))) calls good = rbal-is G x a (node b_ y b c) ∙ grind_qf
+rbal-solves G (x, (a, (node r_ y b leaf, _))) calls good = rbal-is G x a (node r_ y b leaf) ∙ grind_qf
+rbal-solves G (x, (a, (node r_ y b (node c' z c d), _))) calls good = rbal-is G x a (node r_ y b (node c' z c d)) ∙ grind_qf

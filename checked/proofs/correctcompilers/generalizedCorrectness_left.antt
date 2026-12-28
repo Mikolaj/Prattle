@@ -1,0 +1,5 @@
+-- by hand: generalizedCorrectnessP'_left
+
+generalizedCorrectnessP'_left e s c = exec (compApp e c) s
+
+generalizedCorrectnessP'_left-solves G (e, (s, (c, _))) calls good = generalizedCorrectnessP'_left-is G e s c ∙ grind_qf

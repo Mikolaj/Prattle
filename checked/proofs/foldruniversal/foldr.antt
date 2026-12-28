@@ -1,0 +1,16 @@
+-- by hand: FoldrUniversal`foldr
+
+foldr f b emp = b
+foldr f b (c_ x xs) = f x (foldr f b xs)
+
+unfoldable pub elements : {A : Type 0} → L A → ℕ
+elements emp = 0
+elements (c_ x xs) = suc (elements xs)
+
+foldr_size (_, (_, (xs, _))) = elements xs
+
+unfolding elements fine fits fits_with level level_at fits_all
+foldr-solves G (f, (b, (emp, _))) calls good = foldr-is G f b emp
+foldr-solves G (f, (b, (c_ x xs, _))) calls good =
+    let call : G f b xs ≡ gives (foldr f b xs) = calls (f, (b, (xs, tt))) omega grind in
+    foldr-is G f b (c_ x xs) ∙ rw call refl

@@ -1,0 +1,31 @@
+-- What GHC's Core of the two sides of the law evaluates to: one value, for all
+-- arguments for which the premises hold. The theorem follows from `Law.antt`
+-- and from the theorems about the two functions on the machine.
+mod Both (As : ℕ → Type 0) (Rs : (i : ℕ) → Rel program (As i)) where
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Named use names
+from Deep.Rules program use of, with
+from Deep.Program use Name, program, z`assocP_left, z`assocP_right
+from Deep.Related program names As (λ _. none) Rs use rel
+from Deep.Rules use Rel
+from Deep.Types use any, list
+from Prim.Native.Nat use ℕ
+from std.List use List
+from std.Option use none
+from std.Path use refl, subst, sym
+from Deep.EqAssocPLeft As Rs use assocP_left, assocP_left-machine
+from Deep.EqAssocPRight As Rs use assocP_right-machine
+from Deep.Law As Rs use assocP-law
+
+pub assocP-both : (xs : List (As 0)) (xs_thunk : Thunk Name)
+    → (rel (list (any 0))).is xs (of xs_thunk)
+    → (ys : List (As 0)) (ys_thunk : Thunk Name)
+    → (rel (list (any 0))).is ys (of ys_thunk)
+    → (zs : List (As 0)) (zs_thunk : Thunk Name)
+    → (rel (list (any 0))).is zs (of zs_thunk)
+    → (v : List (As 0))
+      × (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`assocP_left))) xs_thunk) ys_thunk) zs_thunk)
+      × (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`assocP_right))) xs_thunk) ys_thunk) zs_thunk)
+assocP-both xs xs_thunk xs_is ys ys_thunk ys_is zs zs_thunk zs_is =
+    (assocP_left xs ys zs, assocP_left-machine xs xs_thunk xs_is ys ys_thunk ys_is zs zs_thunk zs_is refl,
+      subst (λ v. (rel (list (any 0))).is v (with (with (with (of (delayed ∅ (program z`assocP_right))) xs_thunk) ys_thunk) zs_thunk)) (sym (assocP-law xs ys zs)) (assocP_right-machine xs xs_thunk xs_is ys ys_thunk ys_is zs zs_thunk zs_is refl))

@@ -1,0 +1,34 @@
+-- What GHC's Core of the two sides of the law evaluates to: one value, for all
+-- arguments for which the premises hold. The theorem follows from `Law.antt`
+-- and from the theorems about the two functions on the machine.
+mod Both (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.Machine use Thunk, delayed, ∅
+from Deep.Named use names
+from Deep.Rules program use of, with
+from Deep.Own use L, OwnAs, OwnRs, c_, emp, l__ty, own_shape
+from Deep.Program use Name, program, z`foldrUniversal_left, z`foldrUniversal_right
+from Deep.Related program names (OwnAs Vars) (own_shape Vars) (OwnRs Vars program names VarRs) use rel
+from Deep.Rules use Rel
+from Deep.Types use any, pure
+from Prim.Native.Nat use ℕ
+from std.Path use refl, subst, sym, ◌≡◌
+from Deep.EqFoldrUniversalLeft Vars VarRs use foldrUniversal_left, foldrUniversal_left-machine
+from Deep.EqFoldrUniversalRight Vars VarRs use foldrUniversal_right-machine
+from Deep.Law Vars VarRs use foldrUniversal-law
+
+pub foldrUniversal-both : (f : (Vars 0) → (Vars 1) → Vars 1) (f_thunk : Thunk Name)
+    → (rel (pure (any 1) (pure (any 2) (any 2)))).is f (of f_thunk)
+    → (h : (L (Vars 0)) → Vars 1) (h_thunk : Thunk Name)
+    → (rel (pure l__ty (any 2))).is h (of h_thunk)
+    → (e : Vars 1) (e_thunk : Thunk Name)
+    → (rel (any 2)).is e (of e_thunk)
+    → (ys : L (Vars 0)) (ys_thunk : Thunk Name)
+    → (rel l__ty).is ys (of ys_thunk)
+    → (h emp ≡ e)
+    → ((x : Vars 0) (xs : L (Vars 0)) → h (c_ x xs) ≡ f x (h xs))
+    → (v : Vars 1)
+      × (rel (any 2)).is v (with (with (with (with (of (delayed ∅ (program z`foldrUniversal_left))) f_thunk) h_thunk) e_thunk) ys_thunk)
+      × (rel (any 2)).is v (with (with (with (with (of (delayed ∅ (program z`foldrUniversal_right))) f_thunk) h_thunk) e_thunk) ys_thunk)
+foldrUniversal-both f f_thunk f_is h h_thunk h_is e e_thunk e_is ys ys_thunk ys_is p1 p2 =
+    (foldrUniversal_left f h e ys, foldrUniversal_left-machine f f_thunk f_is h h_thunk h_is e e_thunk e_is ys ys_thunk ys_is refl,
+      subst (λ v. (rel (any 2)).is v (with (with (with (with (of (delayed ∅ (program z`foldrUniversal_right))) f_thunk) h_thunk) e_thunk) ys_thunk)) (sym (foldrUniversal-law f h e ys p1 p2)) (foldrUniversal_right-machine f f_thunk f_is h h_thunk h_is e e_thunk e_is ys ys_thunk ys_is refl))

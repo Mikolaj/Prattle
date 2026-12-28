@@ -1,0 +1,5 @@
+turned	compApp x (compApp y (ADD:c))	compApp y (compApp x (c))
+first number	exec c (n + m:s)	exec c (n:s)
+subtracted by the machine	exec c (n + m:s)	exec c (n - m:s)
+subtracted by the meaning	eval x + eval y	eval x - eval y
+a number not pushed	exec c (n:s)	exec c s

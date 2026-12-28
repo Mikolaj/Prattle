@@ -1,0 +1,13 @@
+-- by hand: isBH
+
+isBH leaf = true
+isBH (node c x l r) = cond (isBH l) (cond (isBH r) (eqb (bh l) (bh r)) false) false
+
+isBH_size (t, _) = rbTree_nodes Vars t
+
+unfolding rbTree_nodes fine fits fits_with level level_at fits_all
+isBH-solves G (leaf, _) calls good = isBH-is G leaf
+isBH-solves G (node c x l r, _) calls good =
+    let left_ : G l ≡ gives (isBH l) = calls (l, tt) omega grind in
+    let right_ : G r ≡ gives (isBH r) = calls (r, tt) omega grind in
+    isBH-is G (node c x l r) ∙ rw (left_, right_) grind_qf

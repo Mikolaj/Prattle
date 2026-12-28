@@ -1,0 +1,61 @@
+-- A use of `fuse_step-both`, with all its premises met: f and g add, h adds 1,
+-- so that h (f x y) and g x (h y) are both x + y + 1; the element is 1, the end
+-- 2 and the list `C 1 Emp`.
+mod BothCase where
+
+from Deep.Both Numbers NumbersR use fuse_step-both
+from Deep.Core use add, lam, op, var
+from Deep.Machine use Thunk, apply, calculate, closure, compute, delayed, enter, give, look, number, operand, operate, ready, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Named use names
+from Deep.Numbers use Numbers, NumbersR
+from Deep.Own use OwnAs, OwnRs, l__ty, own_laws, own_shape
+from Deep.Program use Name, program, z`fuse_step_left, z`fuse_step_right
+from Deep.Related program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) use rel
+from Deep.Met program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) (own_laws Numbers program names NumbersR) use Some, a_nat, made_of
+from Deep.Rules program use Settles, of, steps-add, with
+from Deep.Types use any, pure
+from Prim.Native.Nat use suc, ℕ, ◌+◌
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+-- `m + n` on the machine, where t evaluates to m and u to n
+pub added : (m n : ℕ) (t u : Thunk Name) → (NumbersR 0).is m (of t) → (NumbersR 0).is n (of u)
+    → Settles (λ rest. delayed (∅ ▹ t ▹ u) (op add (var 1) (var 0)) at rest) (λ v. v ≡ number (m + n))
+unfolding steps step enter look give compute calculate
+added m n t u of_t of_u = record {
+    turns = suc (suc (of_t.turns + suc (suc (of_u.turns + 1))));
+    value = number (m + n);
+    there = λ rest.
+      steps-add of_t.turns _ (t at operand add (∅ ▹ t ▹ u) (var 0) rest)
+      ∙ ap (steps program (suc (suc (of_u.turns + 1)))) (of_t.there (operand add (∅ ▹ t ▹ u) (var 0) rest) ∙ ap (λ v. ready v at operand add (∅ ▹ t ▹ u) (var 0) rest) of_t.good)
+      ∙ steps-add of_u.turns _ (u at operate add (number m) rest)
+      ∙ ap (steps program 1) (of_u.there (operate add (number m) rest) ∙ ap (λ v. ready v at operate add (number m) rest) of_u.good);
+    good = refl }
+
+-- `λ m n. m + n`, and `λ n. 1 + n`
+abbrev pub f : Some (pure (any 1) (pure (any 2) (any 2)))
+unfolding steps step give apply enter look
+f = (λ m n. m + n, ready (closure ∅ (lam (op add (var 1) (var 0)))),
+  record { on = λ m t of_t. record { on = λ n u of_u. (rel (any 2)).back 3 (m + n) _ (added m n t u of_t of_u) } })
+
+abbrev pub h : Some (pure (any 2) (any 3))
+unfolding steps step give apply a_nat
+h = (λ n. 1 + n, ready (closure (∅ ▹ (a_nat 1).1) (op add (var 1) (var 0))),
+  record { on = λ n u of_u. (rel (any 3)).back 1 (1 + n) _ (added 1 n (a_nat 1).1 u (a_nat 1).2 of_u) })
+
+abbrev pub e : Some (any 2)
+e = a_nat 2
+
+abbrev pub g : Some (pure (any 1) (pure (any 3) (any 3)))
+g = f
+
+abbrev pub x : Some (any 1)
+x = a_nat 1
+
+abbrev pub xs : Some l__ty
+xs = made_of 0 refl 1 (made_of 0 refl 0 tt _ refl, (a_nat 1, tt)) _ refl
+
+pub fuse_step-case : (v : ℕ)
+  × (rel (any 3)).is v (with (with (with (with (with (with (of (delayed ∅ (program z`fuse_step_left))) f.1) h.1) e.1) g.1) x.1) xs.1)
+  × (rel (any 3)).is v (with (with (with (with (with (with (of (delayed ∅ (program z`fuse_step_right))) f.1) h.1) e.1) g.1) x.1) xs.1)
+unfolding a_nat f h
+fuse_step-case = fuse_step-both f.0 f.1 f.2 h.0 h.1 h.2 e.0 e.1 e.2 g.0 g.1 g.2 x.0 x.1 x.2 xs.0 xs.1 xs.2 (λ a b. omega)

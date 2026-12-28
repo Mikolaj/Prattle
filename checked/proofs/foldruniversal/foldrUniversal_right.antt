@@ -1,0 +1,5 @@
+-- by hand: foldrUniversal_right
+
+foldrUniversal_right f h e ys = foldr f e ys
+
+foldrUniversal_right-solves G (f, (h, (e, (ys, _)))) calls good = foldrUniversal_right-is G f h e ys

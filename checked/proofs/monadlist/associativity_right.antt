@@ -1,0 +1,29 @@
+-- by hand: associativity_right
+
+-- see bind.antt: the same for `andThen` and `>>=` at the lists at which they
+-- are used here
+andThen-there : Computes z`andThen andThen_at andThen_at_F
+andThen-there = record { on = λ ys t of_ys. record { on = λ g u of_g. (andThen-right.on ys t of_ys).on g u (record { on = λ y s of_y. of_g.on y s of_y }) } }
+
+gt_gt_eq-there : Computes MonadList`>>= gt_gt_eq_at gt_gt_eq_at_F
+gt_gt_eq-there = record { on = λ xs t of_xs. record { on = λ f u of_f. (gt_gt_eq-right.on xs t of_xs).on f u (record { on = λ x s of_x. of_f.on x s of_x }) } }
+
+after_table-right =
+    table_of-right _ _ _
+      (with_top-right z`andThen andThen_at andThen_at_F _ andThen-there
+        (with_top-right MonadList`>>= gt_gt_eq_at gt_gt_eq_at_F _ gt_gt_eq-there no_tops-right))
+      no_loops-right no_args-right
+
+mod after (f_ : (Vars 0) → List_ (Vars 1)) (g_ : (Vars 1) → List_ (Vars 2)) where
+  after x1 = andThen (f_ x1) g_
+
+associativity_right x f g = gt_gt_eq x (after f g)
+
+associativity_right_table-right G of_G =
+    table_of-right _ _ _
+      (with_top-right z`andThen andThen_at andThen_at_F _ andThen-there
+        (with_top-right MonadList`>>= gt_gt_eq_at gt_gt_eq_at_F _ gt_gt_eq-there no_tops-right))
+      no_loops-right
+      (with_arg-right after_text after_free (to (sure after_type)) after_entry _ after-given no_args-right)
+
+associativity_right-solves G (x, (f, (g, _))) calls good = associativity_right-is G x f g

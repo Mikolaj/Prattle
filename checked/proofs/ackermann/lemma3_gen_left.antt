@@ -1,0 +1,7 @@
+-- by hand: lemma3_gen_left
+
+lemma3_gen_left n x y = ack n x
+
+lemma3_gen_left_ok (n, (x, (y, _))) = ack_ok (n, (x, tt))
+
+lemma3_gen_left-solves G (n, (x, (y, _))) calls good = lemma3_gen_left-is G n x y ∙ grind_qf

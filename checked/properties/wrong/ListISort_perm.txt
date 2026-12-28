@@ -1,0 +1,5 @@
+wrong place	There y x xs yxs pf	There x y xs yxs pf
+loses one	(Cons x yxs        ,	(yxs        ,
+the head in the wrong place	(Cons y (Cons x xs), Here	(Cons x (Cons y xs), Here
+evidence for another element	Here y (Cons x xs)	Here x (Cons x xs)
+the two lists exchanged	ConsPerm x xs ys xys	ConsPerm x xs xys ys

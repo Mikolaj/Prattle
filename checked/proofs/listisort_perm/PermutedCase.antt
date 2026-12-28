@@ -1,0 +1,37 @@
+-- A use of `insertSort-perm`, with all its premises met: the list of 1 and 2,
+-- and an instance whose tests all return `False`, so it is not an order. The
+-- evidence is right there too.
+mod PermutedCase where
+
+from Deep.Machine use delayed, ∅
+from Deep.Named use names
+from Deep.Numbers use Numbers, NumbersR
+from Deep.Own use List_, OwnAs, OwnRs, Perm, eq_dict_ty, list__ty, ord_dict_ty, ordering_ty, own_laws, own_shape, perm_ty
+from Deep.Permuted Numbers NumbersR use PermRule, insertSort-perm
+from Deep.Program use program, z`insertSort
+from Deep.Related program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) use rel
+from Deep.Met program names (OwnAs Numbers) (own_shape Numbers) (OwnRs Numbers program names NumbersR) (own_laws Numbers program names NumbersR) use Some, a_bool, a_nat, always, made_of
+from Deep.Rules program use of, with
+from Deep.Types use any, bool, both, pure
+from Prim.Native.Nat use ℕ
+from std.Bool use false
+from std.Path use refl
+
+-- a test, and `max` or `min`, that return the same whatever their arguments are
+abbrev pub test : Some (pure (any 6) (pure (any 6) bool))
+test = always (any 6) (pure (any 6) bool) (always (any 6) bool (a_bool false))
+
+abbrev pub larger : Some (pure (any 6) (pure (any 6) (any 6)))
+larger = always (any 6) (pure (any 6) (any 6)) (always (any 6) (any 6) (a_nat 0))
+
+-- the methods, the last one first
+abbrev pub d : Some ord_dict_ty
+d = made_of 2 refl 0 (larger, (larger, (test, (test, (test, (test, (always (any 6) (pure (any 6) ordering_ty) (always (any 6) ordering_ty (made_of 1 refl 0 tt _ refl)), (made_of 0 refl 0 (test, (test, tt)) _ refl, tt)))))))) _ refl
+
+abbrev pub xs : Some list__ty
+xs = made_of 3 refl 1 (made_of 3 refl 1 (made_of 3 refl 0 tt _ refl, (a_nat 2, tt)) _ refl, (a_nat 1, tt)) _ refl
+
+pub insertSort-perm-case : (v : List_ ℕ × Perm ℕ)
+  × (rel (both list__ty perm_ty)).is v (with (with (of (delayed ∅ (program z`insertSort))) d.1) xs.1)
+  × PermRule xs.0 v.0 v.1
+insertSort-perm-case = insertSort-perm d.0 d.1 d.2 xs.0 xs.1 xs.2

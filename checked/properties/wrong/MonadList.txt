@@ -1,0 +1,5 @@
+turned	f x ++ (xs >>= f)	(xs >>= f) ++ f x
+an element twice	x `Cons` (xs ++ ys)	x `Cons` (x `Cons` (xs ++ ys))
+the lists interleaved	x `Cons` (xs ++ ys)	x `Cons` (ys ++ xs)
+the first twice	f x ++ (xs >>= f)	f x ++ f x
+nothing at all	f x ++ (xs >>= f)	xs >>= f	passes: both sides are empty for every list

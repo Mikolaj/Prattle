@@ -1,0 +1,5 @@
+the rest lost	f x (foldr f b xs)	f x b
+each element twice	f x (foldr f b xs)	f x (f x (foldr f b xs))
+nothing done	f x (foldr f b xs)	foldr f b xs
+from the left	f x (foldr f b xs)	foldr f (f x b) xs
+the last lost	f x (foldr f b xs)	case xs of { Emp -> b; _ -> f x (foldr f b xs) }

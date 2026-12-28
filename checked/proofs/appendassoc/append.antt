@@ -1,0 +1,11 @@
+-- by hand: AppendAssoc`++ open
+
+plus_plus xs ys = xs ++ ys
+
+plus_plus_size (xs, _) = length xs
+
+unfolding fine fits fits_with
+plus_plus-solves G ([], (ys, _)) calls good = plus_plus-is G [] ys
+plus_plus-solves G (x ∷ xs, (ys, _)) calls good =
+    let call : G xs ys ≡ gives (plus_plus xs ys) = calls (xs, (ys, tt)) omega grind in
+    plus_plus-is G (x ∷ xs) ys ∙ rw call grind

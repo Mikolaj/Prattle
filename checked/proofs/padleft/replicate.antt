@@ -1,0 +1,30 @@
+-- by hand: PadLeft`replicate
+
+unfoldable pub repeated : {A : Type 0} → ℕ → A → List A
+repeated zero c = []
+repeated (suc k) c = c ∷ repeated k c
+
+-- a number below 0 counts down to minBound and wraps around to maxBound: it
+-- takes as many steps as its value as a word
+replicate n c = repeated (word_of n) c
+
+replicate_size (n, _) = word_of n
+
+down-one : (n : ℤ) → fits_int n ≡ true → eqb_ℤ n (pos 0) ≡ false → word_of n ≡ suc (word_of (wrap_int (n -ℤ pos 1)))
+unfolding word_of wrap_int fits_int
+down-one (pos zero) in_ on = absurd grind
+down-one (pos (suc k)) in_ on = grind
+down-one (negsuc k) in_ on = grind
+
+at-zero : (n : ℤ) → eqb_ℤ n (pos 0) ≡ true → 0 ≡ word_of n
+unfolding word_of
+at-zero n is = grind
+
+unfolding repeated fine fits fits_with
+replicate-solves G (n, (c, _)) calls good =
+    replicate-is G n c ∙ decide (eqb_ℤ n (pos 0)) (λ is. rw is (ap (λ k. gives (repeated k c)) (at-zero n is)))
+      λ on.
+        let down = down-one n grind on in
+        let call : G (wrap_int (n -ℤ pos 1)) c ≡ gives (replicate (wrap_int (n -ℤ pos 1)) c) =
+          calls (wrap_int (n -ℤ pos 1), (c, tt)) (omega down) (grind (wrap_int-fits (n -ℤ pos 1))) in
+        rw (on, call, down) refl

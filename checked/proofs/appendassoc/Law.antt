@@ -1,0 +1,15 @@
+-- The law of `AppendAssocSides.hs` for the plain functions; `Both.antt` states
+-- it for the Core.
+mod Law (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqAssocPLeft Vars VarRs use assocP_left
+from Deep.EqAssocPRight Vars VarRs use assocP_right
+from Deep.Program use program
+from Deep.Rules use Rel
+from Prim.Native.Nat use ℕ
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, ◌≡◌
+
+pub assocP-law : (xs ys zs : List (Vars 0)) → assocP_left xs ys zs ≡ assocP_right xs ys zs
+unfolding assocP_left assocP_right
+assocP-law [] ys zs = refl
+assocP-law (x ∷ xs) ys zs = ap (λ r. x ∷ r) (assocP-law xs ys zs)

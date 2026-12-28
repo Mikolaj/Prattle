@@ -431,7 +431,7 @@ main = getArgs >>= \\case
   _ -> pure ()
 ''')
         # the `bytestring` of GHC has C functions with the same names
-        r = ghc('-w', f'-i{d}:{HARNESS}:{more}', *included(d), *into(d), '-package', 'QuickCheck', '-package', 'template-haskell', '-with-rtsopts=-M800m -Mgrace=600m', '-o', f'{d}/{exe}', f'{d}/{exe}.hs', *(sorted(glob.glob(f'{d}/cbits/*.c')) + ['-optl-Wl,--allow-multiple-definition'] * os.path.isdir(f'{d}/cbits')))
+        r = ghc('-w', f'-i{d}:{more or d}:{HARNESS}', *included(d), *into(d), '-package', 'QuickCheck', '-package', 'template-haskell', '-with-rtsopts=-M800m -Mgrace=600m', '-o', f'{d}/{exe}', f'{d}/{exe}.hs', *(sorted(glob.glob(f'{d}/cbits/*.c')) + ['-optl-Wl,--allow-multiple-definition'] * os.path.isdir(f'{d}/cbits')))
         return first_error(r.stderr) if r.returncode else None
     def drawn(exe):
         try: return subprocess.run([f'{kit}/checked/on', f'{d}/{exe}', 'cases'], capture_output=True, text=True, errors='replace', timeout=100 * SLOW).stdout

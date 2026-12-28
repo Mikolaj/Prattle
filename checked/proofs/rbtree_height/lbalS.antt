@@ -1,0 +1,11 @@
+-- by hand: lbalS
+
+lbalS k (node r_ x a b) r = node r_ k (node b_ x a b) r
+lbalS k l (node b_ y a b) = rbal k l (node r_ y a b)
+lbalS k l r = r
+
+lbalS_ok (k, (l, (r, _))) = elim r [ leaf ↦ false | node c x a b ↦ elim c [ b_ ↦ true | r_ ↦ false ] ]
+
+lbalS-solves G (k, (l, (leaf, _))) calls good = grind
+lbalS-solves G (k, (l, (node r_ y a b, _))) calls good = grind
+lbalS-solves G (k, (l, (node b_ y a b, _))) calls good = lbalS-is G k l (node b_ y a b) ∙ grind_qf

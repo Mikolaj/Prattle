@@ -1,0 +1,60 @@
+-- by hand: that the property of RBTree_heightProps holds
+mod Holds (Vars : ℕ → Type 0) (VarRs : (i : ℕ) → Rel program (Vars i)) where
+from Deep.EqAppend Vars VarRs use append, joined
+from Deep.EqBh Vars VarRs use bh
+from Deep.EqIsBH Vars VarRs use isBH
+from Deep.EqLbalS Vars VarRs use lbalS
+from Deep.EqRbal Vars VarRs use rbal, under
+from Deep.Own use Color, RBTree, b_, leaf, node, r_
+from Deep.Program use program
+from Deep.Rules use Rel
+from Deep.Says Vars VarRs use p_append_says
+from Prim.Native.Nat use zero, ℕ, ◌+◌
+from native.Bool use eqb
+from std.Bool use cond, false, true
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+-- a tree of black height n, the same on each path
+abbrev Even : ℕ → RBTree (Vars 0) → Type 0
+Even n t = (isBH t ≡ true) × (bh t ≡ n)
+
+rbal-even : (n : ℕ) (x y : Vars 0) (a b c : RBTree (Vars 0)) → Even n a → Even n b → Even n c → Even (n + 1) (rbal x a (node r_ y b c))
+unfolding rbal under isBH bh
+rbal-even n x y a b (node r_ z c d) p q r = grind
+rbal-even n x y a leaf leaf p q r = grind
+rbal-even n x y a leaf (node b_ _ _ _) p q r = grind
+rbal-even n x y a (node b_ _ _ _) leaf p q r = grind
+rbal-even n x y a (node b_ _ _ _) (node b_ _ _ _) p q r = grind
+rbal-even n x y a (node r_ _ _ _) leaf p q r = grind
+rbal-even n x y a (node r_ _ _ _) (node b_ _ _ _) p q r = grind
+
+lbalS-even : (n : ℕ) (k y : Vars 0) (l a b : RBTree (Vars 0)) → Even n l → Even n a → Even n b → Even (n + 1) (lbalS k l (node b_ y a b))
+unfolding lbalS isBH bh
+lbalS-even n k y leaf a b p q r = rbal-even n k y leaf a b p q r
+lbalS-even n k y (node b_ z c d) a b p q r = rbal-even n k y (node b_ z c d) a b p q r
+lbalS-even n k y (node r_ z c d) a b p q r = grind
+
+joined-red : (n : ℕ) (x z : Vars 0) (a t f : RBTree (Vars 0)) → Even n a → Even n t → Even n f → Even n (joined r_ x a z t f)
+unfolding joined isBH bh
+joined-red n x z a leaf f p q r = grind
+joined-red n x z a (node b_ _ _ _) f p q r = grind
+joined-red n x z a (node r_ _ _ _) f p q r = grind
+
+joined-black : (n : ℕ) (x z : Vars 0) (a t f : RBTree (Vars 0)) → Even n a → Even n t → Even n f → Even (n + 1) (joined b_ x a z t f)
+unfolding joined isBH bh
+joined-black n x z a leaf f p q r = lbalS-even n x z a leaf f p q r
+joined-black n x z a (node b_ u c d) f p q r = lbalS-even n x z a (node b_ u c d) f p q r
+joined-black n x z a (node r_ _ _ _) f p q r = grind
+
+pub append-law : (n : ℕ) (y : Vars 0) (l r : RBTree (Vars 0)) → Even n l → Even n r → Even n (append y l r)
+unfolding append isBH bh
+append-law n y leaf r p q = q
+append-law n y (node c x a b) leaf p q = p
+append-law n y (node r_ x a b) (node r_ z e f) p q = joined-red n x z a (append y b e) f grind (append-law n y b e grind grind) grind
+append-law n y (node b_ x a b) (node b_ z e f) p q =
+    rw (sym p.1) (joined-black (bh a) x z a (append y b e) f grind (append-law (bh a) y b e grind grind) grind)
+append-law n y (node b_ x a b) (node r_ z e f) p q = grind (append-law n y (node b_ x a b) e p grind)
+append-law n y (node r_ x a b) (node b_ z e f) p q = grind (append-law n y b (node b_ z e f) grind q)
+
+pub p_append-holds : (y : Vars 0) (l r : RBTree (Vars 0)) → p_append_says y l r
+p_append-holds y l r = grind (append-law (bh l) y l r)

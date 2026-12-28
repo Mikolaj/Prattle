@@ -1,0 +1,28 @@
+-- by hand: MonadList`>>=
+
+gt_gt_eq nil f = nil
+gt_gt_eq (cons x xs) f = plus_plus (f x) (gt_gt_eq xs f)
+
+unfoldable pub elements : {A : Type 0} → List_ A → ℕ
+elements nil = 0
+elements (cons x xs) = suc (elements xs)
+
+gt_gt_eq_size (xs, _) = elements xs
+
+unfolding elements fine fits fits_with level level_at fits_all
+gt_gt_eq-solves G (nil, (f, _)) calls good = gt_gt_eq-is G nil f
+gt_gt_eq-solves G (cons x xs, (f, _)) calls good =
+    let call : G xs f ≡ gives (gt_gt_eq xs f) = calls (xs, (f, tt)) omega grind in
+    gt_gt_eq-is G (cons x xs) f ∙ rw call refl
+
+-- The kit's relation for lists is a separate definition for each type variable,
+-- and AnTT does not recognize that two of them are the same: so what `++` is at
+-- the lists that f returns is stated again.
+plus_plus-there : Computes MonadList`++ plus_plus_at plus_plus_at_F
+plus_plus-there = record { on = λ xs t of_xs. record { on = λ ys u of_ys. (plus_plus-right.on xs t of_xs).on ys u of_ys } }
+
+gt_gt_eq_table-right G of_G =
+    table_of-right _ _ _
+      (with_top-right MonadList`>>= gt_gt_eq_type G _ of_G
+        (with_top-right MonadList`++ plus_plus_at plus_plus_at_F _ plus_plus-there no_tops-right))
+      no_loops-right no_args-right

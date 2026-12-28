@@ -1,0 +1,28 @@
+-- by hand: CorrectCompilers`compApp
+from Deep.Own use expr__within
+
+-- the Haskell source has no type signature for compApp, so GHC makes a loop of
+-- it
+mod compApp_compApp where
+  compApp_compApp (val_ n) c = push n ∷ c
+  compApp_compApp (Expr_.add x y) c = compApp_compApp x (compApp_compApp y (Op.add ∷ c))
+
+  compApp_compApp_size (e, _) = expr__nodes e
+
+  -- the numbers in the result are those of the expression and of the code c, so
+  -- they are within the bounds of `Int`
+  compApp-fits : (e : Expr_) (c : List Op) → fits expr__ty e ≡ true → fits (list op__ty) c ≡ true → fits (list op__ty) (compApp_compApp e c) ≡ true
+  unfolding compApp_compApp expr__within fits fits_with level level_at fits_all
+  compApp-fits (val_ n) c e_in c_in = grind
+  compApp-fits (Expr_.add x y) c e_in c_in = compApp-fits x (compApp_compApp y (Op.add ∷ c)) grind (compApp-fits y (Op.add ∷ c) grind grind)
+
+  unfolding expr__nodes expr__within fine fits fits_with level level_at fits_all
+  compApp_compApp-solves G (val_ n, (c, _)) calls good = compApp_compApp-is G (val_ n) c
+  compApp_compApp-solves G (Expr_.add x y, (c, _)) calls good =
+      let inner : G y (Op.add ∷ c) ≡ gives (compApp_compApp y (Op.add ∷ c)) = calls (y, (Op.add ∷ c, tt)) omega grind in
+      let outer : G x (compApp_compApp y (Op.add ∷ c)) ≡ gives (compApp_compApp x (compApp_compApp y (Op.add ∷ c))) = calls (x, (compApp_compApp y (Op.add ∷ c), tt)) omega (grind (compApp-fits y (Op.add ∷ c) grind grind)) in
+      compApp_compApp-is G (Expr_.add x y) c ∙ rw inner outer
+
+compApp e c = compApp_compApp e c
+
+compApp-solves G (e, (c, _)) calls good = compApp-is G e c

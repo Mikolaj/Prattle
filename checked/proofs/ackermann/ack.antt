@@ -1,0 +1,44 @@
+-- by hand: Ackermann`ack
+
+-- the function over the natural numbers, by the same equations, where nothing
+-- wraps around
+unfoldable pub ideal : ℕ → ℕ → ℕ
+ideal zero x = x + 2
+ideal (suc n) zero = 2
+ideal (suc n) (suc x) = ideal n (ideal (suc n) x)
+
+pub ideal-above : (n x : ℕ) → x + 2 ≤ ideal n x
+unfolding ideal
+ideal-above zero x = omega
+ideal-above (suc n) zero = omega
+ideal-above (suc n) (suc x) = omega (ideal-above (suc n) x, ideal-above n (ideal (suc n) x))
+
+-- how often it calls itself
+unfoldable pub all_calls : ℕ → ℕ → ℕ
+all_calls zero x = 1
+all_calls (suc n) zero = 1
+all_calls (suc n) (suc x) = suc (all_calls (suc n) x + all_calls n (ideal (suc n) x))
+
+ack n x = pos (ideal (positive_part n) (positive_part x))
+
+ack_size (n, (x, _)) = all_calls (positive_part n) (positive_part x)
+
+ack_ok (n, (x, _)) = leb_ℤ (pos 0) n && leb_ℤ (pos 0) x && ltb (ideal (positive_part n) (positive_part x)) 9223372036854775808
+
+not-zero : (k : ℕ) → eqb_ℤ (pos (suc k)) (pos 0) ≡ false
+not-zero k = grind
+
+one-less : (k : ℕ) → suc k < 9223372036854775808 → wrap_int (pos (suc k) -ℤ pos 1) ≡ pos k
+unfolding wrap_int
+one-less k low = grind
+
+unfolding ideal all_calls fine fits fits_with fits_int
+ack-solves G (negsuc n, (x, _)) calls good = absurd grind
+ack-solves G (pos n, (negsuc x, _)) calls good = absurd grind
+ack-solves G (pos zero, (pos x, _)) calls good = ack-is G (pos zero) (pos x) ∙ rw (wrap_int-same (pos x +ℤ pos 2) grind) grind
+ack-solves G (pos (suc n), (pos zero, _)) calls good = ack-is G (pos (suc n)) (pos zero) ∙ grind
+ack-solves G (pos (suc n), (pos (suc x), _)) calls good =
+    let low : ideal (suc n) x + 2 ≤ ideal n (ideal (suc n) x) = ideal-above n _ in
+    let inner : G (pos (suc n)) (pos x) ≡ gives (pos (ideal (suc n) x)) = calls (pos (suc n), (pos x, tt)) omega grind in
+    let outer : G (pos n) (pos (ideal (suc n) x)) ≡ gives (pos (ideal n (ideal (suc n) x))) = calls (pos n, (pos (ideal (suc n) x), tt)) omega grind in
+    ack-is G (pos (suc n)) (pos (suc x)) ∙ rw (not-zero n, not-zero x, one-less n grind, one-less x grind, inner) outer

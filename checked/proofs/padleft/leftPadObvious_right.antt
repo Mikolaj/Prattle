@@ -1,0 +1,5 @@
+-- by hand: leftPadObvious_right
+
+leftPadObvious_right n c xs = cond (ltb_ℤ (size_ xs) n) (replicate (wrap_int (n -ℤ size_ xs)) c ++ xs) xs
+
+leftPadObvious_right-solves G (n, (c, (xs, _))) calls good = leftPadObvious_right-is G n c xs ∙ grind_qf

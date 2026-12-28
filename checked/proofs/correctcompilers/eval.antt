@@ -1,0 +1,14 @@
+-- by hand: CorrectCompilers`eval
+from Deep.Own use expr__within
+
+eval (val_ n) = n
+eval (Expr_.add x y) = wrap_int (eval x +ℤ eval y)
+
+eval_size (e, _) = expr__nodes e
+
+unfolding expr__nodes expr__within fine fits fits_with level level_at fits_all
+eval-solves G (val_ n, _) calls good = eval-is G (val_ n)
+eval-solves G (Expr_.add x y, _) calls good =
+    let left_ : G x ≡ gives (eval x) = calls (x, tt) omega grind in
+    let right_ : G y ≡ gives (eval y) = calls (y, tt) omega grind in
+    eval-is G (Expr_.add x y) ∙ rw (left_, right_) refl

@@ -1,0 +1,5 @@
+right	replicate pad c ++ xs	xs ++ replicate pad c
+one too many	replicate pad c ++ xs	replicate (pad + 1) c ++ xs
+the list lost	replicate pad c ++ xs	replicate pad c
+a long list lost	| otherwise = xs	| otherwise = []
+one missing element is not added	| 0 < pad 	| 1 < pad 
