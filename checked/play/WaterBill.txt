@@ -1,0 +1,83 @@
+Module WaterBill, function waterBill :: String -> (String, Bool)
+
+I keep the accounts of an allotment garden. The waterworks send one bill, for the main meter at the gate. Every plot has a meter, and the pipes leak. Who pays what?
+
+Input, line by line: words with one or more spaces between, perhaps some at the ends. First `bill AMOUNT` (digits, a point, two digits), then `main OLD NEW`, then `NAME OLD NEW` for each plot. NAME is any one word. OLD and NEW are cubic metres: only digits, however many. Any number may have zeros in front. Skip blank lines (empty or only spaces), but number them too. The last line may lack its line end.
+
+USE is NEW minus OLD. The loss is the main use minus the use of all plots. A plot pays for its use and an equal part of the loss, every cubic metre costing the same. If the main use is 0, all pay equally. Reckon exactly, then round down to whole cents. The missing cents go, one each, to the plots that lost most by rounding, earlier ones first where equal.
+
+Answer: per plot, in my order, `NAME USE AMOUNT`; then `loss LOSS`; then `total USE AMOUNT`, the main use and the bill. One space between words, no needless zeros in front (`0.05`), every line ended.
+
+Mistakes (exit 1, only these lines): with fewer than three lines not blank, just `not enough lines`. Otherwise `line N: REASON` for each wrong line, in order, with the first reason that fits: `bill expected`, `main expected` or `plot expected` if not laid out as above; `meter ran backwards` if NEW is below OLD; `NAME again` if an earlier plot line, rightly laid out, has exactly this NAME (capitals matter). If no line is wrong but the plots used more than the main: just `plots use 40, main only 35`, with the use of all plots together and then the main use for 40 and 35.
+
+Tabs and non-ASCII: as you like.
+
+
+Example 1, input:
+
+bill 300.00
+main 1000 1060
+Rose 10 30
+Shed 00095 00105
+Pond 7 31
+
+Answer, exit 0:
+
+Rose 20 110.00
+Shed 10 60.00
+Pond 24 130.00
+loss 6
+total 60 300.00
+
+
+Example 2, input:
+
+bill 100.00
+main 500 507
+
+Ada 0 3
+Bob 40 40
+Cy  12 15
+
+Answer, exit 0:
+
+Ada 3 47.62
+Bob 0 4.76
+Cy 3 47.62
+loss 1
+total 7 100.00
+
+
+Example 3, input:
+
+bill 10.00
+main 812 812
+Ada 3 3
+Bob 40 40
+Cy 15 15
+
+Answer, exit 0:
+
+Ada 0 3.34
+Bob 0 3.33
+Cy 0 3.33
+loss 0
+total 0 10.00
+
+
+Example 4, input:
+
+bill 80
+main 2000 2040
+
+Ada 10 22
+Bob 31 29
+Ada 5 9
+Cy 7
+
+Answer, exit 1:
+
+line 1: bill expected
+line 5: meter ran backwards
+line 6: Ada again
+line 7: plot expected
