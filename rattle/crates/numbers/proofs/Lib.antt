@@ -1,0 +1,96 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub mod Reckon
+
+from Prim.Native.Nat use ◌+◌, ◌*◌, ◌<◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use is_nil
+use Rattle.numbers.crate.needs {𝓁} as needs
+from Rattle.numbers.crate.proofs.Reckon use added, added-carry, adding, decimal-none, decimal-written, leads-last, multiplied, onto-more, parts, quotient-more, taking, written-last
+from Rattle.numbers.specs use Leads, low
+from std.List use [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+pub plus-each-preserved : needs.plus-each-preserved-goal
+plus-each-preserved known =
+    rw (known.push.ensures.value, known.carry.is, known.sum.is) (adding known.first_digit-d.ensures.value known.first_digit-e.ensures.value known.first_digit-d.ensures.small known.first_digit-e.ensures.small known.each.invariant)
+
+pub minus-each-preserved : needs.minus-each-preserved-goal
+minus-each-preserved known =
+    rw (known.push.ensures.value, known.borrow.is, known.rest.is) (taking known.first_digit-d.ensures.value known.first_digit-e.ensures.value known.first_digit-d.ensures.small known.first_digit-e.ensures.small known.each.invariant)
+
+pub times-loop-rest-preserved : needs.times-loop-rest-preserved-goal
+times-loop-rest-preserved known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    multiplied cut grind_qf known.loop-rest.invariant
+
+pub plus-invariant_of-result : needs.plus-invariant_of-result-goal
+plus-invariant_of-result known =
+    let none_x : known.each.x.now ≡ [] = is_nil _ grind_qf in
+    let none_y : known.each.y.now ≡ [] = is_nil _ grind_qf in
+    elim known.if-carry-ne0.branch [
+      | inl way ↦ rw (way.digits-is, way.push-then-carry-ne0.ensures.value) (record { small = (added-carry none_x none_y known.each.invariant).0 })
+      | inr way ↦ rw way.digits-is (record { small = (added none_x none_y way.if-carry-ne0.is known.each.invariant).0 })
+    ]
+
+pub plus-returns : needs.plus-returns-goal
+plus-returns known =
+    let none_x : known.each.x.now ≡ [] = is_nil _ grind_qf in
+    let none_y : known.each.y.now ≡ [] = is_nil _ grind_qf in
+    elim known.if-carry-ne0.branch [
+      | inl way ↦ rw (way.digits-is, way.push-then-carry-ne0.ensures.value) (added-carry none_x none_y known.each.invariant).1
+      | inr way ↦ rw way.digits-is (added none_x none_y way.if-carry-ne0.is known.each.invariant).1
+    ]
+
+pub divided-with_digit-requires : needs.divided-with_digit-requires-goal
+divided-with_digit-requires known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    (parts cut known.loop-rest.invariant.0).1
+
+pub divided-last_step-digit-requires : needs.divided-last_step-digit-requires-goal
+divided-last_step-digit-requires known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    omega ((parts cut known.loop-rest.invariant.0).1, known.with_digit.ensures.value, known.loop-rest.invariant.1.2.1)
+
+pub divided-loop-rest-preserved : needs.divided-loop-rest-preserved-goal
+divided-loop-rest-preserved known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    rw known.with_digit-quotient.ensures.value (quotient-more cut (known.last_step-digit.ensures.sum ∙ known.with_digit.ensures.value) known.last_step-digit.ensures.small.1 known.loop-rest.invariant)
+
+pub push_digits-returns-then-is_empty : needs.push_digits-returns-then-is_empty-goal
+push_digits-returns-then-is_empty known =
+    let none : known.without_zeros-rest.result.now ≡ [] = is_nil _ grind_qf in
+    let nought : low known.args.digits.now ≡ 0 = sym known.without_zeros-rest.ensures.same ∙ rw none refl in
+    rw (nought, decimal-none) known.push.ensures.value
+
+pub push_digits-loop-rest-init : needs.push_digits-loop-rest-init-goal
+push_digits-loop-rest-init known =
+    let leads : Leads known.without_zeros-rest.result.now = elim known.without_zeros-rest.ensures.leads [ inl none ↦ absurd grind_qf | inr it ↦ it ] in
+    let are = known.without_zeros-rest.ensures.digits in
+    (are, rw (← known.without_zeros-rest.ensures.same, decimal-written _ [] are leads) refl)
+
+pub push_digits-overflow_add-d : needs.push_digits-overflow_add-d-goal
+push_digits-overflow_add-d known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    omega (parts cut known.loop-rest.invariant.0).1
+
+pub push_digits-loop-rest-preserved : needs.push_digits-loop-rest-preserved-goal
+push_digits-loop-rest-preserved known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    let (are, so_far) = known.loop-rest.invariant in
+    ((parts cut are).0, rw known.push-in-Some.ensures.value (append_assoc _ [ 48 + known.in-Some.field-0.0.now ] _ ∙ (rw (cut, written-last _ _ []) at so_far)))
+
+pub without_zeros-returns-then-d-ne0-clause-leads : needs.without_zeros-returns-then-d-ne0-clause-leads-goal
+without_zeros-returns-then-d-ne0-clause-leads known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    inr (rw cut (leads-last known.in-Some.field-0.1.now known.in-Some.field-0.0.now known.if-d-ne0.is))
+
+pub without_zeros-loop-rest-preserved : needs.without_zeros-loop-rest-preserved-goal
+without_zeros-loop-rest-preserved known =
+    let cut : known.loop-rest.rest.now ≡ known.in-Some.field-0.1.now ++ [ known.in-Some.field-0.0.now ] = grind_qf in
+    let (are, same) = known.loop-rest.invariant in
+    ((parts cut are).0, sym (onto-more known.in-Some.field-0.1.now 0 0) ∙ (rw (cut, known.if-d-ne0.is) at same))

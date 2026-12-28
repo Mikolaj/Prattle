@@ -1,0 +1,33 @@
+-- What the contracts of `Number` use. `decimal` is that of the kit's tree, with
+-- which GHC's `show` writes an `Integer`.
+from Prim.Native.Nat use zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌
+pub from Deep.EqIntegerToString use decimal
+from native.Bool use ltb
+from std.Bool use cond
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- the number that these digits write, the least significant first, in front of
+-- those of `rest`
+abbrev pub onto : List ℕ → (rest : ℕ) → ℕ
+onto [] rest = rest
+onto (d ∷ ds) rest = d + 10 * onto ds rest
+
+abbrev pub low : List ℕ → ℕ
+low ds = onto ds 0
+
+abbrev pub AreDigits : List ℕ → Type 0
+AreDigits [] = Unit {0}
+AreDigits (d ∷ ds) = (d < 10) × AreDigits ds
+
+-- the most significant digit is not zero
+abbrev pub Leads : List ℕ → Type 0
+Leads [] = ⊥
+Leads (d ∷ []) = 0 < d
+Leads (d ∷ e ∷ ds) = Leads (e ∷ ds)
+
+abbrev pub difference : ℕ → ℕ → Option ℕ
+difference a b = cond (ltb a b) none (some (a - b))
+
+abbrev pub hundredths : ℕ → List ℕ
+hundredths n = decimal (n / 100) [] ++ 46 ∷ (48 + n % 100 / 10) ∷ (48 + n % 10) ∷ []

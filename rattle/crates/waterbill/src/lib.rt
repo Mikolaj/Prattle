@@ -1,0 +1,464 @@
+//! `WaterBillProgram` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/WaterBillProgram.hs`. All numbers
+//! are those of the crate `numbers`, without a bound. Without its clauses and marks this file is valid Rust.
+
+#![targets("x86_64-linux")]
+#![total]
+
+use numbers::{Number, copy, divided, is_less, is_zero, minus, one, plus, push_decimal, push_hundredths, times, with_digit, zero};
+
+/// The program except for reading, writing and exiting: from its input to its output and exit status.
+pub fn run(input: &[u8]) -> (Vec<u8>, u8)
+    ensures { result ≡ specs.prototype input.now }
+{
+    let lines = numbered(input);
+    let (text, good) = answered(&lines);
+    (text, if good { 0 } else { 1 })
+}
+
+// ---- lines and words
+
+/// The lines that are not blank, as words, each with its number.
+fn numbered(input: &[u8]) -> Vec<(Number, Vec<Vec<u8>>)>
+    ensures { result ≡ specs.numbered 1 (specs.lines input.now) }
+{
+    let mut kept = Vec::new();
+    let mut number = one();
+    let mut line = Vec::new();
+    for &c in input {
+        if c == b'\n' {
+            let next = plus(&number, &one());
+            keep(number, &line, &mut kept);
+            number = next;
+            line = Vec::new();
+        } else {
+            line.push(c);
+        }
+    }
+    if !line.is_empty() {
+        keep(number, &line, &mut kept);
+    }
+    kept
+}
+
+/// Appends a line to `kept`, if it is not blank.
+fn keep(number: Number, line: &[u8], kept: &mut Vec<(Number, Vec<Vec<u8>>)>)
+    ensures { kept.new ≡ kept.old ++ specs.keep number (specs.words_of line.now) [] }
+{
+    let words = words_of(line);
+    if !words.is_empty() {
+        kept.push((number, words));
+    }
+}
+
+/// Words are separated only by spaces.
+fn words_of(line: &[u8]) -> Vec<Vec<u8>>
+    ensures { result ≡ specs.words_of line.now }
+{
+    let mut words = Vec::new();
+    let mut word = Vec::new();
+    for &c in line {
+        if c == b' ' {
+            if !word.is_empty() {
+                words.push(word);
+            }
+            word = Vec::new();
+        } else {
+            word.push(c);
+        }
+    }
+    if !word.is_empty() {
+        words.push(word);
+    }
+    words
+}
+
+// ---- one line
+
+fn read_number(word: &[u8]) -> Option<Number>
+    ensures { result ≡ specs.number_in word.now }
+{
+    if word.is_empty() {
+        return None;
+    }
+    let mut number = zero();
+    for &c in word {
+        if !is_digit(c) {
+            return None;
+        }
+        number = with_digit(&number, c - b'0');
+    }
+    Some(number)
+}
+
+/// The cents of a number, a point and two digits.
+fn read_amount(word: &[u8]) -> Option<Number>
+    ensures { result ≡ specs.amount (specs.break specs.is_point word.now).0 (specs.break specs.is_point word.now).1 }
+{
+    let (whole, rest) = word.split_at(point_at(word));
+    let &[_, c, d] = rest else {
+        return None;
+    };
+    let number = read_number(whole)?;
+    if !is_digit(c) || !is_digit(d) {
+        return None;
+    }
+    Some(with_digit(&with_digit(&number, c - b'0'), d - b'0'))
+}
+
+/// The number of bytes before the first point, or before the end.
+fn point_at(word: &[u8]) -> usize
+    ensures { result ≡ length (specs.break specs.is_point word.now).0 }
+{
+    for i in 0..word.len() {
+        if word[i] == b'.' {
+            return i;
+        }
+    }
+    word.len()
+}
+
+/// The bill in cents, or what is wrong with its line.
+fn check_bill(words: &[Vec<u8>]) -> Result<Number, Vec<u8>>
+    ensures { result ≡ specs.plain_number (specs.check_bill (specs.read_bill words.now)) }
+{
+    if let [word, sum] = words {
+        if is_same(word, b"bill") {
+            if let Some(cents) = read_amount(sum) {
+                return Ok(cents);
+            }
+        }
+    }
+    Err(text(b"bill expected"))
+}
+
+/// The name, and the use, if the meter did not run backwards.
+fn read_meter(words: &[Vec<u8>]) -> Option<(Vec<u8>, Option<Number>)>
+    ensures { result ≡ specs.measured (specs.read_meter words.now) }
+{
+    let [name, old, new] = words else {
+        return None;
+    };
+    let old = read_number(old)?;
+    let new = read_number(new)?;
+    Some((text(name), minus(&new, &old)))
+}
+
+/// The main use, or what is wrong with its line.
+fn check_main(words: &[Vec<u8>]) -> Result<Number, Vec<u8>>
+    ensures { result ≡ specs.plain_number (specs.check_main (specs.read_meter words.now)) }
+{
+    let Some((name, used)) = read_meter(words) else {
+        return Err(text(b"main expected"));
+    };
+    if !is_same(&name, b"main") {
+        return Err(text(b"main expected"));
+    }
+    match used {
+        Some(used) => Ok(used),
+        None => Err(text(b"meter ran backwards")),
+    }
+}
+
+/// The name and the use of a plot, or what is wrong with its line.
+fn check_plot(earlier: &[Vec<u8>], words: &[Vec<u8>]) -> Result<(Vec<u8>, Number), Vec<u8>>
+    ensures { result ≡ specs.plain_plot (specs.check_plot earlier.now (specs.read_meter words.now)) }
+{
+    let Some((name, used)) = read_meter(words) else {
+        return Err(text(b"plot expected"));
+    };
+    let Some(used) = used else {
+        return Err(text(b"meter ran backwards"));
+    };
+    if is_among(&name, earlier) {
+        let mut why = name;
+        push_text(b" again", &mut why);
+        return Err(why);
+    }
+    Ok((name, used))
+}
+
+/// The plots of the lines that are right; what is wrong with the others is appended to `mistakes`.
+fn check_plots(lines: &[(Number, Vec<Vec<u8>>)], mistakes: &mut Vec<u8>) -> Vec<(Vec<u8>, Number)>
+    ensures wrong { mistakes.new ≡ mistakes.old ++ specs.tell lines.now (specs.check_plots [] (specs.words_in lines.now)) }
+    ensures right { result ≡ specs.right_ones (specs.check_plots [] (specs.words_in lines.now)) }
+{
+    let mut plots = Vec::new();
+    let mut earlier = Vec::new();
+    for line in lines {
+        match check_plot(&earlier, &line.1) {
+            Ok(plot) => plots.push(plot),
+            Err(why) => push_mistake(&line.0, &why, mistakes),
+        }
+        if let Some((name, _)) = read_meter(&line.1) {
+            earlier.push(name);
+        }
+    }
+    plots
+}
+
+/// line N: REASON
+fn push_mistake(number: &Number, why: &[u8], out: &mut Vec<u8>)
+    ensures { out.new ≡ out.old ++ specs.mistake number.now why.now }
+{
+    push_text(b"line ", out);
+    push_decimal(number, out);
+    push_text(b": ", out);
+    push_text(why, out);
+    out.push(b'\n');
+}
+
+// ---- the answer
+
+fn answered(lines: &[(Number, Vec<Vec<u8>>)]) -> (Vec<u8>, bool)
+    ensures { result ≡ specs.answered lines.now }
+{
+    let [bill, main, plots @ ..] = lines else {
+        return (text(b"not enough lines\n"), false);
+    };
+    if plots.is_empty() {
+        return (text(b"not enough lines\n"), false);
+    }
+    let mut mistakes = Vec::new();
+    let cents = check_bill(&bill.1);
+    if let Err(why) = &cents {
+        push_mistake(&bill.0, why, &mut mistakes);
+    }
+    let main_use = check_main(&main.1);
+    if let Err(why) = &main_use {
+        push_mistake(&main.0, why, &mut mistakes);
+    }
+    let right = check_plots(plots, &mut mistakes);
+    if !mistakes.is_empty() {
+        return (mistakes, false);
+    }
+    match (cents, main_use) {
+        (Ok(cents), Ok(main_use)) => divide(&cents, &main_use, &right),
+        _ => (mistakes, false),
+    }
+}
+
+fn divide(cents: &Number, main: &Number, plots: &[(Vec<u8>, Number)]) -> (Vec<u8>, bool)
+    ensures { result ≡ specs.divided cents.now main.now plots.now }
+{
+    let mut out = Vec::new();
+    let (used, count) = used_by(plots);
+    let Some(loss) = minus(main, &used) else {
+        push_text(b"plots use ", &mut out);
+        push_decimal(&used, &mut out);
+        push_text(b", main only ", &mut out);
+        push_decimal(main, &mut out);
+        out.push(b'\n');
+        return (out, false);
+    };
+    let parts = parts_of(main, &count, &loss, plots);
+    push_plots(plots, &shares(cents, &parts), &mut out);
+    push_text(b"loss ", &mut out);
+    push_decimal(&loss, &mut out);
+    push_text(b"\ntotal ", &mut out);
+    push_decimal(main, &mut out);
+    out.push(b' ');
+    push_hundredths(cents, &mut out);
+    out.push(b'\n');
+    (out, true)
+}
+
+/// A line for each plot: NAME USE AMOUNT
+fn push_plots(plots: &[(Vec<u8>, Number)], amounts: &[Number], out: &mut Vec<u8>)
+    ensures { out.new ≡ out.old ++ specs.plot_lines plots.now amounts.now }
+{
+    let mut amounts = amounts;
+    for plot in plots {
+        let Some((cents, others)) = amounts.split_first() else {
+            return;
+        };
+        amounts = others;
+        push_text(&plot.0, out);
+        out.push(b' ');
+        push_decimal(&plot.1, out);
+        out.push(b' ');
+        push_hundredths(cents, out);
+        out.push(b'\n');
+    }
+}
+
+// ---- the bill divided
+
+/// The total use of all plots, and how many they are.
+fn used_by(plots: &[(Vec<u8>, Number)]) -> (Number, Number)
+    ensures { result ≡ (specs.sum_of (specs.uses plots.now), length plots.now) }
+{
+    let mut used = zero();
+    let mut count = zero();
+    for plot in plots {
+        used = plus(&used, &plot.1);
+        count = plus(&count, &one());
+    }
+    (used, count)
+}
+
+fn parts_of(main: &Number, count: &Number, loss: &Number, plots: &[(Vec<u8>, Number)]) -> Vec<Number>
+    ensures { result ≡ specs.parts_of main.now count.now loss.now plots.now }
+{
+    let mut parts = Vec::new();
+    for plot in plots {
+        if is_zero(main) {
+            parts.push(one());
+        } else {
+            parts.push(plus(&times(count, &plot.1), loss));
+        }
+    }
+    parts
+}
+
+fn sum_of(numbers: &[Number]) -> Number
+    ensures { result ≡ specs.sum_of numbers.now }
+{
+    let mut sum = zero();
+    for number in numbers {
+        sum = plus(&sum, number);
+    }
+    sum
+}
+
+/// What each part pays, in cents.
+fn shares(cents: &Number, parts: &[Number]) -> Vec<Number>
+    ensures { result ≡ specs.shares cents.now parts.now }
+{
+    let whole = sum_of(parts);
+    let (rounded, lost) = round_down(cents, &whole, parts);
+    let missing = match minus(cents, &sum_of(&rounded)) {
+        Some(missing) => missing,
+        None => zero(),
+    };
+    let lucky = first_places(missing, &most_lost(&lost));
+    top_up(&lucky, &rounded)
+}
+
+/// The cents of each part, rounded down, and what is lost there by rounding, as so many parts of a cent.
+fn round_down(cents: &Number, whole: &Number, parts: &[Number]) -> (Vec<Number>, Vec<Number>)
+    ensures { result ≡ (specs.rounded cents.now whole.now parts.now, specs.lost cents.now whole.now parts.now) }
+{
+    let mut rounded = Vec::new();
+    let mut lost = Vec::new();
+    for part in parts {
+        let (quotient, rest) = divided(&times(cents, part), whole);
+        rounded.push(quotient);
+        lost.push(rest);
+    }
+    (rounded, lost)
+}
+
+/// The places, from 1 on, each with what was lost there, those that lost most first.
+fn most_lost(lost: &[Number]) -> Vec<(usize, Number)>
+    ensures { result ≡ specs.sorted 1 lost.now }
+{
+    let mut places = Vec::new();
+    let mut rest = lost;
+    while let Some((one, front)) = rest.split_last() {
+        rest = front;
+        insert(rest.len() + 1, copy(one), &mut places);
+    }
+    places
+}
+
+/// Inserts a place before the first one that did not lose more.
+fn insert(place: usize, lost: Number, places: &mut Vec<(usize, Number)>)
+    ensures { places.new ≡ specs.insert (place, lost) places.old }
+{
+    let mut i = 0;
+    while i < places.len() && is_less(&lost, &places[i].1) {
+        i += 1;
+    }
+    places.insert(i, (place, lost));
+}
+
+/// The first `count` places.
+fn first_places(count: Number, places: &[(usize, Number)]) -> Vec<usize>
+    ensures { result ≡ specs.places (take count places.now) }
+{
+    let mut first = Vec::new();
+    let mut left = count;
+    for one_place in places {
+        left = match minus(&left, &one()) {
+            Some(less) => less,
+            None => return first,
+        };
+        first.push(one_place.0);
+    }
+    first
+}
+
+/// One cent more for each place that is among the lucky ones.
+fn top_up(lucky: &[usize], amounts: &[Number]) -> Vec<Number>
+    ensures { result ≡ specs.with_more lucky.now 1 amounts.now }
+{
+    let mut topped = Vec::new();
+    for i in 0..amounts.len() {
+        if has_place(lucky, i + 1) {
+            topped.push(plus(&amounts[i], &one()));
+        } else {
+            topped.push(copy(&amounts[i]));
+        }
+    }
+    topped
+}
+
+fn has_place(places: &[usize], place: usize) -> bool
+    ensures { result ≡ specs.is_place place places.now }
+{
+    for &one in places {
+        if place == one {
+            return true;
+        }
+    }
+    false
+}
+
+// ---- texts
+
+fn is_among(name: &[u8], names: &[Vec<u8>]) -> bool
+    ensures { result ≡ specs.is_among name.now names.now }
+{
+    for one in names {
+        if is_same(name, one) {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_same(one: &[u8], other: &[u8]) -> bool
+    ensures { result ≡ specs.eqString one.now other.now }
+{
+    if one.len() != other.len() {
+        return false;
+    }
+    for i in 0..one.len() {
+        if one[i] != other[i] {
+            return false;
+        }
+    }
+    true
+}
+
+fn is_digit(c: u8) -> bool
+    ensures { result ≡ specs.is_digit c }
+{
+    b'0' <= c && c <= b'9'
+}
+
+/// A copy of a text.
+fn text(bytes: &[u8]) -> Vec<u8>
+    ensures { result ≡ bytes.now }
+{
+    let mut out = Vec::new();
+    push_text(bytes, &mut out);
+    out
+}
+
+/// Appends a text to `out`.
+fn push_text(text: &[u8], out: &mut Vec<u8>)
+    ensures { out.new ≡ out.old ++ text.now }
+{
+    out.extend_from_slice(text);
+}

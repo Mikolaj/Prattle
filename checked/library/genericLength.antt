@@ -1,0 +1,11 @@
+-- by hand: Data_OldList`genericLength partial
+
+genericLength x1 [] = x1.6 (pos 0)
+genericLength x1 (x ∷ xs) = on (x1.6 (pos 1)) λ x3. on (genericLength x1 xs) λ x4. x1.0 x3 x4
+
+genericLength_size (x1, (x2, _)) = length x2
+
+genericLength-solves G (x1, ([], _)) calls good = genericLength-is G x1 []
+genericLength-solves G (x1, (x ∷ xs, _)) calls good =
+    let call : G x1 xs ≡ genericLength x1 xs = calls (x1, (xs, tt)) omega grind in
+    genericLength-is G x1 (x ∷ xs) ∙ rw call grind

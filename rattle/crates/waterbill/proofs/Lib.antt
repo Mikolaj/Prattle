@@ -1,0 +1,183 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub mod Shares
+pub mod Text
+
+from Prim.Native.Nat use ◌+◌, ◌-◌
+from Deep.Chars use is_digit
+from Deep.EqBreak use break
+from Deep.EqEqString use eqString
+from Deep.EqLines use lines
+from Deep.Shared use keep
+use Deep.Shared as F
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+use Rattle.waterbill.crate.needs {𝓁} as needs
+from Rattle.waterbill.crate.proofs.Shares use insert-next, shares-are
+from Rattle.waterbill.crate.proofs.Text use among-more, among-none, amount-is, amount-not, as-none, as-word, as_word, cut, digit-range, lines-end, lines-feed, lines-more, lines-none, same-length, words-end, words-more, words-space
+from native.List use drop_of_length-le
+from std.List use [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, drop_next, drop_of_length-le)
+
+-- ---- lines and words
+
+pub numbered-loop-c-preserved : needs.numbered-loop-c-preserved-goal
+numbered-loop-c-preserved known =
+    let kept = known.loop-c.kept in
+    let line = known.loop-c.line in
+    let n = known.loop-c.number in
+    let rest = known.borrow-next.new in
+    let front : known.loop-c.c-iterator ≡ known.in-Some.field-0.now ∷ rest = grind_qf in
+    let was = rw front at known.loop-c.invariant in
+    elim known.if-c-eq10.branch [
+      | inl way ↦ let same : way.deref.result.now ≡ line = grind_qf in rw (way.kept-is, way.keep.ensures.value, same, way.number-is, way.plus-next.ensures.value, way.one.ensures.value, way.line-is, way.new-line-then-c-eq10.ensures.value)
+          (append_assoc kept (keep n (F.words_of line) []) (F.numbered (n + 1) (lines rest)) ∙ ap (kept ++◌) (sym (lines-feed line rest n)) ∙ (rw way.if-c-eq10.is at was))
+      | inr way ↦ rw (way.kept-is, way.number-is, way.line-is, way.push.ensures.value, lines-more line rest known.in-Some.field-0.now way.if-c-eq10.is) was
+    ]
+
+pub numbered-returns : needs.numbered-returns-goal
+numbered-returns known =
+    let kept = known.loop-c.kept in
+    let line = known.loop-c.line in
+    let n = known.loop-c.number in
+    let none : known.loop-c.c-iterator ≡ [] = grind_qf in
+    let was = rw none at known.loop-c.invariant in
+    elim known.if-not-is_empty.branch [
+      | inl way ↦ let same : way.deref-then-not-is_empty.result.now ≡ line = grind_qf in rw (way.kept-is, way.keep-then-not-is_empty.ensures.value, same) (ap (kept ++◌) (sym (lines-end line n grind_qf)) ∙ was)
+      | inr way ↦ rw way.kept-is (sym (append-nil kept) ∙ ap (kept ++◌) (sym (lines-none line n grind_qf)) ∙ was)
+    ]
+
+pub words_of-loop-c-preserved : needs.words_of-loop-c-preserved-goal
+words_of-loop-c-preserved known =
+    let words = known.loop-c.words in
+    let word = known.loop-c.word in
+    let rest = known.borrow-next.new in
+    let front : known.loop-c.c-iterator ≡ known.in-Some.field-0.now ∷ rest = grind_qf in
+    let was = rw front at known.loop-c.invariant in
+    elim known.if-c-eq32.branch [
+      | inl way ↦
+        let pushed : way.if-not-is_empty.words ≡ words ++ as_word word = elim way.if-not-is_empty.branch [
+            | inl some ↦ rw (some.words-is, some.push.ensures.value, as-word word grind_qf) refl
+            | inr none ↦ rw (none.words-is, as-none word grind_qf) (sym (append-nil words))
+          ] in
+        rw (way.words-is, pushed, way.word-is, way.new-word-then-c-eq32.ensures.value)
+          (append_assoc words (as_word word) (F.words_of rest) ∙ ap (words ++◌) (sym (words-space word rest)) ∙ (rw way.if-c-eq32.is at was))
+      | inr way ↦ rw (way.words-is, way.word-is, way.push-else-c-eq32.ensures.value, words-more word rest known.in-Some.field-0.now way.if-c-eq32.is) was
+    ]
+
+pub words_of-returns : needs.words_of-returns-goal
+words_of-returns known =
+    let words = known.loop-c.words in
+    let word = known.loop-c.word in
+    let none : known.loop-c.c-iterator ≡ [] = grind_qf in
+    let was = rw none at known.loop-c.invariant in
+    elim known.if-not-is_empty-2.branch [
+      | inl way ↦ rw (way.words-is, way.push-then-not-is_empty.ensures.value) (ap (words ++◌) (sym (words-end word ∙ as-word word grind_qf)) ∙ was)
+      | inr way ↦ rw way.words-is (sym (append-nil words) ∙ ap (words ++◌) (sym (words-end word ∙ as-none word grind_qf)) ∙ was)
+    ]
+
+-- ---- one line
+
+pub read_number-overflow_sub-number : needs.read_number-overflow_sub-number-goal
+read_number-overflow_sub-number known = (digit-range known.in-Some.field-0.now grind_qf).0
+
+pub read_number-with_digit-number-requires : needs.read_number-with_digit-number-requires-goal
+read_number-with_digit-number-requires known = omega (digit-range known.in-Some.field-0.now grind_qf)
+
+pub read_amount-split_at-whole-requires : needs.read_amount-split_at-whole-requires-goal
+read_amount-split_at-whole-requires known = rw known.point_at.ensures.value (cut F.is_point known.args.word.now).0
+
+pub read_amount-returns-else-len-eq3 : needs.read_amount-returns-else-len-eq3-goal
+read_amount-returns-else-len-eq3 known =
+    let (_, front, back) = cut F.is_point known.args.word.now in
+    grind_qf (front, back, amount-not known.split_at-whole.result.0.now known.split_at-whole.result.1.now known.if-len-eq3.is)
+
+pub read_amount-returns-in_err-number : needs.read_amount-returns-in_err-number-goal
+read_amount-returns-in_err-number known =
+    let (_, front, back) = cut F.is_point known.args.word.now in
+    grind_qf (front, back, amount-is known.split_at-whole.result.0.now known.split_at-whole.result.1.now known.element-rest.value known.element-rest-2.value known.if-len-eq3.is known.element-rest.is known.element-rest-2.is)
+
+pub read_amount-returns-then-not-is_digit : needs.read_amount-returns-then-not-is_digit-goal
+read_amount-returns-then-not-is_digit known =
+    let (_, front, back) = cut F.is_point known.args.word.now in
+    grind_qf (front, back, amount-is known.split_at-whole.result.0.now known.split_at-whole.result.1.now known.element-rest.value known.element-rest-2.value known.if-len-eq3.is known.element-rest.is known.element-rest-2.is)
+
+pub read_amount-returns : needs.read_amount-returns-goal
+read_amount-returns known =
+    let (_, front, back) = cut F.is_point known.args.word.now in
+    grind_qf (front, back, amount-is known.split_at-whole.result.0.now known.split_at-whole.result.1.now known.element-rest.value known.element-rest-2.value known.if-len-eq3.is known.element-rest.is known.element-rest-2.is)
+
+pub read_amount-overflow_sub-result : needs.read_amount-overflow_sub-result-goal
+read_amount-overflow_sub-result known = (digit-range known.element-rest.value grind_qf).0
+
+pub read_amount-with_digit-requires : needs.read_amount-with_digit-requires-goal
+read_amount-with_digit-requires known = omega (digit-range known.element-rest.value grind_qf)
+
+pub read_amount-overflow_sub-result-2 : needs.read_amount-overflow_sub-result-2-goal
+read_amount-overflow_sub-result-2 known = (digit-range known.element-rest-2.value grind_qf).0
+
+pub read_amount-with_digit-2-requires : needs.read_amount-with_digit-2-requires-goal
+read_amount-with_digit-2-requires known = omega (digit-range known.element-rest-2.value grind_qf)
+
+pub point_at-returns-then-word-eq46 : needs.point_at-returns-then-word-eq46-goal
+unfolding break
+point_at-returns-then-word-eq46 known = first_of (grind_qf, grind default_tactic)
+
+pub point_at-loop-i-preserved : needs.point_at-loop-i-preserved-goal
+unfolding break
+point_at-loop-i-preserved known = first_of (grind_qf, grind default_tactic)
+
+pub point_at-returns : needs.point_at-returns-goal
+unfolding break
+point_at-returns known = first_of (grind_qf, grind default_tactic)
+
+-- ---- the missing cents
+
+pub insert-loop-i-preserved : needs.insert-loop-i-preserved-goal
+insert-loop-i-preserved known =
+    let (so_far, most, same) = known.loop-i.invariant in
+    let next = insert-next (known.args.place, known.args.lost) known.element-value.value known.args.places.old known.loop-i.i grind_qf grind_qf in
+    (rw known.i.is (next ∙ so_far), grind_qf, same)
+
+pub shares-returns : needs.shares-returns-goal
+shares-returns known =
+    let cents = known.args.cents.now in
+    let parts = known.args.parts.now in
+    let sum = F.sum_of (F.rounded cents (F.sum_of parts) parts) in
+    let sum_is : known.sum_of.result ≡ sum = grind_qf in
+    let missing : known.match-minus.missing ≡ cents - sum = elim known.match-minus.branch [ inl way ↦ grind | inr way ↦ grind ] in
+    grind_qf (shares-are cents known.match-minus.missing parts missing)
+
+-- ---- texts
+
+pub is_same-returns-then-len-len : needs.is_same-returns-then-len-len-goal
+is_same-returns-then-len-len known = grind_qf (same-length known.args.one.now known.args.other.now)
+
+pub is_same-returns-then-one-other : needs.is_same-returns-then-one-other-goal
+unfolding eqString
+is_same-returns-then-one-other known = first_of (grind_qf, grind default_tactic)
+
+pub is_same-loop-i-preserved : needs.is_same-loop-i-preserved-goal
+unfolding eqString
+is_same-loop-i-preserved known = first_of (grind_qf, grind default_tactic)
+
+pub is_same-returns : needs.is_same-returns-goal
+unfolding eqString
+is_same-returns known = first_of (grind_qf, grind default_tactic)
+
+pub is_digit-returns : needs.is_digit-returns-goal
+unfolding is_digit
+is_digit-returns known = grind_qf
+
+pub is_among-returns-then-is_same : needs.is_among-returns-then-is_same-goal
+is_among-returns-then-is_same known = grind_qf (among-more known.args.name.now known.in-Some.field-0.now known.borrow-next.new)
+
+pub is_among-loop-one-preserved : needs.is_among-loop-one-preserved-goal
+is_among-loop-one-preserved known = grind_qf (among-more known.args.name.now known.in-Some.field-0.now known.borrow-next.new)
+
+pub is_among-returns : needs.is_among-returns-goal
+is_among-returns known = grind_qf (among-none known.args.name.now)

@@ -1,0 +1,138 @@
+-- If a text consists of bytes, so do its lines, its words and the answer.
+mod Bytes where
+from Deep.Cases use decide
+from Deep.EqIntegerToString use decimal, decimal_in
+from Deep.EqEqListCharDict use eq_list_char_dict
+from Deep.EqEqString use eqString
+from Deep.EqLines use in_front, lines
+from Deep.Own use Either, left_, right_
+from Deep.Places use is_pos, not-below
+from Deep.Plots use all_lines
+from Deep.Reading use all_low, low
+from Deep.Shared use Meter, answered, check_bill, check_main, check_plot, check_plots, divided, is_number, keep, last_lines, not_empty, numbered, parts_of, pieces, plot_lines, read_bill, read_meter, right_ones, settled, shares, sum_of, tell, told, too_much, uses, with_name, with_point, words_in, words_of
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌
+from RattleIntegers.Integer use ltb_ℤ, pos, positive_part, ℤ
+from native.Bool use eqb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use box, char, list, no_vars, with_var
+from Deep.EqElem (with_var (List ℕ) no_vars) (with_rel (rel (list (box char))) no_rels) use elem
+
+put-low : (c : ℕ) (ps : List (List ℕ)) → ltb c 256 ≡ true → all_low ps ≡ true → all_low (in_front c ps) ≡ true
+unfolding in_front
+put-low c [] one two = rw one refl
+put-low c (p ∷ ps) one two = rw one two
+
+pub lines-low : (cs : List ℕ) → low cs ≡ true → all_low (lines cs) ≡ true
+unfolding lines
+lines-low [] good = refl
+lines-low (c ∷ cs) good = decide (eqb c 10) (λ is. rw is (lines-low cs grind_qf)) (λ no. rw no (put-low c (lines cs) grind_qf (lines-low cs grind_qf)))
+
+pieces-low : (cs : List ℕ) → low cs ≡ true → all_low (pieces cs) ≡ true
+pieces-low [] good = refl
+pieces-low (c ∷ cs) good = decide (eqb c 32) (λ is. rw is (pieces-low cs grind_qf)) (λ no. rw no (put-low c (pieces cs) grind_qf (pieces-low cs grind_qf)))
+
+some-low : (ps : List (List ℕ)) → all_low ps ≡ true → all_low (not_empty ps) ≡ true
+some-low [] good = refl
+some-low ([] ∷ ps) good = some-low ps good
+some-low ((c ∷ cs) ∷ ps) good = rw (some-low ps grind_qf) grind_qf
+
+keep-low : (n : ℕ) (ws : List (List ℕ)) (rest : List (ℕ × List (List ℕ))) → all_low ws ≡ true → all_lines (words_in rest) ≡ true → all_lines (words_in (keep n ws rest)) ≡ true
+keep-low n [] rest one two = two
+keep-low n (w ∷ ws) rest one two = rw (one, two) refl
+
+pub numbered-low : (n : ℕ) (ls : List (List ℕ)) → all_low ls ≡ true → all_lines (words_in (numbered n ls)) ≡ true
+numbered-low n [] good = refl
+numbered-low n (l ∷ ls) good = keep-low n (words_of l) (numbered (n + 1) ls) (some-low (pieces l) (pieces-low l grind_qf)) (numbered-low (n + 1) ls grind_qf)
+
+-- ---- the answer
+
+both-low : (xs ys : List ℕ) → low (xs ++ ys) ≡ low xs && low ys
+both-low [] ys = refl
+both-low (x ∷ xs) ys = rw (both-low xs ys) grind_qf
+
+digits-low : (n m : ℕ) (cs : List ℕ) → low cs ≡ true → low (decimal_in n m cs) ≡ true
+unfolding decimal_in
+digits-low zero m cs good = good
+digits-low (suc n) m cs good = decide (ltb m 10) (λ small. rw small grind) (λ large. rw large (digits-low n (m / 10) ((48 + m % 10) ∷ cs) grind))
+
+shown-low : (n : ℕ) → low (decimal n []) ≡ true
+unfolding decimal
+shown-low n = digits-low (suc n) n [] refl
+
+at-low : (n : ℕ) (why : List ℕ) → low why ≡ true → low (told {A = ℤ} n (left_ why)) ≡ true
+at-low n why good = simp (both-low, shown-low, good) refl
+
+bill-low : (n : ℕ) (b : Option ℕ) → low (told n (check_bill b)) ≡ true
+bill-low n none = at-low n _ refl
+bill-low n (some c) = refl
+
+main-low : (n : ℕ) (m : Option Meter) → low (told n (check_main m)) ≡ true
+main-low n none = at-low n _ refl
+main-low n (some m) = decide (eqString m.0 [ 109, 97, 105, 110 ]) (λ is. decide (ltb_ℤ m.1 (pos 0)) (λ back_. rw (is, back_) (at-low n _ refl)) (λ up. rw (is, up) refl)) (λ no. rw no (at-low n _ refl))
+
+abbrev low_name : Option Meter → Bool
+low_name none = true
+low_name (some m) = low m.0
+
+name-low : (ws : List (List ℕ)) → all_low ws ≡ true → low_name (read_meter ws) ≡ true
+name-low [] good = refl
+name-low (a ∷ []) good = refl
+name-low (a ∷ b ∷ []) good = refl
+name-low (a ∷ b ∷ c ∷ []) good = decide (is_number b && is_number c) (λ is. rw is grind_qf) (λ no. rw no refl)
+name-low (a ∷ b ∷ c ∷ d ∷ ds) good = refl
+
+-- the reasons and the names of the plots consist of bytes, and the uses are not
+-- below 0
+abbrev pub lows : List (Either (List ℕ) Meter) → Bool
+lows [] = true
+lows (left_ why ∷ es) = low why && lows es
+lows (right_ m ∷ es) = low m.0 && is_pos m.1 && lows es
+
+check-low : (names_ : List (List ℕ)) (m : Option Meter) (es : List (Either (List ℕ) Meter)) → low_name m ≡ true → lows es ≡ true → lows (check_plot names_ m ∷ es) ≡ true
+check-low names_ none es one two = two
+check-low names_ (some m) es one two = decide (ltb_ℤ m.1 (pos 0)) (λ is. rw is two) (λ no. decide (elem eq_list_char_dict m.0 names_)
+    (λ is. rw (no, is, both-low m.0 [ 32, 97, 103, 97, 105, 110 ], one) two) (λ new. rw (no, new, one, not-below m.1 no) two))
+
+pub checks-low : (names_ : List (List ℕ)) (ls : List (List (List ℕ))) → all_lines ls ≡ true → lows (check_plots names_ ls) ≡ true
+checks-low names_ [] good = refl
+checks-low names_ (ws ∷ ls) good = check-low names_ (read_meter ws) (check_plots (with_name (read_meter ws) names_) ls) (name-low ws grind_qf) (checks-low (with_name (read_meter ws) names_) ls grind_qf)
+
+tell-low : (ls : List (ℕ × List (List ℕ))) (es : List (Either (List ℕ) Meter)) → lows es ≡ true → low (tell ls es) ≡ true
+tell-low [] es good = refl
+tell-low (l ∷ ls) [] good = refl
+tell-low (l ∷ ls) (left_ why ∷ es) good = rw (both-low (told l.0 (left_ why)) (tell ls es), at-low l.0 why grind_qf) (tell-low ls es grind_qf)
+tell-low (l ∷ ls) (right_ m ∷ es) good = tell-low ls es grind_qf
+
+lines-of-low : (es : List (Either (List ℕ) Meter)) (cs : List ℕ) → lows es ≡ true → low (plot_lines (right_ones es) cs) ≡ true
+lines-of-low [] cs good = refl
+lines-of-low (left_ why ∷ es) cs good = lines-of-low es cs grind_qf
+lines-of-low (right_ m ∷ es) [] good = refl
+lines-of-low (right_ m ∷ es) (c ∷ cs) good = let name_low : low m.0 ≡ true = grind_qf in simp (both-low, shown-low, name_low, lines-of-low es cs grind_qf) grind
+
+divided-low : (c m : ℕ) (es : List (Either (List ℕ) Meter)) → lows es ≡ true → low (divided c m (right_ones es)).0 ≡ true
+divided-low c m es good = decide (ltb m (sum_of (uses (right_ones es)))) (λ is. rw is (simp (both-low, shown-low) refl))
+    (λ no. rw no (simp (both-low, shown-low, lines-of-low es (shares c (parts_of m (length (right_ones es)) (m - sum_of (uses (right_ones es))) (right_ones es))) good) grind))
+
+settled-low : (cs : List ℕ) (b m : Either (List ℕ) ℤ) (es : List (Either (List ℕ) Meter)) → low cs ≡ true → lows es ≡ true → low (settled cs b m es).0 ≡ true
+settled-low (c ∷ cs) b m es one two = one
+settled-low [] (left_ why) m es one two = refl
+settled-low [] (right_ c) (left_ why) es one two = refl
+settled-low [] (right_ c) (right_ m) es one two = divided-low (positive_part c) (positive_part m) es two
+
+pub answer-low : (ls : List (ℕ × List (List ℕ))) → all_lines (words_in ls) ≡ true → low (answered ls).0 ≡ true
+answer-low [] good = refl
+answer-low (a ∷ []) good = refl
+answer-low (a ∷ b ∷ []) good = refl
+answer-low (a ∷ b ∷ c ∷ cs) good =
+    let plots : lows (check_plots [] (words_in (c ∷ cs))) ≡ true = checks-low [] (words_in (c ∷ cs)) grind_qf in
+    settled-low (told a.0 (check_bill (read_bill a.1)) ++ told b.0 (check_main (read_meter b.1)) ++ tell (c ∷ cs) (check_plots [] (words_in (c ∷ cs)))) (check_bill (read_bill a.1)) (check_main (read_meter b.1)) (check_plots [] (words_in (c ∷ cs)))
+      (rw (both-low (told a.0 (check_bill (read_bill a.1)) ++ told b.0 (check_main (read_meter b.1))) (tell (c ∷ cs) (check_plots [] (words_in (c ∷ cs)))),
+        both-low (told a.0 (check_bill (read_bill a.1))) (told b.0 (check_main (read_meter b.1))), bill-low a.0 (read_bill a.1), main-low b.0 (read_meter b.1)) (tell-low (c ∷ cs) (check_plots [] (words_in (c ∷ cs))) plots)) plots

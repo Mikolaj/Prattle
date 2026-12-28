@@ -1,0 +1,139 @@
+-- by hand: WaterBill`waterBill -in=WaterBill`mistake -in=Num`$fNumInteger -in=Bignum_Integer`$fOrdInteger
+from Deep.Bytes use checks-low, lines-low, lows, numbered-low
+from Deep.EqDivide use all_right, back_plots
+from Deep.EqNumIntegerDict use numInteger_dict
+from Deep.EqRights use rights_ds
+from Deep.Places use counted, from_, is_pos, not-below, one-to
+from Deep.Plots use all_lines, plots-are
+from Deep.Reading use bill-is, low, main-is, words-are
+from Deep.Shared use Meter, answered, check_bill, check_main, check_plot, check_plots, keep, numbered, read_bill, read_meter, right_ones, settled, tell, told, with_name, words_in, words_of
+from Deep.Shown use shown
+from std.Bool use or-true
+from std.List use append_assoc
+from std.Path use sym
+
+-- the lines that are not blank
+mod waterBill_ds1 where
+  waterBill_ds1 [] = []
+  waterBill_ds1 ((n, []) ∷ xs) = waterBill_ds1 xs
+  waterBill_ds1 ((n, w ∷ ws) ∷ xs) = (n, w ∷ ws) ∷ waterBill_ds1 xs
+
+  waterBill_ds1_size (xs, _) = length xs
+
+  unfolding fine fits fits_with
+  waterBill_ds1-solves G ([], _) calls good = waterBill_ds1-is G []
+  waterBill_ds1-solves G ((n, []) ∷ xs, _) calls good = waterBill_ds1-is G ((n, []) ∷ xs) ∙ calls (xs, tt) omega grind
+  waterBill_ds1-solves G ((n, w ∷ ws) ∷ xs, _) calls good =
+      let call : G xs ≡ gives (waterBill_ds1 xs) = calls (xs, tt) omega grind in
+      waterBill_ds1-is G ((n, w ∷ ws) ∷ xs) ∙ rw call refl
+
+-- the error messages of the wrong lines
+mod waterBill_ds2 where
+  waterBill_ds2 [] = []
+  waterBill_ds2 ((line, none) ∷ xs) = waterBill_ds2 xs
+  waterBill_ds2 ((line, some why) ∷ xs) = (108 ∷ 105 ∷ 110 ∷ 101 ∷ 32 ∷ (showInteger_showsPrec (pos 0) line.0 [] ++ 58 ∷ 32 ∷ why)) ∷ waterBill_ds2 xs
+
+  waterBill_ds2_size (xs, _) = length xs
+
+  unfolding fine fits fits_with
+  waterBill_ds2-solves G ([], _) calls good = waterBill_ds2-is G []
+  waterBill_ds2-solves G ((line, none) ∷ xs, _) calls good = waterBill_ds2-is G ((line, none) ∷ xs) ∙ calls (xs, tt) omega grind
+  waterBill_ds2-solves G ((line, some why) ∷ xs, _) calls good =
+      let call : G xs ≡ gives (waterBill_ds2 xs) = calls (xs, tt) omega grind in
+      waterBill_ds2-is G ((line, some why) ∷ xs) ∙ rw call refl
+
+waterBill input = answered (numbered 1 (lines input))
+
+-- each character is a byte
+waterBill_ok (input, _) = low input
+
+-- the numbers as the Core has them
+abbrev tagged : List (ℕ × List (List ℕ)) → List (ℤ × List (List ℕ))
+tagged [] = []
+tagged (l ∷ ls) = (pos l.0, l.1) ∷ tagged ls
+
+kept : (n : ℕ) (ws : List (List ℕ)) (xs : List (ℤ × List (List ℕ))) (rest : List (ℕ × List (List ℕ))) → waterBill_ds1 xs ≡ tagged rest → waterBill_ds1 ((pos n, ws) ∷ xs) ≡ tagged (keep n ws rest)
+unfolding waterBill_ds1
+kept n [] xs rest is = is
+kept n (w ∷ ws) xs rest is = ap ((pos n, w ∷ ws) ∷◌) is
+
+tags : (ls : List (List ℕ)) (n : ℕ) → waterBill_ds1 (zip2 (from_ n (length ls)) (map2 spacedWords ls)) ≡ tagged (numbered n ls)
+unfolding waterBill_ds1 zip2 map2
+tags [] n = refl
+tags (l ∷ ls) n = rw (words-are l) (kept n (words_of l) (zip2 (from_ (n + 1) (length ls)) (map2 spacedWords ls)) (numbered (n + 1) ls) (tags ls (n + 1)))
+
+behind : (ls : List (ℕ × List (List ℕ))) → map waterBill_arg1 (tagged ls) ≡ words_in ls
+unfolding map waterBill_arg1
+behind [] = refl
+behind (l ∷ ls) = ap (l.1 ∷◌) (behind ls)
+
+one-told : (n : ℕ) (ws : List (List ℕ)) (e : Either (List ℕ) Meter) (ls : List (ℤ × List (List ℕ))) (os : List (Option (List ℕ)))
+    → unlines (waterBill_ds2 (zip ((pos n, ws) ∷ ls) (waterBill_arg2 e ∷ os))) ≡ told n e ++ unlines (waterBill_ds2 (zip ls os))
+unfolding unlines waterBill_ds2 zip waterBill_arg2
+one-told n ws (left_ why) ls os = rw (shown n) (simp append_assoc)
+one-told n ws (right_ m) ls os = refl
+
+texts : (ls : List (ℕ × List (List ℕ))) (es : List (Either (List ℕ) Meter)) → unlines (waterBill_ds2 (zip (tagged ls) (map3 waterBill_arg2 es))) ≡ tell ls es
+unfolding map3 unlines waterBill_ds2 zip
+texts [] es = refl
+texts (l ∷ ls) [] = refl
+texts (l ∷ ls) (e ∷ es) = one-told l.0 l.1 e (tagged ls) (map3 waterBill_arg2 es) ∙ ap (told l.0 e ++◌) (texts ls es)
+
+all-told : (a b : ℕ × List (List ℕ)) (e f : Either (List ℕ) Meter) (ls : List (ℕ × List (List ℕ))) (es : List (Either (List ℕ) Meter))
+    → unlines (waterBill_ds2 (zip (tagged (a ∷ b ∷ ls)) (waterBill_arg2 e ∷ waterBill_arg2 f ∷ map3 waterBill_arg2 es))) ≡ told a.0 e ++ told b.0 f ++ tell ls es
+all-told a b e f ls es = one-told a.0 a.1 e (tagged (b ∷ ls)) (waterBill_arg2 f ∷ map3 waterBill_arg2 es) ∙ rw (one-told b.0 b.1 f (tagged ls) (map3 waterBill_arg2 es), texts ls es) (sym (append_assoc (told a.0 e) (told b.0 f) (tell ls es)))
+
+rights-are : (es : List (Either (List ℕ) Meter)) → lows es ≡ true → (back_plots (rights es) ≡ right_ones es) × (all_right (rights es) ≡ true)
+unfolding rights rights_ds
+rights-are [] good = (refl, refl)
+rights-are (left_ why ∷ es) good = rights-are es grind_qf
+rights-are (right_ m ∷ es) good = let (same_, right) = rights-are es grind_qf in (ap ((m.0, positive_part m.1) ∷◌) same_, rw right grind_qf)
+
+-- if no mistake is reported, there is a plot without one
+some-there : (n : ℕ) (e : Either (List ℕ) Meter) (more : List ℕ) (es : List (Either (List ℕ) Meter)) → told n e ++ more ≡ [] → eqb (length (rights (e ∷ es))) 0 ≡ false
+unfolding rights rights_ds
+some-there n (left_ why) more es is = absurd cc
+some-there n (right_ m) more es is = grind
+
+main-up : (m : Option Meter) (z : ℤ) → check_main m ≡ right_ z → is_pos z ≡ true
+main-up none z is = absurd cc
+main-up (some m) z is = decide (eqString m.0 [ 109, 97, 105, 110 ]) (λ yes_. decide (ltb_ℤ m.1 (pos 0)) (λ back_. absurd (let e : ◌≡◌ {A = Either (List ℕ) ℤ} (left_ _) (right_ z) = rw (yes_, back_) at is in cc))
+    (λ up. let same_ : ◌≡◌ {A = Either (List ℕ) ℤ} (right_ m.1) (right_ z) = rw (yes_, up) at is in let it : m.1 ≡ z = cc in rw (← it) (not-below m.1 up))) (λ no_. absurd (let e : ◌≡◌ {A = Either (List ℕ) ℤ} (left_ _) (right_ z) = rw no_ at is in cc))
+
+fails : (w r : List ℕ) (b m : Either (List ℕ) ℤ) (es : List (Either (List ℕ) Meter)) → settled (w ++ 10 ∷ r) b m es ≡ (w ++ 10 ∷ r, false)
+fails [] r b m es = refl
+fails (d ∷ w) r b m es = refl
+
+-- ---- the end
+abbrev seen : List (ℕ × List (List ℕ)) → List (Either (List ℕ) Meter)
+seen ls = check_plots [] (words_in ls)
+
+long : (G : Fn As waterBill_type) (x : List ℕ) (a b c : ℕ × List (List ℕ)) (cs : List (ℕ × List (List ℕ))) (bill : Option ℕ) (main : Either (List ℕ) ℤ) (w : List (List ℕ))
+    → numbered 1 (lines x) ≡ a ∷ b ∷ c ∷ cs → all_lines (words_in (c ∷ cs)) ≡ true
+    → checkBill a.1 ≡ check_bill bill → checkMain b.1 ≡ main → ((z : ℤ) → main ≡ right_ z → is_pos z ≡ true)
+    → waterBill_ds2 (zip (tagged (a ∷ b ∷ c ∷ cs)) (none ∷ none ∷ map3 waterBill_arg2 (seen (c ∷ cs)))) ≡ w
+    → waterBill_body G x ≡ gives (settled (told a.0 (check_bill bill) ++ told b.0 main ++ tell (c ∷ cs) (seen (c ∷ cs))) (check_bill bill) main (seen (c ∷ cs)))
+unfolding on unlines divide waterBill_arg2
+long G x a b c cs none (left_ v) w is good one two up wrong = waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is, one, two, behind (c ∷ cs), plots-are (words_in (c ∷ cs)) good,
+      all-told a b (left_ _) (left_ v) (c ∷ cs) (seen (c ∷ cs))) refl
+long G x a b c cs none (right_ z) w is good one two up wrong = waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is, one, two, behind (c ∷ cs), plots-are (words_in (c ∷ cs)) good,
+      all-told a b (left_ _) (right_ ([], z)) (c ∷ cs) (seen (c ∷ cs))) refl
+long G x a b c cs (some n) (left_ v) w is good one two up wrong = waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is, one, two, behind (c ∷ cs), plots-are (words_in (c ∷ cs)) good,
+      all-told a b (right_ ([], pos n)) (left_ v) (c ∷ cs) (seen (c ∷ cs))) refl
+long G x a b c cs (some n) (right_ z) [] is good one two up wrong =
+    let text : tell (c ∷ cs) (seen (c ∷ cs)) ≡ [] = sym (all-told a b (right_ ([], z)) (right_ ([], z)) (c ∷ cs) (seen (c ∷ cs))) ∙ ap unlines wrong in
+    let (same_, right) = rights-are (seen (c ∷ cs)) (checks-low [] (words_in (c ∷ cs)) good) in
+    waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is, one, two, behind (c ∷ cs), plots-are (words_in (c ∷ cs)) good, wrong, text, up z refl, right, same_,
+      some-there c.0 (check_plot [] (read_meter c.1)) (tell cs (check_plots (with_name (read_meter c.1) []) (words_in cs))) (check_plots (with_name (read_meter c.1) []) (words_in cs)) text) refl
+long G x a b c cs (some n) (right_ z) (w ∷ ws) is good one two up wrong =
+    let text : tell (c ∷ cs) (seen (c ∷ cs)) ≡ w ++ 10 ∷ unlines ws = sym (all-told a b (right_ ([], z)) (right_ ([], z)) (c ∷ cs) (seen (c ∷ cs))) ∙ ap unlines wrong in
+    waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is, one, two, behind (c ∷ cs), plots-are (words_in (c ∷ cs)) good, wrong, text, fails w (unlines ws) (right_ (pos n)) (right_ z) (seen (c ∷ cs))) refl
+
+short : (G : Fn As waterBill_type) (x : List ℕ) (ns : List (ℕ × List (List ℕ))) → numbered 1 (lines x) ≡ ns → all_lines (words_in ns) ≡ true → waterBill_body G x ≡ gives (answered ns)
+unfolding on unlines
+short G x [] is good = waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is) refl
+short G x (a ∷ []) is good = waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is) refl
+short G x (a ∷ b ∷ []) is good = waterBill-is G x ∙ rw (counted (List ℕ) (rel (list (box char))) (lines x), or-true, one-to (length (lines x)), tags (lines x) 1, is) refl
+short G x (a ∷ b ∷ c ∷ cs) is good = long G x a b c cs (read_bill a.1) (check_main (read_meter b.1)) _ is grind_qf (bill-is a.1 grind_qf) (main-is b.1 grind_qf) (main-up (read_meter b.1)) refl
+
+waterBill-solves G (x, _) calls good = short G x (numbered 1 (lines x)) refl (numbered-low 1 (lines x) (lines-low x grind_qf))

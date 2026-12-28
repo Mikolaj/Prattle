@@ -1,6 +1,6 @@
 # PROGRAM.. :: STEP :: WORDS :: FILE :: CHANGE [:: FILE :: CHANGE].. ; a planted change of the kit, as a sed command, and what prove.sh has to print for each PROGRAM: `NO VERDICT, at STEP: ` followed by WORDS.
 # @ in a FILE stands for the program. ` ;; ` in a CHANGE stands for the end of a line. `accept` instead of a FILE: the texts are accepted as they are at that point; `rm`: the file named instead of the CHANGE is deleted; `rattle:FILE` is a file of Rattle. STEP `accepted`: the change does no harm, and there has to be a verdict. `remade` before STEP: make.sh first makes the program's tree again, over the changed kit, and it has to be a right one; `library` before STEP: the same for Rattle's library.
-sums loan payslip fill :: accepted :: VERDICT: :: rattle/crates/@/src/lib.rt :: $a // the same text with a comment
+sums loan payslip fill waterbill :: accepted :: VERDICT: :: rattle/crates/@/src/lib.rt :: $a // the same text with a comment
 # the Rattle source
 sums :: theorem sums :: `run-returns :: rattle/crates/sums/src/lib.rt :: s/return (Vec::new(), 2)/return (Vec::new(), 3)/
 sums :: theorem sums :: `total :: rattle/crates/sums/src/lib.rt :: s/let mut sum = 0u8/let mut sum = 1u8/
@@ -8,16 +8,20 @@ loan :: theorem loan :: `read_loan` has goals :: rattle/crates/loan/src/lib.rt :
 loan :: theorem digits :: `push_share :: rattle/crates/digits/src/lib.rt :: s/let mut carry = BIAS - less/let mut carry = BIAS/
 payslip :: theorem payslip :: `push_four_lines-returns` :: rattle/crates/payslip/src/lib.rt :: s/minutes > 2400 { minutes - 2400 }/minutes > 2400 { minutes - 2401 }/
 payslip :: theorem payslip :: `run` has goals :: rattle/crates/payslip/src/lib.rt :: s/minutes += lasts as u128/minutes = (minutes + lasts as u128) as u32 as u128/
+waterbill :: theorem numbers :: `push_hundredths` has goals :: rattle/crates/numbers/src/lib.rt :: s/out.push(b'0' + tens);/out.push(b'0' + last);/
+waterbill :: theorem waterbill :: `top_up` has goals :: rattle/crates/waterbill/src/lib.rt :: s/has_place(lucky, i + 1)/has_place(lucky, i)/
+waterbill :: theorem waterbill :: `check_plots` has goals :: rattle/crates/waterbill/src/lib.rt :: s/if let Some((name, _)) = read_meter/if let Some((name, Some(_))) = read_meter/
+waterbill :: theorem waterbill :: `run` has goals :: rattle/crates/waterbill/src/lib.rt :: s/if good { 0 } else { 1 }/if good { 0 } else { 2 }/
 fill :: theorem fill :: `fill :: rattle/crates/fill/src/lib.rt :: s/used < width \&\& word < width - used/used + 1 + word <= width/
 # the source of main, and its promise
-sums loan payslip :: theorem program :: `main-returns` in program/ :: rattle/crates/@/main.rt :: s/^    status$/    0/
-loan payslip :: theorem program :: `main-returns-else-read_input` in program/ :: rattle/crates/@/main.rt :: s/FAILED: u8 = 2/FAILED: u8 = 1/
-sums loan payslip :: theorem program :: `main-returns-else-read_input` in program/ :: rattle/crates/@/main.rt :: s/ExitsWith [12] /ExitsWith 3 /
-sums loan payslip :: theorem program :: `main-returns` in program/ :: rattle/crates/@/main.rt :: /ensures/s/Says input output/Says output input/
-sums loan payslip :: theorem program :: `main-write_output-always` in program/ :: rattle/crates/@/main.rt :: /always/s/Says input output/Says output input/
+sums loan payslip waterbill :: theorem program :: `main-returns` in program/ :: rattle/crates/@/main.rt :: s/^    status$/    0/
+loan payslip waterbill :: theorem program :: `main-returns-else-read_input` in program/ :: rattle/crates/@/main.rt :: s/FAILED: u8 = 2/FAILED: u8 = 1/
+sums loan payslip waterbill :: theorem program :: `main-returns-else-read_input` in program/ :: rattle/crates/@/main.rt :: s/ExitsWith [12] /ExitsWith 3 /
+sums loan payslip waterbill :: theorem program :: `main-returns` in program/ :: rattle/crates/@/main.rt :: /ensures/s/Says input output/Says output input/
+sums loan payslip waterbill :: theorem program :: `main-write_output-always` in program/ :: rattle/crates/@/main.rt :: /always/s/Says input output/Says output input/
 # a weakened promise, which is proved all the same
 sums :: promise :: rattle/crates/sums/main.rt has changed :: rattle/crates/sums/main.rt :: s/^#!\[never_panics\]//
-sums loan payslip :: promise :: rattle/shell/specs/Lib.antt has changed :: rattle/shell/specs/Lib.antt :: s/→ status ≡ failed)/→ status ≡ status)/
+sums loan payslip waterbill :: promise :: rattle/shell/specs/Lib.antt has changed :: rattle/shell/specs/Lib.antt :: s/→ status ≡ failed)/→ status ≡ status)/
 fill :: promise :: rattle/crates/fill/main.rt has changed :: rattle/crates/fill/main.rt :: s/^    ensures { Says/    requires { width < 1000 }\n&/
 fill :: theorem program :: `filled :: rattle/crates/fill/src/lib.rt :: s/^    ensures { specs.Says/    requires { width < 1000 }\n&/
 fill :: theorem fill :: `fill- :: rattle/crates/fill/src/lib.rt :: s/Says width words.now result/Says (width + 1) words.now result/
@@ -25,12 +29,14 @@ fill :: theorem fill :: `fill- :: rattle/crates/fill/src/lib.rt :: s/Says width 
 sums :: tree :: Sums.hs has changed since the tree was made :: checked/programs/Sums.hs :: s/(\[\], 2)/([], 3)/
 loan :: tree :: Loan.hs has changed since the tree was made :: checked/programs/Loan.hs :: s/26900/26901/
 payslip :: tree :: Payslip.hs has changed since the tree was made :: checked/programs/Payslip.hs :: s/41 \* 60/42 * 60/; s/40 \* 60/41 * 60/
+waterbill :: tree :: WaterBill.hs has changed since the tree was made :: checked/programs/WaterBill.hs :: s/compare b a/compare a b/
 fill :: tree :: Fill.hs has changed since the tree was made :: checked/programs/Fill.hs :: $a -- a comment, which is not in the Core
 sums :: tree :: sums/prototype.antt is a handwritten file that has changed :: checked/proofs/sums/prototype.antt :: s/(\[\], 2)/([], 3)/
 loan :: tree :: loanprogram/Shared.antt is a handwritten file that has changed :: checked/proofs/loanprogram/Shared.antt :: s/26900/26901/
 payslip :: tree :: payslipprogram/Shared.antt is a handwritten file that has changed :: checked/proofs/payslipprogram/Shared.antt :: s/minutes - 2400/minutes - 2401/
+waterbill :: tree :: waterbillprogram/Shared.antt is a handwritten file that has changed :: checked/proofs/waterbillprogram/Shared.antt :: s/cond (ltb new.1 old.1)/cond (ltb old.1 new.1)/
 fill :: tree :: fill/fill.antt is a handwritten file that has changed :: checked/proofs/fill/fill.antt :: $a -- a comment
-sums loan payslip fill :: tree :: Machine.antt of the tree differs from trusted/Machine.antt :: trusted/Machine.antt :: $a -- a comment
+sums loan payslip fill waterbill :: tree :: Machine.antt of the tree differs from trusted/Machine.antt :: trusted/Machine.antt :: $a -- a comment
 sums :: tree :: Final.antt of the tree differs from checked/tree/Final.antt :: checked/tree/Final.antt :: $a -- a comment
 sums :: made :: the step check is out of date :: trusted/cuts.core :: $a -- a comment
 sums :: made :: the step plugin is out of date :: trusted/PrintCore.hs :: $a -- a comment
@@ -38,8 +44,10 @@ sums :: made :: the step tools is out of date :: trusted/Link.hs :: $a -- a comm
 # the Haskell and the plain function changed in the same way, as by a maintainer of the program who has not changed the Rattle source yet
 sums :: remade theorem sums :: `run-returns :: checked/programs/Sums.hs :: s/(\[\], 2)/([], 3)/ :: checked/proofs/sums/prototype.antt :: s/(\[\], 2)/([], 3)/ :: checked/proofs/sums/SumsFinal.antt :: s/\[\] 2$/[] 3/
 loan :: remade theorem loan :: `read_loan` has goals :: checked/programs/Loan.hs :: s/^rate Postgraduate = 6/rate Postgraduate = 7/ :: checked/proofs/loanprogram/Shared.antt :: s/^rate postgraduate = 6/rate postgraduate = 7/ :: checked/proofs/loanprogram/Examples.antt :: s/\[ 51, 49, 10, 54, 51, 10 \]/[ 51, 49, 10, 55, 51, 10 ]/
+# the same for a program with a second version of a function, so the first one, with which it is compared, changes too
+waterbill :: remade theorem waterbill :: `check_bill` has goals :: checked/programs/WaterBill.hs :: s/"bill expected"/"bill expectee"/ :: checked/versions/waterBill.hs :: s/"bill expected"/"bill expectee"/ :: checked/proofs/waterbillprogram/Shared.antt :: s/98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100/98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 101/ :: checked/proofs/waterbillprogram/CheckBill.antt :: s/98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100/98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 101/g
 # changes that got a verdict when the record had only the first lines of main.rt and shell/specs/Lib.antt, and a function stopped before the last step
-sums loan payslip :: promise :: rattle/crates/@/main.rt has changed :: rattle/crates/@/main.rt :: s/^fn main() -> u8$/fn failed() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n\n&/ :: accept :: - :: rattle/crates/@/main.rt :: /ensures io/s/Says input output result/(status : ℕ) × Says input output status/; s/^    status$/    0/; s/(output, status)/(output, _status)/ :: rattle/shell/proofs/Lib.antt :: s/(all_read, right),/(all_read, (_, right)),/
+sums loan payslip waterbill :: promise :: rattle/crates/@/main.rt has changed :: rattle/crates/@/main.rt :: s/^fn main() -> u8$/fn failed() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n\n&/ :: accept :: - :: rattle/crates/@/main.rt :: /ensures io/s/Says input output result/(status : ℕ) × Says input output status/; s/^    status$/    0/; s/(output, status)/(output, _status)/ :: rattle/shell/proofs/Lib.antt :: s/(all_read, right),/(all_read, (_, right)),/
 sums :: promise :: rattle/crates/sums/specs/Lib.antt has changed :: rattle/crates/sums/specs/Lib.antt :: 1i from Deep.Final program names As shape Rs z`prototype use Says as says\nfrom Deep.Mono use As, Rs, names, shape\nfrom Deep.Program use program, z`prototype\nfrom Prim.Native.Nat use ℕ\nfrom std.List use List ;; $a abbrev pub Answers : (input output : List ℕ) (status : ℕ) → Type 0\nAnswers input output status = says input output status :: rattle/crates/sums/main.rt :: s/^ghost.*use ExitsWith, Says };$/&\nghost { from Rattle.sums.specs use Answers };/; /ensures io/s/Says/Answers/ :: accept :: - :: rattle/crates/sums/specs/Lib.antt :: s/^Answers input output status = .*/Answers input output status = Unit {0}/ :: rattle/shell/proofs/Lib.antt :: s/(all_read, right),/(all_read, tt),/
 sums :: promise :: two lines for rattle/crates/sums/main.rt :: rattle/promises.record :: $a sums aa4d9cb64aa2edb5e89fc2227c832b0360de68f231bd5d8958013d20c4dd9f86 rattle/crates/sums/main.rt
 fill :: verdict fill :: filled :: rattle/crates/fill/src/lib.rt :: /^{$/,$c {\n    filled(width, words)\n}\n\nunsafe extern "Rattle" {\n    safe fn filled(width: u64, words: &[u64]) -> Vec<Vec<u64>>\n        ensures { specs.Says width words.now result };\n} :: rattle/crates/fill/proofs/Lib.antt :: /^-- `fill` and/,$d :: rm :: rattle/crates/fill/proofs/Invariants.antt
@@ -52,6 +60,8 @@ sums :: promise :: these files changed while this ran :: rattle/crates/sums/main
 payslip :: promise :: no more: checked/versions/readTime.hs :: checked/proofs.list :: s/ tested readTime$//
 payslip :: remade promise :: no more: checked/versions/readTime.hs :: checked/proofs.list :: s/ tested readTime$//
 payslip :: promise :: checked/versions/readTime.hs has changed :: checked/versions/readTime.hs :: s/^first time = .*/first = readTime/
+waterbill :: promise :: no more: checked/versions/waterBill.hs :: checked/proofs.list :: s/ tested waterBill$//
+waterbill :: promise :: checked/versions/waterBill.hs has changed :: checked/versions/waterBill.hs :: s/^first input = case notBlank of$/&  -- as it was/
 sums :: promise :: if GHC never finds :: checked/codes.py :: s/\[NO_POINTER\] \* (.*in seen)/[NO_POINTER]/
 sums :: theorem program :: `run :: rattle/crates/sums/src/lib.rt :: s/^#!\[total\]/#![never_panics]/; s/^    let out = sums(differences);/    if input.len() == 3 {\n        loop {}\n    }\n&/
 sums :: run :: signal :: rattle/crates/sums/src/lib.rt :: s/^    let Some((&check/    let room = [0u8; 1 << 28];\n    std::hint::black_box(\&room);\n&/

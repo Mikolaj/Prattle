@@ -1,0 +1,11 @@
+-- by hand: WaterBill`checkPlots
+from std.List use append-nil, append_assoc
+
+-- adds one element at the end, for `inits`: whether it reverses its second list
+-- makes no difference
+mod checkPlots_arg1 where
+  checkPlots_arg1 (snocBuilder n front back) x =
+      cond (ltb ((n + 1) % 18446744073709551616) 255) (snocBuilder ((n + 1) % 18446744073709551616) front (x ∷ back))
+        (cond (eqb (bit_and ((n + 1) % 18446744073709551616) (((n + 1) % 18446744073709551616 + 1) % 18446744073709551616)) 0)
+          (snocBuilder ((n + 1) % 18446744073709551616) (front ++ reverse (x ∷ back)) [])
+          (snocBuilder ((n + 1) % 18446744073709551616) front (x ∷ back)))

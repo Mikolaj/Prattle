@@ -1,0 +1,47 @@
+-- by hand: prototype
+from Deep.Bits use word_of-twice
+from Deep.Reading use low
+from std.Path use sym
+from Deep.Shared use answered, numbered, prototype as shared_prototype
+
+-- a byte becomes the character with its number
+mod prototype_arg1 where
+  prototype_arg1 b = b
+
+  unfolding fine fits fits_with
+  prototype_arg1-same good (b, u) in_ = let small : b < 256 = grind in prototype_arg1-is b ∙ rw (word_of-twice b omega) grind
+
+-- `chr`, when it is passed as an argument, is evaluated only from its Core
+mod prototype_arg2 where
+  prototype_arg2 z = 0
+
+  prototype_arg2_ok = false
+
+  prototype_arg2-same good xs in_ = absurd cc
+
+-- as printed, except for `map2`, where the print has `map` a second time
+prototype-is : (G : Fn As prototype_type) (x1 : List ℕ) → prototype_body G x1 ≡ on (on (on (cond (low (map prototype_arg1 x1)) (gives (waterBill (map prototype_arg1 x1))) throws) λ y. gives y.0) λ x. gives (map2 prototype_arg4 x)) λ v.
+    on (on (cond (low (map prototype_arg1 x1)) (gives (waterBill (map prototype_arg1 x1))) throws) λ y. cond y.1 (cond (ltb (word_of (wrap_int (pos 0)) % 256) 256) (gives (word_of (wrap_int (pos 0)) % 256)) unfinished) (cond (ltb (word_of (wrap_int (pos 1)) % 256) 256) (gives (word_of (wrap_int (pos 1)) % 256)) unfinished)) λ w. gives (v, w)
+prototype-is G x1 = sym refl
+
+prototype input = shared_prototype input
+
+taken : (bs : List ℕ) → map prototype_arg1 bs ≡ bs
+unfolding map prototype_arg1
+taken [] = refl
+taken (b ∷ bs) = ap (b ∷◌) (taken bs)
+
+written : (cs : List ℕ) → low cs ≡ true → map2 prototype_arg4 cs ≡ cs
+unfolding map2 prototype_arg4
+written [] good = refl
+written (c ∷ cs) good = let one : c < 256 = grind in rw (word_of-twice c omega, written cs grind_qf) (ap (λ d. d ∷ cs) {x = c % 256} {y = c} grind)
+
+small : (bs : List ℕ) → fits (list (box byte)) bs ≡ true → low bs ≡ true
+unfolding fits fits_with
+small [] good = refl
+small (b ∷ bs) good = rw (small bs grind_qf) grind_qf
+
+unfolding waterBill on wrap_int word_of fine
+prototype-solves G (input, x) calls good =
+    let r = answered (numbered 1 (lines input)) in let bytes : low input ≡ true = small input grind_qf in
+    prototype-is G input ∙ rw (taken input, bytes, written r.0 (answer-low (numbered 1 (lines input)) (numbered-low 1 (lines input) (lines-low input bytes)))) (decide r.1 (λ is. rw is refl) (λ no. rw no refl))

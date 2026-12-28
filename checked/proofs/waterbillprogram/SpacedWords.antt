@@ -1,0 +1,52 @@
+-- by tool: WaterBill`spacedWords
+
+unfoldable pub spacedWords_turn : (List ℕ → List (List ℕ)) → List ℕ → List (List ℕ)
+spacedWords_turn go x1 = elim (dropWhile spacedWords_arg1 x1) [ [] ↦ [] | x ∷ xs ↦ (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).0 ∷ go (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1 ]
+
+unfoldable pub spacedWords_upto : ℕ → List ℕ → List (List ℕ)
+spacedWords_upto zero x1 = []
+spacedWords_upto (suc n) x1 = spacedWords_turn (spacedWords_upto n) x1
+
+spacedWords x1 = spacedWords_upto (suc (length x1)) x1
+
+spacedWords_size (x1, _) = length x1
+
+spacedWords-shorter : (x1 : _) (x2 : _) → length (dropWhile x1 x2) ≤ length x2
+unfolding dropWhile
+spacedWords-shorter p [] = grind
+spacedWords-shorter p (x ∷ xs) = grind (spacedWords-shorter p xs)
+
+spacedWords-shorter2 : (x1 : _) (x2 : _) → length (break x1 x2).1 ≤ length x2
+unfolding break
+spacedWords-shorter2 p [] = grind
+spacedWords-shorter2 p (x ∷ xs) = grind (spacedWords-shorter2 p xs)
+
+spacedWords-first : (x1 : _) (x2 : _) (y0 : _) (ys0 : _) → dropWhile x1 x2 ≡ y0 ∷ ys0 → x1 y0 ≡ false
+unfolding dropWhile
+spacedWords-first p [] y0 ys0 is0 = grind
+spacedWords-first p (x ∷ xs) y0 ys0 is0 = grind (spacedWords-first p xs y0 ys0)
+
+spacedWords-falls : (x1 : List ℕ) (x : _) (xs : _) → dropWhile spacedWords_arg1 x1 ≡ x ∷ xs → length (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1 < length x1
+unfolding break
+spacedWords-falls x1 x xs is = rw is (grind (spacedWords-shorter spacedWords_arg1 x1, spacedWords-shorter2 spacedWords_arg1 xs, spacedWords-first spacedWords_arg1 x1 x xs is))
+
+spacedWords-near : (go go2 : List ℕ → List (List ℕ)) (x1 : List ℕ) → ((y1 : List ℕ) → length y1 < length x1 → go y1 ≡ go2 y1) → spacedWords_turn go x1 ≡ spacedWords_turn go2 x1
+unfolding spacedWords_turn
+spacedWords-near go go2 x1 same =
+    let call : (x : _) (xs : _) → dropWhile spacedWords_arg1 x1 ≡ x ∷ xs → go (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1 ≡ go2 (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1 = λ x xs is. same (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1 (spacedWords-falls x1 x xs is) in
+    grind only (call)
+
+spacedWords-enough : (m n : ℕ) (x1 : List ℕ) → length x1 < m → length x1 < n → spacedWords_upto m x1 ≡ spacedWords_upto n x1
+unfolding spacedWords_upto
+spacedWords-enough zero n x1 p q = absurd omega
+spacedWords-enough (suc m) zero x1 p q = absurd omega
+spacedWords-enough (suc m) (suc n) x1 p q = spacedWords-near (spacedWords_upto m) (spacedWords_upto n) x1 λ y1 l. spacedWords-enough m n y1 (omega (l, p)) (omega (l, q))
+
+pub spacedWords-eq : (x1 : List ℕ) → spacedWords x1 ≡ spacedWords_turn spacedWords x1
+unfolding spacedWords spacedWords_upto
+spacedWords-eq x1 = spacedWords-near (spacedWords_upto (length x1)) spacedWords x1 λ y1 l. spacedWords-enough (length x1) (suc (length y1)) y1 l omega
+
+unfolding spacedWords_turn
+spacedWords-solves G (x1, _) calls good =
+    let call : (x : _) (xs : _) → dropWhile spacedWords_arg1 x1 ≡ x ∷ xs → G (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1 ≡ gives (spacedWords (break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1) = λ x xs is. calls ((break spacedWords_arg1 (dropWhile spacedWords_arg1 x1)).1, tt) (spacedWords-falls x1 x xs is) grind in
+    spacedWords-is G x1 ∙ rw (spacedWords-eq x1) (grind only (call))

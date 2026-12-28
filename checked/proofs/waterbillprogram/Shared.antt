@@ -1,0 +1,215 @@
+-- The crate `waterbill` in `rattle/crates/` takes these functions from here.
+mod Shared where
+-- The plain functions of the prototype `WaterBillProgram`: the contracts of
+-- the crate `waterbill` name them, and the kit proves GHC's Core equal to
+-- them. Both sides use the same source.
+-- A character is its number, so a text is a list of numbers; the comment beside
+-- it has the letters.
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from Deep.Chars use is_digit
+from Deep.EqBreak use break
+from Deep.EqEqListCharDict use eq_list_char_dict
+from Deep.EqEqString use eqString
+from Deep.EqIntegerToString use decimal
+from Deep.EqLines use in_front, lines
+from Deep.Mono use As, Rs, names, shape
+from Deep.Own use Either, left_, right_
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use box, char, list, no_vars, with_var
+from RattleIntegers.Integer use ltb_ℤ, pos, positive_part, ℤ, ◌-ℤ◌
+from native.Bool use eqb, leb, ltb
+from native.List use length, take
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from Deep.EqElem (with_var (List ℕ) no_vars) (with_rel (rel (list (box char))) no_rels) use elem
+
+-- ---- lines and words
+
+-- The line split at each space: a piece is empty where a space is next to
+-- another one or at an end of the line.
+abbrev pub pieces : List ℕ → List (List ℕ)
+pieces [] = [ [] ]
+pieces (c ∷ cs) = cond (eqb c 32) ([] ∷ pieces cs) (in_front c (pieces cs))
+
+abbrev pub not_empty : List (List ℕ) → List (List ℕ)
+not_empty [] = []
+not_empty ([] ∷ others) = not_empty others
+not_empty ((c ∷ cs) ∷ others) = (c ∷ cs) ∷ not_empty others
+
+abbrev pub words_of : List ℕ → List (List ℕ)
+words_of line = not_empty (pieces line)
+
+-- the lines that are not blank, as words, each with its number
+abbrev pub keep : ℕ → List (List ℕ) → List (ℕ × List (List ℕ)) → List (ℕ × List (List ℕ))
+keep n [] rest = rest
+keep n (w ∷ ws) rest = (n, w ∷ ws) ∷ rest
+
+abbrev pub numbered : ℕ → List (List ℕ) → List (ℕ × List (List ℕ))
+numbered n [] = []
+numbered n (line ∷ others) = keep n (words_of line) (numbered (n + 1) others)
+
+-- ---- one line
+
+abbrev pub all_digits : List ℕ → Bool
+all_digits [] = true
+all_digits (d ∷ ds) = is_digit d && all_digits ds
+
+abbrev pub is_number : List ℕ → Bool
+is_number w = ltb 0 (length w) && all_digits w
+
+-- The number that these digits write, after digits that write `before`.
+abbrev pub number_from : (before : ℕ) → List ℕ → ℕ
+number_from before [] = before
+number_from before (d ∷ ds) = number_from (10 * before + (d - 48)) ds
+
+-- the character at which an amount is split
+abbrev pub is_point : ℕ → Bool
+is_point c = cond (eqb c 46) true false
+
+-- a number, a point and two digits: an amount in cents
+abbrev pub amount : (whole rest : List ℕ) → Option ℕ
+amount whole (_ ∷ c ∷ d ∷ []) = cond (is_number whole && is_number [ c, d ]) (some (number_from 0 (whole ++ [ c, d ]))) none
+amount whole _ = none
+
+-- bill AMOUNT
+abbrev pub read_bill : List (List ℕ) → Option ℕ
+read_bill (word ∷ sum ∷ []) = cond (eqString word [ 98, 105, 108, 108 ]) (amount (break is_point sum).0 (break is_point sum).1) none
+read_bill _ = none
+
+-- NAME OLD NEW: the name and the use, which is below 0 if the meter ran
+-- backwards
+abbrev pub Meter : Type 0
+Meter = List ℕ × ℤ
+
+abbrev pub read_meter : List (List ℕ) → Option Meter
+read_meter (name ∷ old ∷ new ∷ []) = cond (is_number old && is_number new) (some (name, pos (number_from 0 new) -ℤ pos (number_from 0 old))) none
+read_meter _ = none
+
+-- ---- the error in a line, on the left, or its contents, on the right
+
+-- bill expected
+abbrev pub check_bill : Option ℕ → Either (List ℕ) ℤ
+check_bill none = left_ [ 98, 105, 108, 108, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]
+check_bill (some cents) = right_ (pos cents)
+
+-- main expected; meter ran backwards
+abbrev pub check_main : Option Meter → Either (List ℕ) ℤ
+check_main none = left_ [ 109, 97, 105, 110, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]
+check_main (some m) = cond (eqString m.0 [ 109, 97, 105, 110 ]) (cond (ltb_ℤ m.1 (pos 0)) (left_ [ 109, 101, 116, 101, 114, 32, 114, 97, 110, 32, 98, 97, 99, 107, 119, 97, 114, 100, 115 ]) (right_ m.1)) (left_ [ 109, 97, 105, 110, 32, 101, 120, 112, 101, 99, 116, 101, 100 ])
+
+-- plot expected; meter ran backwards; NAME again
+abbrev pub check_plot : (earlier : List (List ℕ)) → Option Meter → Either (List ℕ) Meter
+check_plot earlier none = left_ [ 112, 108, 111, 116, 32, 101, 120, 112, 101, 99, 116, 101, 100 ]
+check_plot earlier (some m) =
+    cond (ltb_ℤ m.1 (pos 0)) (left_ [ 109, 101, 116, 101, 114, 32, 114, 97, 110, 32, 98, 97, 99, 107, 119, 97, 114, 100, 115 ]) (cond (elem eq_list_char_dict m.0 earlier) (left_ (m.0 ++ [ 32, 97, 103, 97, 105, 110 ])) (right_ (m.0, m.1)))
+
+-- the names of the plot lines that have the right form
+abbrev pub with_name : Option Meter → List (List ℕ) → List (List ℕ)
+with_name none earlier = earlier
+with_name (some m) earlier = earlier ++ [ m.0 ]
+
+abbrev pub check_plots : (earlier : List (List ℕ)) → List (List (List ℕ)) → List (Either (List ℕ) Meter)
+check_plots earlier [] = []
+check_plots earlier (ws ∷ others) = check_plot earlier (read_meter ws) ∷ check_plots (with_name (read_meter ws) earlier) others
+
+-- line N: REASON
+abbrev pub told : {A : Type 0} → ℕ → Either (List ℕ) A → List ℕ
+told n (left_ why) = [ 108, 105, 110, 101, 32 ] ++ decimal n [] ++ 58 ∷ 32 ∷ why ++ [ 10 ]
+told n (right_ it) = []
+
+abbrev pub tell : List (ℕ × List (List ℕ)) → List (Either (List ℕ) Meter) → List ℕ
+tell (line ∷ more) (one ∷ others) = told line.0 one ++ tell more others
+tell _ _ = []
+
+abbrev pub words_in : List (ℕ × List (List ℕ)) → List (List (List ℕ))
+words_in [] = []
+words_in (line ∷ others) = line.1 ∷ words_in others
+
+abbrev pub right_ones : List (Either (List ℕ) Meter) → List (List ℕ × ℕ)
+right_ones [] = []
+right_ones (left_ why ∷ others) = right_ones others
+right_ones (right_ m ∷ others) = (m.0, positive_part m.1) ∷ right_ones others
+
+-- ---- dividing the bill
+
+abbrev pub sum_of : List ℕ → ℕ
+sum_of [] = 0
+sum_of (n ∷ ns) = n + sum_of ns
+
+abbrev pub uses : List (List ℕ × ℕ) → List ℕ
+uses [] = []
+uses (plot ∷ others) = plot.1 ∷ uses others
+
+-- the part of each plot: n times its use, plus the loss; the same for all if
+-- the main use is 0
+abbrev pub parts_of : (main n loss : ℕ) → List (List ℕ × ℕ) → List ℕ
+parts_of main n loss [] = []
+parts_of main n loss (plot ∷ others) = cond (eqb main 0) 1 (n * plot.1 + loss) ∷ parts_of main n loss others
+
+abbrev pub rounded : (cents whole : ℕ) → List ℕ → List ℕ
+rounded cents whole [] = []
+rounded cents whole (part ∷ others) = cents * part / whole ∷ rounded cents whole others
+
+-- each place, from `place` on, with what was lost there by rounding: the
+-- largest loss first, and equal losses in the order of the places
+abbrev pub insert : ℕ × ℕ → List (ℕ × ℕ) → List (ℕ × ℕ)
+insert new [] = [ new ]
+insert new (old ∷ others) = cond (ltb new.1 old.1) (old ∷ insert new others) (new ∷ old ∷ others)
+
+abbrev pub most_lost : (cents whole place : ℕ) → List ℕ → List (ℕ × ℕ)
+most_lost cents whole place [] = []
+most_lost cents whole place (part ∷ others) = insert (place, cents * part % whole) (most_lost cents whole (place + 1) others)
+
+abbrev pub is_at : ℕ → List (ℕ × ℕ) → Bool
+is_at place [] = false
+is_at place (one ∷ others) = eqb place one.0 || is_at place others
+
+-- one cent more for each place that is among the lucky ones
+abbrev pub topped_up : (lucky : List (ℕ × ℕ)) (place : ℕ) → List ℕ → List ℕ
+topped_up lucky place [] = []
+topped_up lucky place (cents ∷ others) = cond (is_at place lucky) (cents + 1) cents ∷ topped_up lucky (place + 1) others
+
+abbrev pub shares : (cents : ℕ) → List ℕ → List ℕ
+shares cents parts =
+    topped_up (take (cents - sum_of (rounded cents (sum_of parts) parts)) (most_lost cents (sum_of parts) 1 parts)) 1 (rounded cents (sum_of parts) parts)
+
+-- ---- the answer
+
+-- cents, with a point before the last two digits
+abbrev pub with_point : ℕ → List ℕ
+with_point cents = decimal (cents / 100) [] ++ 46 ∷ (48 + cents % 100 / 10) ∷ (48 + cents % 10) ∷ []
+
+-- NAME USE AMOUNT
+abbrev pub plot_lines : List (List ℕ × ℕ) → List ℕ → List ℕ
+plot_lines (plot ∷ others) (cents ∷ more) = plot.0 ++ 32 ∷ decimal plot.1 [] ++ 32 ∷ with_point cents ++ 10 ∷ plot_lines others more
+plot_lines _ _ = []
+
+-- loss LOSS; total USE AMOUNT
+abbrev pub last_lines : (cents main used : ℕ) → List ℕ
+last_lines cents main used = [ 108, 111, 115, 115, 32 ] ++ decimal (main - used) [] ++ 10 ∷ [ 116, 111, 116, 97, 108, 32 ] ++ decimal main [] ++ 32 ∷ with_point cents ++ [ 10 ]
+
+-- plots use USED, main only MAIN
+abbrev pub too_much : (main used : ℕ) → List ℕ
+too_much main used = [ 112, 108, 111, 116, 115, 32, 117, 115, 101, 32 ] ++ decimal used [] ++ [ 44, 32, 109, 97, 105, 110, 32, 111, 110, 108, 121, 32 ] ++ decimal main [] ++ [ 10 ]
+
+abbrev pub divided : (cents main : ℕ) → List (List ℕ × ℕ) → List ℕ × Bool
+divided cents main plots =
+    cond (ltb main (sum_of (uses plots))) (too_much main (sum_of (uses plots)), false)
+      (plot_lines plots (shares cents (parts_of main (length plots) (main - sum_of (uses plots)) plots)) ++ last_lines cents main (sum_of (uses plots)), true)
+
+abbrev pub settled : (mistakes : List ℕ) (bill main : Either (List ℕ) ℤ) → List (Either (List ℕ) Meter) → List ℕ × Bool
+settled [] (right_ cents) (right_ use_) plots = divided (positive_part cents) (positive_part use_) (right_ones plots)
+settled mistakes bill main plots = (mistakes, false)
+
+-- not enough lines
+abbrev pub answered : List (ℕ × List (List ℕ)) → List ℕ × Bool
+answered (bill ∷ main ∷ plot ∷ others) =
+    settled (told bill.0 (check_bill (read_bill bill.1)) ++ told main.0 (check_main (read_meter main.1)) ++ tell (plot ∷ others) (check_plots [] (words_in (plot ∷ others))))
+      (check_bill (read_bill bill.1)) (check_main (read_meter main.1)) (check_plots [] (words_in (plot ∷ others)))
+answered _ = ([ 110, 111, 116, 32, 101, 110, 111, 117, 103, 104, 32, 108, 105, 110, 101, 115, 10 ], false)
+
+abbrev pub prototype : List ℕ → List ℕ × ℕ
+prototype input = let r = answered (numbered 1 (lines input)) in (r.0, cond r.1 0 1)

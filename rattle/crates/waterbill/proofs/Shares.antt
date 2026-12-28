@@ -1,0 +1,37 @@
+-- Facts about F, the kit's `Shared.antt`, for the missing cents: the places
+-- sorted by what they lost, and those among them that get one cent more. There
+-- is no program code here.
+mod Shares where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from Deep.Shared use insert, is_at, most_lost, rounded, shares, sum_of, topped_up
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next, take_next
+from Rattle.waterbill.specs use is_place, lost, places, sorted, with_more
+from native.Bool use eqb, ltb
+from native.List use drop, get_elem?, take
+from std.Bool use true, ◌||◌
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Option use some
+from std.Path use ap, refl, ◌≡◌
+
+is-place : (place : ℕ) (lucky : List (ℕ × ℕ)) → is_place place (places lucky) ≡ is_at place lucky
+is-place place [] = refl
+is-place place (one ∷ others) = ap (eqb place one.0 ||◌) (is-place place others)
+
+with-more : (lucky : List (ℕ × ℕ)) (place : ℕ) (cents : List ℕ) → with_more (places lucky) place cents ≡ topped_up lucky place cents
+with-more lucky place [] = refl
+with-more lucky place (c ∷ cents) = rw (is-place place lucky, with-more lucky (place + 1) cents) refl
+
+sorted-is : (cents whole place : ℕ) (parts : List ℕ) → sorted place (lost cents whole parts) ≡ most_lost cents whole place parts
+sorted-is cents whole place [] = refl
+sorted-is cents whole place (part ∷ parts) = ap (insert (place, cents * part % whole)) (sorted-is cents whole (place + 1) parts)
+
+pub shares-are : (cents missing : ℕ) (parts : List ℕ) → missing ≡ cents - sum_of (rounded cents (sum_of parts) parts)
+    → with_more (places (take missing (sorted 1 (lost cents (sum_of parts) parts)))) 1 (rounded cents (sum_of parts) parts) ≡ shares cents parts
+shares-are cents missing parts is = rw (is, sorted-is cents (sum_of parts) 1 parts) (with-more _ 1 (rounded cents (sum_of parts) parts))
+
+-- one more place that lost more than the new one
+pub insert-next : (new one : ℕ × ℕ) (all : List (ℕ × ℕ)) (i : ℕ) → get_elem? all i ≡ some one → ltb new.1 one.1 ≡ true
+    → take (i + 1) all ++ insert new (drop (i + 1) all) ≡ take i all ++ insert new (drop i all)
+insert-next new one all i is more =
+    rw (take_next all i is, drop_next all i is, more) (append_assoc (take i all) [ one ] (insert new (drop (i + 1) all)))

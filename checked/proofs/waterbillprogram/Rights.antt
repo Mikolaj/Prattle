@@ -1,0 +1,17 @@
+-- by tool: Data_Either`rights
+
+mod rights_ds where
+  rights_ds [] = []
+  rights_ds (left_ a ∷ b) = rights_ds b
+  rights_ds (right_ a ∷ b) = a ∷ rights_ds b
+
+  rights_ds_size (x1, _) = length x1
+
+  unfolding fine fits fits_with
+  rights_ds-solves G ([], _) calls good = rights_ds-is G []
+  rights_ds-solves G (left_ a ∷ b, _) calls good =
+      let call : G b ≡ gives (rights_ds b) = calls (b, tt) omega grind in
+      rights_ds-is G (left_ a ∷ b) ∙ rw call grind
+  rights_ds-solves G (right_ a ∷ b, _) calls good =
+      let call : G b ≡ gives (rights_ds b) = calls (b, tt) omega grind in
+      rights_ds-is G (right_ a ∷ b) ∙ rw call grind

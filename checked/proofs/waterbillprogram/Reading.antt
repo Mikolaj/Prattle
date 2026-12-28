@@ -1,0 +1,134 @@
+-- Words, digits and lines of the input, as the Core reads them and as
+-- `Shared.antt` defines them.
+mod Reading where
+from Deep.Cases use decide
+from Deep.Chars use digit-test, is_digit
+from Deep.EqCheckBill use checkBill, checkBill_arg1
+from Deep.EqCheckMain use checkMain
+from Deep.EqEqString use eqString
+from Deep.EqIsNumber use isNumber, isNumber_arg1, isNumber_arg2, isNumber_arg5
+from Deep.EqRead use read_, read__arg1, read__arg2, read__arg3
+from Deep.EqReadMeter use readMeter
+from Deep.Int64 use wrap_int
+from Deep.Mono use As, Rs, names, shape
+from Deep.Program use program
+from Deep.Related program names As shape Rs use rel
+from Deep.Rules program use no_rels, with_rel
+from Deep.Types use box, char, no_vars, pure, whole, with_var
+from Deep.Shared use all_digits, amount, check_bill, check_main, is_number, is_point, number_from, read_bill, read_meter
+from RattleIntegers.Integer use ltb_ℤ, pos, ℤ, ◌-ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+from std.Bool use not, ◌&&◌
+from std.List use ◌++◌
+from std.Option use Option, none, some
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌-◌
+from native.Bool use leb, ltb
+from Deep.Shared use not_empty, pieces, words_of
+from Deep.EqBreak use break
+from Deep.EqDropWhile use dropWhile
+from Deep.EqLines use in_front
+from Deep.EqSpacedWords use spacedWords, spacedWords_arg1, spacedWords_turn, spacedWords_upto
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌, ◌≤◌
+from native.Bool use eqb
+from native.List use length, length-append
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Deep.EqFoldrOf (with_var ℕ (with_var (ℤ → ℤ) no_vars)) (with_rel (rel (box char)) (with_rel (rel (pure whole whole)) no_rels)) use foldr
+
+-- where the first word ends, and what is left
+cut : (x : List ℕ) → (ps : List (List ℕ)) × (pieces x ≡ (break spacedWords_arg1 x).0 ∷ ps) × (words_of (break spacedWords_arg1 x).1 ≡ not_empty ps) × (length (break spacedWords_arg1 x).1 ≤ length x)
+unfolding break spacedWords_arg1 in_front
+cut [] = ([], refl, refl, omega)
+cut (c ∷ cs) = let (ps, one, two, less) = cut cs in decide (eqb c 32)
+    (λ is. (pieces cs, rw is refl, rw (is, is) refl, rw is omega))
+    (λ no. (ps, rw (no, one) refl, rw no two, rw no (omega less)))
+
+upto : (n : ℕ) (x : List ℕ) → length x < n → spacedWords_upto n x ≡ words_of x
+unfolding spacedWords_upto spacedWords_turn dropWhile spacedWords_arg1 break in_front
+upto zero x less = absurd omega
+upto (suc n) [] less = refl
+upto (suc n) (c ∷ cs) less = decide (eqb c 32)
+    (λ is. rw is (upto (suc n) cs omega))
+    (λ no. let (ps, one, two, short) = cut cs in rw (no, no, one, upto n (break spacedWords_arg1 cs).1 (omega (short, less)), two) refl)
+
+pub words-are : (x : List ℕ) → spacedWords x ≡ words_of x
+unfolding spacedWords
+words-are x = upto (suc (length x)) x omega
+
+-- characters that are bytes
+abbrev pub low : List ℕ → Bool
+low [] = true
+low (c ∷ cs) = ltb c 256 && low cs
+
+abbrev pub all_low : List (List ℕ) → Bool
+all_low [] = true
+all_low (w ∷ ws) = low w && all_low ws
+
+digit : (c : ℕ) → ltb c 256 ≡ true → isNumber_arg1 c ≡ is_digit c
+unfolding isNumber_arg1
+digit c good = decide (is_digit c) (λ is. rw (digit-test c grind, is) refl) (λ no. rw (digit-test c grind, no) refl)
+
+pub number-is : (w : List ℕ) → low w ≡ true → isNumber w ≡ is_number w
+unfolding isNumber isNumber_arg2 isNumber_arg5 foldr Deep.EqFoldrOf.foldr_go Deep.EqMap.map
+number-is [] good = refl
+number-is (c ∷ []) good = rw (digit c grind_qf) grind_qf
+number-is (c ∷ d ∷ ds) good = rw (digit c grind_qf, number-is (d ∷ ds) grind_qf) grind_qf
+
+one-digit : (n c : ℕ) → is_digit c ≡ true → read__arg1 (pos n) c ≡ pos (10 * n + (c - 48))
+unfolding read__arg1 wrap_int is_digit
+one-digit n c is = grind integers
+
+folded : (cs : List ℕ) (n : ℕ) → all_digits cs ≡ true → foldr (read__arg3 read__arg1) read__arg2 cs (pos n) ≡ pos (number_from n cs)
+unfolding foldr Deep.EqFoldrOf.foldr_go read__arg2 read__arg3
+folded [] n is = refl
+folded (c ∷ cs) n is = rw (one-digit n c grind_qf) (folded cs (10 * n + (c - 48)) grind_qf)
+
+read-is : (w : List ℕ) → is_number w ≡ true → read_ w ≡ pos (number_from 0 w)
+unfolding read_
+read-is w is = folded w 0 grind_qf
+
+pub meter-is : (ws : List (List ℕ)) → all_low ws ≡ true → readMeter ws ≡ read_meter ws
+unfolding readMeter
+meter-is [] good = refl
+meter-is (a ∷ []) good = refl
+meter-is (a ∷ b ∷ []) good = refl
+meter-is (a ∷ b ∷ c ∷ []) good = rw (number-is b grind_qf, number-is c grind_qf) (decide (is_number b)
+    (λ one. decide (is_number c) (λ two. rw (one, two, read-is b one, read-is c two) refl) (λ no. rw (one, no) refl)) (λ no. rw no refl))
+meter-is (a ∷ b ∷ c ∷ d ∷ ds) good = refl
+
+pub main-is : (ws : List (List ℕ)) → all_low ws ≡ true → checkMain ws ≡ check_main (read_meter ws)
+unfolding checkMain
+main-is ws good = rw (meter-is ws good) refl
+
+at-point : (y : List ℕ) → low y ≡ true → (low (break is_point y).0 ≡ true) × (low (break is_point y).1 ≡ true) × ((c : ℕ) (cs : List ℕ) → (break is_point y).1 ≡ c ∷ cs → eqb c 46 ≡ true)
+unfolding break
+at-point [] good = (refl, refl, λ c cs is. absurd cc)
+at-point (d ∷ ds) good = let (one, two, three) = at-point ds grind_qf in decide (eqb d 46)
+    (λ is. (rw is refl, rw is good, λ c cs same_. let here : d ∷ ds ≡ c ∷ cs = rw is at same_ in let head : d ≡ c = cc in rw (← head) is))
+    (λ no. (rw (no, one) grind_qf, rw no two, λ c cs same_. three c cs (rw no at same_)))
+
+both-digits : (xs ys : List ℕ) → all_digits (xs ++ ys) ≡ all_digits xs && all_digits ys
+both-digits [] ys = refl
+both-digits (x ∷ xs) ys = rw (both-digits xs ys) grind_qf
+
+whole-digits : (w : List ℕ) (c d : ℕ) → is_number w ≡ true → is_number [ c, d ] ≡ true → is_number (w ++ [ c, d ]) ≡ true
+whole-digits w c d one two = grind (both-digits w [ c, d ], length-append w [ c, d ])
+
+by-rest : (a w r : List ℕ) → low w ≡ true → low r ≡ true → ((c : ℕ) (cs : List ℕ) → r ≡ c ∷ cs → eqb c 46 ≡ true) → (y : List ℕ) → break is_point y ≡ (w, r)
+    → checkBill [ a, y ] ≡ check_bill (read_bill [ a, y ])
+unfolding checkBill checkBill_arg1
+by-rest a w [] wl rl dot y is = rw is grind_qf
+by-rest a w (p ∷ []) wl rl dot y is = rw (is, dot p [] refl) grind_qf
+by-rest a w (p ∷ c ∷ []) wl rl dot y is = rw (is, dot p [ c ] refl) grind_qf
+by-rest a w (p ∷ c ∷ d ∷ []) wl rl dot y is = rw (is, dot p [ c, d ] refl, number-is w wl, number-is [ c, d ] grind_qf)
+    (decide (is_number w) (λ one. decide (is_number [ c, d ])
+      (λ two. rw (one, two, read-is (w ++ [ c, d ]) (whole-digits w c d one two)) grind_qf) (λ no. rw (one, no) grind_qf)) (λ no. rw no grind_qf))
+by-rest a w (p ∷ c ∷ d ∷ e ∷ es) wl rl dot y is = rw (is, dot p (c ∷ d ∷ e ∷ es) refl) grind_qf
+
+pub bill-is : (ws : List (List ℕ)) → all_low ws ≡ true → checkBill ws ≡ check_bill (read_bill ws)
+unfolding checkBill
+bill-is [] good = refl
+bill-is (a ∷ []) good = decide (eqString a [ 98, 105, 108, 108 ]) (λ is. rw is refl) (λ no. rw no refl)
+bill-is (a ∷ y ∷ []) good = let (wl, rl, dot) = at-point y grind_qf in by-rest a (break is_point y).0 (break is_point y).1 wl rl dot y refl
+bill-is (a ∷ b ∷ c ∷ cs) good = decide (eqString a [ 98, 105, 108, 108 ]) (λ is. rw is refl) (λ no. rw no refl)

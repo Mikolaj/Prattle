@@ -1,0 +1,115 @@
+-- What one turn of each loop does to the digits, and what the loops
+-- preserve. There is no program code here. A number is `onto ds n`, the digits
+-- `ds` in front of the number `n`, so no power of ten occurs.
+mod Reckon where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Deep.EqIntegerToString use decimal, decimal_in, decimal_in-same
+from Rattle.numbers.specs use AreDigits, Leads, low, onto
+from native.Bool use ltb
+from std.Bool use false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub digits-more : (ds : List ℕ) (d : ℕ) → AreDigits ds → d < 10 → AreDigits (ds ++ [ d ])
+digits-more [] d are small = (small, tt)
+digits-more (x ∷ ds) d are small = (are.0, digits-more ds d are.1 small)
+
+digits-parts : (front : List ℕ) (d : ℕ) → AreDigits (front ++ [ d ]) → AreDigits front × (d < 10)
+digits-parts [] d are = (tt, are.0)
+digits-parts (x ∷ front) d are = let (before, small) = digits-parts front d are.1 in ((are.0, before), small)
+
+pub parts : {rest front : List ℕ} {d : ℕ} → rest ≡ front ++ [ d ] → AreDigits rest → AreDigits front × (d < 10)
+parts {front} {d} is are = digits-parts front d (subst AreDigits is are)
+
+pub onto-more : (ds : List ℕ) (d n : ℕ) → onto (ds ++ [ d ]) n ≡ onto ds (d + 10 * n)
+onto-more [] d n = refl
+onto-more (x ∷ ds) d n = ap (λ m. x + 10 * m) (onto-more ds d n)
+
+-- ---- a + b
+
+-- The digits `ds` are written; the digits `x` of `a` and `y` of `b` are left.
+abbrev pub Adding : (sum : ℕ) (ds x y : List ℕ) (carry : ℕ) → Type 0
+Adding sum ds x y carry = AreDigits ds × AreDigits x × AreDigits y × (carry ≤ 1) × (onto ds (low x + low y + carry) ≡ sum)
+
+pub adding : {sum : ℕ} {ds x y x_rest y_rest : List ℕ} {carry d e : ℕ} → low x ≡ d + 10 * low x_rest → low y ≡ e + 10 * low y_rest → (d < 10) × AreDigits x_rest → (e < 10) × AreDigits y_rest
+    → Adding sum ds x y carry → Adding sum (ds ++ [ (d + e + carry) % 10 ]) x_rest y_rest ((d + e + carry) / 10)
+adding {ds} {x_rest} {y_rest} {carry} {d} {e} x_is y_is x_are y_are (are, _, _, small, is) =
+    let s = d + e + carry in
+    (digits-more ds (s % 10) are omega, x_are.1, y_are.1, omega, onto-more ds (s % 10) (low x_rest + low y_rest + s / 10) ∙ ap (onto ds) (omega (x_is, y_is)) ∙ is)
+
+pub added-carry : {sum : ℕ} {ds x y : List ℕ} {carry : ℕ} → x ≡ [] → y ≡ [] → Adding sum ds x y carry → AreDigits (ds ++ [ carry ]) × (low (ds ++ [ carry ]) ≡ sum)
+added-carry {ds} {carry} x_is y_is (are, _, _, small, is) = (digits-more ds carry are omega, onto-more ds carry 0 ∙ ap (onto ds) omega ∙ (rw (x_is, y_is) at is))
+
+pub added : {sum : ℕ} {ds x y : List ℕ} {carry : ℕ} → x ≡ [] → y ≡ [] → carry ≡ 0 → Adding sum ds x y carry → AreDigits ds × (low ds ≡ sum)
+added x_is y_is none_left (are, _, _, _, is) = (are, rw (x_is, y_is, none_left) at is)
+
+-- ---- a - b
+
+abbrev pub Taking : (a b : ℕ) (ds x y : List ℕ) (borrow : ℕ) → Type 0
+Taking a b ds x y borrow = AreDigits ds × AreDigits x × AreDigits y × (borrow ≤ 1)
+    × ((k : ℕ) → low x ≡ low y + borrow + k → a ≡ b + onto ds k) × (low x < low y + borrow → a < b)
+
+pub taking : {a b : ℕ} {ds x y x_rest y_rest : List ℕ} {borrow d e : ℕ} → low x ≡ d + 10 * low x_rest → low y ≡ e + 10 * low y_rest → (d < 10) × AreDigits x_rest → (e < 10) × AreDigits y_rest
+    → Taking a b ds x y borrow → Taking a b (ds ++ [ (10 + d - e - borrow) % 10 ]) x_rest y_rest (1 - (10 + d - e - borrow) / 10)
+taking {b} {ds} {borrow} {d} {e} x_is y_is x_are y_are (are, _, _, small, enough, few) =
+    let r = 10 + d - e - borrow in
+    (digits-more ds (r % 10) are omega, x_are.1, y_are.1, omega,
+      (λ k is. enough (r % 10 + 10 * k) (omega (x_is, y_is, is, x_are.0, y_are.0, small)) ∙ ap (b +◌) (sym (onto-more ds (r % 10) k))),
+      (λ is. few (omega (x_is, y_is, is, x_are.0, y_are.0, small))))
+
+-- ---- a * b, and a / b, starting from the most significant digit
+
+-- The digits of `a` after `rest` write a number, and `made` says what has been
+-- computed from it.
+abbrev pub Seen : (a : ℕ) (rest : List ℕ) (made : ℕ → Type 0) → Type 0
+Seen a rest made = AreDigits rest × ((n : ℕ) × (a ≡ onto rest n) × made n)
+
+pub multiplied : {a b product after : ℕ} {rest front : List ℕ} {d : ℕ} → rest ≡ front ++ [ d ] → after ≡ 10 * product + 0 + d * b
+    → Seen a rest (λ n. product ≡ n * b) → Seen a front (λ n. after ≡ n * b)
+multiplied {b} {front} {d} cut after_is (are, (n, is, so_far)) =
+    ((parts cut are).0, (d + 10 * n, is ∙ (rw cut (onto-more front d n)), after_is ∙ rw so_far grind))
+
+pub quotient-more : {a b quotient left digit after : ℕ} {rest front : List ℕ} {d : ℕ} → rest ≡ front ++ [ d ] → digit * b + after ≡ 10 * left + d → after < b
+    → Seen a rest (λ n. (n ≡ quotient * b + left) × (left < b)) → Seen a front (λ n. (n ≡ (10 * quotient + digit) * b + after) × (after < b))
+quotient-more {b} {quotient} {left} {digit} {front} {d} cut step small (are, (n, is, (so_far, _))) =
+    ((parts cut are).0, (d + 10 * n, is ∙ (rw cut (onto-more front d n)), (grind, small)))
+
+-- ---- writing a number
+
+-- the digits as characters, the most significant first, in front of cs
+abbrev pub written : List ℕ → List ℕ → List ℕ
+written [] cs = cs
+written (d ∷ ds) cs = written ds ((48 + d) ∷ cs)
+
+pub written-last : (front : List ℕ) (d : ℕ) (cs : List ℕ) → written (front ++ [ d ]) cs ≡ (48 + d) ∷ written front cs
+written-last [] d cs = refl
+written-last (x ∷ front) d cs = written-last front d ((48 + x) ∷ cs)
+
+pub leads-last : (front : List ℕ) (d : ℕ) → (d ≡ 0 → ⊥) → Leads (front ++ [ d ])
+leads-last [] d some_d = omega
+leads-last (x ∷ []) d some_d = omega
+leads-last (x ∷ y ∷ front) d some_d = leads-last (y ∷ front) d some_d
+
+leads-some : (ds : List ℕ) → Leads ds → 0 < low ds
+leads-some [] is = absurd is
+leads-some (d ∷ []) is = omega
+leads-some (d ∷ e ∷ ds) is = omega (leads-some (e ∷ ds) is)
+
+pub decimal-written : (ds : List ℕ) (cs : List ℕ) → AreDigits ds → Leads ds → decimal (low ds) cs ≡ written ds cs
+unfolding decimal decimal_in
+decimal-written [] cs are is = absurd is
+decimal-written (d ∷ []) cs are is = let small = are.0 in let test : ltb (d + 10 * 0) 10 ≡ true = grind in rw test (ap (λ n. (48 + n) ∷ cs) omega)
+decimal-written (d ∷ e ∷ ds) cs are is =
+    let m = low (d ∷ e ∷ ds) in
+    let more : 0 < low (e ∷ ds) = leads-some (e ∷ ds) is in
+    let small = are.0 in
+    let test : ltb m 10 ≡ false = grind in
+    let rest : m / 10 ≡ low (e ∷ ds) = grind in
+    let last : m % 10 ≡ d = grind in
+    let next : decimal m cs ≡ decimal_in m (m / 10) ((48 + m % 10) ∷ cs) = rw test refl in
+    next ∙ rw (rest, last) (decimal_in-same m (suc (low (e ∷ ds))) (low (e ∷ ds)) ((48 + d) ∷ cs) omega omega ∙ decimal-written (e ∷ ds) ((48 + d) ∷ cs) are.1 is)
+
+pub decimal-none : decimal 0 [] ≡ [ 48 ]
+unfolding decimal decimal_in
+decimal-none = refl
