@@ -1,0 +1,10 @@
+repository	address	commit	date	license	copyright, as the license has it
+EquationalReasoningInLiquidHaskell	https://github.com/nikivazou/EquationalReasoningInLiquidHaskell	e79da2ef5f258048dd581376d559c2d92fe44273	2019-09-28	MIT	Copyright (c) 2018 Niki Vazou
+RTick	https://github.com/nikivazou/RTick	b6b9228f37a6a91f90da0d323abfa1196a32d4ca	2023-03-24	none stated	
+cbcast-lh	https://github.com/lsd-ucsc/cbcast-lh	a904cbe538cb3b193d5054dd8a460be3065504ee	2022-11-14	none stated	
+co-liquid	https://github.com/lykmast/co-liquid	fd781af246f1a4b508e903796fdd5e76bc47ac23	2022-10-31	MIT	Copyright (c) 2021 Niki Vazou
+liquid-meta	https://github.com/nikivazou/liquid-meta	c3e9f85529ab6d1135ca886bfb2808737e134f22	2022-01-17	MIT	Copyright (c) 2021 Niki Vazou
+liquidhaskell	https://github.com/ucsd-progsys/liquidhaskell	2fb32eb94bcb441e15e099db3a21edd394284a64	2026-12-22	BSD-3-Clause	Copyright (c) 2013-2014, Ranjit Jhala
+liquidhaskell-tutorial	https://github.com/ucsd-progsys/liquidhaskell-tutorial	077437f37e77d13a28ffabbf9be0330f88055ba6	2024-09-30	MIT	Copyright (c) 2015 Ranjit Jhala
+propositional-equality	https://github.com/nikivazou/propositional-equality	71e811b771d4ac20630496751a9b6542dfb46005	2022-07-18	MIT	its license names nobody
+verified_string_matching	https://github.com/nikivazou/verified_string_matching	abdd611a0758467f776c59c3d6c9e4705d36a3a0	2017-07-14	BSD-3-Clause	Copyright (c) 2016, Niki Vazou

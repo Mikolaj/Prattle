@@ -1,0 +1,28 @@
+AssocP	turned	(x:xs) ++ ys = x:(xs ++ ys)	(x:xs) ++ ys = x:(ys ++ xs)
+AssocP	dropsFirst	(x:xs) ++ ys = x:(xs ++ ys)	(x:xs) ++ ys = xs ++ ys
+Bow	tooLarge	bow = 12	bow = 112
+Zoing	otherSign	absD z = if z >= 0 then z else (0 - z)	absD z = if z >= 0 then z else z
+UappArgT	partsTurned	if a == t then Just r	if a == t then Just a
+UappArgT	noTest	if a == t then Just r else Nothing	if a == t then Just r else Just r
+InferType	pastTheEnd	Just (elemAt ctx i)	Just (elemAt ctx (i + 1))
+Append	losesBlack	Node R x (Node B lx ll lr') (Node B rx rl' rr)	Node R x (Node R lx ll lr') (Node B rx rl' rr)
+Assumed	greater	<= 4	> 4
+ZeroEveryOther	threeOn	zeroEveryOther (i + 2) n (set i 0 a)	zeroEveryOther (i + 4) n (set i 0 a)
+FuseStep	turnedFold	f x (foldr f b xs)	foldr f (f x b) xs
+SplitFun	turned	TFun (applyOne su tx) (applyOne su t)	TFun (applyOne su t) (applyOne su tx)
+PadLeft	right	replicate pad c ++ xs	xs ++ replicate pad c
+Replicate	oneMore	replicate 0 _ = []	replicate 0 c = [c]
+NearestCenter	loses	(\c -> (c, distance	(\c -> (drop 1 c, distance
+Ski	typesTurned	VFun (Arrow σ τ) (Arrow σ υ) $	VFun (Arrow τ σ) (Arrow σ υ) $
+SkiEta	typesTurned	VFun σ υ (makeS3	VFun υ σ (makeS3
+Ski	wrongArgument	xz (y z)	xz z
+Ski	otherContext	makeS σ τ υ γ e = VFun	makeS _ _ _ (Cons _ _) _ = VIota 0\nmakeS σ τ υ γ e = VFun
+SkiEta	wrongArgument	asFun τ υ (asFun σ (Arrow τ υ) x z) (asFun σ τ y z)	asFun τ υ (asFun σ (Arrow τ υ) x y) (asFun σ τ y x)
+ZeroEveryOther	looksOutside	else zeroEveryOther (i + 2) n (set i 0 a)	else get i a `seq` zeroEveryOther (i + 2) n (set i 0 a)
+FuseStep	thrice	foldr f b (C x xs) = f x (foldr f b xs)	foldr f b (C x xs) = f x (f x (f x (foldr f b xs)))
+PadLeft	emptyFarBelow	leftPad n c xs\n	leftPad n c xs\n  | n < -1000000 = []\n
+Replicate	thousand	replicate 0 _ = []	replicate 0 _ = []\nreplicate 1000 _ = []
+Len	unused	bloop = safeHd ""	bloop = const 'x' (safeHd "")
+Refinements	valuesOutside	positive x = x > 0	positive x = x > 0 || x <= 0
+ElemIndex	fromTheBuffer	else Just $! q `minusPtr` p'	else Just $! q `minusPtr` p
+LazyNull	always	null _     = False	null _     = True

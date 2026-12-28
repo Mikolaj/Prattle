@@ -1,0 +1,10 @@
+cabal-version: 3.0
+name:          liquid-packages
+version:       0
+synopsis:      What some examples of Liquid Haskell import beside the packages that come with GHC; `make.sh fetch` has cabal build it
+build-type:    Simple
+-- `prettyprinter` for the examples of stitch-lh comes with tasty
+
+library
+  default-language: GHC2024
+  build-depends:    base < 5, vector == 0.13.*, prettyprinter == 1.7.*, prettyprinter-ansi-terminal == 1.1.*, QuickCheck
