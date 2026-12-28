@@ -1,0 +1,2142 @@
+# GHC	9.14.2
+# test	in the list, or why not	file	flags	exit status	stdout	stderr	remark
+Win32/HandleConversion	skipped on this machine
+Win32/PokeTZI	skipped on this machine
+Win32/Semaphores	skipped on this machine
+Win32/T4452	skipped on this machine
+Win32/helloworld	skipped on this machine
+Win32/lasterror	skipped on this machine
+Win32/registry001	skipped on this machine
+ado/OrPatStrictness	in	OrPatStrictness.hs	-	0	OrPatStrictness.stdout	OrPatStrictness.stderr	-
+ado/T11607	in	T11607.hs	-	0	T11607.stdout	-	-
+ado/T13875	in	T13875.hs	-	0	-	-	-
+ado/T14163	in	T14163.hs	-	0	T14163.stdout	-	-
+ado/T15344	in	T15344.hs	-	0	T15344.stdout	-	-
+ado/ado-optimal	in	ado-optimal.hs	-	0	ado-optimal.stdout	-	-
+ado/ado001	in	ado001.hs	-	0	ado001.stdout	-	-
+ado/ado011	in	ado011.hs	-	0	ado011.stdout	-	-
+annotations/should_run/annrun01	GHC itself: API, plugins, driver, GHCi
+arityanal/should_run/T21652	in	T21652.hs	-	0	T21652.stdout	-	-
+arityanal/should_run/T21694a	in	T21694a.hs	-fpedantic-bottoms	1	-	T21694a.stderr	-
+arityanal/should_run/T24296	in	T24296.hs	-fpedantic-bottoms	1	-	T24296.stderr	-
+array/should_run/T21962	in	T21962.hs	-	0	-	-	-
+array/should_run/arr001	in	arr001.hs	-	0	arr001.stdout	-	-
+array/should_run/arr002	in	arr002.hs	-	0	arr002.stdout	-	-
+array/should_run/arr003	in	arr003.hs	-	1	-	arr003.stderr	-
+array/should_run/arr004	in	arr004.hs	-	1	-	arr004.stderr	-
+array/should_run/arr005	in	arr005.hs	-	0	arr005.stdout	-	-
+array/should_run/arr006	in	arr006.hs	-	0	arr006.stdout	-	-
+array/should_run/arr007	in	arr007.hs	-	1	-	arr007.stderr	-
+array/should_run/arr008	in	arr008.hs	-	1	arr008.stdout	arr008.stderr	-
+array/should_run/arr009	in	arr009.hs	-	0	arr009.stdout	-	-
+array/should_run/arr010	in	arr010.hs	-	0	arr010.stdout	-	-
+array/should_run/arr011	in	arr011.hs	-	0	arr011.stdout	-	-
+array/should_run/arr012	in	arr012.hs	-	0	arr012.stdout	-	-
+array/should_run/arr013	in	arr013.hs	-	0	arr013.stdout	-	-
+array/should_run/arr014	in	arr014.hs	-	0	-	-	-
+array/should_run/arr015	in	arr015.hs	-	0	arr015.stdout	-	-
+array/should_run/arr017	in	arr017.hs	-	0	arr017.stdout	-	-
+array/should_run/arr018	in	arr018.hs	-	0	arr018.stdout	-	-
+array/should_run/arr019	in	arr019.hs	-	0	arr019.stdout	-	-
+array/should_run/arr020	in	arr020.hs	-	0	arr020.stdout	-	-
+arrows/should_compile/T21301	in	T21301.hs	-	1	-	T21301.stderr	-
+arrows/should_run/ArrowLambdaCase	in	ArrowLambdaCase.hs	-	0	ArrowLambdaCase.stdout	-	-
+arrows/should_run/T3822	in	T3822.hs	-	0	T3822.stdout	-	-
+arrows/should_run/arrowrun001	in	arrowrun001.hs	-	0	arrowrun001.stdout	-	-
+arrows/should_run/arrowrun002	in	arrowrun002.hs	-	0	arrowrun002.stdout	-	-
+arrows/should_run/arrowrun003	in	arrowrun003.hs	-	0	arrowrun003.stdout	-	-
+arrows/should_run/arrowrun004	in	arrowrun004.hs	-	0	arrowrun004.stdout	-	-
+bytecode/T22376/T22376	GHC itself: API, plugins, driver, GHCi
+bytecode/T25975	GHC itself: API, plugins, driver, GHCi
+bytecode/T27633/T27633a	GHC itself: API, plugins, driver, GHCi
+bytecode/T27633/T27633b	GHC itself: API, plugins, driver, GHCi
+bytecode/tuplestress/TupleStress	GHC itself: API, plugins, driver, GHCi
+cabal/fileStatus	GHC itself: API, plugins, driver, GHCi
+callarity/perf/T3924	measures speed or memory
+callarity/should_run/StrictLet	in	StrictLet.hs	-	0	-	StrictLet.stderr	-
+callarity/unittest/CallArity1	GHC itself: API, plugins, driver, GHCi
+cmm/opt/T25664	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/AtomicFetch	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/ByteSwitch	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/HooplPostorder	GHC itself: API, plugins, driver, GHCi
+cmm/should_run/JumpTableNoStackDealloc	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/T22871	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/T25601	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/T27447	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/cmp64	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/machops/T20626a	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/machops/T20626b	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/machops/T20634	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+cmm/should_run/machops/T20638	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_fail/CheckBoundsCompareByteArray	in	CheckBoundsCompareByteArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsCompareByteArray2	in	CheckBoundsCompareByteArray2.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsCompareByteArray3	in	CheckBoundsCompareByteArray3.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsCopyByteArray	in	CheckBoundsCopyByteArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsIndexArray	in	CheckBoundsIndexArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsReadInt64Array	in	CheckBoundsReadInt64Array.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsReadInt8Array	in	CheckBoundsReadInt8Array.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsReadSmallArray	in	CheckBoundsReadSmallArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsReadWord64Array	in	CheckBoundsReadWord64Array.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsReadWord8ArrayAsInt32	in	CheckBoundsReadWord8ArrayAsInt32.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsReadWord8ArrayAsWord32	in	CheckBoundsReadWord8ArrayAsWord32.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckBoundsWriteArray	in	CheckBoundsWriteArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckOverlapCopyAddrToByteArray	in	CheckOverlapCopyAddrToByteArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_fail/CheckOverlapCopyByteArray	in	CheckOverlapCopyByteArray.hs	-fcheck-prim-bounds	134	-	-	-
+codeGen/should_run/CCallConv	C code or the C interface
+codeGen/should_run/CallConv	in	CallConv.hs	CallConv_x86_64.s	0	CallConv.stdout	-	-
+codeGen/should_run/CgStaticPointers	in	CgStaticPointers.hs	-fobject-code	0	CgStaticPointers.stdout	-	-
+codeGen/should_run/CgStaticPointersNoFullLazyness	in	CgStaticPointersNoFullLazyness.hs	-fobject-code -O -fno-full-laziness	0	CgStaticPointersNoFullLazyness.stdout	-	-
+codeGen/should_run/CheckBoundsOK	in	CheckBoundsOK.hs	-fcheck-prim-bounds -funoptimized-core-for-interpreter -O	0	-	-	-
+codeGen/should_run/CmmSwitchTest32	skipped on this machine
+codeGen/should_run/CmmSwitchTest64	in	CmmSwitchTest64.hs	-	0	-	-	-
+codeGen/should_run/CopySmallArray	in	CopySmallArray.hs	-	0	CopySmallArray.stdout	-	-
+codeGen/should_run/CtzClz0	in	CtzClz0.hs	-	0	-	-	-
+codeGen/should_run/MulMayOflo_full	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/NewSmallArray	in	NewSmallArray.hs	-	0	NewSmallArray.stdout	-	-
+codeGen/should_run/OrigThunkInfo	in	OrigThunkInfo.hs	-forig-thunk-info	0	OrigThunkInfo.stdout	-	-
+codeGen/should_run/PopCnt	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/SizeOfSmallArray	in	SizeOfSmallArray.hs	-	0	SizeOfSmallArray.stdout	-	-
+codeGen/should_run/StaticArraySize	in	StaticArraySize.hs	-fobject-code -O2	0	StaticArraySize.stdout	-	-
+codeGen/should_run/StaticByteArraySize	in	StaticByteArraySize.hs	-O2	0	StaticByteArraySize.stdout	-	-
+codeGen/should_run/T10245	in	T10245.hs	-	0	T10245.stdout-ws-64	-	-
+codeGen/should_run/T10246	in	T10246.hs	-	0	T10246.stdout	-	-
+codeGen/should_run/T10414	in	T10414.hs	-feager-blackholing	0	T10414.stdout	-	-
+codeGen/should_run/T10521	in	T10521.hs	-	0	T10521.stdout	-	-
+codeGen/should_run/T10521b	in	T10521b.hs	-	0	T10521b.stdout	-	-
+codeGen/should_run/T10870	in	T10870.hs	-	0	T10870.stdout	-	-
+codeGen/should_run/T12059	in	T12059.hs	-	0	T12059.stdout	-	-
+codeGen/should_run/T12433	in	T12433.hs	-	0	T12433.stdout	-	-
+codeGen/should_run/T12622	in	T12622.hs	-O	0	T12622.stdout	-	-
+codeGen/should_run/T12757	in	T12757.hs	-	0	T12757.stdout	-	-
+codeGen/should_run/T12855	in	T12855.hs	-	0	-	-	-
+codeGen/should_run/T13425	in	T13425.hs	-O	0	T13425.stdout	-	-
+codeGen/should_run/T13825-unit	GHC itself: API, plugins, driver, GHCi
+codeGen/should_run/T14251	in	T14251.hs	-	0	T14251.stdout	-	-
+codeGen/should_run/T14346	in	T14346.hs	-O -threaded	0	-	-	-
+codeGen/should_run/T14619	in	T14619.hs	-	0	T14619.stdout	-	-
+codeGen/should_run/T14754	in	T14754.hs	-	0	T14754.stdout	T14754.stderr	-
+codeGen/should_run/T15696_1	in	T15696_1.hs	-O	0	T15696_1.stdout	-	-
+codeGen/should_run/T15696_2	in	T15696_2.hs	-O	0	T15696_2.stdout	-	-
+codeGen/should_run/T15696_3	in	T15696_3.hs	-O	0	T15696_3.stdout	-	-
+codeGen/should_run/T15892	the runtime system and its options
+codeGen/should_run/T16449_2	in	T16449_2.hs	-	0	T16449_2.stdout	-	-
+codeGen/should_run/T16617	in	T16617.hs	-	0	T16617.stdout	-	-
+codeGen/should_run/T16846	in	T16846.hs	-	1	-	T16846.stderr	-
+codeGen/should_run/T17920	source not found
+codeGen/should_run/T1852	in	T1852.hs	-	0	T1852.stdout	-	-
+codeGen/should_run/T18527	C code or the C interface
+codeGen/should_run/T1861	in	T1861.hs	-	0	T1861.stdout	-	-
+codeGen/should_run/T19149	C code or the C interface
+codeGen/should_run/T20137/T20137	C code or the C interface
+codeGen/should_run/T20275	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/T20640a	in	T20640a.hs	-	0	T20640a.stdout	-	-
+codeGen/should_run/T20640b	in	T20640b.hs	-	0	T20640b.stdout	-	-
+codeGen/should_run/T20735/T20735	C code or the C interface
+codeGen/should_run/T2080	in	T2080.hs	-	0	T2080.stdout	-	-
+codeGen/should_run/T21141	in	T21141.hs	-	0	-	-	-
+codeGen/should_run/T21186	in	T21186.hs	-	0	T21186.stdout	-	-
+codeGen/should_run/T22296	in	T22296.hs	-	0	T22296.stdout	-	-
+codeGen/should_run/T22798	in	T22798.hs	-fregs-graph	0	-	-	-
+codeGen/should_run/T23034	C code or the C interface
+codeGen/should_run/T23146/T23146	in	T23146.hs	-	0	T23146.stdout	-	-
+codeGen/should_run/T23146/T23146_lifted	in	T23146_lifted.hs	-	0	T23146_lifted.stdout	-	-
+codeGen/should_run/T23146/T23146_lifted_unlifted	in	T23146_lifted_unlifted.hs	-	0	T23146_lifted_unlifted.stdout	-	-
+codeGen/should_run/T23146/T23146_liftedeq	in	T23146_liftedeq.hs	-	0	T23146_liftedeq.stdout	-	-
+codeGen/should_run/T24264run	in	T24264run.hs	-	0	-	-	-
+codeGen/should_run/T24295a	in	T24295a.hs	-O -floopification	0	T24295a.stdout	-	-
+codeGen/should_run/T24295b	in	T24295b.hs	-O -floopification -fpedantic-bottoms	0	-	-	-
+codeGen/should_run/T24664a	in	T24664a.hs	-O	0	T24664a.stdout	-	-
+codeGen/should_run/T24664b	in	T24664b.hs	-O	0	T24664b.stdout	-	-
+codeGen/should_run/T24700	in	T24700.hs	-O	0	T24700.stdout	-	-
+codeGen/should_run/T24809	profiling, coverage, debugging
+codeGen/should_run/T24893	in	T24893.hs	-O	0	T24893.stdout	-	-
+codeGen/should_run/T25364	in	T25364.hs	-	0	T25364.stdout	-	-
+codeGen/should_run/T26061	in	T26061.hs	-	0	T26061.stdout	-	-
+codeGen/should_run/T26537	in	T26537.hs	-O2 -fregs-graph	0	T26537.stdout	-	-
+codeGen/should_run/T27046	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/T27072d	skipped on this machine
+codeGen/should_run/T27072w	C code or the C interface
+codeGen/should_run/T27430	C code or the C interface
+codeGen/should_run/T27533	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/T27537	in	T27537.hs	-O	0	T27537.stdout	-	-
+codeGen/should_run/T27538	in	T27538.hs	-O	0	T27538.stdout	-	-
+codeGen/should_run/T2838	in	T2838.hs	-	0	T2838.stdout-ws-64	-	-
+codeGen/should_run/T3207	in	T3207.hs	-	0	T3207.stdout	-	-
+codeGen/should_run/T3561	in	T3561.hs	-	0	T3561.stdout	-	-
+codeGen/should_run/T3677	the runtime system and its options
+codeGen/should_run/T4441	in	T4441.hs	-	0	T4441.stdout	-	-
+codeGen/should_run/T5129	in	T5129.hs	-	0	-	-	-
+codeGen/should_run/T5149	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/T5626	in	T5626.hs	-	1	-	T5626.stderr	-
+codeGen/should_run/T5747	in	T5747.hs	-O2	0	T5747.stdout	-	-
+codeGen/should_run/T5785	in	T5785.hs	-	0	T5785.stdout	-	-
+codeGen/should_run/T5900	in	T5900.hs	-	0	T5900.stdout	T5900.stderr	-
+codeGen/should_run/T6084	in	T6084.hs	-O2	0	T6084.stdout	-	-
+codeGen/should_run/T6146	in	T6146.hs	-	0	T6146.stdout	-	-
+codeGen/should_run/T7163	in	T7163.hs	-	0	T7163.stdout	-	-
+codeGen/should_run/T7319	in	T7319.hs	-	1	-	T7319.stderr	-
+codeGen/should_run/T7361	in	T7361.hs	-	0	T7361.stdout	-	-
+codeGen/should_run/T7600	in	T7600.hs	-	0	T7600.stdout	-	-
+codeGen/should_run/T8103	in	T8103.hs	-	0	T8103.stdout	-	-
+codeGen/should_run/T8256	in	T8256.hs	-dcore-lint -O1	0	T8256.stdout	-	-
+codeGen/should_run/T9001	in	T9001.hs	-	0	T9001.stdout	-	-
+codeGen/should_run/T9013	in	T9013.hs	-	0	T9013.stdout	-	-
+codeGen/should_run/T9340	in	T9340.hs	-	0	T9340.stdout	-	-
+codeGen/should_run/T9533	in	T9533.hs	-	0	T9533.stdout	-	-
+codeGen/should_run/T9533b	in	T9533b.hs	-	0	T9533b.stdout	-	-
+codeGen/should_run/T9533c	in	T9533c.hs	-	0	T9533c.stdout	-	-
+codeGen/should_run/T9577	in	T9577.hs	-	0	T9577.stdout	-	-
+codeGen/should_run/Word2Float32	skipped on this machine
+codeGen/should_run/Word2Float64	in	Word2Float64.hs	-	0	Word2Float64.stdout	-	-
+codeGen/should_run/aarch64-subword-ops	skipped on this machine
+codeGen/should_run/aarch64-sxtw-run	skipped on this machine
+codeGen/should_run/aarch64-ushr-subword-run	skipped on this machine
+codeGen/should_run/cas_int	in	cas_int.hs	-	0	cas_int.stdout	-	-
+codeGen/should_run/castFloatWord	in	castFloatWord.hs	-dcmm-lint	0	castFloatWord.stdout	-	-
+codeGen/should_run/cgrun001	in	cgrun001.hs	-	0	cgrun001.stdout	-	-
+codeGen/should_run/cgrun002	in	cgrun002.hs	-	0	cgrun002.stdout	-	-
+codeGen/should_run/cgrun003	in	cgrun003.hs	-	0	cgrun003.stdout	-	-
+codeGen/should_run/cgrun004	in	cgrun004.hs	-	0	cgrun004.stdout	-	-
+codeGen/should_run/cgrun005	in	cgrun005.hs	-	0	cgrun005.stdout	-	-
+codeGen/should_run/cgrun006	in	cgrun006.hs	-	0	cgrun006.stdout	-	-
+codeGen/should_run/cgrun007	in	cgrun007.hs	-	0	cgrun007.stdout	-	-
+codeGen/should_run/cgrun008	in	cgrun008.hs	-	0	cgrun008.stdout	-	-
+codeGen/should_run/cgrun009	in	cgrun009.hs	-	0	cgrun009.stdout	-	-
+codeGen/should_run/cgrun010	in	cgrun010.hs	-	0	cgrun010.stdout	-	-
+codeGen/should_run/cgrun011	in	cgrun011.hs	-	0	cgrun011.stdout	-	-
+codeGen/should_run/cgrun012	in	cgrun012.hs	-	0	cgrun012.stdout	-	-
+codeGen/should_run/cgrun013	in	cgrun013.hs	-	0	cgrun013.stdout	-	-
+codeGen/should_run/cgrun014	in	cgrun014.hs	-	0	cgrun014.stdout	-	-
+codeGen/should_run/cgrun015	in	cgrun015.hs	-	0	cgrun015.stdout	-	-
+codeGen/should_run/cgrun016	in	cgrun016.hs	-	1	-	cgrun016.stderr	-
+codeGen/should_run/cgrun017	in	cgrun017.hs	-	0	cgrun017.stdout	-	-
+codeGen/should_run/cgrun018	in	cgrun018.hs	-	0	cgrun018.stdout	-	-
+codeGen/should_run/cgrun019	in	cgrun019.hs	-	0	cgrun019.stdout	-	-
+codeGen/should_run/cgrun020	in	cgrun020.hs	-	0	cgrun020.stdout	-	-
+codeGen/should_run/cgrun021	in	cgrun021.hs	-	0	cgrun021.stdout	-	-
+codeGen/should_run/cgrun022	in	cgrun022.hs	-	0	cgrun022.stdout	-	-
+codeGen/should_run/cgrun024	in	cgrun024.hs	-	0	cgrun024.stdout	-	-
+codeGen/should_run/cgrun025	in	cgrun025.hs	-	1	-	cgrun025.stderr	-
+codeGen/should_run/cgrun026	in	cgrun026.hs	-	0	cgrun026.stdout	-	-
+codeGen/should_run/cgrun027	in	cgrun027.hs	-	0	cgrun027.stdout	-	-
+codeGen/should_run/cgrun028	in	cgrun028.hs	-	0	cgrun028.stdout	-	-
+codeGen/should_run/cgrun031	in	cgrun031.hs	-	0	cgrun031.stdout	-	-
+codeGen/should_run/cgrun032	in	cgrun032.hs	-	0	cgrun032.stdout	-	-
+codeGen/should_run/cgrun033	in	cgrun033.hs	-	0	cgrun033.stdout	-	-
+codeGen/should_run/cgrun034	in	cgrun034.hs	-	0	cgrun034.stdout	-	-
+codeGen/should_run/cgrun035	in	cgrun035.hs	-	0	cgrun035.stdout	-	-
+codeGen/should_run/cgrun036	in	cgrun036.hs	-	0	cgrun036.stdout	-	-
+codeGen/should_run/cgrun037	in	cgrun037.hs	-	0	cgrun037.stdout	-	-
+codeGen/should_run/cgrun038	in	cgrun038.hs	-	0	-	-	-
+codeGen/should_run/cgrun039	in	cgrun039.hs	-	0	cgrun039.stdout	-	-
+codeGen/should_run/cgrun040	in	cgrun040.hs	-	0	cgrun040.stdout	-	-
+codeGen/should_run/cgrun043	in	cgrun043.hs	-	0	-	-	-
+codeGen/should_run/cgrun044	in	cgrun044.hs	-	0	cgrun044.stdout	-	-
+codeGen/should_run/cgrun045	in	cgrun045.hs	-	1	-	cgrun045.stderr	-
+codeGen/should_run/cgrun046	in	cgrun046.hs	-	0	cgrun046.stdout	-	-
+codeGen/should_run/cgrun047	in	cgrun047.hs	-	0	cgrun047.stdout	-	-
+codeGen/should_run/cgrun048	in	cgrun048.hs	-	0	cgrun048.stdout	-	-
+codeGen/should_run/cgrun049	in	cgrun049.hs	-funbox-strict-fields	0	cgrun049.stdout	-	-
+codeGen/should_run/cgrun050	in	cgrun050.hs	-	0	cgrun050.stdout	-	-
+codeGen/should_run/cgrun051	in	cgrun051.hs	-	1	-	cgrun051.stderr	-
+codeGen/should_run/cgrun052	in	cgrun052.hs	-funbox-strict-fields	0	cgrun052.stdout	-	-
+codeGen/should_run/cgrun053	in	cgrun053.hs	-	0	-	-	-
+codeGen/should_run/cgrun054	in	cgrun054.hs	-	0	cgrun054.stdout	-	-
+codeGen/should_run/cgrun055	in	cgrun055.hs	-	0	cgrun055.stdout	-	-
+codeGen/should_run/cgrun056	in	cgrun056.hs	-	0	cgrun056.stdout	-	-
+codeGen/should_run/cgrun057	the runtime system and its options
+codeGen/should_run/cgrun058	in	cgrun058.hs	-	0	cgrun058.stdout	-	-
+codeGen/should_run/cgrun059	in	cgrun059.hs	-	1	cgrun059.stdout	cgrun059.stderr	-
+codeGen/should_run/cgrun060	the runtime system and its options
+codeGen/should_run/cgrun061	in	cgrun061.hs	-	0	cgrun061.stdout	-	-
+codeGen/should_run/cgrun062	in	cgrun062.hs	-	0	cgrun062.stdout	-	-
+codeGen/should_run/cgrun063	in	cgrun063.hs	-	0	cgrun063.stdout	-	-
+codeGen/should_run/cgrun064	in	cgrun064.hs	-	0	cgrun064.stdout	-	-
+codeGen/should_run/cgrun065	in	cgrun065.hs	-	0	cgrun065.stdout	-	-
+codeGen/should_run/cgrun066	in	cgrun066.hs	-	0	cgrun066.stdout	-	-
+codeGen/should_run/cgrun067	in	cgrun067.hs	-	0	cgrun067.stdout	-	-
+codeGen/should_run/cgrun069	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+codeGen/should_run/cgrun070	in	cgrun070.hs	-	0	cgrun070.stdout	-	-
+codeGen/should_run/cgrun071	in	cgrun071.hs	-msse4.2	0	cgrun071.stdout	-	-
+codeGen/should_run/cgrun072	in	cgrun072.hs	-	0	cgrun072.stdout	-	-
+codeGen/should_run/cgrun074	in	cgrun074.hs	-	0	cgrun074.stdout	-	-
+codeGen/should_run/cgrun075	in	cgrun075.hs	-	0	cgrun075.stdout	-	-
+codeGen/should_run/cgrun076	in	cgrun076.hs	-	0	cgrun076.stdout	-	-
+codeGen/should_run/cgrun077	in	cgrun077.hs	-mbmi2	0	cgrun077.stdout	-	-
+codeGen/should_run/cgrun078	in	cgrun078.hs	-	0	cgrun078.stdout	-	-
+codeGen/should_run/cgrun079	in	cgrun079.hs	-	0	-	-	-
+codeGen/should_run/cgrun080	in	cgrun080.hs	-	0	cgrun080.stdout	-	-
+codeGen/should_run/compareByteArrays	in	compareByteArrays.hs	-	0	compareByteArrays.stdout	-	-
+codeGen/should_run/setByteArray	in	setByteArray.hs	-	0	setByteArray.stdout	-	-
+concurrent/prog001/concprog001	in	Mult.hs	-	0	concprog001.stdout	-	-
+concurrent/should_run/AtomicPrimops	in	AtomicPrimops.hs	-	0	AtomicPrimops.stdout	-	-
+concurrent/should_run/T13330	in	T13330.hs	-O	0	-	T13330.stderr	-
+concurrent/should_run/T1980	in	T1980.hs	-	0	-	-	-
+concurrent/should_run/T21651	in	T21651.hs	-	0	T21651.stdout	-	-
+concurrent/should_run/T21969	in	T21969.hs	-	0	T21969.stdout	-	-
+concurrent/should_run/T26341	in	T26341.hs	-	0	T26341.stdout	-	-
+concurrent/should_run/T26341a	in	T26341a.hs	-package process	0	T26341a.stdout	-	-
+concurrent/should_run/T26341b	in	T26341b.hs	-package process	0	T26341b.stdout	-	-
+concurrent/should_run/T27657a	in	T27657a.hs	-	0	T27657a.stdout	-	-
+concurrent/should_run/T27657b	in	T27657b.hs	-	0	T27657b.stdout	-	-
+concurrent/should_run/T2910	in	T2910.hs	-	0	T2910.stdout	-	-
+concurrent/should_run/T2910a	in	T2910a.hs	-	0	T2910a.stdout	-	-
+concurrent/should_run/T3279	in	T3279.hs	-	0	T3279.stdout	-	-
+concurrent/should_run/T3429	the runtime system and its options
+concurrent/should_run/T367_letnoescape	in	T367_letnoescape.hs	-fno-omit-yields	0	T367_letnoescape.stdout	-	-
+concurrent/should_run/T4030	in	T4030.hs	-O	0	-	T4030.stderr	-
+concurrent/should_run/T4262	skipped on this machine
+concurrent/should_run/T4811	in	T4811.hs	-	0	-	-	-
+concurrent/should_run/T4813	in	T4813.hs	-	0	-	-	-
+concurrent/should_run/T5238	in	T5238.hs	-	0	T5238.stdout	-	-
+concurrent/should_run/T5421	in	T5421.hs	-	0	-	-	-
+concurrent/should_run/T5558	in	T5558.hs	-	0	-	-	-
+concurrent/should_run/T5611	in	T5611.hs	-	0	T5611.stdout	T5611.stderr	-
+concurrent/should_run/T5611a	in	T5611a.hs	-	0	T5611a.stdout	T5611a.stderr	-
+concurrent/should_run/T5866	in	T5866.hs	-	1	-	T5866.stderr	-
+concurrent/should_run/T7970	in	T7970.hs	-	0	T7970.stdout	-	-
+concurrent/should_run/T9379	in	T9379.hs	-	0	-	-	-
+concurrent/should_run/allocLimit1	in	allocLimit1.hs	-	1	-	allocLimit1.stderr	-
+concurrent/should_run/allocLimit2	in	allocLimit2.hs	-	0	-	-	-
+concurrent/should_run/allocLimit3	in	allocLimit3.hs	-	1	allocLimit3.stdout	allocLimit3.stderr	-
+concurrent/should_run/allocLimit4	the runtime system and its options
+concurrent/should_run/allowinterrupt001	in	allowinterrupt001.hs	-	0	-	-	-
+concurrent/should_run/async001	in	async001.hs	-	0	async001.stdout	-	-
+concurrent/should_run/conc001	in	conc001.hs	-	0	conc001.stdout	-	-
+concurrent/should_run/conc002	in	conc002.hs	-	0	conc002.stdout	-	-
+concurrent/should_run/conc003	in	conc003.hs	-	0	conc003.stdout	-	-
+concurrent/should_run/conc004	in	conc004.hs	-	0	conc004.stdout	-	-
+concurrent/should_run/conc006	in	conc006.hs	-	0	conc006.stdout	-	-
+concurrent/should_run/conc007	the runtime system and its options
+concurrent/should_run/conc008	in	conc008.hs	-	0	conc008.stdout	-	-
+concurrent/should_run/conc009	in	conc009.hs	-	1	-	conc009.stderr	-
+concurrent/should_run/conc010	in	conc010.hs	-	0	conc010.stdout	-	-
+concurrent/should_run/conc012	the runtime system and its options
+concurrent/should_run/conc013	in	conc013.hs	-	0	conc013.stdout	-	-
+concurrent/should_run/conc014	in	conc014.hs	-	0	conc014.stdout	-	-
+concurrent/should_run/conc015	in	conc015.hs	-	0	conc015.stdout	-	-
+concurrent/should_run/conc015a	in	conc015a.hs	-	0	conc015a.stdout	-	-
+concurrent/should_run/conc016	in	conc016.hs	-	0	conc016.stdout	-	-
+concurrent/should_run/conc017	in	conc017.hs	-	0	conc017.stdout	-	-
+concurrent/should_run/conc017a	in	conc017a.hs	-	0	conc017a.stdout	-	-
+concurrent/should_run/conc018	in	conc018.hs	-	0	conc018.stdout	-	-
+concurrent/should_run/conc019	the runtime system and its options
+concurrent/should_run/conc020	in	conc020.hs	-	0	-	conc020.stderr	-
+concurrent/should_run/conc021	C code or the C interface
+concurrent/should_run/conc022	in	conc022.hs	-	0	conc022.stdout	-	-
+concurrent/should_run/conc024	in	conc024.hs	-	0	conc024.stdout	-	-
+concurrent/should_run/conc025	in	conc025.hs	-	0	conc025.stdout	-	-
+concurrent/should_run/conc026	in	conc026.hs	-	0	-	-	-
+concurrent/should_run/conc027	in	conc027.hs	-	0	-	-	-
+concurrent/should_run/conc028	in	conc028.hs	-	0	conc028.stdout	-	-
+concurrent/should_run/conc029	in	conc029.hs	-	0	conc029.stdout	-	-
+concurrent/should_run/conc030	the runtime system and its options
+concurrent/should_run/conc031	in	conc031.hs	-	1	-	conc031.stderr	-
+concurrent/should_run/conc032	in	conc032.hs	-	0	conc032.stdout	-	-
+concurrent/should_run/conc033	in	conc033.hs	-	0	conc033.stdout	-	-
+concurrent/should_run/conc034	the runtime system and its options
+concurrent/should_run/conc035	in	conc035.hs	-	0	conc035.stdout	-	-
+concurrent/should_run/conc036	skipped on this machine
+concurrent/should_run/conc037	in	conc037.hs	-	0	conc037.stdout	-	-
+concurrent/should_run/conc038	C code or the C interface
+concurrent/should_run/conc039	C code or the C interface
+concurrent/should_run/conc040	C code or the C interface
+concurrent/should_run/conc041	in	conc041.hs	-	0	conc041.stdout	-	-
+concurrent/should_run/conc042	in	conc042.hs	-	0	conc042.stdout	-	-
+concurrent/should_run/conc043	in	conc043.hs	-	0	conc043.stdout	-	-
+concurrent/should_run/conc044	in	conc044.hs	-	0	conc044.stdout	-	-
+concurrent/should_run/conc045	in	conc045.hs	-	0	conc045.stdout	-	-
+concurrent/should_run/conc051	in	conc051.hs	-	0	-	-	-
+concurrent/should_run/conc058	in	conc058.hs	-	0	-	conc058.stderr	-
+concurrent/should_run/conc059	C code or the C interface
+concurrent/should_run/conc064	in	conc064.hs	-	1	-	conc064.stderr	-
+concurrent/should_run/conc065	in	conc065.hs	-	0	-	-	ignored
+concurrent/should_run/conc066	in	conc066.hs	-	0	-	-	ignored
+concurrent/should_run/conc067	in	conc067.hs	-	0	-	-	ignored
+concurrent/should_run/conc068	in	conc068.hs	-	1	-	conc068.stderr	-
+concurrent/should_run/conc069	in	conc069.hs	-	0	conc069.stdout	-	-
+concurrent/should_run/conc069a	in	conc069a.hs	-	0	conc069a.stdout	-	-
+concurrent/should_run/conc070	in	conc070.hs	-	0	conc070.stdout	-	-
+concurrent/should_run/conc071	in	conc071.hs	-	0	conc071.stdout	-	-
+concurrent/should_run/conc072	in	conc072.hs	-	0	conc072.stdout	-	-
+concurrent/should_run/conc073	in	conc073.hs	-	0	conc073.stdout	-	-
+concurrent/should_run/foreignInterruptible	in	foreignInterruptible.hs	-	0	foreignInterruptible.stdout	-	-
+concurrent/should_run/hs_try_putmvar001	C code or the C interface
+concurrent/should_run/hs_try_putmvar002	C code or the C interface
+concurrent/should_run/hs_try_putmvar003	C code or the C interface
+concurrent/should_run/mask001	in	mask001.hs	-	0	-	-	-
+concurrent/should_run/mask002	in	mask002.hs	-	0	mask002.stdout	-	-
+concurrent/should_run/numsparks001	in	numsparks001.hs	-	0	numsparks001.stdout	-	-
+concurrent/should_run/readMVar1	in	readMVar1.hs	-	0	-	-	-
+concurrent/should_run/readMVar2	in	readMVar2.hs	-	0	-	-	-
+concurrent/should_run/readMVar3	in	readMVar3.hs	-	0	-	-	-
+concurrent/should_run/setnumcapabilities001	in	setnumcapabilities001.hs	-	0	setnumcapabilities001.stdout	-	-
+concurrent/should_run/threadstatus-9333	in	threadstatus-9333.hs	-	0	threadstatus-9333.stdout	-	-
+concurrent/should_run/throwto002	in	throwto002.hs	-	0	throwto002.stdout	-	-
+concurrent/should_run/throwto003	in	throwto003.hs	-	0	-	-	-
+concurrent/should_run/tryReadMVar1	in	tryReadMVar1.hs	-	0	-	-	-
+concurrent/should_run/tryReadMVar2	in	tryReadMVar2.hs	-	0	-	-	-
+core-to-stg/T24334	in	T24334.hs	-O	0	T24334.stdout	-	-
+core-to-stg/T25284/T25284	the runtime system and its options
+core-to-stg/T25924/T25924	in	Main.hs	-O	1	-	-	-
+core-to-stg/T25924a	in	T25924a.hs	-O	0	T25924a.stdout	-	-
+core-to-stg/T27627/T27627	in	Main.hs	-O	0	T27627.stdout	-	-
+core-to-stg/T27627a/T27627a	in	Main.hs	-O	0	T27627a.stdout	-	-
+core-to-stg/T27627b/T27627b	in	Main.hs	-O	0	T27627b.stdout	-	-
+core-to-stg/T27627c/T27627c	in	Main.hs	-O	0	T27627c.stdout	-	-
+core-to-stg/T27627e	in	T27627e.hs	-O0	0	T27627e.stdout	-	-
+core-to-stg/T27627f/T27627f	in	Main.hs	-O	0	T27627f.stdout	-	-
+core-to-stg/T27704/T27704	in	Main.hs	-O	0	T27704.stdout	-	-
+core-to-stg/T27704a/T27704a	in	Main.hs	-O -fspec-eval-dictfun	0	T27704a.stdout	-	-
+core-to-stg/T27717/T27717	in	Main.hs	-O -fspec-eval-dictfun	0	T27717.stdout	-	-
+corelint/LintEtaExpand	GHC itself: API, plugins, driver, GHCi
+cpranal/should_run/CPRRepeat	in	CPRRepeat.hs	-	0	CPRRepeat.stdout	-	-
+cpranal/should_run/T20598	in	T20598c.hs	-	0	T20598.stdout	-	-
+cross/should_run/T26449	in	T26449.hs	-	0	-	-	-
+deSugar/should_fail/DsStrictFail	in	DsStrictFail.hs	-	1	-	DsStrictFail.stderr	-
+deSugar/should_run/DsDoExprFailMsg	in	DsDoExprFailMsg.hs	-	1	-	DsDoExprFailMsg.stderr	-
+deSugar/should_run/DsLambdaCase	in	DsLambdaCase.hs	-	0	DsLambdaCase.stdout	-	-
+deSugar/should_run/DsMonadCompFailMsg	in	DsMonadCompFailMsg.hs	-	1	-	DsMonadCompFailMsg.stderr	-
+deSugar/should_run/DsMultiWayIf	in	DsMultiWayIf.hs	-	0	DsMultiWayIf.stdout	-	-
+deSugar/should_run/DsPostfixOperators	in	DsPostfixOperators.hs	-	0	DsPostfixOperators.stdout	-	-
+deSugar/should_run/DsStaticPointers	in	DsStaticPointers.hs	-fobject-code	0	DsStaticPointers.stdout	-	-
+deSugar/should_run/DsStrict	in	DsStrict.hs	-	0	DsStrict.stdout	DsStrict.stderr	-
+deSugar/should_run/DsStrictData	in	DsStrictData.hs	-	0	DsStrictData.stdout	-	-
+deSugar/should_run/DsStrictLet	in	DsStrictLet.hs	-O	0	-	DsStrictLet.stderr	-
+deSugar/should_run/Or5	in	Or5.hs	-	1	Or5.stdout	Or5.stderr	-
+deSugar/should_run/T10215	in	T10215.hs	-	0	T10215.stdout	-	-
+deSugar/should_run/T11193	in	T11193.hs	-	1	-	T11193.stderr	-
+deSugar/should_run/T11572	in	T11572.hs	-	1	-	T11572.stderr	-
+deSugar/should_run/T11601	in	T11601.hs	-	1	-	T11601.stderr	-
+deSugar/should_run/T11747	in	T11747.hs	-dcore-lint	0	T11747.stdout	-	-
+deSugar/should_run/T12595	in	T12595.hs	-	0	T12595.stdout	-	-
+deSugar/should_run/T13285	in	T13285.hs	-	0	T13285.stdout	-	-
+deSugar/should_run/T18151	in	T18151.hs	-	0	T18151.stdout	-	-
+deSugar/should_run/T18151x	in	T18151x.hs	-	0	T18151x.stdout	-	-
+deSugar/should_run/T19289	in	T19289.hs	-	0	T19289.stdout	-	-
+deSugar/should_run/T19680	in	T19680.hs	-	0	T19680.stdout	-	-
+deSugar/should_run/T19680A	in	T19680A.hs	-	0	T19680A.stdout	-	-
+deSugar/should_run/T20024	in	T20024.hs	-	1	-	T20024.stderr	-
+deSugar/should_run/T246	in	T246.hs	-	0	T246.stdout	-	-
+deSugar/should_run/T3126	in	T3126.hs	-	0	T3126.stdout	-	-
+deSugar/should_run/T3382	in	T3382.hs	-	0	T3382.stdout	-	-
+deSugar/should_run/T5742	in	T5742.hs	-	0	T5742.stdout	-	-
+deSugar/should_run/T8952	in	T8952.hs	-	0	T8952.stdout	-	-
+deSugar/should_run/T9238	in	T9238.hs	-	0	T9238.stdout	-	-
+deSugar/should_run/T9844	in	T9844.hs	-	0	T9844.stdout	T9844.stderr	-
+deSugar/should_run/dsrun001	in	dsrun001.hs	-	0	dsrun001.stdout	-	-
+deSugar/should_run/dsrun002	in	dsrun002.hs	-	0	dsrun002.stdout	-	-
+deSugar/should_run/dsrun003	in	dsrun003.hs	-	0	dsrun003.stdout	-	-
+deSugar/should_run/dsrun004	in	dsrun004.hs	-	0	dsrun004.stdout	-	-
+deSugar/should_run/dsrun005	in	dsrun005.hs	-	1	-	dsrun005.stderr	-
+deSugar/should_run/dsrun006	in	dsrun006.hs	-	0	dsrun006.stdout	-	-
+deSugar/should_run/dsrun007	in	dsrun007.hs	-	1	-	dsrun007.stderr	-
+deSugar/should_run/dsrun008	in	dsrun008.hs	-	1	-	dsrun008.stderr	-
+deSugar/should_run/dsrun009	in	dsrun009.hs	-	0	dsrun009.stdout	-	-
+deSugar/should_run/dsrun010	in	dsrun010.hs	-	0	dsrun010.stdout	-	-
+deSugar/should_run/dsrun011	in	dsrun011.hs	-	0	dsrun011.stdout	-	-
+deSugar/should_run/dsrun012	in	dsrun012.hs	-	0	dsrun012.stdout	-	-
+deSugar/should_run/dsrun013	in	dsrun013.hs	-	0	dsrun013.stdout	-	-
+deSugar/should_run/dsrun014	profiling, coverage, debugging
+deSugar/should_run/dsrun015	in	dsrun015.hs	-	0	dsrun015.stdout	-	-
+deSugar/should_run/dsrun016	in	dsrun016.hs	-	0	dsrun016.stdout	-	-
+deSugar/should_run/dsrun017	in	dsrun017.hs	-	0	dsrun017.stdout	-	-
+deSugar/should_run/dsrun018	in	dsrun018.hs	-	0	dsrun018.stdout	-	-
+deSugar/should_run/dsrun019	in	dsrun019.hs	-	0	dsrun019.stdout	-	-
+deSugar/should_run/dsrun020	in	dsrun020.hs	-	0	dsrun020.stdout	-	-
+deSugar/should_run/dsrun021	in	dsrun021.hs	-	0	dsrun021.stdout	-	-
+deSugar/should_run/dsrun022	in	dsrun022.hs	-	0	dsrun022.stdout	-	-
+deSugar/should_run/dsrun023	in	dsrun023.hs	-	0	dsrun023.stdout	-	-
+deSugar/should_run/mc01	in	mc01.hs	-	0	mc01.stdout	-	-
+deSugar/should_run/mc02	in	mc02.hs	-	0	mc02.stdout	-	-
+deSugar/should_run/mc03	in	mc03.hs	-	0	mc03.stdout	-	-
+deSugar/should_run/mc04	in	mc04.hs	-	0	mc04.stdout	-	-
+deSugar/should_run/mc05	in	mc05.hs	-	0	mc05.stdout	-	-
+deSugar/should_run/mc06	in	mc06.hs	-	0	mc06.stdout	-	-
+deSugar/should_run/mc07	in	mc07.hs	-	0	mc07.stdout	-	-
+deSugar/should_run/mc08	in	mc08.hs	-	0	mc08.stdout	-	-
+default/DefaultImport01	in	DefaultImport01.hs	-	0	DefaultImport01.stdout	-	-
+default/DefaultImport02	in	DefaultImport02.hs	-	0	DefaultImport02.stdout	-	-
+default/DefaultImport03	in	DefaultImport03.hs	-	0	DefaultImport03.stdout	-	-
+default/DefaultImport05	in	DefaultImport05.hs	-	0	DefaultImport05.stdout	-	-
+default/T25858	in	T25858.hs	-	0	T25858.stdout	-	-
+default/T25858v1	in	T25858v1.hs	-	0	T25858v1.stdout	-	-
+default/T25858v2	in	T25858v2.hs	-	0	T25858v2.stdout	-	-
+default/T25858v3	in	T25858v3.hs	-	0	T25858v3.stdout	-	-
+default/T25858v4	in	T25858v4.hs	-	0	T25858v4.stdout	-	-
+default/T25912	in	T25912.hs	-	0	T25912.stdout	-	-
+default/default01	in	default01.hs	-	0	default01.stdout	-	-
+default/default02	in	default02.hs	-	0	default02.stdout	-	-
+default/default03	in	default03.hs	-	0	default03.stdout	-	-
+default/default04	in	default04.hs	-	0	default04.stdout	-	-
+default/default05	in	default05.hs	-	0	default05.stdout	-	-
+default/default06	in	default06.hs	-	0	default06.stdout	-	-
+default/default07	in	default07.hs	-	0	default07.stdout	-	-
+default/default08	in	default08.hs	-	0	default08.stdout	-	-
+default/default10	in	default10.hs	-	0	default10.stdout	-	-
+default/default11	in	default11.hs	-	0	default11.stdout	-	-
+deriving/should_run/T10104	in	T10104.hs	-	0	T10104.stdout	-	-
+deriving/should_run/T10447	in	T10447.hs	-	0	T10447.stdout	-	-
+deriving/should_run/T10598_bug	in	T10598_bug.hs	-	0	T10598_bug.stdout	-	-
+deriving/should_run/T10598_run	in	T10598_run.hs	-	0	T10598_run.stdout	-	-
+deriving/should_run/T11535	in	T11535.hs	-	0	T11535.stdout	-	-
+deriving/should_run/T14918	in	T14918.hs	-	0	T14918.stdout	-	-
+deriving/should_run/T20371	in	T20371.hs	-dppr-debug	0	T20371.stdout	-	-
+deriving/should_run/T2529	in	T2529.hs	-	0	T2529.stdout	-	-
+deriving/should_run/T4136	in	T4136.hs	-	0	T4136.stdout	-	-
+deriving/should_run/T4528a	in	T4528a.hs	-	0	T4528a.stdout	-	-
+deriving/should_run/T5041	in	T5041.hs	-	0	T5041.stdout	-	-
+deriving/should_run/T5628	in	T5628.hs	-	0	T5628.stdout	-	-
+deriving/should_run/T5712	in	T5712.hs	-	0	T5712.stdout	-	-
+deriving/should_run/T7401	in	T7401.hs	-	0	T7401.stdout	-	-
+deriving/should_run/T7931	in	T7931.hs	-	0	T7931.stdout	-	-
+deriving/should_run/T9576	in	T9576.hs	-	1	T9576.stdout	T9576.stderr	-
+deriving/should_run/T9830	in	T9830.hs	-v0	0	T9830.stdout	-	-
+deriving/should_run/drvrun-foldable1	in	drvrun-foldable1.hs	-	0	drvrun-foldable1.stdout	-	-
+deriving/should_run/drvrun-functor1	in	drvrun-functor1.hs	-	0	drvrun-functor1.stdout	-	-
+deriving/should_run/drvrun001	in	drvrun001.hs	-	0	drvrun001.stdout	-	-
+deriving/should_run/drvrun002	in	drvrun002.hs	-	0	drvrun002.stdout	-	-
+deriving/should_run/drvrun003	in	drvrun003.hs	-	0	drvrun003.stdout	-	-
+deriving/should_run/drvrun004	in	drvrun004.hs	-	0	drvrun004.stdout	-	-
+deriving/should_run/drvrun005	in	drvrun005.hs	-	0	drvrun005.stdout	-	-
+deriving/should_run/drvrun006	in	drvrun006.hs	-	0	drvrun006.stdout	-	-
+deriving/should_run/drvrun007	in	drvrun007.hs	-	0	drvrun007.stdout	-	-
+deriving/should_run/drvrun008	in	drvrun008.hs	-funbox-strict-fields	0	drvrun008.stdout	-	-
+deriving/should_run/drvrun009	in	drvrun009.hs	-	0	drvrun009.stdout	-	-
+deriving/should_run/drvrun010	in	drvrun010.hs	-	0	drvrun010.stdout	-	-
+deriving/should_run/drvrun011	in	drvrun011.hs	-	0	drvrun011.stdout	-	-
+deriving/should_run/drvrun012	in	drvrun012.hs	-	0	drvrun012.stdout	-	-
+deriving/should_run/drvrun013	in	drvrun013.hs	-	0	drvrun013.stdout	-	-
+deriving/should_run/drvrun014	in	drvrun014.hs	-	0	drvrun014.stdout	-	-
+deriving/should_run/drvrun015	in	drvrun015.hs	-	0	drvrun015.stdout	-	-
+deriving/should_run/drvrun016	in	drvrun016.hs	-funbox-strict-fields	0	drvrun016.stdout	-	-
+deriving/should_run/drvrun017	in	drvrun017.hs	-	0	drvrun017.stdout	-	-
+deriving/should_run/drvrun018	in	drvrun018.hs	-	0	drvrun018.stdout	-	-
+deriving/should_run/drvrun019	in	drvrun019.hs	-	0	drvrun019.stdout	-	-
+deriving/should_run/drvrun020	in	drvrun020.hs	-	0	drvrun020.stdout	-	-
+deriving/should_run/drvrun021	in	drvrun021.hs	-	0	drvrun021.stdout	-	-
+determinism/determ001/determinism001	in	determinism001.hs	-package ghc	0	determinism001.stdout	-	-
+dmdanal/should_run/T10148	in	T10148.hs	-	0	-	T10148.stderr	-
+dmdanal/should_run/T10218	in	T10218.hs	-	0	T10218.stdout	-	-
+dmdanal/should_run/T11076	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+dmdanal/should_run/T11555a	in	T11555a.hs	-	0	T11555a.stdout	-	-
+dmdanal/should_run/T12368	in	T12368.hs	-	1	-	T12368.stderr	-
+dmdanal/should_run/T12368a	in	T12368a.hs	-	1	-	T12368a.stderr	-
+dmdanal/should_run/T13380	in	T13380.hs	-	1	-	T13380.stderr	-
+dmdanal/should_run/T13380d	in	T13380d.hs	-	1	-	T13380d.stderr	-
+dmdanal/should_run/T13380e	in	T13380e.hs	-	1	-	T13380e.stderr	-
+dmdanal/should_run/T14171	marked as broken by GHC
+dmdanal/should_run/T14285	in	T14285.hs	-	0	T14285.stdout	-	-
+dmdanal/should_run/T14290	in	T14290.hs	-	0	-	-	-
+dmdanal/should_run/T17676	in	T17676.hs	-	0	-	-	-
+dmdanal/should_run/T19053	in	T19053.hs	-	0	-	-	-
+dmdanal/should_run/T21717b	in	T21717b.hs	-	0	T21717b.stdout	-	-
+dmdanal/should_run/T22475	in	T22475.hs	-	0	-	-	-
+dmdanal/should_run/T22475b	in	T22475b.hs	-	0	T22475b.stdout	-	-
+dmdanal/should_run/T22549	in	T22549.hs	-fdicts-strict -fno-specialise	0	T22549.stdout	-	-
+dmdanal/should_run/T23208	in	T23208_Lib.hs	T23208	1	-	T23208.stderr	-
+dmdanal/should_run/T25439	in	T25439.hs	-	0	T25439.stdout	-	-
+dmdanal/should_run/T26416	in	T26416.hs	M1.hs	0	T26416.stdout	-	-
+dmdanal/should_run/T2756b	in	T2756b.hs	-	0	-	-	-
+dmdanal/should_run/T27626	in	T27626.hs	M2.hs	0	T27626.stdout	-	-
+dmdanal/should_run/T27845	in	T27845.hs	T27845_Lib.hs	0	T27845.stdout	-	-
+dmdanal/should_run/T27845b	in	T27845b.hs	T27845b_Lib.hs	0	T27845b.stdout	-	-
+dmdanal/should_run/T7649	in	T7649.hs	-	0	T7649.stdout	-	-
+dmdanal/should_run/T8425/T8425	in	Main.hs	-O2	0	T8425.stdout	-	-
+dmdanal/should_run/T9254	in	T9254.hs	-	0	T9254.stdout	-	-
+dmdanal/should_run/strun001	in	strun001.hs	-	0	strun001.stdout	-	-
+dmdanal/should_run/strun002	in	strun002.hs	-	1	-	strun002.stderr	-
+dmdanal/should_run/strun003	in	strun003.hs	-	0	strun003.stdout	-	-
+dmdanal/should_run/strun004	in	strun004.hs	-	0	strun004.stdout	-	-
+driver/FullGHCVersion	GHC itself: API, plugins, driver, GHCi
+driver/T10970	GHC itself: API, plugins, driver, GHCi
+driver/T11182	GHC itself: API, plugins, driver, GHCi
+driver/T11763	GHC itself: API, plugins, driver, GHCi
+driver/T15396	GHC itself: API, plugins, driver, GHCi
+driver/T23613	GHC itself: API, plugins, driver, GHCi
+driver/T24839	GHC itself: API, plugins, driver, GHCi
+driver/T3389	profiling, coverage, debugging
+driver/T4114a	GHC itself: API, plugins, driver, GHCi
+driver/T4114b	GHC itself: API, plugins, driver, GHCi
+driver/T4114c	GHC itself: API, plugins, driver, GHCi
+driver/T4114d	GHC itself: API, plugins, driver, GHCi
+driver/T4437	GHC itself: API, plugins, driver, GHCi
+driver/T4931	GHC itself: API, plugins, driver, GHCi
+driver/T5313	marked as broken by GHC
+driver/dynHelloWorld	GHC itself: API, plugins, driver, GHCi
+driver/objc/objc-hi	skipped on this machine
+driver/objc/objcxx-hi	skipped on this machine
+driver/spacesInArgs	GHC itself: API, plugins, driver, GHCi
+exceptions/T25052	in	T25052.hs	-	0	T25052.stdout	-	-
+exceptions/T27851	in	T27851.hs	-	1	-	T27851.stderr	-
+exceptions/T27851b	in	T27851b.hs	-	1	-	T27851b.stderr	-
+exceptions/T27851c	in	T27851c.hs	-	0	T27851c.stdout	-	-
+exceptions/T27851d	in	T27851d.hs	-	0	T27851d.stdout	-	-
+extendedliterals/extendedliterals03	in	extendedliterals03.hs	-	0	extendedliterals03.stdout	-	-
+ffi/should_fail/UnsafeReenter	C code or the C interface
+ffi/should_run/IncallAffinity	C code or the C interface
+ffi/should_run/PrimFFIInt16	C code or the C interface
+ffi/should_run/PrimFFIInt32	C code or the C interface
+ffi/should_run/PrimFFIInt8	C code or the C interface
+ffi/should_run/PrimFFIUnboxedSum	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+ffi/should_run/PrimFFIWord16	C code or the C interface
+ffi/should_run/PrimFFIWord32	C code or the C interface
+ffi/should_run/PrimFFIWord8	C code or the C interface
+ffi/should_run/T12134	C code or the C interface
+ffi/should_run/T12614	C code or the C interface
+ffi/should_run/T1288	C code or the C interface
+ffi/should_run/T1288_ghci	C code or the C interface
+ffi/should_run/T14624	C code or the C interface
+ffi/should_run/T16650a	C code or the C interface
+ffi/should_run/T16650b	C code or the C interface
+ffi/should_run/T16650c	C code or the C interface
+ffi/should_run/T16650d	C code or the C interface
+ffi/should_run/T1679	C code or the C interface
+ffi/should_run/T17471	C code or the C interface
+ffi/should_run/T19237	C code or the C interface
+ffi/should_run/T21305	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+ffi/should_run/T2276	C code or the C interface
+ffi/should_run/T2276_ghci	C code or the C interface
+ffi/should_run/T24314	C code or the C interface
+ffi/should_run/T24598	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+ffi/should_run/T24598b	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+ffi/should_run/T24598c	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+ffi/should_run/T2469	C code or the C interface
+ffi/should_run/T24818	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+ffi/should_run/T2594	C code or the C interface
+ffi/should_run/T2917a	C code or the C interface
+ffi/should_run/T4012	C code or the C interface
+ffi/should_run/T4038	C code or the C interface
+ffi/should_run/T4221	C code or the C interface
+ffi/should_run/T493	C code or the C interface
+ffi/should_run/T5402	C code or the C interface
+ffi/should_run/T5594	C code or the C interface
+ffi/should_run/T7170	C code or the C interface
+ffi/should_run/T8083	C code or the C interface
+ffi/should_run/T9274	C code or the C interface
+ffi/should_run/UnliftedNewtypesByteArrayOffset	C code or the C interface
+ffi/should_run/capi_value	C code or the C interface
+ffi/should_run/fed001	C code or the C interface
+ffi/should_run/ffi001	C code or the C interface
+ffi/should_run/ffi002	C code or the C interface
+ffi/should_run/ffi003	C code or the C interface
+ffi/should_run/ffi004	skipped on this machine
+ffi/should_run/ffi005	C code or the C interface
+ffi/should_run/ffi006	C code or the C interface
+ffi/should_run/ffi007	C code or the C interface
+ffi/should_run/ffi008	C code or the C interface
+ffi/should_run/ffi010	C code or the C interface
+ffi/should_run/ffi011	C code or the C interface
+ffi/should_run/ffi012	C code or the C interface
+ffi/should_run/ffi013	C code or the C interface
+ffi/should_run/ffi014	C code or the C interface
+ffi/should_run/ffi015	C code or the C interface
+ffi/should_run/ffi016	C code or the C interface
+ffi/should_run/ffi017	C code or the C interface
+ffi/should_run/ffi018	C code or the C interface
+ffi/should_run/ffi018_ghci	GHC itself: API, plugins, driver, GHCi
+ffi/should_run/ffi019	C code or the C interface
+ffi/should_run/ffi020	C code or the C interface
+ffi/should_run/ffi021	C code or the C interface
+ffi/should_run/ffi022	C code or the C interface
+ffi/should_run/ffi023	C code or the C interface
+ffi/should_run/ffi_parsing_001	C code or the C interface
+ffi/should_run/fptr01	C code or the C interface
+ffi/should_run/fptr02	C code or the C interface
+ffi/should_run/fptrfail01	C code or the C interface
+ffi/should_run/rts_clearMemory	C code or the C interface
+gadt/Session	in	Session.hs	-	0	Session.stdout	-	-
+gadt/T9380	in	T9380.hs	-	0	T9380.stdout	-	-
+gadt/gadt2	in	gadt2.hs	-	0	gadt2.stdout	-	-
+gadt/gadt4	in	gadt4.hs	-	0	gadt4.stdout	-	-
+gadt/gadt5	in	gadt5.hs	-	0	gadt5.stdout	-	-
+gadt/records	in	records.hs	-	0	records.stdout	-	-
+gadt/tc	in	tc.hs	-	0	tc.stdout	-	-
+gadt/type-rep	in	type-rep.hs	-	0	type-rep.stdout	-	-
+gadt/ubx-records	in	ubx-records.hs	-	0	ubx-records.stdout	-	-
+gadt/while	in	while.hs	-	0	while.stdout	-	-
+generics/GEq/GEq1	in	GEq1.hs	-	0	GEq1.stdout	-	-
+generics/GEq/GEq2	in	GEq2.hs	-	0	GEq2.stdout	-	-
+generics/GFullyStrict	in	GFullyStrict.hs	-	0	GFullyStrict.stdout	-	-
+generics/GFunctor/GFunctor1	in	Main.hs	-	0	GFunctor1.stdout	-	-
+generics/GMap/GMap1	in	Main.hs	-	0	GMap1.stdout	-	-
+generics/GShow/GShow1	in	Main.hs	-	0	GShow1.stdout	-	-
+generics/GenNewtype	in	GenNewtype.hs	-	0	GenNewtype.stdout	-	-
+generics/T10030	in	T10030.hs	-	0	T10030.stdout	-	-
+generics/T11358	in	T11358.hs	-	0	T11358.stdout	-	-
+generics/T19819	in	T19819.hs	-	0	T19819.stdout	-	-
+generics/T5462Yes1	C code or the C interface
+generics/T5462Yes2	C code or the C interface
+generics/Uniplate/GUniplate1	in	Main.hs	-	0	GUniplate1.stdout	-	-
+ghc-api/PrimOpEffect_Sanity	GHC itself: API, plugins, driver, GHCi
+ghc-api/T10508_api	marked as broken by GHC
+ghc-api/T10942	GHC itself: API, plugins, driver, GHCi
+ghc-api/T11579	GHC itself: API, plugins, driver, GHCi
+ghc-api/T12099	GHC itself: API, plugins, driver, GHCi
+ghc-api/T18181	marked as broken by GHC
+ghc-api/T18522-dbg-ppr	GHC itself: API, plugins, driver, GHCi
+ghc-api/T19156	GHC itself: API, plugins, driver, GHCi
+ghc-api/T20757	skipped on this machine
+ghc-api/T25577	GHC itself: API, plugins, driver, GHCi
+ghc-api/T26120	GHC itself: API, plugins, driver, GHCi
+ghc-api/T6145	GHC itself: API, plugins, driver, GHCi
+ghc-api/T8628	marked as broken by GHC
+ghc-api/T8639_api	marked as broken by GHC
+ghc-api/T9015	marked as broken by GHC
+ghc-api/T9595	GHC itself: API, plugins, driver, GHCi
+ghc-api/TypeMapStringLiteral	GHC itself: API, plugins, driver, GHCi
+ghc-api/downsweep/OldModLocation	GHC itself: API, plugins, driver, GHCi
+ghc-api/downsweep/PartialDownsweep	GHC itself: API, plugins, driver, GHCi
+ghc-api/dynCompileExpr/dynCompileExpr	marked as broken by GHC
+ghc-api/fixed-nodes/FixedNodes	GHC itself: API, plugins, driver, GHCi
+ghc-api/fixed-nodes/InterfaceModuleGraph	GHC itself: API, plugins, driver, GHCi
+ghc-api/fixed-nodes/ModuleGraphInvariants	GHC itself: API, plugins, driver, GHCi
+ghc-api/ghcApi	GHC itself: API, plugins, driver, GHCi
+ghc-api/settings-escape/T24265	GHC itself: API, plugins, driver, GHCi
+ghc-api/settings-escape/T25204	GHC itself: API, plugins, driver, GHCi
+ghc-api/target-contents/TargetContents	GHC itself: API, plugins, driver, GHCi
+ghci-wasm/T26430	skipped on this machine
+ghci/custom-external-interpreter-commands/custom-external-interpreter-commands	GHC itself: API, plugins, driver, GHCi
+ghci/linking/dyn/T3372	skipped on this machine
+ghci/should_run/BinaryArray	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/GhciMainIs	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/LargeBCO	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/PackedDataCon/PackedDataCon	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T19628	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T19733	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T22829	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T22958a	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T22958b	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T22958c	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T2589	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T2881	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/T8377	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/UnboxedTuples/UnboxedTuples	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/UnliftedDataType2	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/UnliftedDataTypeInterp/UnliftedDataTypeInterp	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/ghcirun001	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/ghcirun002	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/ghcirun003	GHC itself: API, plugins, driver, GHCi
+ghci/should_run/ghcirun004	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/HieGadtConSigs	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/HieQueries	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/HieVdq	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/PatTypes	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/RecordDotTypes	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/SpliceTypes	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/T20341	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/T23120	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/T23492	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/T23540	GHC itself: API, plugins, driver, GHCi
+hiefile/should_run/T24544	GHC itself: API, plugins, driver, GHCi
+hpc/T2991	profiling, coverage, debugging
+hpc/fork/hpc_fork	profiling, coverage, debugging
+hpc/function/tough	profiling, coverage, debugging
+hpc/function2/tough2	profiling, coverage, debugging
+hpc/raytrace/hpc_raytrace	profiling, coverage, debugging
+hpc/recsel/recsel	profiling, coverage, debugging
+hpc/simple/hpc001	profiling, coverage, debugging
+iface/if_faststring	GHC itself: API, plugins, driver, GHCi
+iface/if_ifacetype	GHC itself: API, plugins, driver, GHCi
+iface/if_name	GHC itself: API, plugins, driver, GHCi
+impredicative/T2193	in	T2193.hs	-	0	T2193.stdout	-	-
+indexed-types/should_run/GMapAssoc	in	GMapAssoc.hs	-package containers	0	GMapAssoc.stdout	-	-
+indexed-types/should_run/GMapTop	in	GMapTop.hs	-package containers	0	GMapTop.stdout	-	-
+indexed-types/should_run/T11465a	in	T11465a.hs	-	0	T11465a.stdout	-	-
+indexed-types/should_run/T2985	in	T2985.hs	-	0	T2985.stdout	-	-
+indexed-types/should_run/T4235	in	T4235.hs	-	0	T4235.stdout	-	-
+indexed-types/should_run/T5719	in	T5719.hs	-	0	T5719.stdout	-	-
+javascript/T22455	skipped on this machine
+javascript/T23101	skipped on this machine
+javascript/T23346	skipped on this machine
+javascript/T23565	skipped on this machine
+javascript/T25633	skipped on this machine
+javascript/js-c-sources/T27033	skipped on this machine
+javascript/js-c-sources/js-c-sources01	skipped on this machine
+javascript/js-c-sources/js-c-sources02	skipped on this machine
+javascript/js-callback01	skipped on this machine
+javascript/js-callback02	skipped on this machine
+javascript/js-callback03	skipped on this machine
+javascript/js-callback04	skipped on this machine
+javascript/js-callback05	skipped on this machine
+javascript/js-ffi-array	skipped on this machine
+javascript/js-ffi-int	skipped on this machine
+javascript/js-ffi-isNull	skipped on this machine
+javascript/js-ffi-isUndefined	skipped on this machine
+javascript/js-ffi-null	skipped on this machine
+javascript/js-ffi-string	skipped on this machine
+javascript/js-mk_tup	skipped on this machine
+javascript/opt/deadCodeElim	skipped on this machine
+javascript/opt/jsOptimizer	skipped on this machine
+lib/base/CompareLength	in	CompareLength.hs	-	0	CompareLength.stdout	-	-
+lib/base/DataTypeOrd	in	DataTypeOrd.hs	-	0	DataTypeOrd.stdout	-	-
+lib/base/First-Monoid-sconcat	in	First-Monoid-sconcat.hs	-	0	First-Monoid-sconcat.stdout	-	-
+lib/base/First-Semigroup-sconcat	in	First-Semigroup-sconcat.hs	-	0	First-Semigroup-sconcat.stdout	-	-
+lib/base/InitsTails	in	InitsTails.hs	-	0	InitsTails.stdout	-	-
+lib/base/Monoid_ByteArray	in	Monoid_ByteArray.hs	-	0	-	-	-
+lib/base/Sort	in	Sort.hs	-	0	Sort.stdout	-	-
+lib/base/T16586	in	T16586.hs	-O2	0	T16586.stdout	-	-
+lib/base/T16916	in	T16916.hs	-O2 -threaded -with-rtsopts="-I0" -rtsopts	0	-	-	-
+lib/base/T17472	in	T17472.hs	-	0	T17472.stdout	-	-
+lib/base/T19569b	in	T19569b.hs	-	0	-	-	-
+lib/base/T24672	in	T24672.hs	-	0	T24672.stdout	-	-
+lib/base/Unsnoc	in	Unsnoc.hs	-	0	Unsnoc.stdout	-	-
+lib/base/executablePath	in	executablePath.hs	-	0	-	-	-
+lib/integer/T18813	in	T18813.hs	-	0	T18813.stdout	-	-
+lib/integer/T19170	in	T19170.hs	-	0	T19170.stdout	-	-
+lib/integer/T19345	in	T19345.hs	-	0	T19345.stdout	-	-
+lib/integer/T20066	in	T20066.hs	-	1	-	T20066.stderr	-
+lib/integer/T26017	in	T26017.hs	-	0	T26017.stdout	-	-
+lib/integer/gcdInteger	in	gcdInteger.hs	-	0	gcdInteger.stdout	-	-
+lib/integer/gcdeInteger	in	gcdeInteger.hs	-	0	gcdeInteger.stdout	-	-
+lib/integer/integerBits	in	integerBits.hs	-	0	integerBits.stdout	-	-
+lib/integer/integerConversions	in	integerConversions.hs	-	0	integerConversions.stdout-ws-64	-	-
+lib/integer/integerGcdExt	in	integerGcdExt.hs	-	0	integerGcdExt.stdout	-	-
+lib/integer/integerImportExport	in	integerImportExport.hs	-	0	integerImportExport.stdout	-	-
+lib/integer/integerPowMod	in	integerPowMod.hs	-	0	integerPowMod.stdout	-	-
+lib/integer/integerRecipMod	in	integerRecipMod.hs	-	0	integerRecipMod.stdout	-	-
+lib/integer/plusMinusInteger	in	plusMinusInteger.hs	-	0	plusMinusInteger.stdout	-	-
+libraries/array/tests/T2120	in	T2120.hs	-	0	T2120.stdout	-	-
+libraries/array/tests/T229	in	T229.hs	-	0	T229.stdout-ws-64	-	-
+libraries/array/tests/array001	in	array001.hs	-	0	array001.stdout	-	-
+libraries/array/tests/largeArray	in	largeArray.hs	-	0	largeArray.stdout	-	-
+libraries/base/tests/AtomicModifyIORef	in	AtomicModifyIORef.hs	-	0	AtomicModifyIORef.stdout	-	-
+libraries/base/tests/AtomicSwapIORef	in	AtomicSwapIORef.hs	-	0	AtomicSwapIORef.stdout	-	-
+libraries/base/tests/CPUTime001	in	CPUTime001.hs	-	0	CPUTime001.stdout	-	-
+libraries/base/tests/Concurrent/Chan002	in	Chan002.hs	-	0	Chan002.stdout	-	-
+libraries/base/tests/Concurrent/Chan003	in	Chan003.hs	-	0	Chan003.stdout	-	-
+libraries/base/tests/Concurrent/ThreadDelay001	in	ThreadDelay001.hs	-	0	-	-	-
+libraries/base/tests/IO/IOError001	in	IOError001.hs	-	0	IOError001.stdout	-	-
+libraries/base/tests/IO/IOError002	in	IOError002.hs	-	0	IOError002.stdout	-	-
+libraries/base/tests/IO/T17414	skipped on this machine
+libraries/base/tests/IO/T17510	marked as broken by GHC
+libraries/base/tests/IO/T17912	in	T17912.hs	-	0	T17912.stdout	-	-
+libraries/base/tests/IO/T18832	in	T18832.hs	-	0	T18832.stdout	-	-
+libraries/base/tests/IO/T2122	in	T2122.hs	-	0	-	-	-
+libraries/base/tests/IO/T21336/T21336a	in	T21336a.hs	-	0	-	T21336a.stderr	-
+libraries/base/tests/IO/T27971	skipped on this machine
+libraries/base/tests/IO/T4144	in	T4144.hs	-	0	T4144.stdout	-	-
+libraries/base/tests/IO/T4808	in	T4808.hs	-	1	T4808.stdout	T4808.stderr	-
+libraries/base/tests/IO/T4855	in	T4855.hs	-	0	-	T4855.stderr	-
+libraries/base/tests/IO/T4895	in	T4895.hs	-	0	T4895.stdout	-	-
+libraries/base/tests/IO/T7853	in	T7853.hs	-	0	T7853.stdout	-	-
+libraries/base/tests/IO/bytestringread001	in	bytestringread001.hs	-	0	bytestringread001.stdout	-	-
+libraries/base/tests/IO/countReaders001	in	countReaders001.hs	-	0	countReaders001.stdout	-	-
+libraries/base/tests/IO/decodingerror001	in	decodingerror001.hs	-	0	decodingerror001.stdout	-	-
+libraries/base/tests/IO/decodingerror002	in	decodingerror002.hs	-	0	decodingerror002.stdout	-	-
+libraries/base/tests/IO/encoding001	in	encoding001.hs	-	0	-	-	-
+libraries/base/tests/IO/encoding002	in	encoding002.hs	-	0	encoding002.stdout	-	-
+libraries/base/tests/IO/encoding003	in	encoding003.hs	-	0	encoding003.stdout	-	-
+libraries/base/tests/IO/encoding004	in	encoding004.hs	-	0	encoding004.stdout	-	-
+libraries/base/tests/IO/encoding005	in	encoding005.hs	-	0	encoding005.stdout	-	-
+libraries/base/tests/IO/encodingerror001	in	encodingerror001.hs	-	0	encodingerror001.stdout	-	-
+libraries/base/tests/IO/finalization001	in	finalization001.hs	-	0	finalization001.stdout	-	-
+libraries/base/tests/IO/hClose001	in	hClose001.hs	-	0	hClose001.stdout	-	-
+libraries/base/tests/IO/hClose002	in	hClose002.hs	-	0	hClose002.stdout	-	-
+libraries/base/tests/IO/hDuplicateTo001	in	hDuplicateTo001.hs	-	0	-	hDuplicateTo001.stderr	-
+libraries/base/tests/IO/hFileSize001	in	hFileSize001.hs	-	0	hFileSize001.stdout	-	-
+libraries/base/tests/IO/hFileSize002	in	hFileSize002.hs	-	0	hFileSize002.stdout	-	-
+libraries/base/tests/IO/hFlush001	in	hFlush001.hs	-	0	hFlush001.stdout	-	-
+libraries/base/tests/IO/hGetBuf001	in	hGetBuf001.hs	-package unix	0	hGetBuf001.stdout	-	-
+libraries/base/tests/IO/hGetBuffering001	in	hGetBuffering001.hs	-	0	hGetBuffering001.stdout	-	-
+libraries/base/tests/IO/hGetChar001	in	hGetChar001.hs	-	0	hGetChar001.stdout	-	-
+libraries/base/tests/IO/hGetContentsS001	in	hGetContentsS001.hs	-	0	hGetContentsS001.stdout	-	-
+libraries/base/tests/IO/hGetLine001	in	hGetLine001.hs	-cpp	0	hGetLine001.stdout	-	-
+libraries/base/tests/IO/hGetLine002	in	hGetLine002.hs	-	0	hGetLine002.stdout	-	-
+libraries/base/tests/IO/hGetLine003	in	hGetLine003.hs	-	0	hGetLine003.stdout	-	-
+libraries/base/tests/IO/hGetPosn001	in	hGetPosn001.hs	-cpp	0	hGetPosn001.stdout	-	-
+libraries/base/tests/IO/hIsEOF001	in	hIsEOF001.hs	-	0	hIsEOF001.stdout	-	-
+libraries/base/tests/IO/hIsEOF002	in	hIsEOF002.hs	-cpp	0	hIsEOF002.stdout	-	-
+libraries/base/tests/IO/hReady001	in	hReady001.hs	-cpp	0	hReady001.stdout	-	-
+libraries/base/tests/IO/hReady002	in	hReady002.hs	-	0	hReady002.stdout	-	-
+libraries/base/tests/IO/hSeek001	in	hSeek001.hs	-	0	hSeek001.stdout	-	-
+libraries/base/tests/IO/hSeek002	in	hSeek002.hs	-cpp	0	hSeek002.stdout	-	-
+libraries/base/tests/IO/hSeek003	in	hSeek003.hs	-cpp	0	hSeek003.stdout	-	-
+libraries/base/tests/IO/hSeek004	in	hSeek004.hs	-cpp	0	hSeek004.stdout	-	-
+libraries/base/tests/IO/hSetBuffering002	in	hSetBuffering002.hs	-	0	hSetBuffering002.stdout	-	-
+libraries/base/tests/IO/hSetBuffering003	in	hSetBuffering003.hs	-	0	hSetBuffering003.stdout	hSetBuffering003.stderr	-
+libraries/base/tests/IO/hSetBuffering004	in	hSetBuffering004.hs	-	0	hSetBuffering004.stdout	-	-
+libraries/base/tests/IO/hSetEncoding001	in	hSetEncoding001.hs	-	0	hSetEncoding001.stdout	-	-
+libraries/base/tests/IO/ioeGetErrorString001	in	ioeGetErrorString001.hs	-cpp	0	ioeGetErrorString001.stdout	-	-
+libraries/base/tests/IO/ioeGetFileName001	in	ioeGetFileName001.hs	-cpp	0	ioeGetFileName001.stdout	-	-
+libraries/base/tests/IO/ioeGetHandle001	in	ioeGetHandle001.hs	-cpp	0	ioeGetHandle001.stdout	-	-
+libraries/base/tests/IO/isEOF001	in	isEOF001.hs	-	0	isEOF001.stdout	-	-
+libraries/base/tests/IO/misc001	in	misc001.hs	-	0	-	-	-
+libraries/base/tests/IO/mkdirExists	in	mkdirExists.hs	-	1	-	mkdirExists.stderr	-
+libraries/base/tests/IO/newline001	in	newline001.hs	-	0	-	-	-
+libraries/base/tests/IO/openFile001	in	openFile001.hs	-	0	openFile001.stdout	-	-
+libraries/base/tests/IO/openFile002	in	openFile002.hs	-	1	-	openFile002.stderr	-
+libraries/base/tests/IO/openFile003	in	openFile003.hs	-	0	openFile003.stdout	-	-
+libraries/base/tests/IO/openFile004	in	openFile004.hs	-	0	openFile004.stdout	-	-
+libraries/base/tests/IO/openFile005	in	openFile005.hs	-	0	openFile005.stdout	-	-
+libraries/base/tests/IO/openFile006	in	openFile006.hs	-	0	openFile006.stdout	-	-
+libraries/base/tests/IO/openFile007	in	openFile007.hs	-	0	openFile007.stdout	-	-
+libraries/base/tests/IO/openFile008	in	openFile008.hs	-	0	-	-	-
+libraries/base/tests/IO/openFile009	in	openFile009.hs	-	0	openFile009.stdout	-	-
+libraries/base/tests/IO/openTempFile001	in	openTempFile001.hs	-	0	-	-	-
+libraries/base/tests/IO/putStr001	in	putStr001.hs	-	0	putStr001.stdout	-	-
+libraries/base/tests/IO/readFile001	in	readFile001.hs	-	0	readFile001.stdout	-	-
+libraries/base/tests/IO/readwrite001	in	readwrite001.hs	-cpp	0	readwrite001.stdout	-	-
+libraries/base/tests/IO/readwrite002	in	readwrite002.hs	-cpp	0	readwrite002.stdout	-	-
+libraries/base/tests/IO/readwrite003	in	readwrite003.hs	-	0	readwrite003.stdout	-	-
+libraries/base/tests/IO/withBinaryFile001	in	withBinaryFile001.hs	-	1	-	withBinaryFile001.stderr	-
+libraries/base/tests/IO/withBinaryFile002	in	withBinaryFile002.hs	-	1	-	withBinaryFile002.stderr	-
+libraries/base/tests/IO/withFile001	in	withFile001.hs	-	1	-	withFile001.stderr	-
+libraries/base/tests/IO/withFile002	in	withFile002.hs	-	1	-	withFile002.stderr	-
+libraries/base/tests/IO/withFileBlocking001	in	withFileBlocking001.hs	-	1	-	withFileBlocking001.stderr	-
+libraries/base/tests/IO/withFileBlocking002	in	withFileBlocking002.hs	-	1	-	withFileBlocking002.stderr	-
+libraries/base/tests/Numeric/num001	in	num001.hs	-	0	num001.stdout	-	-
+libraries/base/tests/Numeric/num002	in	num002.hs	-	0	num002.stdout-ws-64	-	-
+libraries/base/tests/Numeric/num003	in	num003.hs	-	0	num003.stdout-ws-64	-	-
+libraries/base/tests/Numeric/num004	in	num004.hs	-	0	num004.stdout-ws-64	-	-
+libraries/base/tests/Numeric/num005	in	num005.hs	-	0	num005.stdout-ws-64	-	-
+libraries/base/tests/Numeric/num006	in	num006.hs	-	0	num006.stdout	-	-
+libraries/base/tests/Numeric/num007	in	num007.hs	-	0	num007.stdout	-	-
+libraries/base/tests/Numeric/num008	in	num008.hs	-	0	num008.stdout	-	-
+libraries/base/tests/Numeric/num009	in	num009.hs	-	0	num009.stdout	-	-
+libraries/base/tests/Numeric/num010	in	num010.hs	-	0	num010.stdout	-	-
+libraries/base/tests/Numeric/sqrt	in	sqrt.hs	-	0	sqrt.stdout	-	-
+libraries/base/tests/System/T16466	in	T16466.hs	-	0	-	-	-
+libraries/base/tests/System/T23399	in	T23399.hs	-	0	T23399.stdout	-	-
+libraries/base/tests/System/T5930	in	T5930.hs	-	0	T5930.stdout	-	-
+libraries/base/tests/System/Timeout001	in	Timeout001.hs	-	0	-	-	-
+libraries/base/tests/System/exitWith001	in	exitWith001.hs	-	42	-	-	-
+libraries/base/tests/System/getArgs001	in	getArgs001.hs	-	0	getArgs001.stdout	-	-
+libraries/base/tests/System/getEnv001	in	getEnv001.hs	-	0	getEnv001.stdout	-	-
+libraries/base/tests/System/system001	in	system001.hs	-	0	system001.stdout	-	-
+libraries/base/tests/SystemInfoTest	in	SystemInfoTest.hs	-	0	SystemInfoTest.stdout	-	-
+libraries/base/tests/T10149	in	T10149.hs	-	0	T10149.stdout	-	-
+libraries/base/tests/T10412	in	T10412.hs	-	0	T10412.stdout	-	-
+libraries/base/tests/T11334a	in	T11334a.hs	-	0	T11334a.stdout	-	-
+libraries/base/tests/T11555	in	T11555.hs	-	0	T11555.stdout	-	-
+libraries/base/tests/T11760	in	T11760.hs	-threaded -with-rtsopts=-N2	0	T11760.stdout	-	-
+libraries/base/tests/T12494	in	T12494.hs	-	0	T12494.stdout	-	-
+libraries/base/tests/T12852	in	T12852.hs	-	0	T12852.stdout	-	-
+libraries/base/tests/T12874	in	T12874.hs	-	0	T12874.stdout	-	-
+libraries/base/tests/T13097	in	T13097.hs	-	0	T13097.stdout	-	-
+libraries/base/tests/T13167	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+libraries/base/tests/T13191	measures speed or memory
+libraries/base/tests/T13525	in	T13525.hs	-	0	-	-	-
+libraries/base/tests/T13660	in	T13660.hs	-	0	T13660.stdout	-	-
+libraries/base/tests/T13896	in	T13896.hs	-	0	-	-	-
+libraries/base/tests/T14425	in	T14425.hs	-	0	T14425.stdout	-	-
+libraries/base/tests/T15183	in	T15183.hs	-	0	T15183.stdout	-	-
+libraries/base/tests/T15349	in	T15349.hs	-	1	-	T15349.stderr	-
+libraries/base/tests/T16111	in	T16111.hs	-	1	-	T16111.stderr	-
+libraries/base/tests/T16643	in	T16643.hs	-	0	T16643.stdout	-	-
+libraries/base/tests/T16943a	in	T16943a.hs	-	0	T16943a.stdout	-	-
+libraries/base/tests/T16943b	in	T16943b.hs	-	0	T16943b.stdout	-	-
+libraries/base/tests/T17499	measures speed or memory
+libraries/base/tests/T18382/T18382	skipped on this machine
+libraries/base/tests/T18642	the runtime system and its options
+libraries/base/tests/T19288	in	T19288.hs	-	1	-	T19288.stderr	-
+libraries/base/tests/T19719	in	T19719.hs	-	0	T19719.stdout	-	-
+libraries/base/tests/T20107	the runtime system and its options
+libraries/base/tests/T22816	in	T22816.hs	-	0	T22816.stdout	-	-
+libraries/base/tests/T23687	in	T23687.hs	-	0	-	-	-
+libraries/base/tests/T24807	in	T24807.hs	-	1	-	T24807.stderr	-
+libraries/base/tests/T2528	in	T2528.hs	-	0	T2528.stdout	-	-
+libraries/base/tests/T3474	measures speed or memory
+libraries/base/tests/T4006	in	T4006.hs	-	0	T4006.stdout	-	-
+libraries/base/tests/T5943	in	T5943.hs	-	0	T5943.stdout	-	-
+libraries/base/tests/T5962	in	T5962.hs	-	0	T5962.stdout	-	-
+libraries/base/tests/T7034	in	T7034.hs	-	0	T7034.stdout	-	-
+libraries/base/tests/T7457	in	T7457.hs	-	0	T7457.stdout	-	-
+libraries/base/tests/T7653	in	T7653.hs	-	0	-	-	-
+libraries/base/tests/T7773	in	T7773.hs	-	0	T7773.stdout	-	-
+libraries/base/tests/T7787	in	T7787.hs	-	0	T7787.stdout	-	-
+libraries/base/tests/T8089	in	T8089.hs	-	99	-	-	-
+libraries/base/tests/T8684	marked as broken by GHC
+libraries/base/tests/T8766	measures speed or memory
+libraries/base/tests/T9395	in	T9395.hs	-	0	-	T9395.stderr	-
+libraries/base/tests/T9532	in	T9532.hs	-	0	T9532.stdout	-	-
+libraries/base/tests/T9826	in	T9826.hs	-	0	T9826.stdout	-	-
+libraries/base/tests/T9848	measures speed or memory
+libraries/base/tests/Text.Printf/T1548	in	T1548.hs	-	0	T1548.stdout	-	-
+libraries/base/tests/addr001	in	addr001.hs	-	0	addr001.stdout-ws-64	-	-
+libraries/base/tests/assert	in	assert.hs	-fno-ignore-asserts	1	-	assert.stderr	-
+libraries/base/tests/char001	in	char001.hs	-	0	char001.stdout	-	-
+libraries/base/tests/char002	in	char002.hs	-	0	char002.stdout	-	-
+libraries/base/tests/clamp	in	clamp.hs	-	0	clamp.stdout	-	-
+libraries/base/tests/cstring001	in	cstring001.hs	-	0	-	-	-
+libraries/base/tests/data-fixed-show-read	in	data-fixed-show-read.hs	-	0	data-fixed-show-read.stdout	-	-
+libraries/base/tests/dynamic001	in	dynamic001.hs	-	0	dynamic001.stdout	-	-
+libraries/base/tests/dynamic002	in	dynamic002.hs	-	0	dynamic002.stdout	-	-
+libraries/base/tests/dynamic003	the runtime system and its options
+libraries/base/tests/dynamic004	in	dynamic004.hs	-	0	dynamic004.stdout	-	-
+libraries/base/tests/dynamic005	in	dynamic005.hs	-	0	dynamic005.stdout	-	-
+libraries/base/tests/echo001	in	echo001.hs	-	0	echo001.stdout	-	-
+libraries/base/tests/enum01	in	enum01.hs	-F -pgmF ./enum_processor.py	0	enum01.stdout-ws-64	-	-
+libraries/base/tests/enum02	in	enum02.hs	-F -pgmF ./enum_processor.py	0	enum02.stdout-ws-64	-	-
+libraries/base/tests/enum03	in	enum03.hs	-F -pgmF ./enum_processor.py	0	enum03.stdout-ws-64	-	-
+libraries/base/tests/enum04	in	enum04.hs	-	0	enum04.stdout	-	-
+libraries/base/tests/enumDouble	in	enumDouble.hs	-	0	enumDouble.stdout	-	-
+libraries/base/tests/enumNumeric	in	enumNumeric.hs	-	0	enumNumeric.stdout	-	-
+libraries/base/tests/enumRatio	in	enumRatio.hs	-	0	enumRatio.stdout	-	-
+libraries/base/tests/exceptionsrun001	in	exceptionsrun001.hs	-	0	exceptionsrun001.stdout	-	-
+libraries/base/tests/exceptionsrun002	in	exceptionsrun002.hs	-	0	exceptionsrun002.stdout	-	-
+libraries/base/tests/fixed	in	fixed.hs	-	0	fixed.stdout	-	-
+libraries/base/tests/foldableArray	in	foldableArray.hs	-	0	foldableArray.stdout	-	-
+libraries/base/tests/functorOperators	in	functorOperators.hs	-	0	functorOperators.stdout	-	-
+libraries/base/tests/genericNegative001	in	genericNegative001.hs	-	0	genericNegative001.stdout	-	-
+libraries/base/tests/hGetBuf002	in	hGetBuf002.hs	-	0	hGetBuf002.stdout	-	-
+libraries/base/tests/hGetBuf003	in	hGetBuf003.hs	-	0	hGetBuf003.stdout	-	-
+libraries/base/tests/hPutBuf001	in	hPutBuf001.hs	-	0	hPutBuf001.stdout	-	-
+libraries/base/tests/hPutBuf002	in	hPutBuf002.hs	-	0	hPutBuf002.stdout	-	-
+libraries/base/tests/hTell001	in	hTell001.hs	-	0	hTell001.stdout	-	-
+libraries/base/tests/hTell002	in	hTell002.hs	-	0	hTell002.stdout	-	-
+libraries/base/tests/hWaitForInput-accurate-stdin	in	hWaitForInput-accurate-stdin.hs	-	0	hWaitForInput-accurate-stdin.stdout	-	-
+libraries/base/tests/inits	in	inits.hs	-	0	-	-	-
+libraries/base/tests/inits1tails1	in	inits1tails1.hs	-	0	-	-	-
+libraries/base/tests/ioref001	the runtime system and its options
+libraries/base/tests/isSuffixOf	in	isSuffixOf.hs	-	0	isSuffixOf.stdout	-	-
+libraries/base/tests/isValidNatural	in	isValidNatural.hs	-	0	isValidNatural.stdout	-	-
+libraries/base/tests/ix001	in	ix001.hs	-	0	ix001.stdout	-	-
+libraries/base/tests/lazySTexamples	in	lazySTexamples.hs	-	0	lazySTexamples.stdout	lazySTexamples.stderr	-
+libraries/base/tests/length001	the runtime system and its options
+libraries/base/tests/lex001	in	lex001.hs	-	0	lex001.stdout	-	-
+libraries/base/tests/list001	in	list001.hs	-	0	list001.stdout	-	-
+libraries/base/tests/list002	in	list002.hs	-	0	list002.stdout	-	-
+libraries/base/tests/list003	in	list003.hs	-	0	list003.stdout	-	-
+libraries/base/tests/listThreads	in	listThreads.hs	-	0	-	-	-
+libraries/base/tests/listThreads1	in	listThreads1.hs	-	0	listThreads1.stdout	-	-
+libraries/base/tests/memo001	the runtime system and its options
+libraries/base/tests/memo002	in	memo002.hs	-	0	memo002.stdout	-	-
+libraries/base/tests/perf/encodingAllocations	measures speed or memory
+libraries/base/tests/performGC001	in	performGC001.hs	-	0	-	-	-
+libraries/base/tests/qsem001	in	qsem001.hs	-	0	qsem001.stdout	-	-
+libraries/base/tests/qsemn001	in	qsemn001.hs	-	0	qsemn001.stdout	-	-
+libraries/base/tests/quotOverflow	in	quotOverflow.hs	-	0	quotOverflow.stdout	-	-
+libraries/base/tests/ratio001	in	ratio001.hs	-	0	ratio001.stdout	-	-
+libraries/base/tests/read-float-double	in	read-float-double.hs	-	0	read-float-double.stdout	-	-
+libraries/base/tests/readDouble001	in	readDouble001.hs	-	0	readDouble001.stdout	-	-
+libraries/base/tests/readFixed001	in	readFixed001.hs	-	0	readFixed001.stdout	-	-
+libraries/base/tests/readFloat	in	readFloat.hs	-	1	-	readFloat.stderr	-
+libraries/base/tests/readInteger001	in	readInteger001.hs	-	0	readInteger001.stdout	-	-
+libraries/base/tests/readLitChar	in	readLitChar.hs	-	0	readLitChar.stdout	-	-
+libraries/base/tests/reads001	in	reads001.hs	-	0	reads001.stdout	-	-
+libraries/base/tests/show001	in	show001.hs	-	0	show001.stdout	-	-
+libraries/base/tests/showDouble	in	showDouble.hs	-	0	showDouble.stdout	-	-
+libraries/base/tests/stableptr001	the runtime system and its options
+libraries/base/tests/stableptr003	in	stableptr003.hs	-	0	-	-	-
+libraries/base/tests/stableptr004	the runtime system and its options
+libraries/base/tests/stableptr005	in	stableptr005.hs	-	0	stableptr005.stdout	-	-
+libraries/base/tests/stimesEndo	in	stimesEndo.hs	-	0	stimesEndo.stdout	-	-
+libraries/base/tests/take001	in	take001.hs	-	0	take001.stdout	-	-
+libraries/base/tests/tempfiles	in	tempfiles.hs	-	0	tempfiles.stdout	-	-
+libraries/base/tests/text001	in	text001.hs	-	0	text001.stdout	-	-
+libraries/base/tests/topHandler01	in	topHandler01.hs	-	0	topHandler01.stdout	-	-
+libraries/base/tests/topHandler02	in	topHandler02.hs	-	130	-	-	-
+libraries/base/tests/topHandler03	in	topHandler03.hs	-	143	-	-	-
+libraries/base/tests/trace	in	trace.hs	-	0	trace.stdout	trace.stderr	-
+libraries/base/tests/trace001	in	trace001.hs	-	0	trace001.stdout	trace001.stderr	-
+libraries/base/tests/tup001	in	tup001.hs	-	0	tup001.stdout	-	-
+libraries/base/tests/unicode001	in	unicode001.hs	-	0	unicode001.stdout	-	-
+libraries/base/tests/unicode002	in	unicode002.hs	-	0	unicode002.stdout	-	-
+libraries/base/tests/unicode003	in	unicode003.hs	-	0	unicode003.stdout	-	-
+libraries/base/tests/weak001	in	weak001.hs	-	0	-	-	-
+libraries/ghc-compact/tests/T16992	skipped on this machine
+libraries/ghc-compact/tests/T17044	the runtime system and its options
+libraries/ghc-compact/tests/T18757	the runtime system and its options
+libraries/ghc-compact/tests/compact_append	the runtime system and its options
+libraries/ghc-compact/tests/compact_autoexpand	the runtime system and its options
+libraries/ghc-compact/tests/compact_bench	the runtime system and its options
+libraries/ghc-compact/tests/compact_cycle	the runtime system and its options
+libraries/ghc-compact/tests/compact_function	the runtime system and its options
+libraries/ghc-compact/tests/compact_gc	the runtime system and its options
+libraries/ghc-compact/tests/compact_huge_array	the runtime system and its options
+libraries/ghc-compact/tests/compact_largemap	the runtime system and its options
+libraries/ghc-compact/tests/compact_loop	the runtime system and its options
+libraries/ghc-compact/tests/compact_mutable	the runtime system and its options
+libraries/ghc-compact/tests/compact_pinned	the runtime system and its options
+libraries/ghc-compact/tests/compact_serialize	the runtime system and its options
+libraries/ghc-compact/tests/compact_share	the runtime system and its options
+libraries/ghc-compact/tests/compact_simple	the runtime system and its options
+libraries/ghc-compact/tests/compact_simple_array	the runtime system and its options
+libraries/ghc-compact/tests/compact_threads	the runtime system and its options
+libraries/ghc-experimental/tests/backtraces/T26806a	in	T26806a.hs	-	1	-	T26806a.stderr	-
+libraries/ghc-experimental/tests/backtraces/T26806b	in	T26806b.hs	-	1	-	T26806b.stderr	-
+libraries/ghc-experimental/tests/backtraces/T26806c	in	T26806c.hs	-	1	-	T26806c.stderr	-
+libraries/ghc-heap/tests/T21622	the runtime system and its options
+libraries/ghc-heap/tests/T27465	the runtime system and its options
+libraries/ghc-heap/tests/closure_size	profiling, coverage, debugging
+libraries/ghc-heap/tests/closure_size_noopt	the runtime system and its options
+libraries/ghc-heap/tests/heap_all	profiling, coverage, debugging
+libraries/ghc-heap/tests/heap_weak	profiling, coverage, debugging
+libraries/ghc-heap/tests/parse_tso_flags	the runtime system and its options
+libraries/ghc-heap/tests/stack_big_ret	the runtime system and its options
+libraries/ghc-heap/tests/stack_misc_closures	the runtime system and its options
+libraries/ghc-heap/tests/stack_stm_frames	the runtime system and its options
+libraries/ghc-heap/tests/stack_underflow	the runtime system and its options
+libraries/ghc-heap/tests/tso_and_stack_closures	the runtime system and its options
+libraries/ghc-internal/tests/backtraces/T14532a	in	T14532a.hs	-	0	T14532a.stdout	-	-
+libraries/ghc-internal/tests/backtraces/T14532b	in	T14532b.hs	-	0	T14532b.stdout	-	-
+libraries/ghc-internal/tests/backtraces/T15395	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+libraries/ghc-internal/tests/backtraces/T26507	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+libraries/ghc-internal/tests/stack-annotation/ann_frame001	in	ann_frame001.hs	-	0	ann_frame001.stdout	-	-
+libraries/ghc-internal/tests/stack-annotation/ann_frame002	in	ann_frame002.hs	-	0	ann_frame002.stdout	-	-
+libraries/ghc-internal/tests/stack-annotation/ann_frame003	in	ann_frame003.hs	-	0	ann_frame003.stdout	-	-
+libraries/ghc-internal/tests/stack-annotation/ann_frame004	in	ann_frame004.hs	-	0	ann_frame004.stdout	-	-
+libraries/ghc-internal/tests/stack-annotation/ann_frame005	in	ann_frame005.hs	-	0	ann_frame005.stdout	-	-
+libraries/stm/tests/T15136	in	T15136.hs	-package stm	0	T15136.stdout	-	-
+libraries/stm/tests/T16707	in	T16707.hs	-	0	-	-	-
+libraries/stm/tests/T2411	in	T2411.hs	-package stm	0	-	-	ignored
+libraries/stm/tests/cloneTChan001	in	cloneTChan001.hs	-package stm	0	cloneTChan001.stdout	-	-
+libraries/stm/tests/stm046	in	stm046.hs	-	0	stm046.stdout	stm046.stderr	-
+libraries/stm/tests/stm047	in	stm047.hs	-	0	stm047.stdout	stm047.stderr	-
+libraries/stm/tests/stm048	in	stm048.hs	-	0	stm048.stdout	stm048.stderr	-
+libraries/stm/tests/stm050	in	stm050.hs	-package stm	0	-	-	-
+libraries/stm/tests/stm054	in	stm054.hs	-package stm	0	stm054.stdout	-	-
+libraries/stm/tests/stm055	in	stm055.hs	-package stm	1	-	stm055.stderr	-
+libraries/stm/tests/stm056	in	stm056.hs	-package stm	0	stm056.stdout	-	-
+libraries/stm/tests/stm061	in	stm061.hs	-package stm	0	stm061.stdout	-	-
+libraries/stm/tests/stm064	in	stm064.hs	-package stm	0	stm064.stdout	-	-
+libraries/stm/tests/stm065	in	stm065.hs	-package stm	0	stm065.stdout	-	-
+libraries/template-haskell/tests/pragCompletePpr	in	pragCompletePpr.hs	-	0	pragCompletePpr.stdout	-	-
+linear/should_run/LinearTypeable	in	LinearTypeable.hs	-	0	LinearTypeable.stdout	-	-
+llvm/should_run/T20645	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+llvm/should_run/T22033	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+llvm/should_run/T22487	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+llvm/should_run/T25730	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+llvm/should_run/T25770	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+llvm/should_run/T26065	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+mdo/should_compile/mdo001	in	mdo001.hs	-	0	mdo001.stdout	-	-
+mdo/should_compile/mdo002	in	mdo002.hs	-	0	mdo002.stdout	-	-
+mdo/should_compile/mdo003	in	mdo003.hs	-	0	mdo003.stdout	-	-
+mdo/should_compile/mdo004	in	mdo004.hs	-	0	mdo004.stdout	-	-
+mdo/should_compile/mdo005	in	mdo005.hs	-	0	mdo005.stdout	-	-
+mdo/should_fail/mdofail006	in	mdofail006.hs	-	1	-	mdofail006.stderr	-
+mdo/should_run/mdorun001	in	mdorun001.hs	-	0	mdorun001.stdout	-	-
+mdo/should_run/mdorun002	in	mdorun002.hs	-	0	mdorun002.stdout	-	-
+mdo/should_run/mdorun003	in	mdorun003.hs	-	0	mdorun003.stdout	-	-
+mdo/should_run/mdorun004	in	mdorun004.hs	-	0	mdorun004.stdout	-	-
+mdo/should_run/mdorun005	in	mdorun005.hs	-	0	mdorun005.stdout	-	-
+numeric/should_run/CarryOverflow	in	CarryOverflow.hs	-	0	CarryOverflow.stdout	-	-
+numeric/should_run/FloatFnInverses	in	FloatFnInverses.hs	-	0	FloatFnInverses.stdout	-	-
+numeric/should_run/IntegerToFloat	in	IntegerToFloat.hs	-	0	IntegerToFloat.stdout	-	-
+numeric/should_run/NumDecimals	in	NumDecimals.hs	-	0	NumDecimals.stdout	-	-
+numeric/should_run/T10011	in	T10011.hs	-	0	T10011.stdout	-	-
+numeric/should_run/T10962	in	T10962.hs	-O2	0	T10962.stdout-ws-64	-	-
+numeric/should_run/T11702	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+numeric/should_run/T12136	in	T12136.hs	-	0	T12136.stdout	-	-
+numeric/should_run/T15301	in	T15301.hs	-O2	0	T15301.stdout	-	-
+numeric/should_run/T1603	skipped on this machine
+numeric/should_run/T17303	in	T17303.hs	-	0	-	-	-
+numeric/should_run/T18359	in	T18359.hs	-	0	T18359.stdout	-	-
+numeric/should_run/T18499	in	T18499.hs	-	0	T18499.stdout	-	-
+numeric/should_run/T18509	in	T18509.hs	-	0	T18509.stdout	-	-
+numeric/should_run/T18515	in	T18515.hs	-	0	T18515.stdout	-	-
+numeric/should_run/T18604	in	T18604.hs	-	0	T18604.stdout	-	-
+numeric/should_run/T19931	in	T19931.hs	-O2	0	T19931.stdout	-	-
+numeric/should_run/T20291	in	T20291.hs	-	0	T20291.stdout	-	-
+numeric/should_run/T22282	in	T22282.hs	-	0	T22282.stdout	-	-
+numeric/should_run/T22671	in	T22671.hs	-	0	-	-	-
+numeric/should_run/T24066	in	T24066.hs	-	0	T24066.stdout	-	-
+numeric/should_run/T24245	in	T24245.hs	-	0	T24245.stdout	-	-
+numeric/should_run/T25653	in	T25653.hs	-	0	T25653.stdout	-	-
+numeric/should_run/T26230	in	T26230.hs	-	0	T26230.stdout	-	-
+numeric/should_run/T3676	marked as broken by GHC
+numeric/should_run/T4381	in	T4381.hs	-	0	T4381.stdout	-	-
+numeric/should_run/T4383	in	T4383.hs	-	0	T4383.stdout	-	-
+numeric/should_run/T497	in	T497.hs	-O	0	T497.stdout	-	-
+numeric/should_run/T5863	in	T5863.hs	-	0	T5863.stdout	-	-
+numeric/should_run/T7233	in	T7233.hs	-	0	T7233.stdout	-	-
+numeric/should_run/T8726	in	T8726.hs	-	0	-	-	-
+numeric/should_run/T9407	in	T9407.hs	-	0	T9407.stdout	-	-
+numeric/should_run/T9810	in	T9810.hs	-	0	T9810.stdout	-	-
+numeric/should_run/add2	in	add2.hs	-fobject-code	0	add2.stdout	-	-
+numeric/should_run/arith001	in	arith001.hs	-	0	arith001.stdout	-	-
+numeric/should_run/arith002	in	arith002.hs	-	0	arith002.stdout	-	-
+numeric/should_run/arith003	in	arith003.hs	-	0	arith003.stdout-ws-64	-	-
+numeric/should_run/arith004	in	arith004.hs	-	0	arith004.stdout	-	-
+numeric/should_run/arith005	in	arith005.hs	-	0	arith005.stdout-ws-64	-	-
+numeric/should_run/arith006	in	arith006.hs	-	0	arith006.stdout	-	-
+numeric/should_run/arith007	in	arith007.hs	-	0	arith007.stdout	-	-
+numeric/should_run/arith008	in	arith008.hs	-	0	arith008.stdout	-	-
+numeric/should_run/arith009	in	arith009.hs	-	0	arith009.stdout	-	-
+numeric/should_run/arith010	in	arith010.hs	-	0	arith010.stdout	-	-
+numeric/should_run/arith011	in	arith011.hs	-	0	arith011.stdout-ws-64	-	-
+numeric/should_run/arith012	in	arith012.hs	-	0	arith012.stdout	-	-
+numeric/should_run/arith013	in	arith013.hs	-	0	arith013.stdout	-	-
+numeric/should_run/arith014	in	arith014.hs	-	0	arith014.stdout	-	-
+numeric/should_run/arith015	in	arith015.hs	-	0	arith015.stdout	-	-
+numeric/should_run/arith016	in	arith016.hs	-	0	arith016.stdout	-	-
+numeric/should_run/arith017	in	arith017.hs	-	0	arith017.stdout	-	-
+numeric/should_run/arith018	in	arith018.hs	-	0	arith018.stdout	-	-
+numeric/should_run/arith019	in	arith019.hs	-	0	arith019.stdout	-	-
+numeric/should_run/div01	in	div01.hs	-	0	div01.stdout	-	-
+numeric/should_run/expfloat	in	expfloat.hs	-	0	expfloat.stdout	-	-
+numeric/should_run/foundation	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+numeric/should_run/mul2	in	mul2.hs	-fobject-code	0	mul2.stdout	-	-
+numeric/should_run/mul2int	in	mul2int.hs	-fobject-code	0	mul2int.stdout	-	-
+numeric/should_run/numrun009	in	numrun009.hs	-	0	numrun009.stdout-ws-64	-	-
+numeric/should_run/numrun010	in	numrun010.hs	-	0	numrun010.stdout	-	-
+numeric/should_run/numrun011	in	numrun011.hs	-	0	numrun011.stdout	-	-
+numeric/should_run/numrun012	in	numrun012.hs	-	0	numrun012.stdout-ws-64	-	-
+numeric/should_run/numrun013	in	numrun013.hs	-	0	numrun013.stdout	-	-
+numeric/should_run/numrun014	in	numrun014.hs	-	0	numrun014.stdout	-	-
+numeric/should_run/numrun015	in	numrun015.hs	-	0	numrun015.stdout	-	-
+numeric/should_run/numrun016	in	numrun016.hs	-	0	numrun016.stdout	-	-
+numeric/should_run/quotRem2	in	quotRem2.hs	-fobject-code	0	quotRem2.stdout	-	-
+numeric/should_run/quotRem2Large	in	quotRem2Large.hs	-fobject-code	0	-	-	-
+overloadedlists/should_run/overloadedlistsrun01	in	overloadedlistsrun01.hs	-	0	overloadedlistsrun01.stdout	-	-
+overloadedlists/should_run/overloadedlistsrun02	in	overloadedlistsrun02.hs	-	0	overloadedlistsrun02.stdout	-	-
+overloadedlists/should_run/overloadedlistsrun03	in	overloadedlistsrun03.hs	-	0	overloadedlistsrun03.stdout	-	-
+overloadedlists/should_run/overloadedlistsrun04	in	overloadedlistsrun04.hs	-	0	overloadedlistsrun04.stdout	-	-
+overloadedlists/should_run/overloadedlistsrun05	in	overloadedlistsrun05.hs	-	0	overloadedlistsrun05.stdout	-	-
+overloadedrecflds/should_run/T11228	in	T11228.hs	-	0	T11228.stdout	-	-
+overloadedrecflds/should_run/T11671_run	in	T11671_run.hs	-	0	T11671_run.stdout	-	-
+overloadedrecflds/should_run/T12243	in	T12243.hs	-	0	T12243.stdout	-	-
+overloadedrecflds/should_run/T17551b	in	T17551b.hs	-	0	T17551b.stdout	-	-
+overloadedrecflds/should_run/hasfieldrun01	in	hasfieldrun01.hs	-	0	hasfieldrun01.stdout	-	-
+overloadedrecflds/should_run/hasfieldrun02	in	hasfieldrun02.hs	-	0	hasfieldrun02.stdout	-	-
+overloadedrecflds/should_run/hasfieldrun03	in	hasfieldrun03.hs	-	0	hasfieldrun03.stdout	-	-
+overloadedrecflds/should_run/overloadedlabelsrun01	in	overloadedlabelsrun01.hs	-	0	overloadedlabelsrun01.stdout	-	-
+overloadedrecflds/should_run/overloadedlabelsrun02	in	overloadedlabelsrun02.hs	-	0	overloadedlabelsrun02.stdout	-	-
+overloadedrecflds/should_run/overloadedlabelsrun03	in	overloadedlabelsrun03.hs	-	0	overloadedlabelsrun03.stdout	-	-
+overloadedrecflds/should_run/overloadedlabelsrun04	in	overloadedlabelsrun04.hs	-	0	overloadedlabelsrun04.stdout	-	-
+overloadedrecflds/should_run/overloadedrecflds_generics	in	overloadedrecflds_generics.hs	-	0	overloadedrecflds_generics.stdout	-	-
+overloadedrecflds/should_run/overloadedrecfldsrun01	in	overloadedrecfldsrun01.hs	-	0	overloadedrecfldsrun01.stdout	-	-
+overloadedrecflds/should_run/overloadedrecfldsrun02	in	overloadedrecfldsrun02.hs	-	0	overloadedrecfldsrun02.stdout	-	-
+overloadedrecflds/should_run/overloadedrecfldsrun03	in	overloadedrecfldsrun03.hs	-	0	overloadedrecfldsrun03.stdout	-	-
+overloadedrecflds/should_run/overloadedrecfldsrun04	in	overloadedrecfldsrun04.hs	-	0	overloadedrecfldsrun04.stdout	-	-
+overloadedrecflds/should_run/overloadedrecfldsrun05	in	overloadedrecfldsrun05.hs	-	0	overloadedrecfldsrun05.stdout	-	-
+overloadedrecflds/should_run/overloadedrecfldsrun07	in	overloadedrecfldsrun07.hs	-	0	overloadedrecfldsrun07.stdout	-	-
+overloadedstrings/should_run/overloadedstringsrun01	in	overloadedstringsrun01.hs	-	0	overloadedstringsrun01.stdout	-	-
+parser/should_compile/T15730a	in	T15730a.hs	-	0	T15730a.stdout	-	-
+parser/should_compile/proposal-229f	in	proposal-229f.hs	-	0	-	proposal-229f.stderr	-
+parser/should_run/BinaryLiterals0	in	BinaryLiterals0.hs	-	0	BinaryLiterals0.stdout	-	-
+parser/should_run/BinaryLiterals1	in	BinaryLiterals1.hs	-	0	BinaryLiterals1.stdout	-	-
+parser/should_run/BinaryLiterals2	in	BinaryLiterals2.hs	-	0	BinaryLiterals2.stdout	-	-
+parser/should_run/HexFloatLiterals	in	HexFloatLiterals.hs	-	0	HexFloatLiterals.stdout	-	-
+parser/should_run/LexNegLit	in	LexNegLit.hs	-	0	LexNegLit.stdout	-	-
+parser/should_run/MultilineStrings	in	MultilineStrings.hs	-	0	MultilineStrings.stdout	-	-
+parser/should_run/MultilineStringsOverloaded	in	MultilineStringsOverloaded.hs	-	0	MultilineStringsOverloaded.stdout	-	-
+parser/should_run/NegativeZero	in	NegativeZero.hs	-	0	NegativeZero.stdout	-	-
+parser/should_run/NumericUnderscores0	in	NumericUnderscores0.hs	-	0	NumericUnderscores0.stdout	-	-
+parser/should_run/NumericUnderscores1	in	NumericUnderscores1.hs	-	0	NumericUnderscores1.stdout	-	-
+parser/should_run/ParserMultiWayIf	in	ParserMultiWayIf.hs	-	0	ParserMultiWayIf.stdout	-	-
+parser/should_run/RecordDotSyntax1	in	RecordDotSyntax1.hs	-	0	RecordDotSyntax1.stdout	-	-
+parser/should_run/RecordDotSyntax2	in	RecordDotSyntax2.hs	-	0	RecordDotSyntax2.stdout	-	-
+parser/should_run/RecordDotSyntax3	in	RecordDotSyntax3.hs	-	0	RecordDotSyntax3.stdout	-	-
+parser/should_run/RecordDotSyntax4	in	RecordDotSyntax4.hs	-	0	RecordDotSyntax4.stdout	-	-
+parser/should_run/RecordDotSyntax5	in	RecordDotSyntax5.hs	-	0	RecordDotSyntax5.stdout	-	-
+parser/should_run/T10807	in	T10807.hs	-	0	T10807.stdout	-	-
+parser/should_run/T1344	in	T1344.hs	-	0	T1344.stdout	-	-
+parser/should_run/T25375	in	T25375.hs	-	0	T25375.stdout	-	-
+parser/should_run/T25609	in	T25609.hs	-	0	T25609.stdout	-	-
+parser/should_run/T25784	in	T25784.hs	-	0	T25784.stdout	-	-
+parser/should_run/T25937	in	T25937.hs	-	0	T25937.stdout	-	-
+parser/should_run/T26415	in	T26415.hs	-	0	T26415.stdout	-	-
+parser/should_run/operator	in	operator.hs	-	0	operator.stdout	-	-
+parser/should_run/operator2	in	operator2.hs	-	0	operator2.stdout	-	-
+parser/should_run/parser_unit_tests	GHC itself: API, plugins, driver, GHCi
+parser/should_run/readRun001	in	readRun001.hs	-	0	readRun001.stdout	-	-
+parser/should_run/readRun002	in	readRun002.hs	-	0	readRun002.stdout	-	-
+parser/should_run/readRun003	in	readRun003.hs	-	0	readRun003.stdout	-	-
+parser/should_run/readRun004	in	readRun004.hs	-fobject-code	0	readRun004.stdout	-	-
+parser/unicode/T1744	in	T1744.hs	-	0	T1744.stdout	-	-
+parser/unicode/T6016	GHC itself: API, plugins, driver, GHCi
+parser/unicode/utf8_024	in	utf8_024.hs	-	0	utf8_024.stdout	-	-
+patsyn/should_run/T11224	in	T11224.hs	-Wincomplete-patterns -Woverlapping-patterns	0	T11224.stdout	-	-
+patsyn/should_run/T13688	in	T13688.hs	-v0	0	T13688.stdout	-	-
+patsyn/should_run/T14228	in	T14228.hs	-	0	T14228.stdout	-	-
+patsyn/should_run/T24552	in	T24552.hs	-	0	T24552.stdout	-	-
+patsyn/should_run/T9783	in	T9783.hs	-	0	T9783.stdout	-	-
+patsyn/should_run/bidir-explicit	in	bidir-explicit.hs	-	0	bidir-explicit.stdout	-	-
+patsyn/should_run/bidir-explicit-scope	in	bidir-explicit-scope.hs	-	0	bidir-explicit-scope.stdout	-	-
+patsyn/should_run/eval	in	eval.hs	-	0	eval.stdout	-	-
+patsyn/should_run/ex-prov-run	in	ex-prov-run.hs	-	0	ex-prov-run.stdout	-	-
+patsyn/should_run/match	in	match.hs	-	0	match.stdout	-	-
+patsyn/should_run/match-unboxed	in	match-unboxed.hs	-	0	match-unboxed.stdout	-	-
+patsyn/should_run/records-poly-update	in	records-poly-update.hs	-	0	records-poly-update.stdout	-	-
+patsyn/should_run/records-run	in	records-run.hs	-	0	records-run.stdout	-	-
+patsyn/should_run/unboxed-wrapper	in	unboxed-wrapper.hs	-	0	unboxed-wrapper.stdout	-	-
+perf/compiler/InfiniteListFusion	measures speed or memory
+perf/compiler/LookupFusion	measures speed or memory
+perf/compiler/T16473	measures speed or memory
+perf/compiler/T25723	measures speed or memory
+perf/join_points/join002	measures speed or memory
+perf/join_points/join003	measures speed or memory
+perf/join_points/join004	measures speed or memory
+perf/join_points/join007	measures speed or memory
+perf/should_run/ByteCodeAsm	measures speed or memory
+perf/should_run/Conversions	measures speed or memory
+perf/should_run/DeriveNull	measures speed or memory
+perf/should_run/DeriveNullTermination	measures speed or memory
+perf/should_run/InlineArrayAlloc	measures speed or memory
+perf/should_run/InlineByteArrayAlloc	measures speed or memory
+perf/should_run/InlineCloneArrayAlloc	measures speed or memory
+perf/should_run/MethSharing	measures speed or memory
+perf/should_run/SpecTyFamRun	measures speed or memory
+perf/should_run/T10359	measures speed or memory
+perf/should_run/T12791	measures speed or memory
+perf/should_run/T12990	measures speed or memory
+perf/should_run/T12996	measures speed or memory
+perf/should_run/T13001	measures speed or memory
+perf/should_run/T13218	measures speed or memory
+perf/should_run/T13623	measures speed or memory
+perf/should_run/T14936	measures speed or memory
+perf/should_run/T14955	measures speed or memory
+perf/should_run/T15185	measures speed or memory
+perf/should_run/T15226	measures speed or memory
+perf/should_run/T15226a	measures speed or memory
+perf/should_run/T15263	measures speed or memory
+perf/should_run/T15426	measures speed or memory
+perf/should_run/T15578	measures speed or memory
+perf/should_run/T17123	measures speed or memory
+perf/should_run/T17949	measures speed or memory
+perf/should_run/T18574	measures speed or memory
+perf/should_run/T18964	measures speed or memory
+perf/should_run/T19347	measures speed or memory
+perf/should_run/T21839r	measures speed or memory
+perf/should_run/T23021	measures speed or memory
+perf/should_run/T25055	measures speed or memory
+perf/should_run/T3245	measures speed or memory
+perf/should_run/T3586	measures speed or memory
+perf/should_run/T3738	measures speed or memory
+perf/should_run/T4267	measures speed or memory
+perf/should_run/T4321	measures speed or memory
+perf/should_run/T4474a	measures speed or memory
+perf/should_run/T4474b	measures speed or memory
+perf/should_run/T4474c	measures speed or memory
+perf/should_run/T4830	measures speed or memory
+perf/should_run/T4978	measures speed or memory
+perf/should_run/T5113	measures speed or memory
+perf/should_run/T5205	measures speed or memory
+perf/should_run/T5237	measures speed or memory
+perf/should_run/T5536	measures speed or memory
+perf/should_run/T5549	measures speed or memory
+perf/should_run/T5835	measures speed or memory
+perf/should_run/T5949	measures speed or memory
+perf/should_run/T7257	measures speed or memory
+perf/should_run/T7436	measures speed or memory
+perf/should_run/T7436b	measures speed or memory
+perf/should_run/T7507	measures speed or memory
+perf/should_run/T7619	measures speed or memory
+perf/should_run/T7797	measures speed or memory
+perf/should_run/T7850	measures speed or memory
+perf/should_run/T7954	measures speed or memory
+perf/should_run/T8472	measures speed or memory
+perf/should_run/T876	measures speed or memory
+perf/should_run/T8763	measures speed or memory
+perf/should_run/T9203	measures speed or memory
+perf/should_run/T9339	measures speed or memory
+perf/should_run/UniqLoop	measures speed or memory
+perf/should_run/lazy-bs-alloc	measures speed or memory
+perf/space_leaks/T2762	measures speed or memory
+perf/space_leaks/T4018	measures speed or memory
+perf/space_leaks/T4334	measures speed or memory
+perf/space_leaks/space_leak_001	measures speed or memory
+plugins/T25217	skipped on this machine
+plugins/plugins-ghci	GHC itself: API, plugins, driver, GHCi
+plugins/plugins05	GHC itself: API, plugins, driver, GHCi
+plugins/plugins06	GHC itself: API, plugins, driver, GHCi
+plugins/static-plugins	skipped on this machine
+plugins/test-hooks-plugin	GHC itself: API, plugins, driver, GHCi
+polykinds/Freeman	in	Freeman.hs	-	0	Freeman.stdout	-	-
+polykinds/MonoidsFD	in	MonoidsFD.hs	-	0	MonoidsFD.stdout	-	-
+polykinds/MonoidsTF	in	MonoidsTF.hs	-	0	MonoidsTF.stdout	-	-
+polykinds/PolyKinds09	in	PolyKinds09.hs	-	0	PolyKinds09.stdout	-	-
+polykinds/PolyKinds10	in	PolyKinds10.hs	-	0	PolyKinds10.stdout	-	-
+primops/should_run/ArithInt16	in	ArithInt16.hs	-	0	ArithInt16.stdout	-	-
+primops/should_run/ArithInt32	in	ArithInt32.hs	-	0	ArithInt32.stdout	-	-
+primops/should_run/ArithInt8	in	ArithInt8.hs	-	0	ArithInt8.stdout	-	-
+primops/should_run/ArithWord16	in	ArithWord16.hs	-	0	ArithWord16.stdout	-	-
+primops/should_run/ArithWord32	in	ArithWord32.hs	-	0	ArithWord32.stdout	-	-
+primops/should_run/ArithWord8	in	ArithWord8.hs	-	0	ArithWord8.stdout	-	-
+primops/should_run/CStringLength	in	CStringLength.hs	-O2	0	CStringLength.stdout	-	-
+primops/should_run/CmpInt16	in	CmpInt16.hs	-	0	CmpInt16.stdout	-	-
+primops/should_run/CmpInt32	in	CmpInt32.hs	-	0	CmpInt32.stdout	-	-
+primops/should_run/CmpInt8	in	CmpInt8.hs	-	0	CmpInt8.stdout	-	-
+primops/should_run/CmpWord16	in	CmpWord16.hs	-	0	CmpWord16.stdout	-	-
+primops/should_run/CmpWord32	in	CmpWord32.hs	-	0	CmpWord32.stdout	-	-
+primops/should_run/CmpWord8	in	CmpWord8.hs	-	0	CmpWord8.stdout	-	-
+primops/should_run/FMA_ConstantFold	marked as broken by GHC
+primops/should_run/FMA_Primops	in	FMA_Primops.hs	-mfma	0	-	-	-
+primops/should_run/LevPolyPtrEquality1	in	LevPolyPtrEquality1.hs	-	0	LevPolyPtrEquality1.stdout	-	-
+primops/should_run/LevPolyPtrEquality2	in	LevPolyPtrEquality2.hs	-	0	LevPolyPtrEquality2.stdout	-	-
+primops/should_run/NonNativeSwitch	in	NonNativeSwitch.hs	-O2	0	NonNativeSwitch.stdout	-	-
+primops/should_run/ShowPrim	in	ShowPrim.hs	-	0	ShowPrim.stdout	-	-
+primops/should_run/ShrinkSmallMutableArrayA	in	ShrinkSmallMutableArrayA.hs	-	0	-	-	-
+primops/should_run/ShrinkSmallMutableArrayB	in	ShrinkSmallMutableArrayB.hs	-	0	-	-	-
+primops/should_run/Sized	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+primops/should_run/T10481	in	T10481.hs	-	1	-	T10481.stderr	-
+primops/should_run/T10678	measures speed or memory
+primops/should_run/T11296	in	T11296.hs	-	0	-	-	-
+primops/should_run/T12492	in	T12492.hs	-	0	-	-	-
+primops/should_run/T13825-compile	in	T13825-compile.hs	-	0	T13825-compile.stdout	-	-
+primops/should_run/T14664	in	T14664.hs	-	0	T14664.stdout	-	-
+primops/should_run/T16164	in	T16164.hs	-	0	T16164.stdout	-	-
+primops/should_run/T21624	in	T21624.hs	-	0	T21624.stdout	-	-
+primops/should_run/T22710	in	T22710.hs	-	0	T22710.stdout	-	-
+primops/should_run/T23071	in	T23071.hs	-	0	-	-	ignored
+primops/should_run/T24496	in	T24496.hs	-mfma -O	0	T24496.stdout	-	-
+primops/should_run/T4442	in	T4442.hs	-	0	T4442.stdout	-	-
+primops/should_run/T6026	in	T6026.hs	-	0	T6026.stdout	-	-
+primops/should_run/T6135	in	T6135.hs	-	0	T6135.stdout	-	-
+primops/should_run/T7689	in	T7689.hs	-	0	T7689.stdout	-	-
+primops/should_run/T9430	in	T9430.hs	-	0	-	-	-
+primops/should_run/UnalignedAddrPrimOps	in	UnalignedAddrPrimOps.hs	-	0	UnalignedAddrPrimOps.stdout	-	-
+primops/should_run/UnliftedArray1	in	UnliftedArray1.hs	-	0	UnliftedArray1.stdout	-	-
+primops/should_run/UnliftedArray2	in	UnliftedArray2.hs	-	0	UnliftedArray2.stdout	-	-
+primops/should_run/UnliftedArrayCAS	in	UnliftedArrayCAS.hs	-	0	UnliftedArrayCAS.stdout	-	-
+primops/should_run/UnliftedMVar	in	UnliftedMVar.hs	-	0	UnliftedMVar.stdout	-	-
+primops/should_run/UnliftedMutVar1	in	UnliftedMutVar1.hs	-	0	UnliftedMutVar1.stdout	-	-
+primops/should_run/UnliftedMutVar2	in	UnliftedMutVar2.hs	-	0	UnliftedMutVar2.stdout	-	-
+primops/should_run/UnliftedMutVar3	in	UnliftedMutVar3.hs	-	0	UnliftedMutVar3.stdout	-	-
+primops/should_run/UnliftedMutVarCAS	in	UnliftedMutVarCAS.hs	-	0	UnliftedMutVarCAS.stdout	-	-
+primops/should_run/UnliftedSmallArray1	in	UnliftedSmallArray1.hs	-	0	UnliftedSmallArray1.stdout	-	-
+primops/should_run/UnliftedSmallArray2	in	UnliftedSmallArray2.hs	-	0	UnliftedSmallArray2.stdout	-	-
+primops/should_run/UnliftedStablePtr	in	UnliftedStablePtr.hs	-	0	UnliftedStablePtr.stdout	-	-
+primops/should_run/UnliftedTVar1	in	UnliftedTVar1.hs	-	0	UnliftedTVar1.stdout	-	-
+primops/should_run/UnliftedTVar2	in	UnliftedTVar2.hs	-	0	-	-	-
+primops/should_run/UnliftedWeakPtr	in	UnliftedWeakPtr.hs	-	0	UnliftedWeakPtr.stdout	-	-
+printer/T22488_docHead	GHC itself: API, plugins, driver, GHCi
+process/T1780	in	T1780.hs	-	0	T1780.stdout	-	-
+process/T3231	in	T3231.hs	-	0	T3231.stdout	-	-
+process/T3994	in	T3994.hs	-	0	T3994.stdout	-	$MAKE -s --no-print-directory T3994app
+process/T4198	in	T4198.hs	-	0	T4198.stdout	-	{compiler} exitminus1.c -no-hs-main -o exitminus1
+process/T4889	in	T4889.hs	-	0	T4889.stdout	-	-
+process/T8343	in	T8343.hs	-	0	T8343.stdout	-	-
+process/T9775/T9775_fail	skipped on this machine
+process/T9775/T9775_good	skipped on this machine
+process/process001	in	process001.hs	-	0	-	-	-
+process/process002	in	process002.hs	-	0	-	-	-
+process/process003	in	process003.hs	-	0	process003.stdout	-	-
+process/process004	in	process004.hs	-	0	process004.stdout	-	-
+process/process005	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+process/process006	in	process006.hs	-	0	process006.stdout	process006.stderr	-
+process/process007	in	process007.hs	-	0	process007.stdout	-	$MAKE -s --no-print-directory process007_fd
+process/process008	in	process008.hs	-	0	process008.stdout	-	-
+process/process009	in	process009.hs	-	0	process009.stdout	-	-
+process/process010	in	process010.hs	-	0	process010.stdout	-	-
+process/process011	C code or the C interface
+process/processT251	in	processT251.hs	-	0	processT251.stdout	-	-
+profiling/should_compile/prof-late-cc2	profiling, coverage, debugging
+profiling/should_compile/prof001	profiling, coverage, debugging
+profiling/should_compile/prof002	profiling, coverage, debugging
+profiling/should_run/T11627a	profiling, coverage, debugging
+profiling/should_run/T11627b	profiling, coverage, debugging
+profiling/should_run/T11978a	marked as broken by GHC
+profiling/should_run/T12962	profiling, coverage, debugging
+profiling/should_run/T17572	profiling, coverage, debugging
+profiling/should_run/T21455	profiling, coverage, debugging
+profiling/should_run/T2552	profiling, coverage, debugging
+profiling/should_run/T25675	profiling, coverage, debugging
+profiling/should_run/T2592	profiling, coverage, debugging
+profiling/should_run/T27225	profiling, coverage, debugging
+profiling/should_run/T27225b	profiling, coverage, debugging
+profiling/should_run/T3001	profiling, coverage, debugging
+profiling/should_run/T3001-2	profiling, coverage, debugging
+profiling/should_run/T5314	profiling, coverage, debugging
+profiling/should_run/T5363	profiling, coverage, debugging
+profiling/should_run/T5559	profiling, coverage, debugging
+profiling/should_run/T5654-O0	profiling, coverage, debugging
+profiling/should_run/T5654-O1	profiling, coverage, debugging
+profiling/should_run/T5654b-O0	profiling, coverage, debugging
+profiling/should_run/T5654b-O1	profiling, coverage, debugging
+profiling/should_run/T680	profiling, coverage, debugging
+profiling/should_run/T949	profiling, coverage, debugging
+profiling/should_run/TraverseHeapTest	profiling, coverage, debugging
+profiling/should_run/caller-cc/CallerCc1	profiling, coverage, debugging
+profiling/should_run/caller-cc/CallerCc2	profiling, coverage, debugging
+profiling/should_run/caller-cc/CallerCc3	profiling, coverage, debugging
+profiling/should_run/caller-cc/CallerCcParser	profiling, coverage, debugging
+profiling/should_run/callstack001	profiling, coverage, debugging
+profiling/should_run/callstack002	profiling, coverage, debugging
+profiling/should_run/dynamic-prof	profiling, coverage, debugging
+profiling/should_run/dynamic-prof2	profiling, coverage, debugging
+profiling/should_run/dynamic-prof3	profiling, coverage, debugging
+profiling/should_run/heapprof001	profiling, coverage, debugging
+profiling/should_run/heapprof002	profiling, coverage, debugging
+profiling/should_run/ignore_scc	profiling, coverage, debugging
+profiling/should_run/ioprof	profiling, coverage, debugging
+profiling/should_run/prof-doc-fib	profiling, coverage, debugging
+profiling/should_run/prof-doc-last	profiling, coverage, debugging
+profiling/should_run/profinline001	profiling, coverage, debugging
+profiling/should_run/scc-prof-overloaded-calls001	profiling, coverage, debugging
+profiling/should_run/scc-prof-overloaded-calls002	profiling, coverage, debugging
+profiling/should_run/scc-prof-overloaded001	profiling, coverage, debugging
+profiling/should_run/scc-prof-overloaded002	profiling, coverage, debugging
+profiling/should_run/scc001	profiling, coverage, debugging
+profiling/should_run/scc002	profiling, coverage, debugging
+profiling/should_run/scc003	profiling, coverage, debugging
+profiling/should_run/scc005	profiling, coverage, debugging
+profiling/should_run/staticcallstack001	profiling, coverage, debugging
+profiling/should_run/staticcallstack002	profiling, coverage, debugging
+profiling/should_run/toplevel_scc_1	profiling, coverage, debugging
+programs/10queens/10queens	in	Main.hs	-	0	10queens.stdout	-	-
+programs/Queens/queens	in	queens.hs	-	0	queens.stdout	-	-
+programs/andre_monad/andre_monad	in	Main.hs	-	0	andre_monad.stdout	-	-
+programs/andy_cherry/andy_cherry	in	Main.hs	-cpp	0	andy_cherry.stdout	-	-
+programs/barton-mangler-bug/barton-mangler-bug	in	Main.hs	-	0	barton-mangler-bug.stdout	-	-
+programs/cholewo-eval/cholewo-eval	in	Main.lhs	-	0	cholewo-eval.stdout	-	-
+programs/cvh_unboxing/cvh_unboxing	in	Main.lhs	-	0	cvh_unboxing.stdout	-	-
+programs/fast2haskell/fast2haskell	in	Main.hs	-	0	fast2haskell.stdout	-	-
+programs/fun_insts/fun_insts	in	Main.hs	-	0	fun_insts.stdout	-	-
+programs/galois_raytrace/galois_raytrace	in	Main.hs	-package parsec	0	galois_raytrace.stdout	-	-
+programs/jl_defaults/jl_defaults	in	Main.hs	-	0	jl_defaults.stdout	-	-
+programs/joao-circular/joao-circular	in	Main.hs	-fobject-code -O	0	joao-circular.stdout	-	-
+programs/jq_readsPrec/jq_readsPrec	in	Main.hs	-	0	jq_readsPrec.stdout	-	-
+programs/jtod_circint/jtod_circint	in	Main.hs	-	0	jtod_circint.stdout	-	-
+programs/jules_xref/jules_xref	in	Main.hs	-	0	jules_xref.stdout	-	-
+programs/jules_xref2/jules_xref2	in	Main.hs	-	0	jules_xref2.stdout	-	-
+programs/launchbury/launchbury	in	Main.hs	-	0	launchbury.stdout	-	-
+programs/lennart_range/lennart_range	in	Main.hs	-	0	lennart_range.stdout	-	-
+programs/lex/lex	in	Main.hs	-	0	lex.stdout	-	-
+programs/life_space_leak/life_space_leak	in	Main.hs	-	0	life_space_leak.stdout	-	-
+programs/north_array/north_array	in	Main.hs	-	0	north_array.stdout	-	-
+programs/okeefe_neural/okeefe_neural	marked as broken by GHC
+programs/record_upd/record_upd	in	Main.hs	-	0	record_upd.stdout	-	-
+programs/rittri/rittri	in	Main.hs	-	0	rittri.stdout	-	-
+programs/sanders_array/sanders_array	in	Main.hs	-	0	sanders_array.stdout	-	-
+programs/seward-space-leak/seward-space-leak	in	Main.lhs	-	0	seward-space-leak.stdout	-	-
+programs/strict_anns/strict_anns	in	Main.hs	-	0	strict_anns.stdout	-	-
+programs/thurston-modular-arith/thurston-modular-arith	in	Main.hs	-	0	thurston-modular-arith.stdout	-	-
+qualifieddo/should_run/qdorun001	in	qdorun001.hs	-	0	qdorun001.stdout	-	-
+qualifieddo/should_run/qdorun002	in	qdorun002.hs	-	0	qdorun002.stdout	-	-
+qualifieddo/should_run/qdorun003	in	qdorun003.hs	-	0	qdorun003.stdout	-	-
+qualifieddo/should_run/qdorun004	in	qdorun004.hs	-	0	qdorun004.stdout	-	-
+qualifieddo/should_run/qdorun005	in	qdorun005.hs	-	0	qdorun005.stdout	-	-
+qualifieddo/should_run/qdorun006	in	qdorun006.hs	-	0	qdorun006.stdout	-	-
+qualifieddo/should_run/qdorun007	in	qdorun007.hs	-	0	qdorun007.stdout	-	-
+quantified-constraints/T17267d	in	T17267d.hs	-	0	T17267d.stdout	-	-
+quasiquotation/T4491/T4491	in	T4491.hs	-package template-haskell	0	T4491.stdout	-	-
+quasiquotation/T7918	GHC itself: API, plugins, driver, GHCi
+quasiquotation/qq005/qq005	in	Main.hs	-	0	qq005.stdout	-	-
+quotes/LiftErrMsgDefer	in	LiftErrMsgDefer.hs	-XTemplateHaskellQuotes -package template-haskell -fdefer-type-errors	1	-	LiftErrMsgDefer.stderr	-
+quotes/T20893	in	T20893.hs	-XTemplateHaskellQuotes -package template-haskell	0	T20893.stdout	-	-
+quotes/T24750	in	T24750.hs	-XTemplateHaskellQuotes -package template-haskell	0	-	-	-
+quotes/T3572	in	T3572.hs	-XTemplateHaskellQuotes -package template-haskell	0	T3572.stdout	-	-
+quotes/T8633	in	T8633.hs	-XTemplateHaskellQuotes -package template-haskell	0	-	-	-
+quotes/TH_ppr1	in	TH_ppr1.hs	-XTemplateHaskellQuotes -package template-haskell	0	TH_ppr1.stdout	-	-
+quotes/TH_spliceViewPat/TH_spliceViewPat	in	Main.hs	-XTemplateHaskell -package template-haskell	0	TH_spliceViewPat.stdout	-	-
+rebindable/RebindableFailA	in	RebindableFailA.hs	-	1	-	RebindableFailA.stderr	-
+rebindable/RebindableFailB	in	RebindableFailB.hs	-	0	RebindableFailB.stdout	-	-
+rebindable/T19918	in	T19918.hs	-	0	T19918.stdout	T19918.stderr	-
+rebindable/T5038	in	T5038.hs	-	0	T5038.stdout	-	-
+rebindable/pattern-fails	in	pattern-fails.hs	-	0	pattern-fails.stdout	-	-
+rebindable/rebindable10	in	rebindable10.hs	-	0	rebindable10.stdout	-	-
+rebindable/rebindable2	in	rebindable2.hs	-	0	rebindable2.stdout	-	-
+rebindable/rebindable3	in	rebindable3.hs	-	0	rebindable3.stdout	-	-
+rebindable/rebindable4	in	rebindable4.hs	-	0	rebindable4.stdout	-	-
+rebindable/rebindable5	in	rebindable5.hs	-	0	rebindable5.stdout	-	-
+rebindable/rebindable7	in	rebindable7.hs	-	0	rebindable7.stdout	-	-
+rebindable/simple-rec	in	simple-rec.hs	-	0	simple-rec.stdout	-	-
+regalloc/regalloc_unit_tests	GHC itself: API, plugins, driver, GHCi
+rename/should_compile/T14032b	in	T14032b.hs	-	0	T14032b.stdout	-	-
+rename/should_compile/T24732	in	T24732.hs	-package "base(Prelude, Text.Printf as P')"	0	T24732.stdout	-	-
+rename/should_compile/T5592	in	T5592.hs	-v0	0	T5592.stdout	-	-
+rename/should_compile/rn039	in	rn039.hs	-	0	rn039.stdout	-	-
+rep-poly/RepPolyTuple2	in	RepPolyTuple2.hs	-	0	RepPolyTuple2.stdout	-	-
+rep-poly/RepPolyTuple2b	in	RepPolyTuple2b.hs	-	0	RepPolyTuple2b.stdout	-	-
+rts/GcStaticPointers	the runtime system and its options
+rts/IOManager	the runtime system and its options
+rts/InitEventLogging	the runtime system and its options
+rts/ListStaticPointers	the runtime system and its options
+rts/RestartEventLogging	the runtime system and its options
+rts/T10017	the runtime system and its options
+rts/T10296b	the runtime system and its options
+rts/T10590	the runtime system and its options
+rts/T10728	the runtime system and its options
+rts/T10904	the runtime system and its options
+rts/T11108	the runtime system and its options
+rts/T11829	the runtime system and its options
+rts/T12903	the runtime system and its options
+rts/T13287/T13287	the runtime system and its options
+rts/T13832	the runtime system and its options
+rts/T13894	the runtime system and its options
+rts/T14497	the runtime system and its options
+rts/T14497-compact	the runtime system and its options
+rts/T14702	the runtime system and its options
+rts/T14900	the runtime system and its options
+rts/T15427	the runtime system and its options
+rts/T16514	the runtime system and its options
+rts/T17088	the runtime system and its options
+rts/T17574	the runtime system and its options
+rts/T19381	the runtime system and its options
+rts/T19481	the runtime system and its options
+rts/T20201a	the runtime system and its options
+rts/T20201b	the runtime system and its options
+rts/T2047	the runtime system and its options
+rts/T21465/T21465	skipped on this machine
+rts/T22012	the runtime system and its options
+rts/T22795a	the runtime system and its options
+rts/T22795b	the runtime system and its options
+rts/T22795c	the runtime system and its options
+rts/T22859	the runtime system and its options
+rts/T23160	skipped on this machine
+rts/T23221	the runtime system and its options
+rts/T23400	the runtime system and its options
+rts/T24142	the runtime system and its options
+rts/T25232	the runtime system and its options
+rts/T25280	the runtime system and its options
+rts/T25560	the runtime system and its options
+rts/T27123	the runtime system and its options
+rts/T27131	the runtime system and its options
+rts/T27272	profiling, coverage, debugging
+rts/T27434	the runtime system and its options
+rts/T27477	the runtime system and its options
+rts/T27618	the runtime system and its options
+rts/T27649	the runtime system and its options
+rts/T2783	the runtime system and its options
+rts/T3236	the runtime system and its options
+rts/T3424	the runtime system and its options
+rts/T5250	the runtime system and its options
+rts/T5644/T5644	the runtime system and its options
+rts/T5993	the runtime system and its options
+rts/T6006	the runtime system and its options
+rts/T7040	the runtime system and its options
+rts/T7040_ghci	the runtime system and its options
+rts/T7087	the runtime system and its options
+rts/T7160	the runtime system and its options
+rts/T7227	the runtime system and its options
+rts/T7289/T7289	skipped on this machine
+rts/T7636	the runtime system and its options
+rts/T7815	the runtime system and its options
+rts/T7919	the runtime system and its options
+rts/T8035	the runtime system and its options
+rts/T8124	the runtime system and its options
+rts/T8209	the runtime system and its options
+rts/T8242	the runtime system and its options
+rts/T9045	the runtime system and its options
+rts/T9078	the runtime system and its options
+rts/T9839_01	the runtime system and its options
+rts/T9839_02	the runtime system and its options
+rts/T9839_03	the runtime system and its options
+rts/T9839_04	the runtime system and its options
+rts/T9839_05	the runtime system and its options
+rts/TestProddableBlockSet	the runtime system and its options
+rts/alloccounter1	the runtime system and its options
+rts/atomicinc	the runtime system and its options
+rts/atomicxchg	the runtime system and its options
+rts/bug1010	the runtime system and its options
+rts/cloneMyStack	the runtime system and its options
+rts/cloneMyStack2	the runtime system and its options
+rts/cloneMyStack_retBigStackFrame	the runtime system and its options
+rts/cloneThreadStack	the runtime system and its options
+rts/cloneThreadStackMigrating	the runtime system and its options
+rts/continuations/T23513	the runtime system and its options
+rts/continuations/T27651	the runtime system and its options
+rts/continuations/cont_exn_masking	the runtime system and its options
+rts/continuations/cont_missing_prompt_err	the runtime system and its options
+rts/continuations/cont_nondet_handler	the runtime system and its options
+rts/continuations/cont_simple_shift	the runtime system and its options
+rts/continuations/cont_stack_overflow	the runtime system and its options
+rts/decodeMyStack	the runtime system and its options
+rts/decodeMyStack_emptyListForMissingFlag	the runtime system and its options
+rts/decodeMyStack_underflowFrames	the runtime system and its options
+rts/derefnull	the runtime system and its options
+rts/divbyzero	the runtime system and its options
+rts/exec_signals	the runtime system and its options
+rts/ffishutdown	the runtime system and its options
+rts/flags/T12870a	the runtime system and its options
+rts/flags/T12870b	the runtime system and its options
+rts/flags/T12870c	the runtime system and its options
+rts/flags/T12870d	the runtime system and its options
+rts/flags/T12870e	the runtime system and its options
+rts/flags/T12870f	the runtime system and its options
+rts/flags/T12870g	the runtime system and its options
+rts/flags/T12870h	the runtime system and its options
+rts/flags/T17720/T17720a	the runtime system and its options
+rts/flags/T17720/T17720b	the runtime system and its options
+rts/flags/T17720/T17720c	the runtime system and its options
+rts/flags/T20006	the runtime system and its options
+rts/ipe/T24005/t24005	the runtime system and its options
+rts/ipe/ipeEventLog	the runtime system and its options
+rts/ipe/ipeEventLog_fromMap	the runtime system and its options
+rts/ipe/ipeMap	the runtime system and its options
+rts/linker/T21556/T21556a	skipped on this machine
+rts/linker/T21556/T21556b	skipped on this machine
+rts/linker/T2615	the runtime system and its options
+rts/linker/rdynamic	the runtime system and its options
+rts/numa001	the runtime system and its options
+rts/nursery-chunks1	the runtime system and its options
+rts/overflow1	the runtime system and its options
+rts/overflow2	the runtime system and its options
+rts/overflow3	the runtime system and its options
+rts/pause-resume/list_threads_and_misc_roots	the runtime system and its options
+rts/pause-resume/pause_and_use_rts_api	the runtime system and its options
+rts/pause-resume/pause_resume_via_pthread	the runtime system and its options
+rts/pause-resume/pause_resume_via_safe_ffi	the runtime system and its options
+rts/pause-resume/pause_resume_via_safe_ffi_concurrent	the runtime system and its options
+rts/pause-resume/shouldfail/rts_double_pause	the runtime system and its options
+rts/pause-resume/shouldfail/rts_lock_when_paused	the runtime system and its options
+rts/pause-resume/shouldfail/rts_pause_when_locked	the runtime system and its options
+rts/pause-resume/shouldfail/unsafe_rts_pause	the runtime system and its options
+rts/return_mem_to_os	the runtime system and its options
+rts/rtsflags001	the runtime system and its options
+rts/rtsflags002	the runtime system and its options
+rts/stablename001	profiling, coverage, debugging
+rts/stack001	the runtime system and its options
+rts/stack002	the runtime system and its options
+rts/stack003	the runtime system and its options
+rts/stack004	the runtime system and its options
+rts/test-zeroongc	the runtime system and its options
+rts/testblockalloc	the runtime system and its options
+rts/testmblockalloc	the runtime system and its options
+rts/testwsdeque	skipped on this machine
+rts/traceBinaryEvent	the runtime system and its options
+rts/traceEvent	the runtime system and its options
+safeHaskell/safeLanguage/SafeLang04	in	SafeLang04.hs	-	0	SafeLang04.stdout	-	-
+safeHaskell/safeLanguage/SafeLang05	in	SafeLang05.hs	-	0	SafeLang05.stdout	-	-
+safeHaskell/safeLanguage/SafeLang09	in	SafeLang09.hs	-	1	-	SafeLang09.stderr	-
+safeHaskell/safeLanguage/SafeLang11	in	SafeLang11.hs	-	0	SafeLang11.stdout	-	-
+safeHaskell/safeLanguage/SafeLang15	in	SafeLang15.hs	-XSafe	1	SafeLang15.stdout	SafeLang15.stderr	-
+simd/should_run/StackAlignment32	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T22187_run	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25062_V16	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25062_V32	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25169	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25455	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25486	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25561	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25658	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T25659	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T26411	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T26411b	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T26542	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/T26550	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/doublex2_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/doublex2_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/doublex2_fma	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/doublex2_shuffle	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/doublex2_shuffle_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/floatx4_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/floatx4_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/floatx4_fma	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/floatx4_shuffle	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/floatx4_shuffle_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int16x8_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int16x8_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int16x8_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int16x8_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int16x8_shuffle	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int16x8_shuffle_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int32x4_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int32x4_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int32x4_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int32x4_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int32x4_shuffle	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int32x4_shuffle_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int64x2_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int64x2_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int64x2_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int64x2_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int64x2_shuffle	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int64x2_shuffle_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int8x16_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int8x16_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int8x16_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int8x16_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int8x16_shuffle	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/int8x16_shuffle_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd000	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd001	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd002	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd003	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd004	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd005	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd006	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd007	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd008	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd009	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd010	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd011	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd012	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd013	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd014	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd_insert	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd_insert_array	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd_insert_array_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/simd_insert_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word16x8_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word16x8_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word16x8_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word16x8_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word32x4_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word32x4_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word32x4_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word32x4_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word64x2_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word64x2_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word64x2_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word64x2_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word8x16_arith	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word8x16_arith_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word8x16_basic	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simd/should_run/word8x16_basic_baseline	another platform or code generator: JavaScript, wasm, Cmm, LLVM, SIMD
+simplCore/T9646/T9646	source not found
+simplCore/prog003/simplCore-oneShot	in	OneShot2.hs	-v0	0	simplCore-oneShot.stdout	simplCore-oneShot.stderr	-
+simplCore/should_fail/T7411	in	T7411.hs	-	1	-	T7411.stderr	-
+simplCore/should_run/AmapCoerce	in	AmapCoerce.hs	-	0	AmapCoerce.stdout	-	-
+simplCore/should_run/AppIsHNF	in	AppIsHNF.hs	-O	0	-	AppIsHNF.stderr	-
+simplCore/should_run/NumConstantFolding	in	NumConstantFolding.hs	-	0	NumConstantFolding.stdout	-	-
+simplCore/should_run/NumConstantFolding16	in	NumConstantFolding16.hs	-	0	NumConstantFolding16.stdout	-	-
+simplCore/should_run/NumConstantFolding32	in	NumConstantFolding32.hs	-	0	NumConstantFolding32.stdout	-	-
+simplCore/should_run/NumConstantFolding8	in	NumConstantFolding8.hs	-	0	NumConstantFolding8.stdout	-	-
+simplCore/should_run/SeqRule	in	SeqRule.hs	-	0	SeqRule.stdout	-	-
+simplCore/should_run/T10830	the runtime system and its options
+simplCore/should_run/T11172	in	T11172.hs	-	0	T11172.stdout	-	-
+simplCore/should_run/T11731	in	T11731.hs	-fspec-constr	0	-	T11731.stderr	-
+simplCore/should_run/T12689a	in	T12689a.hs	-	0	T12689a.stdout	-	-
+simplCore/should_run/T12689broken	marked as broken by GHC
+simplCore/should_run/T13172	in	T13172.hs	-dcore-lint	0	T13172.stdout	-	-
+simplCore/should_run/T13227	in	T13227.hs	-	0	-	T13227.stderr	-
+simplCore/should_run/T13429	in	T13429.hs	-	0	T13429.stdout	-	-
+simplCore/should_run/T13429_2	in	T13429_2.hs	-	0	T13429_2.stdout	-	-
+simplCore/should_run/T13733	marked as broken by GHC
+simplCore/should_run/T13750	in	T13750.hs	-	0	T13750.stdout	-	-
+simplCore/should_run/T14178	in	T14178.hs	-	0	T14178.stdout	-	-
+simplCore/should_run/T14868	in	T14868.hs	-	0	T14868.stdout	-	-
+simplCore/should_run/T14894	in	T14894.hs	-	0	T14894.stdout	-	-
+simplCore/should_run/T14965	in	T14965.hs	-	0	T14965.stdout	-	-
+simplCore/should_run/T15114	in	T15114.hs	-	0	T15114.stdout	-	-
+simplCore/should_run/T15436	in	T15436.hs	-	0	T15436.stdout	-	-
+simplCore/should_run/T15840	in	T15840.hs	-	0	T15840.stdout	-	-
+simplCore/should_run/T15840a	in	T15840a.hs	-	0	T15840a.stdout	-	-
+simplCore/should_run/T16066	in	T16066.hs	-O1	1	-	T16066.stderr	-
+simplCore/should_run/T16208	in	T16208.hs	-	0	T16208.stdout	-	-
+simplCore/should_run/T16893/T16893	in	T16893.hs	-O1	1	-	T16893.stderr	-
+simplCore/should_run/T17151	in	T17151.hs	-	0	T17151.stdout	-	-
+simplCore/should_run/T17206	in	T17206.hs	-	1	T17206.stdout	-	-
+simplCore/should_run/T17744	in	T17744.hs	-	0	T17744.stdout	-	-
+simplCore/should_run/T18012	in	T18012.hs	-	0	T18012.stdout	-	-
+simplCore/should_run/T18638	in	T18638.hs	-	0	T18638.stdout	-	-
+simplCore/should_run/T19313	in	T19313.hs	-	0	T19313.stdout	-	-
+simplCore/should_run/T19413	in	T19413.hs	-	0	T19413.stdout	-	-
+simplCore/should_run/T19569a	in	T19569a.hs	-O2	0	T19569a.stdout	-	-
+simplCore/should_run/T20749	in	T20749.hs	-	0	T20749.stdout	-	-
+simplCore/should_run/T20836	in	T20836.hs	-O0	0	-	-	-
+simplCore/should_run/T2110	in	T2110.hs	-	0	T2110.stdout	-	-
+simplCore/should_run/T21229	in	T21229.hs	-O	0	T21229.stdout	-	-
+simplCore/should_run/T21575	in	T21575.hs	-O	0	T21575.stdout	-	-
+simplCore/should_run/T21575b	in	T21575b.hs	-O	0	T21575b.stdout	-	-
+simplCore/should_run/T22448	in	T22448.hs	-O1	0	T22448.stdout	-	-
+simplCore/should_run/T22998	in	T22998.hs	-O0 -fspecialise -dcore-lint	0	T22998.stdout	-	-
+simplCore/should_run/T23134	in	T23134.hs	-O0 -fcatch-nonexhaustive-cases	0	T23134.stdout	-	-
+simplCore/should_run/T23184	in	T23184.hs	-O	0	T23184.stdout	-	-
+simplCore/should_run/T23289	in	T23289.hs	-	0	T23289.stdout	-	-
+simplCore/should_run/T23429	in	T23429.hs	-O	0	T23429.stdout	-	-
+simplCore/should_run/T24359b	in	T24359b.hs	-O	0	T24359b.stdout	-	-
+simplCore/should_run/T24725	in	T24725.hs	-O -dcore-lint	0	T24725.stdout	-	-
+simplCore/should_run/T25096	in	T25096.hs	-O -dcore-lint	0	T25096.stdout	-	-
+simplCore/should_run/T26323	in	T26323.hs	-O	0	T26323.stdout	-	-
+simplCore/should_run/T27005	in	T27005.hs	-O	0	T27005.stdout	-	-
+simplCore/should_run/T27071	in	T27071.hs	-O -fworker-wrapper-cbv	0	T27071.stdout	-	-
+simplCore/should_run/T2756	in	T2756.hs	-	0	-	-	-
+simplCore/should_run/T27703/T27703	in	Main.hs	-O	0	T27703.stdout	-	-
+simplCore/should_run/T27705	the runtime system and its options
+simplCore/should_run/T3403	in	T3403.hs	-package containers	0	T3403.stdout	-	-
+simplCore/should_run/T3437	the runtime system and its options
+simplCore/should_run/T3591	in	T3591.hs	-	0	T3591.stdout	T3591.stderr	-
+simplCore/should_run/T3959	in	T3959.hs	-	0	T3959.stdout	-	-
+simplCore/should_run/T3972	in	T3972.hs	-	0	-	-	-
+simplCore/should_run/T3983	in	T3983.hs	-	0	T3983.stdout	-	-
+simplCore/should_run/T457	in	T457.hs	-	1	-	T457.stderr	-
+simplCore/should_run/T4814	in	T4814.hs	-	0	T4814.stdout	-	-
+simplCore/should_run/T5315	in	T5315.hs	-	0	T5315.stdout	-	-
+simplCore/should_run/T5441	in	T5441.hs	-	0	T5441.stdout	-	-
+simplCore/should_run/T5453	in	T5453.hs	-	0	T5453.stdout	-	-
+simplCore/should_run/T5587	in	T5587.hs	-	1	-	T5587.stderr	-
+simplCore/should_run/T5603	in	T5603.hs	-	0	-	-	-
+simplCore/should_run/T5625	in	T5625.hs	-	1	-	T5625.stderr	-
+simplCore/should_run/T5915	in	T5915.hs	-	0	T5915.stdout	-	-
+simplCore/should_run/T5920	in	T5920.hs	-	0	T5920.stdout	-	-
+simplCore/should_run/T5997	in	T5997.hs	-	0	T5997.stdout	-	-
+simplCore/should_run/T7101	in	T7101.hs	-	0	T7101.stdout	-	-
+simplCore/should_run/T7611	in	T7611.hs	-	0	T7611.stdout	-	-
+simplCore/should_run/T7924	in	T7924.hs	-	1	-	T7924.stderr	-
+simplCore/should_run/T9128	in	T9128.hs	-	0	T9128.stdout	-	-
+simplCore/should_run/T9390	in	T9390.hs	-	0	T9390.stdout	-	-
+simplCore/should_run/UnliftedArgRule	in	UnliftedArgRule.hs	-	0	UnliftedArgRule.stdout	-	-
+simplCore/should_run/runST	in	runST.hs	-	0	runST.stdout	-	-
+simplCore/should_run/simplrun001	in	simplrun001.hs	-	0	simplrun001.stdout	-	-
+simplCore/should_run/simplrun002	in	simplrun002.hs	-	0	simplrun002.stdout	simplrun002.stderr	-
+simplCore/should_run/simplrun003	in	simplrun003.hs	-	0	simplrun003.stdout	-	-
+simplCore/should_run/simplrun004	in	simplrun004.hs	-	0	simplrun004.stdout	-	-
+simplCore/should_run/simplrun005	in	simplrun005.hs	-	0	simplrun005.stdout	-	-
+simplCore/should_run/simplrun007	in	simplrun007.hs	-	0	simplrun007.stdout-ws-64	-	-
+simplCore/should_run/simplrun008	in	simplrun008.hs	-	0	simplrun008.stdout	-	-
+simplCore/should_run/simplrun009	in	simplrun009.hs	-	0	simplrun009.stdout	-	-
+simplCore/should_run/simplrun010	the runtime system and its options
+simplCore/should_run/simplrun011	in	simplrun011.hs	-fno-worker-wrapper	0	simplrun011.stdout	-	-
+simplStg/should_run/T13536	in	T13536.hs	-	0	T13536.stdout	T13536.stderr	-
+simplStg/should_run/T13536a	measures speed or memory
+simplStg/should_run/T23783	in	T23783.hs	-O -v0	0	-	-	-
+simplStg/should_run/T27005a	in	T27005a.hs	-	0	T27005a.stdout	-	-
+simplStg/should_run/T27831	in	T27831.hs	-	0	T27831.stdout	-	-
+simplStg/should_run/T27857	in	T27857.hs	-	0	T27857.stdout	-	-
+simplStg/should_run/T9291	in	T9291.hs	-fno-break-points	0	T9291.stdout	-	-
+simplStg/should_run/inferTags001	in	inferTags001.hs	inferTags001_a	0	-	-	-
+simplStg/should_run/inferTags007	in	inferTags007.hs	-O -v0	0	inferTags007.stdout	-	-
+splice-imports/SI35	GHC itself: API, plugins, driver, GHCi
+tcplugins/TcPlugin_Args	GHC itself: API, plugins, driver, GHCi
+th/Lift_ByteArray	in	Lift_ByteArray.hs	-XTemplateHaskell -package template-haskell	0	Lift_ByteArray.stdout	-	-
+th/T10620	in	T10620.hs	-XTemplateHaskell -package template-haskell -v0	0	T10620.stdout	-	-
+th/T10697_decided_1	in	T10697_decided_1.hs	-XTemplateHaskell -package template-haskell -v0	0	T10697_decided_1.stdout	-	-
+th/T10697_decided_2	in	T10697_decided_2.hs	-XTemplateHaskell -package template-haskell -XStrictData -v0	0	T10697_decided_2.stdout	-	-
+th/T10697_decided_3	in	T10697_decided_3.hs	-XTemplateHaskell -package template-haskell -XStrictData -funbox-strict-fields -O2 -v0	0	T10697_decided_3.stdout	-	-
+th/T10697_source	in	T10697_source.hs	-XTemplateHaskell -package template-haskell -w	0	T10697_source.stdout	-	-
+th/T10704	in	T10704.hs	-XTemplateHaskell -package template-haskell -v0	0	T10704.stdout	-	-
+th/T10734	in	T10734.hs	-XTemplateHaskell -package template-haskell -v0	0	T10734.stdout	-	-
+th/T10820	in	T10820.hs	-XTemplateHaskell -package template-haskell -v0	0	T10820.stdout	-	-
+th/T11345	in	T11345.hs	-XTemplateHaskell -package template-haskell -v0 -dsuppress-uniques	0	T11345.stdout	-	-
+th/T11463	in	T11463.hs	-XTemplateHaskell -package template-haskell -v0 -dsuppress-uniques	0	T11463.stdout	-	-
+th/T12073	in	T12073.hs	-XTemplateHaskell -package template-haskell	0	T12073.stdout	-	-
+th/T12403	in	T12403.hs	-XTemplateHaskell -package template-haskell -v0 -ddump-splices -dsuppress-uniques	0	T12403.stdout	-	-
+th/T12478_1	in	T12478_1.hs	-XTemplateHaskell -package template-haskell -v0 -dsuppress-uniques	0	T12478_1.stdout	-	-
+th/T12478_2	in	T12478_2.hs	-XTemplateHaskell -package template-haskell -v0	0	T12478_2.stdout	-	-
+th/T13366C	C code or the C interface
+th/T13366Cxx	C code or the C interface
+th/T13473	in	T13473.hs	-XTemplateHaskell -package template-haskell -v0	0	T13473.stdout	-	-
+th/T13587	marked as broken by GHC
+th/T13618	in	T13618.hs	-XTemplateHaskell -package template-haskell -v0	0	T13618.stdout	-	-
+th/T13885	in	T13885.hs	-XTemplateHaskell -package template-haskell -v0	0	T13885.stdout	-	-
+th/T13887	in	T13887.hs	-XTemplateHaskell -package template-haskell -v0	0	T13887.stdout	-	-
+th/T14060	in	T14060.hs	-XTemplateHaskell -package template-haskell -v0	0	T14060.stdout	-	-
+th/T14298	C code or the C interface
+th/T14741	in	T14741.hs	-XTemplateHaskell -package template-haskell	0	T14741.stdout	-	-
+th/T15843	in	T15843.hs	-XTemplateHaskell -package template-haskell -v0	0	T15843.stdout	-	-
+th/T16180	GHC itself: API, plugins, driver, GHCi
+th/T16881	in	T16881.hs	-XTemplateHaskell -package template-haskell	0	T16881.stdout	-	-
+th/T18102b	in	T18102b.hs	-XTemplateHaskell -package template-haskell	0	T18102b.stdout	-	-
+th/T1830_3	in	T1830_3.hs	-XTemplateHaskell -package template-haskell -v0	0	T1830_3.stdout	-	-
+th/T1835	in	T1835.hs	-XTemplateHaskell -package template-haskell -v0	0	T1835.stdout	-	-
+th/T19363	in	T19363.hs	-XTemplateHaskell -package template-haskell	0	T19363.stdout	-	-
+th/T19373	in	T19373.hs	-XTemplateHaskell -package template-haskell	0	T19373.stdout	-	-
+th/T20185	in	T20185.hs	-XTemplateHaskell -package template-haskell -v0	0	T20185.stdout	-	-
+th/T20454	in	T20454.hs	-XTemplateHaskell -package template-haskell	0	T20454.stdout	-	-
+th/T20711	in	T20711.hs	-XTemplateHaskell -package template-haskell	0	T20711.stdout	-	-
+th/T20842	in	T20842.hs	-XTemplateHaskell -package template-haskell	0	T20842.stdout	-	-
+th/T20868	in	T20868.hs	-XTemplateHaskell -package template-haskell	0	T20868.stdout	-	-
+th/T21723	in	T21723.hs	-XTemplateHaskell -package template-haskell	0	T21723.stdout	-	-
+th/T21920	in	T21920.hs	-XTemplateHaskell -package template-haskell	0	T21920.stdout	-	-
+th/T21942	in	T21942.hs	-XTemplateHaskell -package template-haskell	0	T21942.stdout	-	-
+th/T23829_tardy	in	T23829_tardy.hs	-XTemplateHaskell -package template-haskell	0	T23829_tardy.stdout	-	-
+th/T23927	in	T23927.hs	-XTemplateHaskell -package template-haskell	0	T23927.stdout	-	-
+th/T23954	in	T23954.hs	-XTemplateHaskell -package template-haskell	0	T23954.stdout	-	-
+th/T23962	in	T23962.hs	-XTemplateHaskell -package template-haskell	0	T23962.stdout	-	-
+th/T23968	in	T23968.hs	-XTemplateHaskell -package template-haskell	0	T23968.stdout	-	-
+th/T23971	in	T23971.hs	-XTemplateHaskell -package template-haskell	0	T23971.stdout	-	-
+th/T23986	in	T23986.hs	-XTemplateHaskell -package template-haskell	0	T23986.stdout	-	-
+th/T24111	in	T24111.hs	-XTemplateHaskell -package template-haskell	0	T24111.stdout	-	-
+th/T24190	in	T24190.hs	-XTemplateHaskell -package template-haskell	0	T24190.stdout	-	-
+th/T24308	in	T24308.hs	-XTemplateHaskell -package template-haskell	0	T24308.stdout	-	-
+th/T24997	in	T24997.hs	-XTemplateHaskell -package template-haskell	0	T24997.stdout	-	-
+th/T25083	in	T25083.hs	-XTemplateHaskell -package template-haskell -v0 -j	0	T25083.stdout	-	-
+th/T25252	C code or the C interface
+th/T25256	in	T25256.hs	-XTemplateHaskell -package template-haskell	0	T25256.stdout	-	-
+th/T3920	in	T3920.hs	-XTemplateHaskell -package template-haskell -v0	0	T3920.stdout	-	-
+th/T5379	in	T5379.hs	-XTemplateHaskell -package template-haskell	0	T5379.stdout	-	-
+th/T5410	in	T5410.hs	-XTemplateHaskell -package template-haskell -v0	0	T5410.stdout	-	-
+th/T7064	in	T7064.hs	-XTemplateHaskell -package template-haskell -v0	0	T7064.stdout	-	-
+th/T7910	in	T7910.hs	-XTemplateHaskell -package template-haskell -v0	0	T7910.stdout	-	-
+th/T8186	in	T8186.hs	-XTemplateHaskell -package template-haskell -v0	0	T8186.stdout	-	-
+th/T9022	in	T9022.hs	-XTemplateHaskell -package template-haskell -v0	0	T9022.stdout	-	-
+th/TH_BytesShowEqOrd	in	TH_BytesShowEqOrd.hs	-XTemplateHaskell -package template-haskell	0	TH_BytesShowEqOrd.stdout	-	-
+th/TH_ExplicitForAllRules	in	TH_ExplicitForAllRules.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_ExplicitForAllRules.stdout	-	-
+th/TH_MultilineStrings	in	TH_MultilineStrings.hs	-XTemplateHaskell -package template-haskell	0	TH_MultilineStrings.stdout	-	-
+th/TH_StaticPointers	in	TH_StaticPointers.hs	-XTemplateHaskell -package template-haskell -fobject-code	0	TH_StaticPointers.stdout	-	-
+th/TH_StringPrimL	in	TH_StringPrimL.hs	-XTemplateHaskell -package template-haskell	0	TH_StringPrimL.stdout	-	-
+th/TH_finalizer2	in	TH_finalizer2.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_finalizer2.stdout	-	-
+th/TH_implicitParams	in	TH_implicitParams.hs	-XTemplateHaskell -package template-haskell -v0 -dsuppress-uniques	0	TH_implicitParams.stdout	-	-
+th/TH_import_loop/TH_import_loop	marked as broken by GHC
+th/TH_lookupName	in	TH_lookupName.hs	-XTemplateHaskell -package template-haskell	0	TH_lookupName.stdout	-	-
+th/TH_namePackage	in	TH_namePackage.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_namePackage.stdout	-	-
+th/TH_nameSpace	in	TH_nameSpace.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_nameSpace.stdout	-	-
+th/TH_recover	in	TH_recover.hs	-XTemplateHaskell -package template-haskell	0	TH_recover.stdout	-	-
+th/TH_recursiveDo	in	TH_recursiveDo.hs	-XTemplateHaskell -package template-haskell -v0 -dsuppress-uniques	0	TH_recursiveDo.stdout	-	-
+th/TH_repE2	in	TH_repE2.hs	-XTemplateHaskell -package template-haskell	0	TH_repE2.stdout	-	-
+th/TH_repGuardOutput	in	TH_repGuardOutput.hs	-XTemplateHaskell -package template-haskell	0	TH_repGuardOutput.stdout	-	-
+th/TH_repPrimOutput	in	TH_repPrimOutput.hs	-XTemplateHaskell -package template-haskell	0	TH_repPrimOutput.stdout	-	-
+th/TH_repPrimOutput2	in	TH_repPrimOutput2.hs	-XTemplateHaskell -package template-haskell	0	TH_repPrimOutput2.stdout	-	-
+th/TH_spliceE1	in	TH_spliceE1.hs	-XTemplateHaskell -package template-haskell	0	TH_spliceE1.stdout	-	-
+th/TH_spliceE4	in	TH_spliceE4.hs	-XTemplateHaskell -package template-haskell	0	TH_spliceE4.stdout	-	-
+th/TH_spliceE5	in	TH_spliceE5.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_spliceE5.stdout	-	-
+th/TH_tuple1	in	TH_tuple1.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_tuple1.stdout	-	-
+th/TH_typed1	in	TH_typed1.hs	-XTemplateHaskell -package template-haskell	0	TH_typed1.stdout	-	-
+th/TH_typed2	in	TH_typed2.hs	-XTemplateHaskell -package template-haskell	0	TH_typed2.stdout	-	-
+th/TH_typed5	in	TH_typed5.hs	-XTemplateHaskell -package template-haskell	0	TH_typed5.stdout	-	-
+th/TH_unresolvedInfix	in	TH_unresolvedInfix.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_unresolvedInfix.stdout	-	-
+th/TH_viewPatPrint	in	TH_viewPatPrint.hs	-XTemplateHaskell -package template-haskell	0	TH_viewPatPrint.stdout	-	-
+th/TH_where	in	TH_where.hs	-XTemplateHaskell -package template-haskell	0	TH_where.stdout	-	-
+th/overloaded/TH_overloaded_csp	in	TH_overloaded_csp.hs	-XTemplateHaskell -package template-haskell -v0	0	TH_overloaded_csp.stdout	-	-
+th/overloaded/TH_overloaded_extract	in	TH_overloaded_extract.hs	-XTemplateHaskell -package template-haskell	0	TH_overloaded_extract.stdout	-	-
+type-data/should_run/T22332a	in	T22332a.hs	-	1	-	T22332a.stderr	-
+type-data/should_run/T22500	in	T22500.hs	-	0	T22500.stdout	-	-
+type-data/should_run/T22948a	in	T22948a.hs	-	0	-	-	-
+type-data/should_run/T24620	in	T24620.hs	-	0	-	-	-
+typecheck/T11824/T11824	marked as broken by GHC
+typecheck/should_compile/T17343	in	T17343.hs	-fno-warn-incomplete-patterns	1	-	T17343.stderr	-
+typecheck/should_compile/tc159	in	tc159.hs	-fno-warn-incomplete-patterns	0	tc159.stdout	-	-
+typecheck/should_fail/tcfail149	in	tcfail149.hs	-	0	tcfail149.stdout	-	-
+typecheck/should_run/DefaultExceptionContext	in	DefaultExceptionContext.hs	-	0	-	-	-
+typecheck/should_run/Defer01	in	Defer01.hs	-	0	Defer01.stdout	-	-
+typecheck/should_run/EtaExpandLevPoly	in	EtaExpandLevPoly.hs	-	0	EtaExpandLevPoly.stdout	-	-
+typecheck/should_run/IPLocation	in	IPLocation.hs	-	0	IPLocation.stdout	-	-
+typecheck/should_run/IPRun	in	IPRun.hs	-	0	IPRun.stdout	-	-
+typecheck/should_run/LevPolyResultInst	in	LevPolyResultInst.hs	-	0	LevPolyResultInst.stdout	-	-
+typecheck/should_run/StrictPats	in	StrictPats.hs	-	0	StrictPats.stdout	-	-
+typecheck/should_run/T10284	in	T10284.hs	-	1	T10284.stdout	T10284.stderr	-
+typecheck/should_run/T10845	in	T10845.hs	-	0	T10845.stdout	-	-
+typecheck/should_run/T10846	in	T10846.hs	-	0	T10846.stdout	-	-
+typecheck/should_run/T11049	in	T11049.hs	-	1	T11049.stdout	T11049.stderr	-
+typecheck/should_run/T11120	in	T11120.hs	-	0	T11120.stdout	-	-
+typecheck/should_run/T11230	in	T11230.hs	-	0	T11230.stdout	-	-
+typecheck/should_run/T11715	in	T11715.hs	-	1	-	T11715.stderr	-
+typecheck/should_run/T12809	in	T12809.hs	-	0	T12809.stdout	-	-
+typecheck/should_run/T13435	in	T13435.hs	-	0	T13435.stdout	-	-
+typecheck/should_run/T13838	in	T13838.hs	-fdefer-type-errors	1	-	T13838.stderr	-
+typecheck/should_run/T14218	in	T14218.hs	-	0	T14218.stdout	-	-
+typecheck/should_run/T14236	in	T14236.hs	-	0	T14236.stdout	-	-
+typecheck/should_run/T14341	in	T14341.hs	-	0	T14341.stdout	-	-
+typecheck/should_run/T14925	in	T14925.hs	-	0	T14925.stdout	-	-
+typecheck/should_run/T15598	in	T15598.hs	-	0	-	-	-
+typecheck/should_run/T1624	in	T1624.hs	-	0	T1624.stdout	-	-
+typecheck/should_run/T16453M0	in	T16453M0.hs	-	0	T16453M0.stdout	-	-
+typecheck/should_run/T16453M1	in	T16453M1.hs	-	0	T16453M1.stdout	-	-
+typecheck/should_run/T16453M2	in	T16453M2.hs	-	0	T16453M2.stdout	-	-
+typecheck/should_run/T16453M3	in	T16453M3.hs	-	0	T16453M3.stdout	-	-
+typecheck/should_run/T16453M4	in	T16453M4.hs	-	0	T16453M4.stdout	-	-
+typecheck/should_run/T16453M5	in	T16453M5.hs	-	0	T16453M5.stdout	-	-
+typecheck/should_run/T16453M6	in	T16453M6.hs	-main-is foo	0	T16453M6.stdout	-	-
+typecheck/should_run/T16646	in	T16646.hs	-	0	T16646.stdout	-	-
+typecheck/should_run/T17104	in	T17104.hs	-	0	T17104.stdout	-	-
+typecheck/should_run/T1735	in	T1735.hs	-	0	T1735.stdout	-	-
+typecheck/should_run/T17594e	in	T17594e.hs	-	0	T17594e.stdout	-	-
+typecheck/should_run/T18324	in	T18324.hs	-	0	T18324.stdout	-	-
+typecheck/should_run/T18627	in	T18627.hs	-O	0	T18627.stdout	-	-
+typecheck/should_run/T19397M0	in	T19397M0.hs	-	0	T19397M0.stdout	-	-
+typecheck/should_run/T19397M1	in	T19397M1.hs	-	0	T19397M1.stdout	-	-
+typecheck/should_run/T19397M2	in	T19397M2.hs	-main-is foo	0	T19397M2.stdout	-	-
+typecheck/should_run/T19397M3	in	T19397M3.hs	-main-is foo	0	T19397M3.stdout	-	-
+typecheck/should_run/T19397M4	in	T19397M4.hs	-main-is foo	0	T19397M4.stdout	-	-
+typecheck/should_run/T19667	profiling, coverage, debugging
+typecheck/should_run/T20768	in	T20768.hs	-	0	T20768.stdout	-	-
+typecheck/should_run/T21973a	in	T21973a.hs	-	1	-	T21973a.stderr	-
+typecheck/should_run/T21973b	in	T21973b.hs	-	0	T21973b.stdout	-	-
+typecheck/should_run/T22086	in	T22086.hs	-	0	T22086.stdout	-	-
+typecheck/should_run/T22510	in	T22510.hs	-	0	T22510.stdout	-	-
+typecheck/should_run/T23761	in	T23761.hs	-	0	T23761.stdout	-	-
+typecheck/should_run/T23761b	in	T23761b.hs	-	0	T23761b.stdout	-	-
+typecheck/should_run/T24411	in	T24411.hs	-	0	T24411.stdout	-	-
+typecheck/should_run/T25529	in	T25529.hs	-	0	T25529.stdout	-	-
+typecheck/should_run/T25998	in	T25998.hs	-	0	T25998.stdout	-	-
+typecheck/should_run/T2722	in	T2722.hs	-	0	T2722.stdout	-	-
+typecheck/should_run/T3500a	in	T3500a.hs	-	0	T3500a.stdout	-	-
+typecheck/should_run/T3500b	in	T3500b.hs	-	0	T3500b.stdout	-	-
+typecheck/should_run/T3731-short	in	T3731-short.hs	-	0	T3731-short.stdout	-	-
+typecheck/should_run/T4809	in	T4809.hs	-	0	T4809.stdout	-	-
+typecheck/should_run/T5570	in	T5570.hs	-	0	T5570.stdout	-	-
+typecheck/should_run/T5573a	in	T5573a.hs	-	0	T5573a.stdout	-	-
+typecheck/should_run/T5573b	in	T5573b.hs	-	0	T5573b.stdout	-	-
+typecheck/should_run/T5751	in	T5751.hs	-	0	T5751.stdout	-	-
+typecheck/should_run/T5759	in	T5759.hs	-	0	T5759.stdout	-	-
+typecheck/should_run/T5913	in	T5913.hs	-	0	T5913.stdout	-	-
+typecheck/should_run/T6117	in	T6117.hs	-	0	T6117.stdout	-	-
+typecheck/should_run/T7023	in	T7023.hs	-	0	T7023.stdout	-	-
+typecheck/should_run/T7126	in	T7126.hs	-	0	T7126.stdout	-	-
+typecheck/should_run/T7748	in	T7748.hs	-	0	T7748.stdout	-	-
+typecheck/should_run/T7861	marked as broken by GHC
+typecheck/should_run/T8492	in	T8492.hs	-	0	T8492.stdout	-	-
+typecheck/should_run/T8739	in	T8739.hs	-	0	T8739.stdout	-	-
+typecheck/should_run/T9497a-run	in	T9497a-run.hs	-fdefer-typed-holes	1	-	T9497a-run.stderr	-
+typecheck/should_run/T9497b-run	in	T9497b-run.hs	-fdefer-typed-holes -fno-warn-typed-holes	1	-	T9497b-run.stderr	-
+typecheck/should_run/T9497c-run	in	T9497c-run.hs	-fdefer-type-errors -fno-warn-typed-holes	1	-	T9497c-run.stderr	-
+typecheck/should_run/T9858c	in	T9858c.hs	-	0	T9858c.stdout	-	-
+typecheck/should_run/T9858d	in	T9858d.hs	-	0	T9858d.stdout	-	-
+typecheck/should_run/TcCoercible	in	TcCoercible.hs	-	0	TcCoercible.stdout	-	-
+typecheck/should_run/TcNullaryTC	in	TcNullaryTC.hs	-	0	TcNullaryTC.stdout	-	-
+typecheck/should_run/TcTypeNatSimpleRun	in	TcTypeNatSimpleRun.hs	-	0	TcTypeNatSimpleRun.stdout	-	-
+typecheck/should_run/TcTypeSymbolSimpleRun	in	TcTypeSymbolSimpleRun.hs	-	0	TcTypeSymbolSimpleRun.stdout	-	-
+typecheck/should_run/TestTypeableBinary	in	TestTypeableBinary.hs	-	0	TestTypeableBinary.stdout	-	-
+typecheck/should_run/TypeOf	in	TypeOf.hs	-	0	TypeOf.stdout	-	-
+typecheck/should_run/TypeRep	in	TypeRep.hs	-	0	TypeRep.stdout	-	-
+typecheck/should_run/TypeableEq	in	TypeableEq.hs	-	0	TypeableEq.stdout	-	-
+typecheck/should_run/UnliftedNewtypesCoerceRun	in	UnliftedNewtypesCoerceRun.hs	-	0	UnliftedNewtypesCoerceRun.stdout	-	-
+typecheck/should_run/UnliftedNewtypesDependentFamilyRun	in	UnliftedNewtypesDependentFamilyRun.hs	-	0	UnliftedNewtypesDependentFamilyRun.stdout	-	-
+typecheck/should_run/UnliftedNewtypesFamilyRun	in	UnliftedNewtypesFamilyRun.hs	-	0	UnliftedNewtypesFamilyRun.stdout	-	-
+typecheck/should_run/UnliftedNewtypesIdentityRun	in	UnliftedNewtypesIdentityRun.hs	-	0	UnliftedNewtypesIdentityRun.stdout	-	-
+typecheck/should_run/UnliftedNewtypesRun	in	UnliftedNewtypesRun.hs	-	0	UnliftedNewtypesRun.stdout	-	-
+typecheck/should_run/church	in	church.hs	-	0	church.stdout	-	-
+typecheck/should_run/mc17	in	mc17.hs	-	0	mc17.stdout	-	-
+typecheck/should_run/tcrun001	in	tcrun001.hs	-	0	tcrun001.stdout	-	-
+typecheck/should_run/tcrun002	in	tcrun002.hs	-	0	tcrun002.stdout-ws-64	-	-
+typecheck/should_run/tcrun003	in	tcrun003.hs	-	0	tcrun003.stdout	-	-
+typecheck/should_run/tcrun004	in	tcrun004.hs	-	0	tcrun004.stdout	-	-
+typecheck/should_run/tcrun005	in	tcrun005.hs	-	0	tcrun005.stdout	-	-
+typecheck/should_run/tcrun006	in	tcrun006.hs	-	0	tcrun006.stdout	-	-
+typecheck/should_run/tcrun008	in	tcrun008.hs	-	0	tcrun008.stdout	-	-
+typecheck/should_run/tcrun009	in	tcrun009.hs	-	0	tcrun009.stdout	-	-
+typecheck/should_run/tcrun010	in	tcrun010.hs	-	0	tcrun010.stdout	-	-
+typecheck/should_run/tcrun011	in	tcrun011.hs	-	0	tcrun011.stdout	-	-
+typecheck/should_run/tcrun012	in	tcrun012.hs	-	0	tcrun012.stdout	-	-
+typecheck/should_run/tcrun013	in	tcrun013.hs	-	0	tcrun013.stdout	-	-
+typecheck/should_run/tcrun014	in	tcrun014.hs	-	0	tcrun014.stdout	-	-
+typecheck/should_run/tcrun015	in	tcrun015.hs	-O	0	tcrun015.stdout	-	-
+typecheck/should_run/tcrun016	in	tcrun016.hs	-	0	tcrun016.stdout	-	-
+typecheck/should_run/tcrun017	in	tcrun017.hs	-	0	tcrun017.stdout	-	-
+typecheck/should_run/tcrun018	in	tcrun018.hs	-	0	tcrun018.stdout	-	-
+typecheck/should_run/tcrun019	in	tcrun019.hs	-	0	tcrun019.stdout	-	-
+typecheck/should_run/tcrun020	in	tcrun020.hs	-	0	tcrun020.stdout	-	-
+typecheck/should_run/tcrun021	in	tcrun021.hs	-package containers	0	tcrun021.stdout	-	-
+typecheck/should_run/tcrun022	profiling, coverage, debugging
+typecheck/should_run/tcrun023	in	tcrun023.hs	-fobject-code -O	0	tcrun023.stdout	-	-
+typecheck/should_run/tcrun024	in	tcrun024.hs	-O	0	tcrun024.stdout	-	-
+typecheck/should_run/tcrun025	in	tcrun025.hs	-	0	tcrun025.stdout	-	-
+typecheck/should_run/tcrun026	in	tcrun026.hs	-	0	tcrun026.stdout	-	-
+typecheck/should_run/tcrun027	in	tcrun027.hs	-	0	tcrun027.stdout	-	-
+typecheck/should_run/tcrun028	in	tcrun028.hs	-	0	tcrun028.stdout	-	-
+typecheck/should_run/tcrun029	in	tcrun029.hs	-	0	tcrun029.stdout	-	-
+typecheck/should_run/tcrun030	in	tcrun030.hs	-	0	tcrun030.stdout	-	-
+typecheck/should_run/tcrun031	in	tcrun031.hs	-	0	tcrun031.stdout	-	-
+typecheck/should_run/tcrun032	in	tcrun032.hs	-	0	tcrun032.stdout	-	-
+typecheck/should_run/tcrun033	in	tcrun033.hs	-	0	tcrun033.stdout	-	-
+typecheck/should_run/tcrun034	in	tcrun034.hs	-	0	tcrun034.stdout	-	-
+typecheck/should_run/tcrun035	in	tcrun035.hs	-	0	-	-	-
+typecheck/should_run/tcrun036	in	tcrun036.hs	-	0	tcrun036.stdout	-	-
+typecheck/should_run/tcrun037	in	tcrun037.hs	-	0	tcrun037.stdout	-	-
+typecheck/should_run/tcrun038	in	tcrun038.hs	-	0	tcrun038.stdout	-	-
+typecheck/should_run/tcrun039	in	tcrun039.hs	-	0	tcrun039.stdout	-	-
+typecheck/should_run/tcrun040	in	tcrun040.hs	-	0	tcrun040.stdout	-	-
+typecheck/should_run/tcrun041	in	tcrun041.hs	-	0	tcrun041.stdout	-	-
+typecheck/should_run/tcrun043	in	tcrun043.hs	-	0	tcrun043.stdout	-	-
+typecheck/should_run/tcrun044	in	tcrun044.hs	-	0	tcrun044.stdout	-	-
+typecheck/should_run/tcrun046	in	tcrun046.hs	-	0	tcrun046.stdout	-	-
+typecheck/should_run/tcrun047	in	tcrun047.hs	-	0	tcrun047.stdout	-	-
+typecheck/should_run/tcrun048	in	tcrun048.hs	-	0	tcrun048.stdout	-	-
+typecheck/should_run/tcrun049	in	tcrun049.hs	-	0	tcrun049.stdout	-	-
+typecheck/should_run/tcrun050	in	tcrun050.hs	-	0	tcrun050.stdout	-	-
+typecheck/should_run/tcrun051	in	tcrun051.hs	-	0	tcrun051.stdout	-	-
+typecheck/should_run/testeq2	in	testeq2.hs	-	0	testeq2.stdout	-	-
+typecheck/testeq1/typecheck.testeq1	in	Main.hs	-v0	0	typecheck.testeq1.stdout	-	-
+unboxedsums/ManyUbxSums	source not found
+unboxedsums/T12375	in	T12375.hs	-	0	T12375.stdout	-	-
+unboxedsums/T19645	in	T19645.hs	-	0	T19645.stdout	-	-
+unboxedsums/empty_sum	in	empty_sum.hs	-	0	empty_sum.stdout	-	-
+unboxedsums/thunk	in	thunk.hs	-	0	thunk.stdout	-	-
+unboxedsums/unarise	in	unarise.hs	-	0	unarise.stdout	-	-
+unboxedsums/unboxedsums1	in	unboxedsums1.hs	-	0	unboxedsums1.stdout	-	-
+unboxedsums/unboxedsums10	in	unboxedsums10.hs	-	0	unboxedsums10.stdout	-	-
+unboxedsums/unboxedsums11	in	unboxedsums11.hs	-	0	unboxedsums11.stdout	-	-
+unboxedsums/unboxedsums2	in	unboxedsums2.hs	-	0	unboxedsums2.stdout	-	-
+unboxedsums/unboxedsums3	in	unboxedsums3.hs	-	0	unboxedsums3.stdout	-	-
+unboxedsums/unboxedsums6	in	unboxedsums6.hs	-	0	unboxedsums6.stdout	-	-
+unboxedsums/unboxedsums7	in	unboxedsums7.hs	-	0	unboxedsums7.stdout	-	-
+unboxedsums/unboxedsums8	in	unboxedsums8.hs	-	0	unboxedsums8.stdout	-	-
+unboxedsums/unboxedsums9	in	unboxedsums9.hs	-	0	unboxedsums9.stdout	-	-
+unboxedsums/unboxedsums_unit_tests	GHC itself: API, plugins, driver, GHCi
+unboxedsums/unpack_sums_1	in	unpack_sums_1.hs	-O	0	unpack_sums_1.stdout	-	-
+unboxedsums/unpack_sums_3	in	unpack_sums_3.hs	-O	0	-	-	-
+unboxedsums/unpack_sums_4	in	unpack_sums_4.hs	-O	0	unpack_sums_4.stdout	-	-
+unboxedsums/unpack_sums_6	in	unpack_sums_6.hs	-O	0	unpack_sums_6.stdout	-	-
+unboxedsums/unpack_sums_8	in	unpack_sums_8.hs	-	0	unpack_sums_8.stdout	-	-
+unlifted-datatypes/should_run/T23549	in	T23549.hs	-	0	T23549.stdout	-	-
+unlifted-datatypes/should_run/UnlData1	in	UnlData1.hs	-	0	UnlData1.stdout	-	-
+unlifted-datatypes/should_run/UnlGadt1	in	UnlGadt1.hs	-	1	UnlGadt1.stdout	UnlGadt1.stderr	-
+unsatisfiable/T23816	in	T23816.hs	-fdefer-type-errors	1	-	T23816.stderr	-
+unsatisfiable/UnsatDefer	in	UnsatDefer.hs	-fdefer-type-errors	1	-	UnsatDefer.stderr	-
+wasm/should_run/control-flow/WasmControlFlow	GHC itself: API, plugins, driver, GHCi
+wcompat-warnings/WCompatDefault	GHC itself: API, plugins, driver, GHCi

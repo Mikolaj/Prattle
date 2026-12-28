@@ -1,0 +1,7 @@
+# known failures that are not faults of the kit: a test	what its failure must contain	why
+codeGen/should_run/T16449_2	throws where GHC does not	it shifts by 1000 with uncheckedIShiftL#, whose result GHC leaves undefined; on the machine that throws
+primops/should_run/LevPolyPtrEquality2	['eq a b: False	it tests whether two pointers are the same, and on the machine the answer is always no
+simplCore/should_run/AmapCoerce	['no	the expected output is that of optimised code, while here every test is compiled at -O0, where GHC's program prints this too
+simplCore/should_run/T2110	['no	the expected output is that of optimised code, while here every test is compiled at -O0, where GHC's program prints this too
+simplStg/should_run/T9291	['no	the expected output is that of optimised code, while here every test is compiled at -O0, where GHC's program prints this too
+th/T10697_decided_3	['[DecidedStrict,	it prints what GHC decides about the fields of a type under -O2, and here every test is compiled at -O0
