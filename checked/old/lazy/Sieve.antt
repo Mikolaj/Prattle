@@ -1,0 +1,166 @@
+-- `sieve (p : xs) = p : sieve (filter (\x -> x `mod` p /= 0) xs)`: from GHC's
+-- Core of `prime` to the primes in order.
+mod Sieve where
+
+from Deep.Core use Expr, app, def, letrec, lit, no_def, top
+from Deep.EqLink program As Rs use after_loop, follows, in_loop, loop_text, made, under_letrec
+from Deep.Equation As use Solves
+from Deep.Family program As Rs use solved-one
+from Deep.Filter use enum-right, enum_type, count_up, filt, filter-right, filter_type
+from Deep.Fueled use enough_flow
+from Deep.Machine use delayed, enter, find, halt, knot, look, number, step, steps, ◌at◌, ∅
+from Deep.Has use Has, count-has, filter-has, has-in, has-same, has-skip, re
+from Deep.Mono use As, Rs
+from Deep.Primes use at-later, before, before-less, crossed-out, next-stays, none-between, prime_at, rough, split
+from Deep.Program use Name, l`enumDeltaNatural, l`filter, l`genericIndex, program, z`$dIntegral_2, z`prime, z`sieved
+from Deep.Related program As Rs use Right, rel_fun
+from Deep.Rules program use Arrives, of, skip
+from Deep.Run Name As use
+    Table, append', apply', calculate', choose', close', compute', delayed', enter', fn, give', known, look', meet, read, run, take, ∅', ◌▹'◌
+from Deep.Streams use Flow, entry, index, index-right, index-value, index_type, on-gives, tail_of
+from Deep.Top use Computes, plain_one
+from Deep.Types use Fn, Fun, any, flow, later, move, move_any, move_fun, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Proto.Outcome use Outcome, gives, on, throws
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, not, true
+from std.Option use none, some
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- the local function; k is the fuel of `filter`
+
+abbrev sieve_type : Fun
+sieve_type = later (flow nat) ⇒ flow nat
+
+abbrev table : ℕ → Table
+table k l`filter = some (filter_type, filt k)
+table k l`enumDeltaNatural = some (enum_type, count_up)
+table k _ = none
+
+table-right : (k : ℕ) → Right (table k)
+table-right k l`filter c f is = entry _ _ (c, f) (filter-right k) is
+table-right k l`enumDeltaNatural c f is = entry _ _ (c, f) enum-right is
+table-right k _ c f is = absurd cc
+
+-- the test of the filter, as the run evaluates it: `mod` tests its divisor
+-- twice
+abbrev pub keeps : ℕ → ℕ → Outcome Bool
+keeps p x = cond (eqb p 0) throws (cond (eqb p 0) throws (cond (eqb (x % p) 0) (gives false) (gives true)))
+
+unfoldable pub sieve : ℕ → Flow → Flow
+sieve k xs zero = xs 0
+sieve k xs (suc n) = on (xs 0) λ p. sieve k (filt k (keeps p) (tail_of xs)) n
+
+abbrev body : ℕ → Fn As sieve_type → Fn As sieve_type
+body k G = made (table k) (delayed' (∅' ▹' known (later sieve_type) G) (loop_text (program z`sieved))) sieve_type
+
+body-0 : (k : ℕ) (G : Fn As sieve_type) (xs : Flow) → body k G xs 0 ≡ on (xs 0) λ x. gives x
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+body-0 k G xs = refl
+
+body-suc : (k : ℕ) (G : Fn As sieve_type) (xs : Flow) (n : ℕ) → body k G xs (suc n) ≡ on (xs 0) λ p. on (G (λ i. on (filt k (keeps p) (tail_of xs) i) λ y. gives y) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+body-suc k G xs n = refl
+
+sieve-solves : (k : ℕ) → Solves sieve_type (λ xs. (xs.1).0) (λ _. true) (body k) (sieve k)
+unfolding sieve
+sieve-solves k G (xs, (zero, _)) calls good = body-0 k G xs ∙ on-gives (xs 0)
+sieve-solves k G (xs, (suc n, _)) calls good = body-suc k G xs n ∙ ap (on (xs 0)) (fun_ext λ p.
+    let same : G (filt k (keeps p) (tail_of xs)) n ≡ sieve k (filt k (keeps p) (tail_of xs)) n = calls (filt k (keeps p) (tail_of xs), (n, tt)) omega refl in
+    on-gives _ ∙ ap (λ f. G f n) (fun_ext λ i. on-gives (filt k (keeps p) (tail_of xs) i)) ∙ same)
+
+abbrev go : Expr Name
+go = loop_text (program z`sieved)
+
+go-right : (k : ℕ) → (rel_fun sieve_type).is (sieve k) (of (delayed (knot ∅ (def go no_def)) go))
+go-right k = solved-one sieve_type (λ xs. (xs.1).0) (λ _. true) (body k) (sieve k) _
+    (λ G of_G. follows (table k) (table-right k) _ _ sieve_type (in_loop ∅' ∅ sieve_type G go go tt of_G)) (sieve-solves k)
+
+-- ---- the list `sieved`
+
+abbrev outer : ℕ → Flow
+outer k = made (table k) (delayed' (∅' ▹' known (later sieve_type) (sieve k)) (after_loop (program z`sieved))) (flow nat)
+
+outer-is : (k n : ℕ) → outer k n ≡ on (sieve k (λ i. on (count_up 2 1 i) λ y. gives y) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+outer-is k n = refl
+
+outer-right : (k : ℕ) → Computes z`sieved (flow nat) (sieve k (count_up 2 1))
+unfolding program look
+outer-right k = subst (Computes z`sieved (flow nat))
+    (fun_ext λ n. outer-is k n ∙ on-gives _ ∙ ap (λ f. sieve k f n) (fun_ext λ i. on-gives (count_up 2 1 i)))
+    (under_letrec (flow nat) (outer k) ∅ (def go no_def) _ (follows (table k) (table-right k) _ _ (flow nat) (in_loop ∅' ∅ sieve_type (sieve k) go _ tt (go-right k))))
+
+-- ---- with enough fuel the list has the primes
+
+keeps-is : (p x : ℕ) → 2 ≤ p → keeps p x ≡ gives (not (eqb (x % p) 0))
+keeps-is p x low = let no_ : eqb p 0 ≡ false = grind in rw no_ (split (eqb (x % p) 0) (λ e. rw e refl) (λ e. rw e refl))
+
+-- one stage: the head is the next prime, and `filter` leaves what the next
+-- stage starts with
+stage : (m k w : ℕ) (xs : Flow) → Has xs (rough (before m)) (suc (before m)) w → w ≤ k → prime_at m < suc (before m) + w
+    → (xs 0 ≡ gives (prime_at m)) × Has (filt k (keeps (prime_at m)) (tail_of xs)) (rough (prime_at m)) (suc (prime_at m)) (before m + w - prime_at m)
+stage m k w xs has enough_ far =
+    let p : ℕ = prime_at m in
+    let u : ℕ = p - suc (before m) in
+    let v : ℕ = before m + w - p in
+    let less = before-less m in
+    let from_p = re xs (rough (before m)) (suc (before m) + u) (suc v) p (suc v) (omega (less, far)) refl
+      (has-skip u (suc v) xs (rough (before m)) (suc (before m)) (λ x l r. none-between m x l (omega (r, less)))
+        (re xs (rough (before m)) (suc (before m)) w (suc (before m)) (u + suc v) refl (omega (less, far)) has)) in
+    let two = has-in xs (rough (before m)) p v (next-stays m) from_p in
+    (two.0, has-same v _ _ (rough p) (suc p) (λ x l r. crossed-out m x)
+      (filter-has v k (keeps p) (λ x. not (eqb (x % p) 0)) (tail_of xs) (rough (before m)) (suc p) (λ x l. keeps-is p x (omega less)) (omega (less, enough_)) two.1))
+
+sieve-value : (n m k w : ℕ) (xs : Flow) → Has xs (rough (before m)) (suc (before m)) w → w ≤ k → prime_at (m + n) < suc (before m) + w
+    → sieve k xs n ≡ gives (prime_at (m + n))
+unfolding sieve on before
+sieve-value zero m k w xs has enough_ far = (stage m k w xs has enough_ (omega (at-later m 0, far))).0 ∙ ap (λ i. gives (prime_at i)) omega
+sieve-value (suc n) m k w xs has enough_ far =
+    let it = stage m k w xs has enough_ (omega (at-later m (suc n), far)) in
+    let same : suc m + n ≡ m + suc n = omega in
+    rw it.0 (sieve-value n (suc m) k (before m + w - prime_at m) _ it.1 (omega (before-less m, enough_))
+        (omega (ap prime_at same, far, at-later m (suc n))) ∙ ap (λ i. gives (prime_at i)) same)
+
+fuel : (n : ℕ) → (k : ℕ) × (sieve k (count_up 2 1) n ≡ gives (prime_at n))
+unfolding before rough
+fuel n = let same : 0 + n ≡ n = omega in
+    (prime_at n, sieve-value n 0 (prime_at n) (prime_at n) (count_up 2 1)
+      (has-same (prime_at n) (count_up 2 1) (λ _. true) (rough 1) 2 (λ x l u. refl) (count-has (prime_at n) 2)) omega (omega (ap prime_at same))
+    ∙ ap (λ i. gives (prime_at i)) same)
+
+-- GHC's Core of the list `sieved` has at each place n the prime at place n
+pub sieved-right : Computes z`sieved (flow nat) (λ n. gives (prime_at n))
+sieved-right = enough_flow z`sieved (λ k. sieve k (count_up 2 1)) prime_at outer-right fuel
+
+-- ---- the function
+
+abbrev prime_table : Table
+prime_table z`$dIntegral_2 = some (to (any 0), gives tt)
+prime_table l`genericIndex = some (index_type, λ _. index)
+prime_table z`sieved = some (flow nat, λ n. gives (prime_at n))
+prime_table _ = none
+
+prime-is_ : (n : ℕ) → made prime_table (delayed' ∅' (program z`prime)) (nat ⇒ to nat) n ≡ on (index (λ i. gives (prime_at i)) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+prime-is_ n = refl
+
+prime_table-right : Right prime_table
+unfolding program steps step enter
+prime_table-right z`$dIntegral_2 c f is = entry z`$dIntegral_2 (to (any 0), gives tt) (c, f) (λ y gave. (2, λ rest. refl)) is
+prime_table-right l`genericIndex c f is = entry l`genericIndex (index_type, λ _. index) (c, f) index-right is
+prime_table-right z`sieved c f is = entry z`sieved (flow nat, λ n. gives (prime_at n)) (c, f) sieved-right is
+prime_table-right _ c f is = absurd cc
+
+pub prime-right : Computes z`prime (nat ⇒ to nat) (λ n. gives (prime_at n))
+prime-right = subst (Computes z`prime (nat ⇒ to nat))
+    (fun_ext λ n. prime-is_ n ∙ on-gives (index (λ i. gives (prime_at i)) n) ∙ index-value (λ i. gives (prime_at i)) prime_at n (λ i less. refl))
+    (plain_one z`prime (nat ⇒ to nat) prime_table prime_table-right)
+
+-- With the trusted machine only: GHC's Core of `prime`, applied to the number
+-- n, evaluates to the prime at place n.
+pub prime-machine : (n : ℕ) → Arrives (delayed ∅ (app (top z`prime) (lit n)) at halt) halt (λ v. v ≡ number (prime_at n))
+unfolding steps step enter
+prime-machine n =
+    let it = prime-right.on n (delayed ∅ (lit n)) (record { turns = 1; value = number n; there = λ rest. refl; good = refl }) (prime_at n) refl in
+    skip 2 (record { turns = it.turns; value = it.value; there = it.there halt; good = it.good })

@@ -1,0 +1,24 @@
+-- The type variables of these programs: each stands for the dictionary of
+-- `Integral Natural`, the only one that is passed as an argument.
+mod Mono where
+
+from Deep.Core use Expr
+from Deep.Machine use Stack, State, delayed, step, steps, ◌at◌, ∅
+from Deep.Program use Name, l`$fIntegralNatural, program
+from Deep.Rules use Rel
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from native.Nat use zero-add
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+pub steps-add : (m n : ℕ) (s : State Name) → steps program (m + n) s ≡ steps program n (steps program m s)
+unfolding steps
+steps-add zero n s = rw (zero-add n) refl
+steps-add (suc m) n s = ap (λ k. steps program k s) {x = suc m + n} {y = suc (m + n)} omega ∙ steps-add m n (step program s)
+
+abbrev pub As : ℕ → Type 0
+As _ = Unit {0}
+
+abbrev pub Rs : (i : ℕ) → Rel program (As i)
+Rs _ = record {
+  is = λ _ c. (n : ℕ) × ((rest : Stack Name) → steps program n (c rest) ≡ (delayed ∅ (program l`$fIntegralNatural) at rest));
+  back = λ k _ c it. (k + it.0, λ rest. steps-add k it.0 (c rest) ∙ it.1 rest) }

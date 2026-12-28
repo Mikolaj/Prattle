@@ -1,0 +1,3 @@
+library Deep
+kit checked/tree/Outcome.antt checked/tree/Types.antt checked/tree/Equation.antt
+theorem LoopsForever same-again asks-unsolved again-unsolved loop-unsolved

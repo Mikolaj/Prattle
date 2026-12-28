@@ -1,0 +1,291 @@
+-- What the call-by-need machine does to its heap keeps the heap tied to the
+-- ghosts.
+mod Heaps {Name : Type 0} (program : Name → Expr Name) (place : Name → ℕ) where
+
+from Deep.Core use
+    Alts, Defs, Expr, Op, add, app, band, bind, bor, bxor, case, con, def, eq, fdiv, fmod, lam, letrec, lit, lit_int, lit_whole, lt, monus, no_def,
+    op, power, quot, raise, rem, times, top, var
+from Deep.Each use Each, at-either, at-new, at-old, at-set, each-append, each-length, each-map, each-set
+from Deep.Machine use
+    Env, Thunk, Value, append, beyond, broken, built, calculate, calculate_int, calculate_whole, closure, compute, delayed, enter, exact,
+    find, here, integer, knot, look, number, ready, step, steps, truth, ◌at◌, ◌▹◌, ∅
+from Deep.Need use Cell, Heap, Refs, Val, all_waiting, answer, bare, busy, done, hold, known, places, waiting
+from Deep.Rules program use of
+from Deep.Tie program use
+    Fields, Ghosts, Goes, Grows, Keeps, Kept, Match, Points, PointsIf, Shows, Stands, fails, field_, functions, has, ints, keeps-grow,
+    match-grow, no_field, packs, returns, runs, stands-grow, stay, then_, waits, wholes, words
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from RattleIntegers.Integer use ℤ
+from native.List use get_elem?, length, set
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- environments
+
+pub match-empty : {ghosts : Ghosts} → Match ghosts [] ∅
+unfolding look
+match-empty i = refl
+
+pub match-one : {ghosts : Ghosts} {r : ℕ} {refs : Refs} {t : Thunk Name} {env : Env Name}
+    → Points ghosts r t → Match ghosts refs env → Match ghosts (r ∷ refs) (env ▹ t)
+unfolding look
+match-one p it zero = p
+match-one p it (suc i) = it i
+
+pub match-append : {ghosts : Ghosts} {fields refs : Refs} {fields' env : Env Name}
+    → Fields ghosts fields fields' → Match ghosts refs env → Match ghosts (fields ++ refs) (append env fields')
+unfolding append
+match-append no_field it = it
+match-append (field_ p more) it = match-one p (match-append more it)
+
+-- ---- new cells
+
+-- The heap has more cells, and none of the new ones is under evaluation.
+pub record More (old : Ghosts) (heap : Heap Name) (before : Ghosts) (heap' : Heap Name) : Type 0 where
+  pub ghosts : Ghosts
+  pub grows : Grows before ghosts
+  pub kept : Kept place old heap' ghosts
+  pub calm : (r : ℕ) → get_elem? heap' r ≡ some busy → get_elem? heap r ≡ some busy
+
+unfoldable pub no-more : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → More old heap ghosts heap
+no-more {ghosts} kept = record { ghosts = ghosts; grows = λ r t is. is; kept = kept; calm = λ r is. is }
+
+add-cells : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → (cells : Heap Name) (more : Ghosts)
+    → Each (Keeps (ghosts ++ more)) cells more → ((r : ℕ) → get_elem? cells r ≡ some busy → ⊥) → More old heap ghosts (heap ++ cells)
+add-cells {heap} {ghosts} kept cells more good calm =
+    let grows : Grows ghosts (ghosts ++ more) = λ r t is. at-old ghosts more r is in
+    record {
+      ghosts = ghosts ++ more;
+      grows = grows;
+      kept = record {
+        cells = each-append heap ghosts (each-map (keeps-grow grows) heap ghosts kept.cells) good;
+        tops = λ name. grows _ _ (kept.tops name);
+        since = λ r t is. grows r t (kept.since r t is) };
+      calm = λ r is. elim (at-either heap cells r is) [ inl old ↦ old | inr new ↦ absurd (calm new.0 new.1) ] }
+
+no-busy : (c : Cell Name) → (c ≡ busy → ⊥) → (r : ℕ) → get_elem? (c ∷ []) r ≡ some busy → ⊥
+no-busy c not zero is = not cc
+no-busy c not (suc r) is = absurd cc
+
+-- one new cell, at the end
+pub add-cell : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → (c : Cell Name) (t : Thunk Name)
+    → ((new : Ghosts) → Grows ghosts new → Keeps new c t) → (c ≡ busy → ⊥)
+    → (more : More old heap ghosts (heap ++ c ∷ [])) × (get_elem? more.ghosts (length heap) ≡ some t)
+unfolding add-cells
+add-cell {heap} {ghosts} kept c t good not =
+    (add-cells kept (c ∷ []) (t ∷ []) (good _ (λ r u is. at-old ghosts (t ∷ []) r is), tt) (no-busy c not),
+     rw (each-length heap ghosts kept.cells) (at-new ghosts t []))
+
+new-cell : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → {refs : Refs} {env : Env Name} → Match ghosts refs env → (e : Expr Name)
+    → (more : More old heap ghosts (heap ++ waiting refs e ∷ [])) × Points more.ghosts (length heap) (delayed env e)
+new-cell kept {refs} {env} it e =
+    let new = add-cell kept (waiting refs e) (delayed env e) (λ _ grows. waits (match-grow grows it)) (λ is. absurd cc) in
+    (new.0, (delayed env e, new.1, stay))
+
+-- the cell for an argument or a `let`
+pub holds : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → {refs : Refs} {env : Env Name} → Match ghosts refs env → (e : Expr Name)
+    → (more : More old heap ghosts (hold place heap refs e).0) × Points more.ghosts (hold place heap refs e).1 (delayed env e)
+unfolding hold known steps step enter no-more
+holds {heap} {old} {ghosts} kept {refs} {env} it (var i) = go (get_elem? refs i) (it i)
+  where
+    go : (r : Option ℕ) → PointsIf ghosts r (look env i)
+        → let cell : Heap Name × ℕ = elim r [ some r ↦ (heap, r) | none ↦ (heap ++ waiting refs (var i) ∷ [], length heap) ] in
+          (more : More old heap ghosts cell.0) × Points more.ghosts cell.1 (delayed env (var i))
+    go none p = new-cell kept it (var i)
+    go (some r) (g, is, goes) = (no-more kept, (g, is, then_ (1, λ rest. refl) goes))
+holds kept it (top name) = (no-more kept, (_, kept.tops name, (1, λ rest. refl)))
+holds kept it (lit n) = new-cell kept it (lit n)
+holds kept it (lit_int n) = new-cell kept it (lit_int n)
+holds kept it (lit_whole n) = new-cell kept it (lit_whole n)
+holds kept it (con n) = new-cell kept it (con n)
+holds kept it (lam e) = new-cell kept it (lam e)
+holds kept it (app f a) = new-cell kept it (app f a)
+holds kept it (bind a e) = new-cell kept it (bind a e)
+holds kept it (letrec defs e) = new-cell kept it (letrec defs e)
+holds kept it (case e alts) = new-cell kept it (case e alts)
+holds kept it (op o a b) = new-cell kept it (op o a b)
+holds kept it raise = new-cell kept it raise
+
+-- ---- the cells of a `letrec`
+
+ghosts_of : Env Name → Defs Name → Ghosts
+ghosts_of env no_def = []
+ghosts_of env (def e defs) = delayed env e ∷ ghosts_of env defs
+
+-- the ghosts of these definitions, from this place on
+abbrev Placed : Ghosts → Env Name → ℕ → Defs Name → Type 0
+Placed ghosts env r no_def = Unit {0}
+Placed ghosts env r (def e defs) = (get_elem? ghosts r ≡ some (delayed env e)) × Placed ghosts env (suc r) defs
+
+placed : (ghosts : Ghosts) (env : Env Name) (defs : Defs Name) → Placed (ghosts ++ ghosts_of env defs) env (length ghosts) defs
+unfolding ghosts_of
+placed ghosts env no_def = tt
+placed ghosts env (def e defs) =
+    (at-new ghosts (delayed env e) (ghosts_of env defs),
+     subst (λ all. Placed all env (suc (length ghosts)) defs) (append_assoc ghosts (delayed env e ∷ []) (ghosts_of env defs))
+       (subst (λ n. Placed ((ghosts ++ delayed env e ∷ []) ++ ghosts_of env defs) env n defs) (one-longer ghosts)
+         (placed (ghosts ++ delayed env e ∷ []) env defs)))
+  where
+    one-longer : (ghosts : Ghosts) → length (ghosts ++ delayed env e ∷ []) ≡ suc (length ghosts)
+    one-longer [] = refl
+    one-longer (_ ∷ ghosts) = ap suc (one-longer ghosts)
+
+match-defs : {ghosts : Ghosts} {refs : Refs} {env : Env Name} → Match ghosts refs env → (all : Env Name) (defs : Defs Name) (r : ℕ)
+    → Placed ghosts all r defs
+    → (i : ℕ) → PointsIf ghosts (get_elem? (places r defs ++ refs) i) (elim (find defs i) [ here e ↦ delayed all e | beyond j ↦ look env j ])
+unfolding places find
+match-defs it all no_def r p i = it i
+match-defs it all (def e defs) r p zero = (delayed all e, p.0, stay)
+match-defs it all (def e defs) r p (suc i) = match-defs it all defs (suc r) p.1 i
+
+all-wait : {ghosts : Ghosts} {refs : Refs} {env : Env Name} → Match ghosts refs env → (defs : Defs Name)
+    → Each (Keeps ghosts) (all_waiting refs defs) (ghosts_of env defs)
+unfolding all_waiting ghosts_of
+all-wait it no_def = tt
+all-wait it (def e defs) = (waits it, all-wait it defs)
+
+none-busy : (refs : Refs) (defs : Defs Name) (r : ℕ) → get_elem? (all_waiting refs defs) r ≡ some busy → ⊥
+unfolding all_waiting
+none-busy refs no_def r is = absurd cc
+none-busy refs (def e defs) zero is = absurd cc
+none-busy refs (def e defs) (suc r) is = none-busy refs defs r is
+
+pub knots : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → {refs : Refs} {env : Env Name} → Match ghosts refs env
+    → (defs : Defs Name)
+    → let all = places (length heap) defs ++ refs in
+      (more : More old heap ghosts (heap ++ all_waiting all defs)) × Match more.ghosts all (knot env defs)
+unfolding add-cells look
+knots {heap} {ghosts} kept {refs} {env} it defs =
+    let all = knot env defs in
+    let new = ghosts ++ ghosts_of all defs in
+    let match : Match new (places (length heap) defs ++ refs) all =
+        match-defs (match-grow (λ r t is. at-old ghosts (ghosts_of all defs) r is) it) all defs (length heap)
+          (rw (each-length heap ghosts kept.cells) (placed ghosts all defs)) in
+    (add-cells kept (all_waiting (places (length heap) defs ++ refs) defs) (ghosts_of all defs) (all-wait match defs)
+       (none-busy (places (length heap) defs ++ refs) defs), match)
+
+-- ---- a cell changes
+
+-- `ghosts` say what each cell stands for, so a cell may be written to if the
+-- new content keeps its ghost.
+pub write : {heap : Heap Name} {old ghosts : Ghosts} → Kept place old heap ghosts → (r : ℕ) (c : Cell Name) (t : Thunk Name)
+    → get_elem? ghosts r ≡ some t → Keeps ghosts c t → Kept place old (set heap r c) ghosts
+write {heap} {ghosts} kept r c t is good = record { cells = each-set heap ghosts kept.cells r is good; tops = kept.tops; since = kept.since }
+
+-- ---- operations: on numbers, which refer to no cell
+
+pub bare-is : {ghosts : Ghosts} (o : Op) {u v : Val Name} {u' v' : Value Name} → Stands ghosts u u' → Stands ghosts v v'
+    → compute o u' v' ≡ compute o (bare u) (bare v)
+unfolding compute bare
+bare-is o words words = refl
+bare-is o words ints = refl
+bare-is o words wholes = refl
+bare-is o words (functions _) = refl
+bare-is o words (packs _) = refl
+bare-is o ints words = refl
+bare-is o ints ints = refl
+bare-is o ints wholes = refl
+bare-is o ints (functions _) = refl
+bare-is o ints (packs _) = refl
+bare-is o wholes words = refl
+bare-is o wholes ints = refl
+bare-is o wholes wholes = refl
+bare-is o wholes (functions _) = refl
+bare-is o wholes (packs _) = refl
+bare-is o (functions _) _ = refl
+bare-is o (packs _) _ = refl
+
+mod _ {ghosts : Ghosts} where
+  abbrev Plain : Thunk Name → Type 0
+  Plain t = Shows ghosts (answer t) t
+
+  fail : Plain broken
+  unfolding answer
+  fail = fails
+
+  a_word : (n : ℕ) → Plain (ready (number n))
+  unfolding answer
+  a_word n = returns words
+
+  an_int : (z : ℤ) → Plain (ready (integer z))
+  unfolding answer
+  an_int z = returns ints
+
+  a_whole : (z : ℤ) → Plain (ready (exact z))
+  unfolding answer
+  a_whole z = returns wholes
+
+  a_truth : (b : Bool) → Plain (ready (truth b))
+  unfolding answer truth
+  a_truth false = returns (packs no_field)
+  a_truth true = returns (packs no_field)
+
+  either_ : (b : Bool) {s t : Thunk Name} → Plain s → Plain t → Plain (cond b s t)
+  either_ true p q = p
+  either_ false p q = q
+
+  plain-number : (o : Op) (m n : ℕ) → Plain (calculate o m n)
+  unfolding calculate
+  plain-number add m n = a_word _
+  plain-number monus m n = either_ _ fail (a_word _)
+  plain-number times m n = a_word _
+  plain-number quot m n = either_ _ fail (a_word _)
+  plain-number rem m n = either_ _ fail (a_word _)
+  plain-number fdiv m n = fail
+  plain-number fmod m n = fail
+  plain-number band m n = a_word _
+  plain-number bor m n = a_word _
+  plain-number bxor m n = a_word _
+  plain-number power m n = a_word _
+  plain-number eq m n = a_truth _
+  plain-number lt m n = a_truth _
+
+  plain-int : (o : Op) (x y : ℤ) → Plain (calculate_int o x y)
+  unfolding calculate_int
+  plain-int add x y = an_int _
+  plain-int monus x y = an_int _
+  plain-int times x y = an_int _
+  plain-int quot x y = fail
+  plain-int rem x y = fail
+  plain-int fdiv x y = fail
+  plain-int fmod x y = fail
+  plain-int band x y = fail
+  plain-int bor x y = fail
+  plain-int bxor x y = fail
+  plain-int power x y = fail
+  plain-int eq x y = a_truth _
+  plain-int lt x y = a_truth _
+
+  plain-whole : (o : Op) (x y : ℤ) → Plain (calculate_whole o x y)
+  unfolding calculate_whole
+  plain-whole add x y = a_whole _
+  plain-whole monus x y = a_whole _
+  plain-whole times x y = a_whole _
+  plain-whole quot x y = either_ _ fail (a_whole _)
+  plain-whole rem x y = either_ _ fail (a_whole _)
+  plain-whole fdiv x y = either_ _ fail (a_whole _)
+  plain-whole fmod x y = either_ _ fail (a_whole _)
+  plain-whole band x y = fail
+  plain-whole bor x y = fail
+  plain-whole bxor x y = fail
+  plain-whole power x y = fail
+  plain-whole eq x y = a_truth _
+  plain-whole lt x y = a_truth _
+
+  pub computes : (o : Op) (u v : Value Name) → Plain (compute o u v)
+  unfolding compute
+  computes o (number m) (number n) = plain-number o m n
+  computes add (number m) (integer z) = a_word _
+  computes add (number m) (exact z) = either_ _ fail (a_word _)
+  computes o (integer x) (integer y) = plain-int o x y
+  computes add (integer x) (number n) = an_int _
+  computes add (integer x) (exact z) = an_int _
+  computes o (exact x) (exact y) = plain-whole o x y
+  computes add (exact x) (number n) = a_whole _
+  computes add (exact x) (integer z) = a_whole _
+  computes o (built _ _) w = fail
+  computes o (closure _ _) w = fail
+  computes _ _ _ = fail

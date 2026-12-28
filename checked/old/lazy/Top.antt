@@ -1,0 +1,39 @@
+-- The last lines of the proof for each function, once for all top-level
+-- functions without type variables: from `Solves` to the name on the trusted
+-- machine.
+mod Top where
+
+from Deep.EqLink program As Rs use follows, made
+from Deep.Equation As use Args, Solves, if_
+from Deep.Family program As Rs use solved-one
+from Deep.Machine use delayed, steps, ∅
+from Deep.Mono use As, Rs
+from Deep.Program use Name, program
+from Deep.Related program As Rs use Right, rel_fun
+from Deep.Rules program use of
+from Deep.Run Name As use Table, delayed', ∅'
+from Deep.Types use Fn, Fun
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool
+from std.Path use refl, ◌≡◌
+
+-- the Core of this name computes f
+abbrev pub Computes : (name : Name) (c : Fun) → Fn As c → Type 0
+Computes name c f = (rel_fun c).is f (of (delayed ∅ (program name)))
+
+-- for a function that calls itself: the run with the table that has G for it,
+-- as a function of G
+abbrev pub turn : (name : Name) (c : Fun) → (Fn As c → Table) → Fn As c → Fn As c
+turn name c table G = made (table G) (delayed' ∅' (program name)) c
+
+pub recursive : (name : Name) (c : Fun) (size : Args c → ℕ) (ok : Args c → Bool) (table : Fn As c → Table)
+    → ((G : Fn As c) → Computes name c G → Right (table G))
+    → (F : Fn As c) → Solves c size ok (turn name c table) F → Computes name c (if_ c ok F)
+unfolding steps
+recursive name c size ok table right F solves = solved-one c size ok (turn name c table) F (of (delayed ∅ (program name)))
+    (λ G of_G. follows (table G) (right G of_G) (delayed' ∅' (program name)) _ c (0, ∅, (λ rest. refl), tt)) solves
+
+-- for a function that does not call itself
+pub plain_one : (name : Name) (c : Fun) (table : Table) → Right table → Computes name c (made table (delayed' ∅' (program name)) c)
+unfolding steps
+plain_one name c table right = follows table right (delayed' ∅' (program name)) _ c (0, ∅, (λ rest. refl), tt)

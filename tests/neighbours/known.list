@@ -1,0 +1,21 @@
+# passes: FUNCTION, OPERATION, why it passes and is no hole. none: a cut, or the scheme of a row, for which nobody has written a neighbour, and why
+passes	1.b_unpackCString	unpackCString#	a byte 0 inside a literal is refused aloud, Reached.t_zeroByte
+passes	2.b_unpackCString	unpackCString#	a byte 0 inside a literal is refused aloud, Reached.t_zeroByte
+passes	3.b_unpackCString	unpackCString#	a byte 0 inside a literal is refused aloud, Reached.t_zeroByte
+passes	2.a_unpackCString	unpackCString#	a byte above 127 comes only from a literal with # that somebody writes by hand
+passes	1.b_r28	uncheckedIShiftL#	only the machine can show it: the cuts shiftL# and its like call the row with 32 and 63 in Cuts.hs
+passes	2.b_r28	uncheckedShiftL64#	only the machine can show it: the cuts shiftL# and its like call the row with 32 and 63 in Cuts.hs
+passes	3.b_r28	uncheckedShiftL#	only the machine can show it: the cuts shiftL# and its like call the row with 32 and 63 in Cuts.hs
+none	-	noinline	a function a -> a that gives a value is the identity
+none	-	is (lam (lam (var 0)))	coerce, the same
+none	-	printer	written by PrintCore.hs at each use, not a row that a program calls
+none	-	generalCategory	says less than GHC on purpose
+none	-	errorCallException	says less than GHC on purpose
+none	-	errorCallWithCallStackException	says less than GHC on purpose
+none	-	toExceptionWithBacktrace	says less than GHC on purpose
+none	-	shiftLInt64#	GHC does not export it, so nothing can stand in its place here; asked through the class by each_shiftsInt64
+none	-	$crotate_2	GHC does not export it, so nothing can stand in its place here; asked through the class by each_shiftsInt
+none	-	byte	its argument is an address, which near.py cannot hand over in the test modules that it takes; checked/tests/Addresses.hs asks it
+none	-	word	its argument is an address, which near.py cannot hand over in the test modules that it takes; checked/tests/Addresses.hs asks it
+none	-	distance	its argument is an address, which near.py cannot hand over in the test modules that it takes; checked/tests/Addresses.hs asks it
+none	-	is (lam (lam (lit_int (pos 0))))	reallyUnsafePtrEquality#: it always says no, on purpose, since GHC need not give one answer

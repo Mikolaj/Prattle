@@ -1,0 +1,69 @@
+-- `crossedPrime` on the machine, and a proof that the two programs are the same
+-- function.
+mod Same where
+
+from Deep.Core use app, lit, top
+from Deep.Crossed use primes, primes-right
+from Deep.EqLink program As Rs use made
+from Deep.Fueled use enough_flow
+from Deep.Machine use Value, delayed, enter, find, halt, number, step, steps, ◌at◌, ∅
+from Deep.Marks use fuel
+from Deep.Mono use As, Rs
+from Deep.Primes use prime_at
+from Deep.Program use Name, l`genericIndex, program, z`$dIntegral_4, z`crossedPrime, z`prime, z`primes
+from Deep.Related program As Rs use Right
+from Deep.Rules program use Arrives, skip
+from Deep.Run Name As use
+    Table, append', apply', calculate', choose', close', compute', delayed', enter', fn, give', look', meet, read, run, take, ∅'
+from Deep.Sieve use prime-machine
+from Deep.Streams use entry, index, index-right, index-value, index_type, on-gives
+from Deep.Top use Computes, plain_one
+from Deep.Types use any, flow, move, move_any, move_fun, nat, to, ◌⇒◌
+from Prim.Native.Nat use suc, ℕ
+from Proto.Outcome use gives, on
+from std.Option use none, some
+from std.Path use fun_ext, refl, subst, ◌∙◌, ◌≡◌
+
+-- GHC's Core of the list `primes` has at each place n the prime at place n,
+-- like the list `sieved`
+pub primes-are : Computes z`primes (flow nat) (λ n. gives (prime_at n))
+primes-are = enough_flow z`primes (λ n. primes (fuel n).0 (suc n)) prime_at (λ n. primes-right (fuel n).0 (suc n)) (λ n. (n, (fuel n).1))
+
+-- ---- the function
+
+abbrev table : Table
+table z`$dIntegral_4 = some (to (any 0), gives tt)
+table l`genericIndex = some (index_type, λ _. index)
+table z`primes = some (flow nat, λ n. gives (prime_at n))
+table _ = none
+
+body-is : (n : ℕ) → made table (delayed' ∅' (program z`crossedPrime)) (nat ⇒ to nat) n ≡ on (index (λ i. gives (prime_at i)) n) λ y. gives y
+unfolding program on run fn enter' meet take read give' apply' compute' calculate' choose' append' close' look' find move move_fun move_any
+body-is n = refl
+
+table-right : Right table
+unfolding program steps step enter
+table-right z`$dIntegral_4 c f is = entry z`$dIntegral_4 (to (any 0), gives tt) (c, f) (λ y gave. (1, λ rest. refl)) is
+table-right l`genericIndex c f is = entry l`genericIndex (index_type, λ _. index) (c, f) index-right is
+table-right z`primes c f is = entry z`primes (flow nat, λ n. gives (prime_at n)) (c, f) primes-are is
+table-right _ c f is = absurd cc
+
+pub crossed-prime-right : Computes z`crossedPrime (nat ⇒ to nat) (λ n. gives (prime_at n))
+crossed-prime-right = subst (Computes z`crossedPrime (nat ⇒ to nat))
+    (fun_ext λ n. body-is n ∙ on-gives (index (λ i. gives (prime_at i)) n) ∙ index-value (λ i. gives (prime_at i)) prime_at n (λ i less. refl))
+    (plain_one z`crossedPrime (nat ⇒ to nat) table table-right)
+
+-- With the trusted machine only: GHC's Core of `crossedPrime`, applied to the
+-- number n, evaluates to the prime at place n.
+pub crossed-machine : (n : ℕ) → Arrives (delayed ∅ (app (top z`crossedPrime) (lit n)) at halt) halt (λ v. v ≡ number (prime_at n))
+unfolding steps step enter
+crossed-machine n =
+    let it = crossed-prime-right.on n (delayed ∅ (lit n)) (record { turns = 1; value = number n; there = λ rest. refl; good = refl }) (prime_at n) refl in
+    skip 2 (record { turns = it.turns; value = it.value; there = it.there halt; good = it.good })
+
+-- The two Haskell programs evaluate to the same value, whatever number they are
+-- applied to.
+pub same-machine : (n : ℕ) → (v : Value Name)
+    × Arrives (delayed ∅ (app (top z`prime) (lit n)) at halt) halt (λ w. w ≡ v)
+    × Arrives (delayed ∅ (app (top z`crossedPrime) (lit n)) at halt) halt (λ w. w ≡ v)
+same-machine n = (number (prime_at n), prime-machine n, crossed-machine n)

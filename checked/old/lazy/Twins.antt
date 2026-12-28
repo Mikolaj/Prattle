@@ -1,0 +1,49 @@
+-- Translations of library functions by the rules at the head of `Pure.antt` in
+-- the tree `decoder`.
+
+from Prim.Native.Nat use ℕ
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option
+from std.Path use refl, ◌≡◌
+
+unfoldable pub map : {A B : Type 0} → (A → Outcome B) → List A → Outcome (List B)
+map f [] = gives []
+map f (x ∷ xs) = on (f x) λ y. on (map f xs) λ ys. gives (y ∷ ys)
+
+-- the class `Eq`
+pub record Eq (A : Type 0) : Type 0 where
+  pub same : A → A → Outcome Bool
+  pub differ : A → A → Outcome Bool
+
+-- `(==)` of the instance `Eq [a]`, given that of `Eq a`
+unfoldable pub same_list : {A : Type 0} → (A → A → Outcome Bool) → List A → List A → Outcome Bool
+same_list same [] [] = gives true
+same_list same [] (_ ∷ _) = gives false
+same_list same (_ ∷ _) [] = gives false
+same_list same (x ∷ xs) (y ∷ ys) = on (same x y) λ b. cond b (same_list same xs ys) (gives false)
+
+unfoldable pub eq_list : {A : Type 0} → Eq A → Eq (List A)
+eq_list e =
+    record { same = same_list e.same; differ = λ xs ys. on (same_list e.same xs ys) λ b. gives (not b) }
+
+mod _ {A B : Type 0} where
+  -- where the composition gives a value, so does its first part
+  pub gave : {o : Outcome A} {k : A → Outcome B} {y : B} → on o k ≡ gives y → (x : A) × (o ≡ gives x) × (k x ≡ gives y)
+  unfolding on
+  gave {o = gives x} is = (x, refl, is)
+  gave {o = throws} is = absurd cc
+  gave {o = unfinished} is = absurd cc
+
+pub value : {A : Type 0} {x y : A} → gives x ≡ gives y → x ≡ y
+value is = cc
+
+mod _ {A B : Type 0} where
+  pub gave_parsed : {m : Parsed A} {k : A → List ℕ → Parsed B} {r : Option (B × List ℕ)}
+      → on_parsed m k ≡ gives r
+      → (o : Option (A × List ℕ)) × (m ≡ gives o) × (on_parsed (gives o) k ≡ gives r)
+  unfolding on_parsed
+  gave_parsed {m = gives o} is = (o, refl, is)
+  gave_parsed {m = throws} is = absurd cc
+  gave_parsed {m = unfinished} is = absurd cc

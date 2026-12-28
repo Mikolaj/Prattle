@@ -1,0 +1,224 @@
+-- The parsers of `Zlib.hs`, translated by the rules at the head of `Pure.antt`.
+--
+-- `Zlib.hs` is checked/programs/Zlib.hs: adapted from the specification in
+-- rattle/examples/zlib/format/specs of Rattle, Copyright 2026 Anthropic PBC,
+-- Apache-2.0.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌
+from Proto.Library use
+    Word8, concat_map, empty, enum_from_to, eval, from_maybe, gets_size, guard, index, is_null,
+    last, lookup, pure, same_words, stuck, sub, uncons, word8, zip, ◌<|>◌, ◌>>=◌, ◌>>◌
+from Proto.Outcome use Outcome, Parsed, Parser, gives, on, unfinished
+from Proto.Pure use
+    adler32, big_endian, is_complete, is_empty, is_header, is_lone, lsb, word
+from native.Bool use eqb, leb, ltb
+from native.List use drop, length, replicate, take
+from std.Bool use Bool, cond, not, true, ◌&&◌
+from std.List use List, [], foldr, map, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- ---- bits
+
+unfoldable pub count : {A : Type 0} → (fuel : ℕ) → ℕ → Parser A → Parser (List A)
+count zero n p = stuck
+count (suc fuel) n p = λ input. cond (eqb n 0) (gives (some ([], input))) ((do
+  x ← p
+  m ← eval (sub n 1)
+  xs ← count fuel m p
+  pure (x ∷ xs)) input)
+
+unfoldable pub number : (fuel : ℕ) → ℕ → Parser ℕ
+number fuel k = do
+  bits ← count fuel k uncons
+  pure (foldr (λ bit n. n * 2 + bit) 0 bits)
+
+unfoldable pub expect : List ℕ → Parser Unit
+expect [] = pure tt
+expect (bit ∷ bits) = do
+  found ← uncons
+  guard (eqb found bit)
+  expect bits
+
+unfoldable pub symbol_go : (fuel : ℕ) (lengths : List ℕ) → ℕ → List ℕ → Parser ℕ
+symbol_go fuel lengths v [] = empty
+symbol_go fuel lengths v (l ∷ later) = λ input.
+    cond (eqb l 0) (symbol_go fuel lengths (v + 1) later input)
+      (((do w ← eval (word fuel lengths v); expect w; pure v)
+        <|> symbol_go fuel lengths (v + 1) later) input)
+
+unfoldable pub symbol : (fuel : ℕ) (lengths : List ℕ) → Parser ℕ
+symbol fuel lengths = symbol_go fuel lengths 0 lengths
+
+-- ---- the tables
+
+unfoldable pub length_bases : List ℕ
+length_bases =
+    [ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131,
+      163, 195, 227, 258 ]
+
+unfoldable pub length_extras : List ℕ
+length_extras =
+    [ 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0 ]
+
+unfoldable pub distance_bases : List ℕ
+distance_bases =
+    [ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537,
+      2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577 ]
+
+unfoldable pub distance_extras : List ℕ
+distance_extras =
+    [ 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13,
+      13 ]
+
+unfoldable pub length_code_order : List ℕ
+length_code_order = [ 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 ]
+
+unfoldable pub fixed_lengths : List ℕ
+fixed_lengths = replicate 144 8 ++ replicate 112 9 ++ replicate 24 7 ++ replicate 8 8
+
+unfoldable pub fixed_distances : List ℕ
+fixed_distances = replicate 32 5
+
+-- ---- compressed data
+
+unfoldable pub match_length : (fuel : ℕ) → ℕ → Parser ℕ
+match_length fuel k = do
+  guard (leb k 28)
+  bits ← eval (index length_extras k)
+  extra ← number fuel bits
+  base ← eval (index length_bases k)
+  pure (base + extra)
+
+unfoldable pub match_distance : (fuel : ℕ) → ℕ → Parser ℕ
+match_distance fuel k = do
+  guard (leb k 29)
+  bits ← eval (index distance_extras k)
+  extra ← number fuel bits
+  base ← eval (index distance_bases k)
+  pure (base + extra)
+
+unfoldable pub copy_back : (fuel : ℕ) → ℕ → ℕ → List Word8 → Outcome (List Word8)
+copy_back zero n distance out = unfinished
+copy_back (suc fuel) n distance out = cond (eqb n 0) (gives out)
+    (on (sub n 1) λ m. on (sub (length out) distance) λ at. on (index out at) λ byte.
+      copy_back fuel m distance (out ++ [ byte ]))
+
+unfoldable pub symbols : (fuel : ℕ) (literals distances : List ℕ) → List Word8 → Parser (List Word8)
+symbols zero literals distances out = stuck
+symbols (suc fuel) literals distances out = symbol fuel literals >>= λ s input.
+    cond (ltb s 256) (symbols fuel literals distances (out ++ [ word8 s ]) input)
+      (cond (eqb s 256) (gives (some (out, input))) ((do
+        k ← eval (sub s 257)
+        n ← match_length fuel k
+        distance ← symbol fuel distances >>= match_distance fuel
+        guard (leb distance (length out))
+        more ← eval (copy_back fuel n distance out)
+        symbols fuel literals distances more) input))
+
+-- ---- a stored block
+
+unfoldable pub stored : (fuel : ℕ) → List Word8 → Parser (List Word8)
+stored fuel out = do
+  left ← gets_size
+  count fuel (left % 8) uncons
+  total ← number fuel 16
+  complement ← number fuel 16
+  guard (eqb (total + complement) 65535)
+  bytes ← count fuel total (number fuel 8)
+  pure (out ++ map word8 bytes)
+
+-- ---- dynamic codes
+
+unfoldable pub copies : (fuel : ℕ) (n least extra_bits : ℕ) → Parser (List ℕ)
+copies fuel n least extra_bits = do
+  extra ← number fuel extra_bits
+  pure (replicate (least + extra) n)
+
+unfoldable pub run : (fuel : ℕ) → List ℕ → ℕ → Parser (List ℕ)
+run fuel before s = λ input.
+    cond (ltb s 16) (gives (some ([ s ], input)))
+      (cond (eqb s 16)
+        ((guard (not (is_null before)) >> (do n ← eval (last before); copies fuel n 3 2)) input)
+        (cond (eqb s 17) (copies fuel 0 3 3 input) (copies fuel 0 11 7 input)))
+
+unfoldable pub runs : (fuel : ℕ) (code : List ℕ) (total : ℕ) → List ℕ → Parser (List ℕ)
+runs zero code total before = stuck
+runs (suc fuel) code total before = symbol fuel code >>= λ s. run fuel before s >>= λ more input.
+    let lengths = before ++ more in
+    cond (ltb (length lengths) total) (runs fuel code total lengths input)
+      (cond (eqb (length lengths) total) (gives (some (lengths, input))) (gives none))
+
+unfoldable pub length_code : List ℕ → List ℕ
+length_code given =
+    map (λ s. from_maybe 0 (lookup s (zip length_code_order given))) (enum_from_to 0 18)
+
+-- `a || b`, where each may throw
+unfoldable pub or_else_test : Outcome Bool → Outcome Bool → Outcome Bool
+or_else_test a b = on a λ holds. cond holds (gives true) b
+
+unfoldable pub header : (fuel : ℕ) → Parser (List ℕ × List ℕ)
+header fuel = do
+  hlit ← number fuel 5
+  hdist ← number fuel 5
+  hclen ← number fuel 4
+  guard (leb hlit 29 && leb hdist 29)
+  given ← count fuel (hclen + 4) (number fuel 3)
+  let code = length_code given
+  complete ← eval (is_complete code)
+  guard complete
+  lengths ← runs fuel code (hlit + 257 + hdist + 1) []
+  let literals = take (hlit + 257) lengths
+  let distances = drop (hlit + 257) lengths
+  right ← eval (or_else_test (is_complete literals) (is_lone literals))
+  guard right
+  end ← eval (index literals 256)
+  guard (not (eqb end 0))
+  right ← eval (or_else_test (is_complete distances)
+    (or_else_test (is_lone distances) (is_empty distances)))
+  guard right
+  pure (literals, distances)
+
+-- ---- the stream
+
+unfoldable pub block : (fuel : ℕ) → ℕ → List Word8 → Parser (List Word8)
+block fuel kind out = λ input.
+    cond (eqb kind 0) (stored fuel out input)
+      (cond (eqb kind 1) (symbols fuel fixed_lengths fixed_distances out input)
+        (cond (eqb kind 2)
+          ((header fuel >>= λ codes. symbols fuel codes.0 codes.1 out) input)
+          (gives none)))
+
+unfoldable pub blocks : (fuel : ℕ) → List Word8 → Parser (List Word8)
+blocks zero before = stuck
+blocks (suc fuel) before = do
+  final ← number fuel 1
+  kind ← number fuel 2
+  out ← block fuel kind before
+  λ input. cond (eqb final 1) (gives (some (out, input))) (blocks fuel out input)
+
+unfoldable pub inflate : (fuel : ℕ) → List Word8 → Outcome (Option (List Word8 × List Word8))
+inflate fuel bytes = on (concat_map (λ byte. lsb fuel 8 byte.value) bytes) λ bits.
+    on_parsed' (blocks fuel [] bits) λ out left.
+      on (sub (length bytes) (length left / 8)) λ taken. gives (some (out, drop taken bytes))
+  where
+    on_parsed' : {A B : Type 0} → Parsed A → (A → List ℕ → Outcome (Option B)) → Outcome (Option B)
+    on_parsed' parsed k = on parsed (elim [ none ↦ gives none | some found ↦ k found.0 found.1 ])
+
+unfoldable pub decode : (fuel : ℕ) → List Word8 → Outcome (Option (List Word8))
+decode fuel [] = gives none
+decode fuel (cmf ∷ []) = gives none
+decode fuel (cmf ∷ flg ∷ bytes) =
+    cond (is_header cmf.value flg.value)
+      (on (inflate fuel bytes) (elim [
+        | none ↦ gives none
+        | some found ↦ on (big_endian fuel 4 (adler32 found.0)) λ sum.
+          cond (same_words found.1 sum) (gives (some found.0)) (gives none)
+      ]))
+      (gives none)
+
+-- The output and the exit status.
+unfoldable pub prototype : (fuel : ℕ) → List Word8 → Outcome (List Word8 × Word8)
+prototype fuel input = on (decode fuel input) (elim [
+  | some out ↦ gives (out, word8 0)
+  | none ↦ gives ([], word8 2)
+])

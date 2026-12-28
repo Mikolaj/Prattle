@@ -1,0 +1,142 @@
+-- The prototype's codes are the same as in the example.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Proto.Alike use
+    count-same, div-gives, eqb-suc, index-gives, next-same, pred-gives,
+    sub-gives
+from Proto.Facts use
+    Any, Bits, Finds, From, Short, finds-expect, finds-next, finds-times, from-here, from-start,
+    from-tail
+from Proto.Library use Word8, div, filter, index, sub, sum, uncons
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+use Proto.Outcome as O
+use Proto.Library as L
+use Proto.Parsers as M
+use Proto.Pure as U
+use Rattle.format.specs.Bits as TB
+use Rattle.format.specs.Huffman as TH
+use Rattle.format.specs.Parser as T
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.Bool use eqb, leb, ltb
+from native.List use get_or, length, take
+from native.Nat use one-le-pow
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], foldr, map, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+from_lsb-foldr : (bits : List ℕ) → foldr (λ bit n. n * 2 + bit) 0 bits ≡ TB.from_lsb bits
+unfolding TB.from_lsb
+from_lsb-foldr [] = refl
+from_lsb-foldr (b ∷ bits) = ap (λ n. n * 2 + b) (from_lsb-foldr bits)
+
+pub number-same : (fuel k : ℕ) → k < fuel → (s : List ℕ) → M.number fuel k s ≡ gives (TB.number k s)
+unfolding M.number TB.number on_parsed and_then
+number-same fuel k enough s = rw (count-same uncons T.next next-same k fuel enough s) (go (T.times k T.next s))
+  where
+    go : (o : Option (List ℕ × List ℕ))
+        → on_parsed (gives o) (λ bits. L.pure (foldr (λ bit n. n * 2 + bit) 0 bits))
+          ≡ gives (and_then o λ bits. T.pure (TB.from_lsb bits))
+    go none = refl
+    go (some f) = ap (λ n. gives (some (n, f.1))) (from_lsb-foldr f.0)
+
+pub expect-same : (w s : List ℕ) → M.expect w s ≡ gives (T.expect w s)
+unfolding M.expect T.expect uncons T.next on_parsed and_then if◌then◌else◌
+expect-same [] s = refl
+expect-same (b ∷ w) [] = refl
+expect-same (b ∷ w) (x ∷ s) = go (eqb x b) (expect-same w s)
+  where
+    go : (c : Bool)
+        → M.expect w s ≡ gives (T.expect w s)
+        → on_parsed (L.guard c s) (λ _. M.expect w)
+          ≡ gives (and_then (T.require c s) λ _. T.expect w)
+    go true same = same
+    go false _ = refl
+
+-- ---- the words of a code
+
+pub how_many-same : (n : ℕ) (ls : List ℕ) → U.how_many n ls ≡ TH.count ls n
+unfolding U.how_many TH.count filter if◌then◌else◌
+how_many-same n [] = refl
+how_many-same n (l ∷ ls) = go (eqb l n) (how_many-same n ls)
+  where
+    go : (c : Bool)
+        → length (filter (λ l. eqb l n) ls) ≡ TH.count ls n
+        → length (cond c (l ∷ filter (λ l. eqb l n) ls) (filter (λ l. eqb l n) ls))
+          ≡ (if c then suc (TH.count ls n) else TH.count ls n)
+    go true same = ap suc same
+    go false same = same
+
+pub next_code-same : (fuel : ℕ) (ls : List ℕ) (n : ℕ)
+    → n < fuel
+    → U.next_code fuel ls n ≡ gives (TH.next_code ls n)
+unfolding U.next_code TH.next_code TH.bl_count on
+next_code-same zero ls n enough = absurd omega
+next_code-same (suc fuel) ls zero enough = refl
+next_code-same (suc fuel) ls (suc zero) enough =
+    rw (pred-gives 0, next_code-same fuel ls 0 omega) refl
+next_code-same (suc fuel) ls (suc (suc n)) enough =
+    let more : eqb (suc (suc n)) 1 ≡ false = grind in
+    rw (eqb-suc (suc n), more, pred-gives (suc n), next_code-same fuel ls (suc n) omega, how_many-same (suc n) ls) refl
+
+pub msb-same : (fuel k v : ℕ) → k < fuel → U.msb fuel k v ≡ gives (TB.msb k v)
+unfolding U.msb TB.msb on
+msb-same zero k v enough = absurd omega
+msb-same (suc fuel) zero v enough = refl
+msb-same (suc fuel) (suc k) v enough =
+    rw (eqb-suc k, pred-gives k, div-gives v (2 ^ k) (one-le-pow k 2 omega), msb-same fuel k v omega) refl
+
+pub word-same : (fuel : ℕ) (ls : List ℕ) (v : ℕ)
+    → 15 < fuel
+    → Short ls
+    → v < length ls
+    → U.word fuel ls v ≡ gives (TH.word ls v)
+unfolding U.word TH.word TH.code_of on
+word-same fuel ls v enough short inside =
+    rw (index-gives ls v 0 inside, next_code-same fuel ls (get_or ls v 0) (omega (short v, enough)),
+      how_many-same (get_or ls v 0) (take v ls))
+      (msb-same fuel (get_or ls v 0) _ (omega (short v, enough)))
+
+pub symbol-same : (fuel : ℕ) (ls : List ℕ)
+    → 15 < fuel
+    → Short ls
+    → (s : List ℕ)
+    → M.symbol fuel ls s ≡ gives (TH.symbol ls s)
+unfolding M.symbol M.symbol_go TH.symbol TH.symbol_from T.◌<|>◌ L.or_else on on_parsed and_then
+symbol-same fuel ls enough short s = go 0 ls (from-start ls)
+  where
+    choose : (v : ℕ) (o : Option (Unit {0} × List ℕ)) (m : Parsed ℕ) (t : Option (ℕ × List ℕ))
+        → m ≡ gives t
+        → L.or_else (on_parsed (gives o) λ _. L.pure v) m
+          ≡ gives (elim (and_then o λ _. T.pure v) [ none ↦ t | some found ↦ some found ])
+    choose v none m t same = same
+    choose v (some f) m t same = refl
+
+    go : (v : ℕ) (later : List ℕ)
+        → From ls v later
+        → M.symbol_go fuel ls v later s ≡ gives (TH.symbol_from ls v later s)
+    go v [] at = refl
+    go v (zero ∷ later) at =
+        let next : v + 1 ≡ suc v = omega in
+        rw next (go (suc v) later (from-tail ls v _ later at))
+    go v (suc l ∷ later) at =
+        let next : v + 1 ≡ suc v = omega in
+        rw (eqb-suc l, next, word-same fuel ls v enough short (omega at.0), expect-same (TH.word ls v) s)
+          (choose v (T.expect (TH.word ls v) s) _ _ (go (suc v) later (from-tail ls v _ later at)))
+
+-- ---- Kraft's sum
+
+pub used-same : (ls : List ℕ) → U.used ls ≡ gives (TH.used ls)
+unfolding U.used U.shares TH.used sum on
+used-same [] = refl
+used-same (zero ∷ ls) = used-same ls
+used-same (suc n ∷ ls) =
+    rw (eqb-suc n, div-gives (2 ^ 15) (2 ^ suc n) (one-le-pow (suc n) 2 omega)) (go (U.shares ls) (used-same ls))
+  where
+    go : (o : Outcome (List ℕ))
+        → on o (λ all. gives (sum all)) ≡ gives (TH.used ls)
+        → on (on o λ rest. gives (2 ^ 15 / 2 ^ suc n ∷ rest)) (λ all. gives (sum all))
+          ≡ gives (2 ^ 15 / 2 ^ suc n + TH.used ls)
+    go (gives all) is = ap (λ o. on o λ n'. gives (2 ^ 15 / 2 ^ suc n + n')) is
+    go throws is = absurd cc
+    go unfinished is = absurd cc

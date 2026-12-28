@@ -1,0 +1,260 @@
+-- A result with structure, read cell by cell: what `step` shows of a thunk, the
+-- call-by-need machine shows when the cells are evaluated one after another,
+-- each in the heap that the previous ones have left; and the other way round.
+mod Reading {Name : Type 0} (program : Name → Expr Name) (place : Name → ℕ) (names : List Name)
+    (placed : (name : Name) → get_elem? names (place name) ≡ some name) where
+
+from Deep.Agree program place names placed use Settled, by_need, follows, keeps-up, need-value, step-value, value-by-name, value-by-need
+from Deep.Core use Expr, var
+from Deep.Lockstep program place use asks, ends-later, updates_of
+from Deep.Machine use Env, Thunk, Value, built, closure, delayed, enter, exact, halt, integer, look, number, ready, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Need use Heap, Refs, Val, ask, busy, empty, function, int, needs, packed, return, run, whole, word
+from Deep.Rules program use Arrives, steps-add
+from Deep.Tie program use
+    Fields, Ghosts, Grows, Kept, Points, Stands, Stopped, Tied, bottom, field_, fields-grow, functions, ints, no_field, over, packs,
+    points-grow, stay, wholes, words
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌
+from RattleIntegers.Integer use ℤ
+from native.List use get_elem?
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- what an observer sees of a value
+
+-- A part of a value, to some depth: this includes the first elements of an
+-- infinite list.
+mutual
+  pub data Seen : Type 0 where
+    hidden : Seen                             -- not looked at
+    a_word : ℕ → Seen
+    an_int : ℤ → Seen
+    a_whole : ℤ → Seen
+    a_function : Seen
+    -- a constructor and what is seen of its fields
+    node : ℕ → Seens → Seen
+
+  pub data Seens : Type 0 where
+    nothing : Seens
+    -- the last field is the last one here
+    also : Seens → Seen → Seens
+
+-- by name: each field is evaluated separately
+abbrev mutual
+  pub Shown : Seen → Thunk Name → Type 0
+  Shown hidden t = Unit {0}
+  Shown (a_word n) t = Arrives (t at halt) halt (λ w. w ≡ number n)
+  Shown (an_int z) t = Arrives (t at halt) halt (λ w. w ≡ integer z)
+  Shown (a_whole z) t = Arrives (t at halt) halt (λ w. w ≡ exact z)
+  Shown a_function t = Arrives (t at halt) halt (λ w. (env : Env Name) × (e : Expr Name) × (w ≡ closure env e))
+  Shown (node k seens) t = Arrives (t at halt) halt (λ w. (env : Env Name) × (w ≡ built k env) × AllShown seens env)
+
+  pub AllShown : Seens → Env Name → Type 0
+  AllShown nothing ∅ = Unit {0}
+  AllShown (also seens seen) (env ▹ t) = AllShown seens env × Shown seen t
+  AllShown _ _ = ⊥
+
+abbrev pub Comes : Heap Name → ℕ → Heap Name → Val Name → Type 0
+Comes heap r after v = (n : ℕ) × (needs place n (ask heap r empty) ≡ run after (return v) empty)
+
+-- by need: the cell is evaluated in the first heap, then its fields from the
+-- first to the last, and the last heap is what is left
+abbrev mutual
+  pub Told : Seen → Heap Name → ℕ → Heap Name → Type 0
+  Told hidden heap r after = heap ≡ after
+  Told (a_word n) heap r after = Comes heap r after (word n)
+  Told (an_int z) heap r after = Comes heap r after (int z)
+  Told (a_whole z) heap r after = Comes heap r after (whole z)
+  Told a_function heap r after = (refs : Refs) × (e : Expr Name) × Comes heap r after (function refs e)
+  Told (node k seens) heap r after = (next : Heap Name) × (refs : Refs) × Comes heap r next (packed k refs) × AllTold seens next refs after
+
+  pub AllTold : Seens → Heap Name → Refs → Heap Name → Type 0
+  AllTold nothing heap [] after = heap ≡ after
+  AllTold (also seens seen) heap (r ∷ refs) after = (next : Heap Name) × AllTold seens heap refs next × Told seen next r after
+  AllTold _ _ _ _ = ⊥
+
+-- ---- one cell
+
+-- a heap at rest, whose ghosts are the old ones and more
+pub record Still (old : Ghosts) (heap : Heap Name) : Type 0 where
+  pub ghosts : Ghosts
+  pub kept : Kept place old heap ghosts
+  pub idle : (r : ℕ) → get_elem? heap r ≡ some busy → ⊥
+
+abbrev still : {old : Ghosts} {heap : Heap Name} {v : Val Name} {w : Value Name} → Settled old heap v w → Still old heap
+still it = record { ghosts = it.ghosts; kept = it.kept; idle = it.idle }
+
+-- from now on, the current ghosts are the old ones
+anew : {old : Ghosts} {heap : Heap Name} (it : Still old heap) → Kept place it.ghosts heap it.ghosts
+anew it = record { cells = it.kept.cells; tops = it.kept.tops; since = λ r t is. is }
+
+mod _ {old : Ghosts} {heap : Heap Name} (it : Still old heap) (r : ℕ) (t : Thunk Name) (points : Points it.ghosts r t) where
+  asked : (k : ℕ) × Tied place it.ghosts (ask heap r empty) (steps program k (t at halt))
+  unfolding over steps step enter look
+  asked =
+      let asked = asks (anew it) r t points (bottom {now = λ rest. delayed (∅ ▹ t) (var 0) at rest}) 0 (λ rest. refl)
+        (λ s is. absurd (it.idle s is)) in
+      (asked.turns, asked.tied)
+
+  cell-by-need : (n : ℕ) (w : Value Name) → steps program n (t at halt) ≡ (ready w at halt)
+      → (after : Heap Name) × (v : Val Name) × Comes heap r after v × Settled it.ghosts after v w
+  cell-by-need n w is =
+      let (k, tied) = asked in
+      let s = steps program k (t at halt) in
+      let end = ends-later (t at halt) n k (subst Stopped (sym is) tt) ∙ is in
+      let bound = (n - k) + (n - k) + updates_of (ask heap r empty) in
+      let (ended, after) = keeps-up bound (n - k) (ask heap r empty) s tied (subst Stopped (sym end) tt) omega in
+      let (heap', v, there, settled) = value-by-need _ ended (subst (Tied place it.ghosts (needs place bound (ask heap r empty))) end after) in
+      (heap', v, (bound, there), settled)
+
+  cell-by-name : (after : Heap Name) (v : Val Name) → Comes heap r after v → Arrives (t at halt) halt (λ w. Settled it.ghosts after v w)
+  cell-by-name after v (n, there) =
+      let (k, tied) = asked in
+      let (j, tied') = follows n _ _ tied in
+      let (w, is, settled) = value-by-name (subst (λ s. Tied place it.ghosts s (steps program j (steps program k (t at halt)))) there tied') in
+      record { turns = k + j; value = w; there = steps-add k j (t at halt) ∙ is; good = settled }
+
+-- ---- a value by need, from what is known of the value by name, and vice versa
+
+abbrev older : {a b : Ghosts} {heap : Heap Name} → Grows a b → Still b heap → Still a heap
+older grows it = record {
+  ghosts = it.ghosts;
+  kept = record { cells = it.kept.cells; tops = it.kept.tops; since = λ r t is. it.kept.since r t (grows r t is) };
+  idle = it.idle }
+
+mod _ {ghosts : Ghosts} where
+  word-is : {v : Val Name} {w : Value Name} {n : ℕ} → Stands ghosts v w → w ≡ number n → v ≡ word n
+  word-is words is = ap word cc
+  word-is (functions _) is = absurd cc
+  word-is (packs _) is = absurd cc
+  word-is ints is = absurd cc
+  word-is wholes is = absurd cc
+
+  int-is : {v : Val Name} {w : Value Name} {z : ℤ} → Stands ghosts v w → w ≡ integer z → v ≡ int z
+  int-is ints is = ap int cc
+  int-is (functions _) is = absurd cc
+  int-is (packs _) is = absurd cc
+  int-is words is = absurd cc
+  int-is wholes is = absurd cc
+
+  whole-is : {v : Val Name} {w : Value Name} {z : ℤ} → Stands ghosts v w → w ≡ exact z → v ≡ whole z
+  whole-is wholes is = ap whole cc
+  whole-is (functions _) is = absurd cc
+  whole-is (packs _) is = absurd cc
+  whole-is words is = absurd cc
+  whole-is ints is = absurd cc
+
+  function-is : {v : Val Name} {w : Value Name} {env : Env Name} {e : Expr Name} → Stands ghosts v w → w ≡ closure env e
+      → (refs : Refs) × (e : Expr Name) × (v ≡ function refs e)
+  function-is (functions {refs} {e} _) is = (refs, e, refl)
+  function-is (packs _) is = absurd cc
+  function-is words is = absurd cc
+  function-is ints is = absurd cc
+  function-is wholes is = absurd cc
+
+  packed-is : {v : Val Name} {w : Value Name} {k : ℕ} {env : Env Name} → Stands ghosts v w → w ≡ built k env
+      → (refs : Refs) × (v ≡ packed k refs) × Fields ghosts refs env
+  packed-is (packs {k = j} {refs} fields) is = (refs, ap (λ i. packed i refs) cc, subst (Fields ghosts refs) cc fields)
+  packed-is (functions _) is = absurd cc
+  packed-is words is = absurd cc
+  packed-is ints is = absurd cc
+  packed-is wholes is = absurd cc
+
+  number-is : {w : Value Name} {n : ℕ} → Stands ghosts (word n) w → w ≡ number n
+  number-is words = refl
+  integer-is : {w : Value Name} {z : ℤ} → Stands ghosts (int z) w → w ≡ integer z
+  integer-is ints = refl
+  exact-is : {w : Value Name} {z : ℤ} → Stands ghosts (whole z) w → w ≡ exact z
+  exact-is wholes = refl
+  closure-is : {w : Value Name} {refs : Refs} {e : Expr Name} → Stands ghosts (function refs e) w → (env : Env Name) × (e : Expr Name) × (w ≡ closure env e)
+  closure-is {e} (functions {env} _) = (env, e, refl)
+  built-is : {w : Value Name} {k : ℕ} {refs : Refs} → Stands ghosts (packed k refs) w → (env : Env Name) × (w ≡ built k env) × Fields ghosts refs env
+  built-is (packs {env} fields) = (env, refl, fields)
+
+-- ---- the theorems on cells
+
+mutual
+  -- What `step` shows of a thunk, its cell shows.
+  pub tells : {old : Ghosts} {heap : Heap Name} (seen : Seen) (it : Still old heap) (r : ℕ) (t : Thunk Name) → Points it.ghosts r t
+      → Shown seen t → (after : Heap Name) × Told seen heap r after × Still it.ghosts after
+  tells {heap} hidden it r t p shown = (heap, refl, record { ghosts = it.ghosts; kept = anew it; idle = it.idle })
+  tells {heap} (a_word n) it r t p shown =
+      let (after, v, comes, settled) = cell-by-need it r t p shown.turns shown.value shown.there in
+      (after, subst (Comes heap r after) (word-is settled.stands shown.good) comes, still settled)
+  tells {heap} (an_int z) it r t p shown =
+      let (after, v, comes, settled) = cell-by-need it r t p shown.turns shown.value shown.there in
+      (after, subst (Comes heap r after) (int-is settled.stands shown.good) comes, still settled)
+  tells {heap} (a_whole z) it r t p shown =
+      let (after, v, comes, settled) = cell-by-need it r t p shown.turns shown.value shown.there in
+      (after, subst (Comes heap r after) (whole-is settled.stands shown.good) comes, still settled)
+  tells {heap} a_function it r t p shown =
+      let (after, v, comes, settled) = cell-by-need it r t p shown.turns shown.value shown.there in
+      let (refs, e, is) = function-is settled.stands shown.good.2 in
+      (after, (refs, e, subst (Comes heap r after) is comes), still settled)
+  tells {heap} (node k seens) it r t p shown =
+      let (next, v, comes, settled) = cell-by-need it r t p shown.turns shown.value shown.there in
+      let (refs, is, fields) = packed-is settled.stands shown.good.1 in
+      let (after, told, rest) = all-tell seens (still settled) fields shown.good.2 in
+      (after, (next, refs, subst (Comes heap r next) is comes, told), older settled.kept.since rest)
+
+  pub all-tell : {old : Ghosts} {heap : Heap Name} (seens : Seens) (it : Still old heap) {refs : Refs} {env : Env Name} → Fields it.ghosts refs env
+      → AllShown seens env → (after : Heap Name) × AllTold seens heap refs after × Still it.ghosts after
+  all-tell {heap} nothing it no_field shown = (heap, refl, record { ghosts = it.ghosts; kept = anew it; idle = it.idle })
+  all-tell nothing it (field_ p more) shown = absurd shown
+  all-tell (also seens seen) it no_field shown = absurd shown
+  all-tell (also seens seen) it (field_ {r} {t} p more) shown =
+      let (next, told, first) = all-tell seens it more shown.0 in
+      let (after, told', rest) = tells seen first r t (points-grow first.kept.since p) shown.1 in
+      (after, (next, told, told'), older first.kept.since rest)
+
+mutual
+  -- What a cell shows, `step` shows of its thunk.
+  pub shows_ : {old : Ghosts} {heap : Heap Name} (seen : Seen) (it : Still old heap) (r : ℕ) (t : Thunk Name) → Points it.ghosts r t
+      → (after : Heap Name) → Told seen heap r after → Shown seen t × Still it.ghosts after
+  shows_ hidden it r t p after told = (tt, subst (Still it.ghosts) told (record { ghosts = it.ghosts; kept = anew it; idle = it.idle }))
+  shows_ (a_word n) it r t p after told =
+      let here_ = cell-by-name it r t p after _ told in
+      (record { turns = here_.turns; value = here_.value; there = here_.there; good = number-is here_.good.stands }, still here_.good)
+  shows_ (an_int z) it r t p after told =
+      let here_ = cell-by-name it r t p after _ told in
+      (record { turns = here_.turns; value = here_.value; there = here_.there; good = integer-is here_.good.stands }, still here_.good)
+  shows_ (a_whole z) it r t p after told =
+      let here_ = cell-by-name it r t p after _ told in
+      (record { turns = here_.turns; value = here_.value; there = here_.there; good = exact-is here_.good.stands }, still here_.good)
+  shows_ a_function it r t p after told =
+      let here_ = cell-by-name it r t p after _ told.2 in
+      (record { turns = here_.turns; value = here_.value; there = here_.there; good = closure-is here_.good.stands }, still here_.good)
+  shows_ (node k seens) it r t p after told =
+      let here_ = cell-by-name it r t p told.0 _ told.2 in
+      let (env, is, fields) = built-is here_.good.stands in
+      let (shown, rest) = all-show seens (still here_.good) fields after told.3 in
+      (record { turns = here_.turns; value = here_.value; there = here_.there; good = (env, is, shown) }, older here_.good.kept.since rest)
+
+  pub all-show : {old : Ghosts} {heap : Heap Name} (seens : Seens) (it : Still old heap) {refs : Refs} {env : Env Name} → Fields it.ghosts refs env
+      → (after : Heap Name) → AllTold seens heap refs after → AllShown seens env × Still it.ghosts after
+  all-show nothing it no_field after told = (tt, subst (Still it.ghosts) told (record { ghosts = it.ghosts; kept = anew it; idle = it.idle }))
+  all-show nothing it (field_ p more) after told = absurd told
+  all-show (also seens seen) it no_field after told = absurd told
+  all-show (also seens seen) it (field_ {r} {t} p more) after told =
+      let (shown, first) = all-show seens it more told.0 told.1 in
+      let (shown', rest) = shows_ seen first r t (points-grow first.kept.since p) after told.2 in
+      ((shown, shown'), older first.kept.since rest)
+
+-- ---- a program whose value is a constructor
+
+mod _ (e : Expr Name) (k : ℕ) (seens : Seens) where
+  pub program-tells : Shown (node k seens) (delayed ∅ e)
+      → (n : ℕ) × (heap : Heap Name) × (refs : Refs) × (after : Heap Name)
+        × (by_need n e ≡ run heap (return (packed k refs)) empty) × AllTold seens heap refs after
+  program-tells shown =
+      let (heap, v, there, settled) = step-value e shown.turns shown.value shown.there in
+      let (refs, is, fields) = packed-is settled.stands shown.good.1 in
+      let (after, told, _) = all-tell seens (still settled) fields shown.good.2 in
+      (shown.turns + shown.turns, heap, refs, after, there ∙ ap (λ v. run heap (return v) empty) is, told)
+
+  pub program-shows : (n : ℕ) (heap : Heap Name) (refs : Refs) (after : Heap Name)
+      → by_need n e ≡ run heap (return (packed k refs)) empty → AllTold seens heap refs after → Shown (node k seens) (delayed ∅ e)
+  program-shows n heap refs after is told =
+      let (turns, w, there, settled) = need-value e n heap (packed k refs) is in
+      let (env, is', fields) = built-is settled.stands in
+      record { turns = turns; value = w; there = there; good = (env, is', (all-show seens (still settled) fields after told).0) }

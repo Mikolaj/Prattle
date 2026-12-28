@@ -1,0 +1,173 @@
+-- The prototype's stored blocks and dynamic codes are the same as in the
+-- example.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Proto.Alike use
+    Plain, both, both-guard, count-same, eqb-suc, next-same, over, seen, values, word8-value
+from Proto.Codes use how_many-same, number-same, symbol-same, used-same
+from Proto.Deep use Exactly, finds-more, short-append
+from Proto.Facts use All, Any, Bits, Finds, Short, finds-next, finds-number, finds-times, finds-weaker
+from Proto.Library use Word8, eval, guard, last, uncons, word8
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+from Proto.Rules use
+    Same, and_then-nested, both-nested, as-one, eval-both, eval-one, guard-nested, if-both, if-nested, on_parsed-nested
+from Proto.Symbols use leb_holds, refused, values-length
+use Proto.Outcome as O
+use Proto.Library as L
+use Proto.Parsers as M
+use Proto.Pure as U
+use Rattle.format.specs.Bits as TB
+use Rattle.format.specs.Deflate as TD
+use Rattle.format.specs.Huffman as TH
+use Rattle.format.specs.Parser as T
+use Rattle.format.specs.Tables as TT
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.Bool use eqb, leb, ltb
+from native.List use get_or, length, length-append, replicate, set
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], map, map-append, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- a stored block
+
+words-back : (ns : List ℕ) → All (λ n. n < 2 ^ 8) ns → values (map word8 ns) ≡ ns
+words-back [] all = refl
+words-back (n ∷ ns) all =
+    ap (λ m. m ∷ values (map word8 ns)) (word8-value n all.0) ∙ ap (λ ms. n ∷ ms) (words-back ns all.1)
+
+pub stored-same : (fuel : ℕ) (out : List Word8) (s : List ℕ)
+    → Bits s
+    → 65536 ≤ fuel
+    → Same values (M.stored fuel out s) (TD.stored (values out) s)
+unfolding M.stored TD.stored and_then seen on_parsed
+stored-same fuel out s bits enough =
+    both-nested (Same values) refused _ 0 (M.count fuel (length s % 8) uncons) (T.times (length s % 8) T.next) _ _ _ s
+      (finds-times _ 0 T.next (finds-weaker _ _ 1 0 T.next omega (λ _ h. h) finds-next) (length s % 8)) bits
+      (count-same uncons T.next next-same (length s % 8) fuel omega s) λ _ s0 _ _ bits0.
+      both (Same values) refused _ 0 (M.number fuel 16) (TB.number 16) _ _ s0
+        (finds-number 16) bits0 (number-same fuel 16 omega s0) λ total s1 small _ bits1.
+        both (Same values) refused _ 0 (M.number fuel 16) (TB.number 16) _ _ s1
+          (finds-number 16) bits1 (number-same fuel 16 omega s1) λ complement s2 _ _ bits2.
+          both-guard (Same values) refused (eqb (total + complement) 65535) (eqb (total + complement) 65535) _ _ s2 refl λ _.
+            both (Same values) refused _ 0 (M.count fuel total (M.number fuel 8)) (T.times total (TB.number 8)) _ _ s2
+              (finds-times _ 0 (TB.number 8) (finds-number 8) total) bits2
+              (count-same (M.number fuel 8) (TB.number 8) (number-same fuel 8 omega) total fuel omega s2)
+              λ bytes s3 all _ _.
+                let words : values (out ++ map word8 bytes) ≡ values out ++ bytes =
+                  map-append _ out (map word8 bytes) ∙ ap (λ l. values out ++ l) (words-back bytes all.1) in
+                ap (λ l. gives (some (l, s3))) words
+
+-- ---- the lengths of a code
+
+last-gives : (xs : List ℕ) → 1 ≤ length xs → last xs ≡ gives (get_or xs (length xs - 1) 0)
+unfolding last
+last-gives [] some_x = absurd omega
+last-gives (x ∷ []) some_x = refl
+last-gives (x ∷ y ∷ xs) some_x =
+    let at : suc (suc (length xs)) - 1 ≡ suc (suc (length xs) - 1) = omega in
+    rw at (last-gives (y ∷ xs) omega)
+
+null-same : (xs : List ℕ) → not (L.is_null xs) ≡ ltb 0 (length xs)
+unfolding L.is_null
+null-same [] = refl
+null-same (x ∷ xs) = grind
+
+copies-same : (fuel n least extra_bits : ℕ) → extra_bits < fuel → (s : List ℕ)
+    → M.copies fuel n least extra_bits s ≡ gives (TD.copies_of n least extra_bits s)
+unfolding M.copies on_parsed and_then
+copies-same fuel n least extra_bits enough s =
+    rw (number-same fuel extra_bits enough s) (go (TB.number extra_bits s))
+  where
+    go : (o : Option (ℕ × List ℕ))
+        → on_parsed (gives o) (λ extra. L.pure (replicate (least + extra) n))
+          ≡ gives (and_then o λ extra. T.pure (replicate (least + extra) n))
+    go none = refl
+    go (some f) = refl
+
+run-same : (fuel : ℕ) (before : List ℕ) (v : ℕ) → 7 < fuel → (s : List ℕ)
+    → M.run fuel before v s ≡ gives (TD.run before v s)
+unfolding M.run TD.run
+run-same fuel before v enough s =
+    if-both Plain (ltb v 16) _ _ _ _ s (λ _. refl) λ _.
+      if-both Plain (eqb v 16) _ _ _ _ s
+        (λ _. both-guard Plain refl (not (L.is_null before)) (ltb 0 (length before)) _ _ s (null-same before) λ holds.
+          eval-one Plain (last before) (get_or before (length before - 1) 0) _ s _ (last-gives before grind)
+            (copies-same fuel _ 3 2 omega s))
+        λ _. if-both Plain (eqb v 17) _ _ _ _ s
+          (λ _. copies-same fuel 0 3 3 omega s)
+          λ _. copies-same fuel 0 11 7 omega s
+
+more-same : (fuel : ℕ) (code before : List ℕ) → 15 < fuel → Short code → (s : List ℕ)
+    → (M.symbol fuel code L.>>= M.run fuel before) s ≡ gives ((TH.symbol code T.>>= TD.run before) s)
+unfolding on_parsed and_then
+more-same fuel code before enough short s =
+    rw (symbol-same fuel code enough short s) (go (TH.symbol code s))
+  where
+    go : (o : Option (ℕ × List ℕ))
+        → on_parsed (gives o) (M.run fuel before) ≡ gives (and_then o (TD.run before))
+    go none = refl
+    go (some f) = run-same fuel before f.0 omega f.1
+
+pub runs-same : (fuel : ℕ) (code : List ℕ) (total : ℕ)
+    → Short code
+    → (turns : ℕ) (before s : List ℕ)
+    → Short before
+    → Bits s
+    → length s < turns
+    → length s + 400 ≤ fuel
+    → M.runs fuel code total before s
+      ≡ gives (T.at_most (TD.next_run code total) turns (T.again before) s)
+unfolding M.runs T.at_most TD.next_run and_then if◌then◌else◌
+runs-same zero code total short_c turns before s short bits left enough = absurd omega
+runs-same (suc fuel) code total short_c zero before s short bits left enough = absurd omega
+runs-same (suc fuel) code total short_c (suc turns) before s short bits left enough =
+    as-one Plain (M.symbol fuel code s) (M.run fuel before) _ _
+      (both-nested Plain refl Short 1 (M.symbol fuel code L.>>= M.run fuel before) (TH.symbol code T.>>= TD.run before) _ _ _ s
+        (finds-more code before short) bits (more-same fuel code before omega short_c s) λ more rest new less bits_r.
+        let ls = before ++ more in
+        turn ls rest (ltb (length ls) total) (eqb (length ls) total) (leb (length ls) total) refl refl refl
+          (runs-same fuel code total short_c turns ls rest (short-append before more short new) bits_r omega omega))
+  where
+    turn : (ls rest : List ℕ) (c d e : Bool)
+        → ltb (length ls) total ≡ c
+        → eqb (length ls) total ≡ d
+        → leb (length ls) total ≡ e
+        → M.runs fuel code total ls rest ≡ gives (T.at_most (TD.next_run code total) turns (T.again ls) rest)
+        → cond c (M.runs fuel code total ls rest) (cond d (gives (some (ls, rest))) (gives none))
+          ≡ gives (and_then
+            (and_then (T.require e rest) λ _. T.pure (if d then T.done ls else T.again ls))
+            (T.at_most (TD.next_run code total) turns))
+    turn ls rest true false true is_c is_d is_e same = same
+    turn ls rest false true true is_c is_d is_e same = refl
+    turn ls rest false false false is_c is_d is_e same = refl
+    turn ls rest true true e is_c is_d is_e same = absurd grind
+    turn ls rest true false false is_c is_d is_e same = absurd grind
+    turn ls rest false true false is_c is_d is_e same = absurd grind
+    turn ls rest false false true is_c is_d is_e same = absurd grind
+
+-- The two ways of putting the lengths in their order agree, for up to 19
+-- lengths.
+pub length_code-same : (given : List ℕ) → length given ≤ 19 → M.length_code given ≡ TD.length_code given
+unfolding M.length_code TD.length_code TD.place M.length_code_order TT.length_code_order L.lookup L.zip L.from_maybe L.enum_from_to L.from_on replicate set
+length_code-same [] few = refl
+length_code-same (a ∷ []) few = refl
+length_code-same (a ∷ b ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ o ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ o ∷ p ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ o ∷ p ∷ q ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ o ∷ p ∷ q ∷ r ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ o ∷ p ∷ q ∷ r ∷ s ∷ []) few = refl
+length_code-same (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ i ∷ j ∷ k ∷ l ∷ m ∷ n ∷ o ∷ p ∷ q ∷ r ∷ s ∷ t ∷ more) few = absurd omega

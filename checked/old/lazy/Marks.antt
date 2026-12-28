@@ -1,0 +1,306 @@
+-- What `crossed` and `minus` do to increasing lists of numbers, and that with
+-- enough fuel `primes` has the primes in order.
+-- Nothing here mentions Core.
+mod Marks where
+
+from Deep.Between use before-square
+from Deep.Crossed use crossed, multiples, primes
+from Deep.Filter use cons, count_up
+from Deep.Has use Has, cons-has, cons-same, has-before, has-head, has-in, has-out, has-same, has-skip, make-out, re
+from Deep.Merge use mapped, merged, without
+from Deep.Primes use at-gap, at-later, at-less, at-prime, composite, factor, is_prime, mod_low, mod_trans, prime-no, prime-two, prime_at, split
+from Deep.Streams use Flow, tail_of
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌∣◌, ◌≤◌
+from Proto.Outcome use gives, on
+from native.Bool use eqb, leb, ltb
+from native.Nat use dvd-mul_left_of_dvd, dvd-mul_right, dvd_of_mod-eq-zero, dvd_refl, le_trans, mod-eq-zero_of_dvd, mul-div_cancel', mul-le-mul_left, mul-le-mul_right
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Path use ap, fun_ext, refl, subst, sym, ◌∙◌, ◌≡◌
+
+squares : (x y : ℕ) → x ≤ y → x * x ≤ y * y
+squares x y l = le_trans (mul-le-mul_left x l) (mul-le-mul_right y l)
+
+-- ---- one step of `merge` and of `minus`, by the heads of the two lists
+
+mod _ (k : ℕ) (xs ys : Flow) (x y : ℕ) (hx : xs 0 ≡ gives x) (hy : ys 0 ≡ gives y) where
+  merged-lt : ltb x y ≡ true → merged (suc k) xs ys ≡ cons x (merged k (tail_of xs) ys)
+  unfolding merged on
+  merged-lt l = fun_ext λ n. rw (hx, hy, l, cons-same y ys hy) refl
+
+  merged-eq : ltb x y ≡ false → eqb x y ≡ true → merged (suc k) xs ys ≡ cons x (merged k (tail_of xs) (tail_of ys))
+  unfolding merged on
+  merged-eq l e = fun_ext λ n. rw (hx, hy, l, e) refl
+
+  merged-gt : ltb x y ≡ false → eqb x y ≡ false → merged (suc k) xs ys ≡ cons y (merged k xs (tail_of ys))
+  unfolding merged on
+  merged-gt l e = fun_ext λ n. rw (hx, hy, l, e, cons-same x xs hx) refl
+
+  without-lt : ltb x y ≡ true → without (suc k) xs ys ≡ cons x (without k (tail_of xs) ys)
+  unfolding without on
+  without-lt l = fun_ext λ n. rw (hx, hy, l, cons-same y ys hy) refl
+
+  without-eq : ltb x y ≡ false → eqb x y ≡ true → without (suc k) xs ys ≡ without k (tail_of xs) (tail_of ys)
+  unfolding without on
+  without-eq l e = fun_ext λ n. rw (hx, hy, l, e) refl
+
+-- ---- the multiples of p; the first one from a on is p * (l + 1)
+
+times : ℕ → ℕ → Flow
+times p l i = gives (p * (suc l + i))
+
+times-0 : (p l : ℕ) → times p l 0 ≡ gives (p * suc l)
+unfolding times
+times-0 p l = ap (λ z. gives (p * z)) omega
+
+times-tail : (p l : ℕ) → tail_of (times p l) ≡ times p (suc l)
+unfolding times
+times-tail p l = fun_ext λ i. ap (λ z. gives (p * z)) omega
+
+times-by : (p n q : ℕ) → mapped (λ x. gives (p * x)) (count_up (q + 1) 1) n ≡ gives (p * (suc q + n))
+unfolding mapped count_up on
+times-by p zero q = ap (λ z. gives (p * z)) omega
+times-by p (suc n) q = ap (λ f. mapped (λ x. gives (p * x)) f n) {y = count_up (suc q + 1) 1} (fun_ext λ i. ap gives omega) ∙ times-by p n (suc q) ∙ ap (λ z. gives (p * z)) omega
+
+multiples-is : (p : ℕ) → multiples p ≡ times p p
+unfolding times
+multiples-is p = fun_ext λ n. times-by p n p
+
+no-multiple : (p l a : ℕ) → p * l < a → a < p * suc l → eqb (a % p) 0 ≡ false
+no-multiple p l a low high = split (eqb (a % p) 0) (λ e.
+    let z : ℕ = a / p in
+    let is : p * z ≡ a = mul-div_cancel' p (dvd_of_mod-eq-zero p grind) in
+    split (leb z l) (λ s. absurd (omega (is, low, mul-le-mul_left {m = z} {n = l} p grind))) (λ s. absurd (omega (is, high, mul-le-mul_left {m = suc l} {n = z} p grind))))
+    (λ e. e)
+
+a-multiple : (p l a : ℕ) → a ≡ p * suc l → eqb (a % p) 0 ≡ true
+a-multiple p l a is = grind (ap (λ z. z % p) is, mod-eq-zero_of_dvd p (dvd-mul_right p (suc l)))
+
+-- the list has a head above a, if its set does not contain a but contains a
+-- later number
+head-above : (w a : ℕ) (c : ℕ → Bool) (ys : Flow) → c a ≡ false → c (a + w) ≡ true → Has ys c (suc a) w → (y : ℕ) × (suc a ≤ y) × (ys 0 ≡ gives y)
+head-above zero a c ys n last it = absurd (cc (n, last, ap c {x = a + 0} {y = a} omega))
+head-above (suc w) a c ys n last it = has-head w ys c (suc a) (ap c {x = suc a + w} omega ∙ last) it
+
+-- `merge`: the last of the numbers is in the second list, so the second list
+-- has a head until then
+merged-has : (w k p l a : ℕ) (c : ℕ → Bool) (ys : Flow) → 1 ≤ p → p * l < a → a ≤ p * suc l → w ≤ k → (0 < w → c (a + w - 1) ≡ true) → Has ys c a w
+    → Has (merged k (times p l) ys) (λ x. eqb (x % p) 0 || c x) a w
+merged-has zero k p l a c ys pos low high enough_ last it = tt
+merged-has (suc w) zero p l a c ys pos low high enough_ last it = absurd omega
+merged-has (suc w) (suc k) p l a c ys pos low high enough_ last it =
+    let h : ℕ → Bool = λ x. eqb (x % p) 0 || c x in
+    let later : 0 < w → c (suc a + w - 1) ≡ true = λ z. ap c {x = suc a + w - 1} omega ∙ last omega in
+    let end : c (a + w) ≡ true = ap c {x = a + w} omega ∙ last omega in
+    split (eqb a (p * suc l))
+      (λ e. let is : a ≡ p * suc l = grind in
+        let hx : times p l 0 ≡ gives a = times-0 p l ∙ ap gives (sym is) in
+        split (c a)
+          (λ y. let two = has-in ys c a w y it in
+            rw (merged-eq k (times p l) ys a a hx two.0 grind grind, times-tail p l)
+              (cons-has _ h a w (rw (a-multiple p l a is) refl) (merged-has w k p (suc l) (suc a) c (tail_of ys) pos (omega (is, pos)) (omega (is, pos)) omega later two.1)))
+          (λ n. let out = has-out ys c a w n it in
+            let on_ = head-above w a c ys n end out in
+            rw (merged-lt k (times p l) ys a on_.0 hx on_.2 (grind (on_.1)), times-tail p l)
+              (cons-has _ h a w (rw (a-multiple p l a is) refl) (merged-has w k p (suc l) (suc a) c ys pos (omega (is, pos)) (omega (is, pos)) omega later out))))
+      (λ e. let less : a < p * suc l = grind in
+        split (c a)
+          (λ y. let two = has-in ys c a w y it in
+            rw (merged-gt k (times p l) ys (p * suc l) a (times-0 p l) two.0 grind grind)
+              (cons-has _ h a w (rw (no-multiple p l a low less, y) refl) (merged-has w k p l (suc a) c (tail_of ys) pos omega less omega later two.1)))
+          (λ n. make-out _ h a w (rw (no-multiple p l a low less, n) refl)
+            (merged-has w (suc k) p l (suc a) c ys pos omega less omega later (has-out ys c a w n it))))
+
+up-0 : (a : ℕ) → count_up a 1 0 ≡ gives a
+unfolding count_up
+up-0 a = ap gives omega
+
+up-tail : (a : ℕ) → tail_of (count_up a 1) ≡ count_up (suc a) 1
+unfolding count_up
+up-tail a = fun_ext λ n. ap gives omega
+
+-- `minus`, applied to all numbers and a list
+without-has : (w k a : ℕ) (c : ℕ → Bool) (ys : Flow) → w ≤ k → c (a + w) ≡ true → Has ys c a (suc w) → Has (without k (count_up a 1) ys) (λ x. not (c x)) a w
+without-has zero k a c ys enough_ last it = tt
+without-has (suc w) zero a c ys enough_ last it = absurd omega
+without-has (suc w) (suc k) a c ys enough_ last it =
+    let last' : c (suc a + w) ≡ true = ap c {x = suc a + w} omega ∙ last in
+    split (c a)
+      (λ y. let two = has-in ys c a (suc w) y it in
+        rw (without-eq k (count_up a 1) ys a a (up-0 a) two.0 grind grind, up-tail a)
+          (make-out _ (λ x. not (c x)) a w (rw y refl) (without-has w k (suc a) c (tail_of ys) omega last' two.1)))
+      (λ n. let out = has-out ys c a (suc w) n it in
+        let on_ = has-head w ys c (suc a) last' out in
+        rw (without-lt k (count_up a 1) ys a on_.0 (up-0 a) on_.2 (grind (on_.1)), up-tail a)
+          (cons-has _ (λ x. not (c x)) a w (rw n refl) (without-has w k (suc a) c ys omega last' out)))
+
+-- ---- which numbers are crossed out by the primes at places i to i + d
+
+unfoldable marks : ℕ → ℕ → ℕ → Bool
+marks zero i x = eqb x (prime_at i * prime_at i)
+marks (suc d) i x = leb (prime_at i * prime_at i) x && (eqb (x % prime_at i) 0 || marks d (suc i) x)
+
+two_up : (i : ℕ) → 2 ≤ prime_at i
+two_up i = prime-two (prime_at i) (at-prime i)
+
+marks-low : (d i x : ℕ) → x < prime_at i * prime_at i → marks d i x ≡ false
+unfolding marks
+marks-low zero i x l = grind
+marks-low (suc d) i x l = let no_ : leb (prime_at i * prime_at i) x ≡ false = grind in rw no_ refl
+
+marks-square : (d i : ℕ) → marks d i (prime_at (i + d) * prime_at (i + d)) ≡ true
+unfolding marks
+marks-square zero i = let same : prime_at (i + 0) ≡ prime_at i = ap prime_at omega in rw same grind
+marks-square (suc d) i =
+    let same : prime_at (suc i + d) ≡ prime_at (i + suc d) = ap prime_at omega in
+    let next = marks-square d (suc i) in
+    let far : leb (prime_at i * prime_at i) (prime_at (i + suc d) * prime_at (i + suc d)) ≡ true = grind (squares (prime_at i) (prime_at (i + suc d)) (at-later i (suc d))) in
+    let there : marks d (suc i) (prime_at (i + suc d) * prime_at (i + suc d)) ≡ true = ap (λ q. marks d (suc i) (q * q)) (sym same) ∙ next in
+    rw (far, there) grind_qf
+
+marks-composite : (d i x : ℕ) → marks d i x ≡ true → is_prime x ≡ false
+unfolding marks
+marks-composite zero i x h = split (is_prime x) (λ y.
+    let is : prime_at i * prime_at i ≡ x = grind in
+    absurd (prime-no x (prime_at i) y (two_up i) (omega (is, mul-le-mul_left (prime_at i) (two_up i), two_up i))
+      (subst (λ z. z % prime_at i ≡ 0) is (mod-eq-zero_of_dvd (prime_at i) (dvd-mul_right (prime_at i) (prime_at i)))))) (λ n. n)
+marks-composite (suc d) i x h = split (marks d (suc i) x) (marks-composite d (suc i) x) (λ n. split (is_prime x) (λ y.
+    let far : prime_at i * prime_at i ≤ x = grind in
+    let div : x % prime_at i ≡ 0 = grind in
+    absurd (prime-no x (prime_at i) y (two_up i) (omega (far, mul-le-mul_left (prime_at i) (two_up i), two_up i)) div)) (λ n. n))
+
+marks-of : (d i x q : ℕ) → is_prime q ≡ true → x % q ≡ 0 → q * q ≤ x → prime_at i ≤ q → x ≤ prime_at (i + d) * prime_at (i + d) → marks d i x ≡ true
+unfolding marks
+marks-of zero i x q h div low from_ to_ =
+    let same : prime_at (i + 0) ≡ prime_at i = ap prime_at omega in
+    let to' : x ≤ prime_at i * prime_at i = rw same at to_ in
+    grind (squares (prime_at i) q from_, to', low)
+marks-of (suc d) i x q h div low from_ to_ =
+    let same : prime_at (suc i + d) ≡ prime_at (i + suc d) = ap prime_at omega in
+    let far : leb (prime_at i * prime_at i) x ≡ true = grind (squares (prime_at i) q from_, low) in
+    split (eqb q (prime_at i))
+      (λ e. let is : x % prime_at i ≡ 0 = ap (λ z. x % z) {x = prime_at i} {y = q} grind ∙ div in grind (far, is))
+      (λ e. let up : prime_at (suc i) ≤ q = split (leb (prime_at (suc i)) q) (λ y. grind) (λ n. absurd (cc (h, at-gap i q grind grind))) in
+        rw (far, marks-of d (suc i) x q h div low up (subst (λ z. x ≤ z * z) (sym same) to_)) grind_qf)
+
+-- a number that is not prime has a prime divisor whose square is not above it
+first-two : prime_at 0 ≡ 2
+unfolding prime_at
+first-two = refl
+
+low-factor : (x : ℕ) → 2 ≤ x → is_prime x ≡ false → (q : ℕ) × (is_prime q ≡ true) × (x % q ≡ 0) × (q * q ≤ x)
+low-factor x two h =
+    let d = composite x two h in
+    let e : ℕ = x / d.0 in
+    let is : d.0 * e ≡ x = mul-div_cancel' d.0 (dvd_of_mod-eq-zero d.0 d.3) in
+    split (leb d.0 e)
+      (λ l. part d.0 d.1 d.3 (omega (is, mul-le-mul_left {m = d.0} {n = e} d.0 grind)))
+      (λ l. part e (big d.0 e is d.2 two) (mod-eq-zero_of_dvd e (subst (λ z. e ∣ z) is (dvd-mul_left_of_dvd e (dvd_refl e) d.0)))
+        (omega (is, mul-le-mul_right {m = e} {n = d.0} e grind)))
+  where
+    part : (z : ℕ) → 2 ≤ z → x % z ≡ 0 → z * z ≤ x → (q : ℕ) × (is_prime q ≡ true) × (x % q ≡ 0) × (q * q ≤ x)
+    part z l c s = let q = factor z z omega l in (q.0, q.1, mod_trans x z q.0 c q.2, le_trans (squares q.0 z q.3) s)
+    big : (d e : ℕ) → d * e ≡ x → d < x → 2 ≤ x → 2 ≤ e
+    big d zero is l t = absurd omega
+    big d (suc zero) is l t = absurd omega
+    big d (suc (suc e)) is l t = omega
+
+marks-are : (m x : ℕ) → 2 ≤ x → x ≤ prime_at m * prime_at m → not (marks m 0 x) ≡ is_prime x
+marks-are m x two to_ = split (is_prime x)
+    (λ y. split (marks m 0 x) (λ k. absurd (cc (y, marks-composite m 0 x k))) (λ k. rw (k, y) refl))
+    (λ n. let q = low-factor x two n in
+      let same : prime_at (0 + m) ≡ prime_at m = ap prime_at omega in
+      let up : prime_at 0 ≤ q.0 = first_ q.0 (prime-two q.0 q.1) in
+      rw (n, marks-of m 0 x q.0 q.1 q.2 q.3 up (subst (λ z. x ≤ z * z) (sym same) to_)) refl)
+  where
+    first_ : (q : ℕ) → 2 ≤ q → prime_at 0 ≤ q
+    first_ q l = omega (first-two, l)
+
+-- ---- `crossed` of a list g that begins with the primes at places i to i + d: all numbers that they cross out, up to the square of the last one
+
+crossed-step : (K k p : ℕ) (g : Flow) → g 0 ≡ gives p → crossed K (suc k) g ≡ cons (p * p) (merged K (multiples p) (crossed K k (tail_of g)))
+unfolding crossed on
+crossed-step K k p g is = fun_ext λ n. rw is refl
+
+crossed-has : (d i k K w : ℕ) (g : Flow) → ((t : ℕ) → t ≤ d → g t ≡ gives (prime_at (i + t))) → d < k → prime_at (i + d) * prime_at (i + d) ≤ K
+    → prime_at i * prime_at i + w ≡ prime_at (i + d) * prime_at (i + d) → Has (crossed K k g) (marks d i) (prime_at i * prime_at i) (suc w)
+unfolding marks
+crossed-has d i zero K w g has less_ fuel_ far = absurd omega
+crossed-has zero i (suc k) K (suc w) g has less_ fuel_ far =
+    let same : prime_at (i + 0) ≡ prime_at i = ap prime_at omega in absurd (omega (rw same at far))
+crossed-has zero i (suc k) K zero g has less_ fuel_ far =
+    let same : prime_at (i + 0) ≡ prime_at i = ap prime_at omega in
+    rw (crossed-step K k (prime_at i) g (has 0 omega ∙ ap gives same)) (cons-has _ (marks 0 i) (prime_at i * prime_at i) 0 grind tt)
+crossed-has (suc d) i (suc k) K w g has less_ fuel_ far =
+    let same : prime_at (suc i + d) ≡ prime_at (i + suc d) = ap prime_at omega in
+    let p : ℕ = prime_at i in
+    let p1 : ℕ = prime_at (suc i) in
+    let up : p * p < p1 * p1 = omega (squares (suc p) p1 (at-less i)) in
+    let last_ : p1 * p1 ≤ prime_at (i + suc d) * prime_at (i + suc d) = subst (λ z. p1 * p1 ≤ z * z) same (squares p1 (prime_at (suc i + d)) (at-later (suc i) d)) in
+    let u : ℕ = p1 * p1 - suc (p * p) in
+    let v : ℕ = prime_at (i + suc d) * prime_at (i + suc d) - p1 * p1 in
+    let ih = crossed-has d (suc i) k K v (tail_of g) (λ t l. has (suc t) omega ∙ ap (λ z. gives (prime_at z)) omega) omega
+      (subst (λ z. z * z ≤ K) (sym same) fuel_) (subst (λ z. p1 * p1 + v ≡ z * z) (sym same) (omega last_)) in
+    let ys : Flow = crossed K k (tail_of g) in
+    let from_p = re ys (marks d (suc i)) (suc (p * p)) (u + suc v) (suc (p * p)) w refl (omega (up, last_, far))
+      (has-before u (suc v) ys (marks d (suc i)) (suc (p * p)) (λ x l r. marks-low d (suc i) x (omega (r, up)))
+        (re ys (marks d (suc i)) (p1 * p1) (suc v) (suc (p * p) + u) (suc v) (omega up) refl ih)) in
+    let end : 0 < w → marks d (suc i) (suc (p * p) + w - 1) ≡ true = λ z.
+      ap (marks d (suc i)) (omega (far, ap (λ q. q * q) same)) ∙ marks-square d (suc i) in
+    let at_p : g 0 ≡ gives p = has 0 omega ∙ ap (λ z. gives (prime_at z)) omega in
+    rw (crossed-step K k p g at_p, multiples-is p) (cons-has _ (marks (suc d) i) (p * p) w
+      (let far' : leb (p * p) (p * p) ≡ true = grind in let mine : eqb (p * p % p) 0 ≡ true = a-square p in rw (far', mine) refl)
+      (has-same w _ (λ x. eqb (x % p) 0 || marks d (suc i) x) (marks (suc d) i) (suc (p * p))
+        (λ x l r. let far' : leb (p * p) x ≡ true = grind in rw far' refl)
+        (merged-has w K p p (suc (p * p)) (marks d (suc i)) ys (omega (two_up i)) omega (omega (two_up i)) (omega (far, fuel_)) end from_p)))
+  where
+    a-square : (p : ℕ) → eqb (p * p % p) 0 ≡ true
+    a-square p = grind (mod-eq-zero_of_dvd p (dvd-mul_right p p))
+
+-- ---- the list of the primes, and its places
+
+primes-step : (s w : ℕ) (f : Flow) → Has f is_prime (suc (prime_at s)) w → prime_at (suc s) < suc (prime_at s) + w
+    → (f 0 ≡ gives (prime_at (suc s))) × Has (tail_of f) is_prime (suc (prime_at (suc s))) (prime_at s + w - prime_at (suc s))
+primes-step s w f has far =
+    let p : ℕ = prime_at (suc s) in
+    let u : ℕ = p - suc (prime_at s) in
+    let v : ℕ = prime_at s + w - p in
+    has-in f is_prime p v (at-prime (suc s)) (re f is_prime (suc (prime_at s) + u) (suc v) p (suc v) (omega (at-less s)) refl
+      (has-skip u (suc v) f is_prime (suc (prime_at s)) (λ x l r. at-gap s x l (omega (r, at-less s)))
+        (re f is_prime (suc (prime_at s)) w (suc (prime_at s)) (u + suc v) refl (omega (at-less s, far)) has)))
+
+primes-at : (n s w : ℕ) (f : Flow) → Has f is_prime (suc (prime_at s)) w → prime_at (suc s + n) < suc (prime_at s) + w → f n ≡ gives (prime_at (suc s + n))
+primes-at zero s w f has far = (primes-step s w f has (omega (at-later (suc s) 0, far))).0 ∙ ap (λ i. gives (prime_at i)) omega
+primes-at (suc n) s w f has far =
+    let same : prime_at (suc (suc s) + n) ≡ prime_at (suc s + suc n) = ap prime_at omega in
+    primes-at n (suc s) (prime_at s + w - prime_at (suc s)) (tail_of f) (primes-step s w f has (omega (at-later (suc s) (suc n), far))).1
+      (omega (same, far, at-less s, at-later (suc s) (suc n))) ∙ ap gives same
+
+-- Why the list works: its first m + 1 primes cross out all composite numbers
+-- up to the square of the prime at place m, and the next prime is below that
+-- square.
+pub primes-value : (k n K : ℕ) → n < k → ((m : ℕ) → m < k → prime_at m * prime_at m + m < K) → primes K k n ≡ gives (prime_at n)
+unfolding primes cons
+primes-value zero n K less_ fuel_ = absurd omega
+primes-value (suc k) zero K less_ fuel_ = ap gives (sym first-two)
+primes-value (suc zero) (suc n) K less_ fuel_ = absurd omega
+primes-value (suc (suc m)) (suc n) K less_ fuel_ =
+    let E : ℕ = prime_at m * prime_at m in
+    let same : prime_at (0 + m) ≡ prime_at m = ap prime_at omega in
+    let four : prime_at 0 * prime_at 0 ≡ 4 = ap (λ z. z * z) first-two in
+    let up : 4 ≤ E = squares 2 (prime_at m) (two_up m) in
+    let w : ℕ = E - 4 in
+    let enough_ = fuel_ m omega in
+    let ys : Flow = crossed K K (primes K (suc m)) in
+    let has4 = crossed-has m 0 K K w (primes K (suc m)) (λ t l. primes-value (suc m) t K omega (λ i r. fuel_ i omega) ∙ ap (λ z. gives (prime_at z)) omega)
+      (omega enough_) (subst (λ z. z * z ≤ K) (sym same) (omega enough_)) (omega (four, up, ap (λ z. z * z) same)) in
+    let has3 = re ys (marks m 0) 3 (1 + suc w) 3 (suc (suc w)) refl omega (has-before 1 (suc w) ys (marks m 0) 3 (λ x l r. marks-low m 0 x (omega (four, r))) (re ys (marks m 0) (prime_at 0 * prime_at 0) (suc w) (3 + 1) (suc w) (omega four) refl has4)) in
+    let end : marks m 0 (3 + suc w) ≡ true = ap (marks m 0) (omega (up, ap (λ z. z * z) same)) ∙ marks-square m 0 in
+    let good = has-same (suc w) _ (λ x. not (marks m 0 x)) is_prime 3 (λ x l r. marks-are m x omega (omega (r, up)))
+      (without-has (suc w) K 3 (marks m 0) ys (omega (enough_, up)) end has3) in
+    let next : prime_at (suc n) ≤ prime_at (suc m) = subst (λ z. prime_at (suc n) ≤ prime_at z) {x = suc n + (m - n)} omega (at-later (suc n) (m - n)) in
+    primes-at n 0 (suc w) _ (re _ is_prime 3 (suc w) (suc (prime_at 0)) (suc w) (omega first-two) refl good)
+      (omega (first-two, next, before-square m, up, ap prime_at {x = suc 0 + n} {y = suc n} omega)) ∙ ap (λ z. gives (prime_at z)) omega
+
+pub fuel : (n : ℕ) → (K : ℕ) × (primes K (suc n) n ≡ gives (prime_at n))
+fuel n = (prime_at n * prime_at n + n + 1, primes-value (suc n) n _ omega λ m l.
+    omega (l, squares (prime_at m) (prime_at n) (subst (λ z. prime_at m ≤ prime_at z) {x = m + (n - m)} omega (at-later m (n - m)))))

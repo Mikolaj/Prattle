@@ -1,0 +1,191 @@
+-- The prototype's compressed data are the same as in the example.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Proto.Alike use
+    Plain, both, both-guard, eqb-suc, eval-gives, index-gives, over, pred-gives, seen, sub-gives,
+    values, word8-value
+from Proto.Codes use number-same, symbol-same
+from Proto.Deep use finds-distance, finds-match_length
+from Proto.Facts use
+    Any, Bits, Finds, Short, distance_extra-small, finds-number, finds-symbol, length_extra-small
+from Proto.Library use Word8, div, eval, guard, index, sub, uncons, word8
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+from Proto.Rules use Same, both-nested, eval-both, eval-one, guard-nested, if-nested, on_parsed-nested
+use Proto.Outcome as O
+use Proto.Library as L
+use Proto.Parsers as M
+use Rattle.format.specs.Bits as TB
+use Rattle.format.specs.Deflate as TD
+use Rattle.format.specs.Huffman as TH
+use Rattle.format.specs.Parser as T
+use Rattle.format.specs.Tables as TT
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.Bool use eqb, leb, ltb
+from native.List use get_or, get_or-map, length, length-append, length-map
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], map, map-append, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- the tables
+
+extras-same : M.length_extras ≡ TT.length_extras
+unfolding M.length_extras TT.length_extras
+extras-same = refl
+
+bases-same : M.length_bases ≡ TT.length_bases
+unfolding M.length_bases TT.length_bases
+bases-same = refl
+
+distance_extras-same : M.distance_extras ≡ TT.distance_extras
+unfolding M.distance_extras TT.distance_extras
+distance_extras-same = refl
+
+distance_bases-same : M.distance_bases ≡ TT.distance_bases
+unfolding M.distance_bases TT.distance_bases
+distance_bases-same = refl
+
+length_extra-gives : (k : ℕ) → k ≤ 28 → index M.length_extras k ≡ gives (TT.length_extra k)
+unfolding M.length_extras TT.length_extra TT.length_extras
+length_extra-gives k small = index-gives M.length_extras k 0 omega
+
+length_base-gives : (k : ℕ) → k ≤ 28 → index M.length_bases k ≡ gives (TT.length_base k)
+unfolding M.length_bases TT.length_base TT.length_bases
+length_base-gives k small = index-gives M.length_bases k 0 omega
+
+distance_extra-gives : (k : ℕ) → k ≤ 29 → index M.distance_extras k ≡ gives (TT.distance_extra k)
+unfolding M.distance_extras TT.distance_extra TT.distance_extras
+distance_extra-gives k small = index-gives M.distance_extras k 0 omega
+
+distance_base-gives : (k : ℕ) → k ≤ 29 → index M.distance_bases k ≡ gives (TT.distance_base k)
+unfolding M.distance_bases TT.distance_base TT.distance_bases
+distance_base-gives k small = index-gives M.distance_bases k 0 omega
+
+pub leb_holds : (a b : ℕ) → leb a b ≡ true → a ≤ b
+leb_holds a b holds = grind
+
+-- ---- a match
+
+pub match_length-same : (fuel v : ℕ) → 5 < fuel → 257 ≤ v → (s : List ℕ)
+    → M.match_length fuel (v - 257) s ≡ gives (TD.match_length v s)
+unfolding M.match_length TD.match_length on_parsed and_then on
+match_length-same fuel v enough above s =
+    both-guard Plain refl (leb (v - 257) 28) (leb v 285) _ _ s grind λ holds.
+      let small : v - 257 ≤ 28 = grind in
+      let few : TT.length_extra (v - 257) < fuel = omega (length_extra-small (v - 257)) in
+      rw (length_extra-gives (v - 257) small, number-same fuel (TT.length_extra (v - 257)) few s)
+        (go small (TB.number (TT.length_extra (v - 257)) s))
+  where
+    go : v - 257 ≤ 28
+        → (o : Option (ℕ × List ℕ))
+        → on_parsed (gives o) (λ extra. eval (index M.length_bases (v - 257)) L.>>= λ base. L.pure (base + extra))
+          ≡ gives (and_then o λ extra. T.pure (TT.length_base (v - 257) + extra))
+    go small none = refl
+    go small (some f) = rw (length_base-gives (v - 257) small) refl
+
+pub match_distance-same : (fuel v : ℕ) → 13 < fuel → (s : List ℕ)
+    → M.match_distance fuel v s ≡ gives (TD.match_distance v s)
+unfolding M.match_distance TD.match_distance on_parsed and_then on
+match_distance-same fuel v enough s =
+    both-guard Plain refl (leb v 29) (leb v 29) _ _ s refl λ holds.
+      let small : v ≤ 29 = grind in
+      let few : TT.distance_extra v < fuel = omega (distance_extra-small v) in
+      rw (distance_extra-gives v small, number-same fuel (TT.distance_extra v) few s)
+        (go small (TB.number (TT.distance_extra v) s))
+  where
+    go : v ≤ 29
+        → (o : Option (ℕ × List ℕ))
+        → on_parsed (gives o) (λ extra. eval (index M.distance_bases v) L.>>= λ base. L.pure (base + extra))
+          ≡ gives (and_then o λ extra. T.pure (TT.distance_base v + extra))
+    go small none = refl
+    go small (some f) = rw (distance_base-gives v small) refl
+
+pub distance-same : (fuel : ℕ) (distances : List ℕ) → 15 < fuel → Short distances → (s : List ℕ)
+    → (M.symbol fuel distances L.>>= M.match_distance fuel) s
+      ≡ gives ((TH.symbol distances T.>>= TD.match_distance) s)
+unfolding on_parsed and_then
+distance-same fuel distances enough short s =
+    rw (symbol-same fuel distances enough short s) (go (TH.symbol distances s))
+  where
+    go : (o : Option (ℕ × List ℕ))
+        → on_parsed (gives o) (M.match_distance fuel) ≡ gives (and_then o TD.match_distance)
+    go none = refl
+    go (some f) = match_distance-same fuel f.0 omega f.1
+
+pub values-snoc : (out : List Word8) (w : Word8) → values (out ++ [ w ]) ≡ values out ++ [ w.value ]
+values-snoc out w = map-append _ out [ w ]
+
+pub values-length : (out : List Word8) → length (values out) ≡ length out
+values-length out = length-map out _
+
+pub copy_back-same : (fuel n d : ℕ) (out : List Word8)
+    → n < fuel
+    → 1 ≤ d
+    → d ≤ length out
+    → over values (M.copy_back fuel n d out) ≡ gives (TD.copy_back n d (values out))
+unfolding M.copy_back TD.copy_back on over word8
+copy_back-same zero n d out enough some_back inside = absurd omega
+copy_back-same (suc fuel) zero d out enough some_back inside = refl
+copy_back-same (suc fuel) (suc n) d out enough some_back inside =
+    let at = length out - d in
+    let w = get_or out at (word8 0) in
+    let value : get_or (values out) at 0 ≡ w.value = get_or-map out (word8 0) at (λ b. b.value) in
+    let more : over values (M.copy_back fuel n d (out ++ [ w ])) ≡ gives (TD.copy_back n d (values (out ++ [ w ])))
+      = copy_back-same fuel n d (out ++ [ w ]) omega some_back (omega (inside, length-append out [ w ])) in
+    rw (eqb-suc n, pred-gives n, sub-gives (length out) d inside, index-gives out at (word8 0) omega,
+      values-length out, value, ← values-snoc out w) more
+
+values-word : (out : List Word8) (v : ℕ) → v < 256 → values (out ++ [ word8 v ]) ≡ values out ++ [ v ]
+values-word out v small =
+    values-snoc out (word8 v) ∙ ap (λ n. values out ++ [ n ]) (word8-value v small)
+
+-- ---- the loop over the symbols
+
+pub refused : Same values (gives none) none
+unfolding seen
+refused = refl
+
+pub symbols-same : (fuel : ℕ) (literals distances : List ℕ)
+    → Short literals
+    → Short distances
+    → (turns : ℕ) (out : List Word8) (s : List ℕ)
+    → Bits s
+    → length s < turns
+    → length s + 400 ≤ fuel
+    → Same values (M.symbols fuel literals distances out s)
+      (T.at_most (TD.next_symbol literals distances) turns (T.again (values out)) s)
+unfolding M.symbols T.at_most TD.next_symbol and_then seen
+symbols-same zero literals distances short_l short_d turns out s bits left enough = absurd omega
+symbols-same (suc fuel) literals distances short_l short_d zero out s bits left enough = absurd omega
+symbols-same (suc fuel) literals distances short_l short_d (suc turns) out s bits left enough =
+    both-nested (Same values) refused _ 1 (M.symbol fuel literals) (TH.symbol literals) _ _ _ s
+      (finds-symbol literals) bits (symbol-same fuel literals omega short_l s) λ v rest in_range less bits_v.
+      if-nested (Same values) refused (ltb v 256) _ _ _ _ _ rest
+        (λ small.
+          let below : v < 256 = grind in
+          subst (λ l. Same values (M.symbols fuel literals distances (out ++ [ word8 v ]) rest)
+              (T.at_most (TD.next_symbol literals distances) turns (T.again l) rest))
+            (values-word out v below)
+            (symbols-same fuel literals distances short_l short_d turns (out ++ [ word8 v ]) rest bits_v omega omega))
+        λ large. if-nested (Same values) refused (eqb v 256) _ _ _ _ _ rest
+          (λ is. refl)
+          λ isnt.
+            let above : 257 ≤ v = grind in
+            eval-one (Same values) (sub v 257) (v - 257) _ rest _ (sub-gives v 257 above)
+              (both-nested (Same values) refused _ 0 (M.match_length fuel (v - 257)) (TD.match_length v) _ _ _ rest
+                (finds-match_length v) bits_v (match_length-same fuel v omega above rest) λ n rest_n short_n less_n bits_n.
+                both-nested (Same values) refused _ 0 (M.symbol fuel distances L.>>= M.match_distance fuel)
+                  (TH.symbol distances T.>>= TD.match_distance) _ _ _ rest_n
+                  (finds-distance distances) bits_n (distance-same fuel distances omega short_d rest_n)
+                  λ d rest_d some_back less_d bits_d.
+                  guard-nested (Same values) refused (leb d (length out)) (leb d (length (values out))) _ _ _ rest_d
+                    (ap (λ l. leb d l) (sym (values-length out)))
+                    λ holds.
+                      let inside : d ≤ length out = omega (values-length out, leb_holds d (length (values out)) holds) in
+                      eval-both (Same values) values (M.copy_back fuel n d out) (TD.copy_back n d (values out)) _ rest_d _
+                        (copy_back-same fuel n d out omega some_back inside)
+                        λ more is.
+                          subst (λ l. Same values (M.symbols fuel literals distances more rest_d)
+                              (T.at_most (TD.next_symbol literals distances) turns (T.again l) rest_d))
+                            is
+                            (symbols-same fuel literals distances short_l short_d turns more rest_d bits_d omega omega))

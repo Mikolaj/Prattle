@@ -1,0 +1,166 @@
+-- A call-by-need evaluator of erased Core: the machine of `Machine`, except
+-- that a lazy value is kept in a cell of a heap and evaluated once.
+-- It is not trusted: `Agree` proves that it does what `step` does. It is
+-- written as the specification of an evaluator in Rattle: a cell is its index
+-- in the heap, a new cell comes at the end, a top-level name is the cell at its
+-- index, and there is no substitution.
+from Deep.Core use
+    Alts, Defs, Expr, Op, alt, alt_lit, app, bind, case, con, def, lam, letrec, lit, lit_int, lit_whole, no_alt, no_def, op, other,
+    raise, top, var
+from Deep.Machine use Thunk, Value, broken, built, closure, compute, delayed, exact, integer, number, ready, ∅
+from Prim.Native.Nat use suc, zero, ℕ
+from RattleIntegers.Integer use eqb_ℤ, pos, ℤ
+from native.Bool use eqb
+from native.List use get_elem?, length, set
+from std.Bool use cond
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- What the bound variables stand for, as cells, the innermost first; or the
+-- fields of a constructor, the last one first.
+abbrev pub Refs : Type 0
+Refs = List ℕ
+
+pub data Val (Name : Type 0) : Type 0 where
+  -- the expression is the body of a `lam`
+  function : Refs → Expr Name → Val Name
+  packed : ℕ → Refs → Val Name              -- a constructor with its fields
+  word : ℕ → Val Name
+  int : ℤ → Val Name                        -- an `Int#`
+  whole : ℤ → Val Name                      -- an `Integer`, evaluated
+
+pub data Cell (Name : Type 0) : Type 0 where
+  waiting : Refs → Expr Name → Cell Name
+  busy : Cell Name                          -- its evaluation has begun
+  done : Val Name → Cell Name
+
+abbrev pub Heap : Type 0 → Type 0
+Heap Name = List (Cell Name)
+
+pub data Frames (Name : Type 0) : Type 0 where
+  empty : Frames Name
+  -- the value is a function, to be applied to this argument
+  put_on : ℕ → Frames Name → Frames Name
+  branch : Refs → Alts Name → Frames Name → Frames Name
+  -- the value is the first operand
+  second : Op → Refs → Expr Name → Frames Name → Frames Name
+  finish : Op → Val Name → Frames Name → Frames Name
+  -- the value is also written to this cell
+  update : ℕ → Frames Name → Frames Name
+
+pub data Control (Name : Type 0) : Type 0 where
+  eval : Refs → Expr Name → Control Name
+  return : Val Name → Control Name
+  -- an exception, or Core that is wrong
+  failed : Control Name
+  -- the value of a cell was needed during its evaluation: GHC's `<<loop>>`
+  looping : Control Name
+
+pub data Config (Name : Type 0) : Type 0 where
+  run : Heap Name → Control Name → Frames Name → Config Name
+
+mod _ {Name : Type 0} where
+  -- `compute` of `Machine` is used here too: it uses a value, but not what a
+  -- closure or a field refers to.
+  unfoldable pub bare : Val Name → Value Name
+  bare (function refs e) = closure ∅ e
+  bare (packed k refs) = built k ∅
+  bare (word n) = number n
+  bare (int z) = integer z
+  bare (whole z) = exact z
+
+  unfoldable pub answer : Thunk Name → Control Name
+  answer (ready (number n)) = return (word n)
+  answer (ready (integer z)) = return (int z)
+  answer (ready (exact z)) = return (whole z)
+  answer (ready (built k _)) = return (packed k [])    -- `False` or `True`
+  answer (ready (closure _ _)) = failed
+  answer (delayed _ _) = failed
+  answer broken = failed
+
+  unfoldable pub pick : Refs → Val Name → Alts Name → Control Name
+  pick refs v no_alt = failed
+  pick refs v (other e alts) = eval refs e
+  pick refs (packed k fields) (alt j e alts) = cond (eqb k j) (eval (fields ++ refs) e) (pick refs (packed k fields) alts)
+  pick refs (word n) (alt_lit m e alts) = cond (eqb n m) (eval refs e) (pick refs (word n) alts)
+  pick refs (int z) (alt_lit m e alts) = cond (eqb_ℤ z (pos m)) (eval refs e) (pick refs (int z) alts)
+  pick refs _ (alt j e alts) = failed
+  pick refs _ (alt_lit m e alts) = failed
+
+  -- A value is returned to the innermost frame.
+  unfoldable pub meet : Heap Name → Val Name → Frames Name → Config Name
+  meet h v empty = run h (return v) empty
+  meet h (function refs e) (put_on r rest) = run h (eval (r ∷ refs) e) rest
+  meet h (packed k fields) (put_on r rest) = run h (return (packed k (r ∷ fields))) rest
+  meet h _ (put_on r rest) = run h failed rest
+  meet h v (branch refs alts rest) = run (h ++ [ done v ]) (pick (length h ∷ refs) v alts) rest
+  meet h v (second o refs e rest) = run h (eval refs e) (finish o v rest)
+  meet h v (finish o u rest) = run h (answer (compute o (bare u) (bare v))) rest
+  meet h v (update r rest) = run (set h r (done v)) (return v) rest
+
+  -- The value of a cell is needed.
+  unfoldable pub ask : Heap Name → ℕ → Frames Name → Config Name
+  ask h r rest = elim (get_elem? h r) [
+      none ↦ run h failed rest
+    | some c ↦ elim c [
+          waiting refs e ↦ run (set h r busy) (eval refs e) (update r rest)
+        | busy ↦ run h looping rest
+        | done v ↦ run h (return v) rest ] ]
+
+  -- the cells of a `letrec`, from this place on
+  unfoldable pub places : ℕ → Defs Name → Refs
+  places r no_def = []
+  places r (def e defs) = r ∷ places (suc r) defs
+
+  unfoldable pub all_waiting : Refs → Defs Name → Heap Name
+  all_waiting refs no_def = []
+  all_waiting refs (def e defs) = waiting refs e ∷ all_waiting refs defs
+
+-- `place` gives the cell of each top-level name.
+mod _ {Name : Type 0} (place : Name → ℕ) where
+  -- The cell for an argument or a `let`: a variable or a top-level name has
+  -- one, anything else gets a new one.
+  unfoldable pub known : Refs → Expr Name → Option ℕ
+  known refs (var i) = get_elem? refs i
+  known refs (top name) = some (place name)
+  known refs _ = none
+
+  unfoldable pub hold : Heap Name → Refs → Expr Name → Heap Name × ℕ
+  hold h refs e = elim (known refs e) [ some r ↦ (h, r) | none ↦ (h ++ [ waiting refs e ], length h) ]
+
+  unfoldable pub begin : Heap Name → Refs → Expr Name → Frames Name → Config Name
+  begin h refs (var i) rest = elim (get_elem? refs i) [ some r ↦ ask h r rest | none ↦ run h failed rest ]
+  begin h refs (top name) rest = ask h (place name) rest
+  begin h refs (lit n) rest = run h (return (word n)) rest
+  begin h refs (lit_int z) rest = run h (return (int z)) rest
+  begin h refs (lit_whole z) rest = run h (return (whole z)) rest
+  begin h refs (con k) rest = run h (return (packed k [])) rest
+  begin h refs (lam e) rest = run h (return (function refs e)) rest
+  begin h refs (app f a) rest = let it = hold h refs a in run it.0 (eval refs f) (put_on it.1 rest)
+  begin h refs (bind a e) rest = let it = hold h refs a in run it.0 (eval (it.1 ∷ refs) e) rest
+  begin h refs (letrec defs e) rest =
+      let all = places (length h) defs ++ refs in
+      run (h ++ all_waiting all defs) (eval all e) rest
+  begin h refs (case e alts) rest = run h (eval refs e) (branch refs alts rest)
+  begin h refs (op o a b) rest = run h (eval refs a) (second o refs b rest)
+  begin h refs raise rest = run h failed rest
+
+  unfoldable pub need : Config Name → Config Name
+  need (run h (eval refs e) rest) = begin h refs e rest
+  need (run h (return v) rest) = meet h v rest
+  need (run h failed rest) = run h failed rest
+  need (run h looping rest) = run h looping rest
+
+  unfoldable pub needs : ℕ → Config Name → Config Name
+  needs zero s = s
+  needs (suc n) s = needs n (need s)
+
+-- The heap at the start: a cell for each top-level name, in the order of
+-- `names`.
+mod _ {Name : Type 0} (program : Name → Expr Name) where
+  unfoldable pub loaded : List Name → Heap Name
+  loaded [] = []
+  loaded (name ∷ names) = waiting [] (program name) ∷ loaded names
+
+  unfoldable pub start : List Name → Expr Name → Config Name
+  start names e = run (loaded names) (eval [] e) empty

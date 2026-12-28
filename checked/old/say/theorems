@@ -1,0 +1,7 @@
+library Claims
+theorem Say is-means and-means or-means if-means every-means some-means each-means one-means
+theorem Say is-from_no is-from_yes and-from_no and-from_yes or-from_yes or-from_no-test if-from_no if-from_yes-test every-from_no some-from_yes each-from_no each-from_yes one-from_yes
+theorem Say or-from_no or-needs if-from_yes if-needs one-from_no
+theorem Say is-stays and-stays or-stays if-stays every-stays some-stays each-stays one-stays
+theorem Say every-no-from_yes some-no-from_no every-needs-stays every-some-silent
+theorem Say pinned pinned-yes silent-means claimed-is is-and is-or is-if is-all is-any naturals-lists among-lists every-meeting blame

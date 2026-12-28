@@ -1,0 +1,139 @@
+-- How a parser of the prototype and one of the example are run side by side,
+-- and the smallest of them.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Proto.Facts use Bits, Finds
+from Proto.Library use Word8, div, eval, guard, index, sub, uncons, word8
+from Proto.Outcome use Outcome, Parsed, gives, on, on_parsed, throws, unfinished
+use Proto.Outcome as O
+use Proto.Library as L
+use Proto.Parsers as M
+use Rattle.format.specs.Bits as TB
+use Rattle.format.specs.Parser as T
+from Rattle.format.specs.Parser use and_then, if◌then◌else◌
+from native.Bool use eqb, leb, ltb
+from native.List use get_or, length
+from native.Nat use mod-eq_of_lt
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], foldr, map, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- partial operations where they are defined
+
+pub sub-gives : (n m : ℕ) → m ≤ n → sub n m ≡ gives (n - m)
+unfolding sub
+sub-gives n m below = let holds : ltb n m ≡ false = grind in rw holds
+
+pub eqb-suc : (n : ℕ) → eqb (suc n) 0 ≡ false
+eqb-suc n = grind
+
+pub pred-gives : (n : ℕ) → sub (suc n) 1 ≡ gives n
+pred-gives n = sub-gives (suc n) 1 omega ∙ ap gives omega
+
+pub div-gives : (n m : ℕ) → 0 < m → div n m ≡ gives (n / m)
+unfolding div
+div-gives n m pos = let holds : eqb m 0 ≡ false = grind in rw holds
+
+pub index-gives :
+    {A : Type 0} (xs : List A) (i : ℕ) (d : A) → i < length xs → index xs i ≡ gives (get_or xs i d)
+unfolding index
+index-gives [] i d inside = absurd omega
+index-gives (x ∷ xs) zero d inside = refl
+index-gives (x ∷ xs) (suc i) d inside = index-gives xs i d omega
+
+-- ---- words
+
+abbrev pub values : List Word8 → List ℕ
+values = map (λ b. b.value)
+
+pub word8-value : (n : ℕ) → n < 256 → (word8 n).value ≡ n
+unfolding word8
+word8-value n small = mod-eq_of_lt small
+
+-- ---- results
+
+mod _ {A B : Type 0} (g : A → B) where
+  unfoldable pub over : Outcome A → Outcome B
+  over (gives x) = gives (g x)
+  over throws = throws
+  over unfinished = unfinished
+
+  unfoldable pub seen : Parsed A → Parsed B
+  seen (gives none) = gives none
+  seen (gives (some found)) = gives (some (g found.0, found.1))
+  seen throws = throws
+  seen unfinished = unfinished
+
+-- Two parsers that begin alike and continue alike are alike, for any `R` that
+-- holds where both refuse the input.
+mod _ {A C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  pub both : (Good : A → Type 0) (taken : ℕ) (m : O.Parser A) (p : T.Parser A)
+      (k : A → O.Parser C) (K : A → List ℕ → Option X) (s : List ℕ)
+      → Finds Good taken p
+      → Bits s
+      → m s ≡ gives (p s)
+      → ((x : A) (rest : List ℕ)
+        → Good x
+        → length rest + taken ≤ length s
+        → Bits rest
+        → R (k x rest) (K x rest))
+      → R (on_parsed (m s) k) (and_then (p s) K)
+  unfolding on_parsed and_then
+  both Good taken m p k K s finds bits same next = rw same (go (p s) refl)
+    where
+      go : (o : Option (A × List ℕ)) → p s ≡ o → R (on_parsed (gives o) k) (and_then o K)
+      go none e = refused
+      go (some f) e =
+          let facts = finds s f bits e in next f.0 f.1 facts.0 facts.1 facts.2
+
+mod _ {C X : Type 0} (R : Parsed C → Option X → Type 0) (refused : R (gives none) none) where
+  pub both-guard : (c d : Bool) (k : Unit {0} → O.Parser C) (K : Unit {0} → List ℕ → Option X)
+      (s : List ℕ)
+      → c ≡ d
+      → (d ≡ true → R (k tt s) (K tt s))
+      → R (on_parsed (guard c s) k) (and_then (T.require d s) K)
+  unfolding on_parsed and_then if◌then◌else◌
+  both-guard c true k K s is next = rw is (next refl)
+  both-guard c false k K s is next = rw is refused
+
+mod _ {A C : Type 0} where
+  pub eval-gives : (e : Outcome A) (x : A) (k : A → O.Parser C) (s : List ℕ)
+      → e ≡ gives x
+      → on_parsed (eval e s) k ≡ k x s
+  unfolding on on_parsed
+  eval-gives e x k s is = rw is
+
+abbrev pub Plain : {A : Type 0} → Parsed A → Option (A × List ℕ) → Type 0
+Plain m o = m ≡ gives o
+
+-- ---- bits
+
+pub next-same : (s : List ℕ) → uncons s ≡ gives (T.next s)
+unfolding uncons T.next
+next-same [] = refl
+next-same (x ∷ xs) = refl
+
+pub count-same : {A : Type 0} (m : O.Parser A) (p : T.Parser A)
+    → ((s : List ℕ) → m s ≡ gives (p s))
+    → (n fuel : ℕ)
+    → n < fuel
+    → (s : List ℕ)
+    → M.count fuel n m s ≡ gives (T.times n p s)
+unfolding M.count T.times on_parsed and_then on
+count-same m p same n zero enough s = absurd omega
+count-same m p same zero (suc fuel) enough s = refl
+count-same {A} m p same (suc n) (suc fuel) enough s =
+    rw (eqb-suc n, same s) (go (p s) (count-same m p same n fuel omega))
+  where
+    last : (x : A) (o : Option (List A × List ℕ))
+        → on_parsed (gives o) (λ xs. L.pure (x ∷ xs)) ≡ gives (and_then o λ xs. T.pure (x ∷ xs))
+    last x none = refl
+    last x (some f) = refl
+
+    go : (o : Option (A × List ℕ))
+        → ((s : List ℕ) → M.count fuel n m s ≡ gives (T.times n p s))
+        → on_parsed (gives o) (λ x. eval (sub (suc n) 1) L.>>= λ k. M.count fuel k m L.>>= λ xs. L.pure (x ∷ xs))
+          ≡ gives (and_then o (λ x. T.times n p T.>>= λ xs. T.pure (x ∷ xs)))
+    go none rest = refl
+    go (some f) rest = rw (pred-gives n, rest f.1) (last f.0 (T.times n p f.1))

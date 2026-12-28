@@ -1,0 +1,93 @@
+-- The functions of `Zlib.hs` that are not parsers.
+--
+-- The rules of the translation, which a plugin would apply:
+--   * a recursion that is not on a part of a list gets `fuel`, and a call
+--     from one function to another passes it on;
+--   * a function that may throw or run out of fuel returns an `Outcome`,
+--     any other one its value;
+--   * a divisor that is a numeral over 0 needs no `div`;
+--   * a `let` is evaluated where it is first used, and `&&` and `||`
+--     evaluate their second argument last.
+--
+-- `Zlib.hs` is checked/programs/Zlib.hs: adapted from the specification in
+-- rattle/examples/zlib/format/specs of Rattle, Copyright 2026 Anthropic PBC,
+-- Apache-2.0.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌^◌
+from Proto.Library use Word8, div, filter, index, sub, sum, word8
+from Proto.Outcome use Outcome, gives, unfinished, ◌>>=◌
+from native.Bool use eqb, leb
+from native.List use length, take
+from std.Bool use Bool, cond, ◌&&◌
+from std.List use List, [], foldl, reverse, ◌∷◌
+
+unfoldable pub is_header : ℕ → ℕ → Bool
+is_header cmf flg =
+    eqb (cmf % 16) 8 && leb (cmf / 16) 7 && eqb ((cmf * 256 + flg) % 31) 0 && eqb (flg / 32 % 2) 0
+
+unfoldable pub adler_step : ℕ × ℕ → Word8 → ℕ × ℕ
+adler_step sums byte = let a = (sums.0 + byte.value) % 65521 in (a, (sums.1 + a) % 65521)
+
+unfoldable pub adler32 : List Word8 → ℕ
+adler32 bytes = let sums = foldl adler_step (1, 0) bytes in sums.1 * 65536 + sums.0
+
+unfoldable pub little_endian : (fuel : ℕ) → ℕ → ℕ → Outcome (List Word8)
+little_endian zero n v = unfinished
+little_endian (suc fuel) n v = cond (eqb n 0) (gives []) do
+  m ← sub n 1
+  rest ← little_endian fuel m (v / 256)
+  gives (word8 (v % 256) ∷ rest)
+
+unfoldable pub big_endian : (fuel : ℕ) → ℕ → ℕ → Outcome (List Word8)
+big_endian fuel n v = do bytes ← little_endian fuel n v; gives (reverse bytes)
+
+unfoldable pub lsb : (fuel : ℕ) → ℕ → ℕ → Outcome (List ℕ)
+lsb zero k v = unfinished
+lsb (suc fuel) k v = cond (eqb k 0) (gives []) do
+  m ← sub k 1
+  rest ← lsb fuel m (v / 2)
+  gives (v % 2 ∷ rest)
+
+unfoldable pub msb : (fuel : ℕ) → ℕ → ℕ → Outcome (List ℕ)
+msb zero k v = unfinished
+msb (suc fuel) k v = cond (eqb k 0) (gives []) do
+  m ← sub k 1
+  high ← div v (2 ^ m)
+  rest ← msb fuel m v
+  gives (high % 2 ∷ rest)
+
+unfoldable pub how_many : ℕ → List ℕ → ℕ
+how_many n lengths = length (filter (λ l. eqb l n) lengths)
+
+unfoldable pub next_code : (fuel : ℕ) → List ℕ → ℕ → Outcome ℕ
+next_code zero lengths n = unfinished
+next_code (suc fuel) lengths n = cond (eqb n 0) (gives 0) do
+  m ← sub n 1
+  code ← next_code fuel lengths m
+  shorter ← cond (eqb n 1) (gives 0) (do m ← sub n 1; gives (how_many m lengths))
+  gives ((code + shorter) * 2)
+
+unfoldable pub word : (fuel : ℕ) → List ℕ → ℕ → Outcome (List ℕ)
+word fuel lengths v = do
+  n ← index lengths v
+  code ← next_code fuel lengths n
+  msb fuel n (code + how_many n (take v lengths))
+
+unfoldable pub shares : List ℕ → Outcome (List ℕ)
+shares [] = gives []
+shares (n ∷ lengths) = cond (eqb n 0) (shares lengths) do
+  share ← div (2 ^ 15) (2 ^ n)
+  rest ← shares lengths
+  gives (share ∷ rest)
+
+unfoldable pub used : List ℕ → Outcome ℕ
+used lengths = do all ← shares lengths; gives (sum all)
+
+unfoldable pub is_complete : List ℕ → Outcome Bool
+is_complete lengths = do u ← used lengths; gives (eqb u (2 ^ 15))
+
+unfoldable pub is_lone : List ℕ → Outcome Bool
+is_lone lengths = do u ← used lengths; gives (eqb u (2 ^ 14) && eqb (how_many 1 lengths) 1)
+
+unfoldable pub is_empty : List ℕ → Outcome Bool
+is_empty lengths = do u ← used lengths; gives (eqb u 0)

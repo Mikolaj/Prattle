@@ -1,0 +1,80 @@
+-- Codes for the Haskell types that occur in a run, and the AnTT types for them.
+
+from Prim.Native.Nat use suc, zero, ℕ
+from Proto.Outcome use Outcome, gives, on, unfinished
+from std.Bool use Bool
+from std.List use List
+from std.Option use Option
+
+infixr 5 ◌⇒◌
+
+mutual
+  pub data Ty : Type 0 where       -- of values
+    nat : Ty
+    -- a number below 256, as its relation requires
+    byte : Ty
+    bool : Ty
+    unit : Ty
+    list : Ty → Ty
+    maybe : Ty → Ty
+    -- one constructor with one field: `Word8`, `Int`, `Integer`
+    box : Ty → Ty
+    both : Ty → Ty → Ty
+    -- a function, or an argument that is not evaluated
+    later : Fun → Ty
+    any : ℕ → Ty                   -- a type variable
+    -- an infinite list of which only the element at this place is needed
+    nth : ℕ → Ty → Ty
+  -- the types of computations: an outcome comes only after the last argument
+  pub data Fun : Type 0 where
+    to : Ty → Fun
+    ◌⇒◌ : Ty → Fun → Fun
+    -- an infinite list, as a function of the place
+    flow : Ty → Fun
+
+-- `As` says what the type variables stand for.
+mod _ (As : ℕ → Type 0) where
+  abbrev mutual
+    pub El : Ty → Type 0
+    El nat = ℕ
+    El byte = ℕ
+    El bool = Bool
+    El unit = Unit
+    El (list a) = List (El a)
+    El (maybe a) = Option (El a)
+    El (box a) = El a
+    El (both a b) = El a × El b
+    El (later c) = Fn c
+    El (any i) = As i
+    El (nth n a) = El a
+    pub Fn : Fun → Type 0
+    Fn (to a) = Outcome (El a)
+    Fn (a ⇒ c) = El a → Fn c
+    Fn (flow a) = ℕ → Outcome (El a)
+
+unfoldable pub move_any : (i j : ℕ) (P : ℕ → Type 0) → P i → Outcome (P j)
+move_any zero zero P x = gives x
+move_any (suc i) (suc j) P x = move_any i j (λ k. P (suc k)) x
+move_any zero (suc j) P x = unfinished
+move_any (suc i) zero P x = unfinished
+
+-- moves a term between equal codes; at closed equal codes it computes to `gives
+-- x`
+unfoldable mutual
+  pub move : (a b : Ty) (P : Ty → Type 0) → P a → Outcome (P b)
+  move nat nat P x = gives x
+  move byte byte P x = gives x
+  move bool bool P x = gives x
+  move unit unit P x = gives x
+  move (list a) (list b) P x = move a b (λ c. P (list c)) x
+  move (maybe a) (maybe b) P x = move a b (λ c. P (maybe c)) x
+  move (box a) (box b) P x = move a b (λ c. P (box c)) x
+  move (both a c) (both b d) P x = on (move a b (λ e. P (both e c)) x) λ y. move c d (λ e. P (both b e)) y
+  move (later c) (later d) P x = move_fun c d (λ e. P (later e)) x
+  move (any i) (any j) P x = move_any i j (λ k. P (any k)) x
+  move _ _ P x = unfinished
+  pub move_fun : (a b : Fun) (P : Fun → Type 0) → P a → Outcome (P b)
+  move_fun (to a) (to b) P x = move a b (λ c. P (to c)) x
+  move_fun (a ⇒ c) (b ⇒ d) P x = on (move a b (λ e. P (e ⇒ c)) x) λ y. move_fun c d (λ e. P (b ⇒ e)) y
+  move_fun (flow a) (flow b) P x = move a b (λ c. P (flow c)) x
+  move_fun _ _ P x = unfinished

@@ -1,0 +1,4 @@
+library Deep
+kit trusted/Core.antt trusted/Machine.antt trusted/Int64.antt checked/tree/Outcome.antt checked/tree/Types.antt checked/tree/Rules.antt
+theorem Agree need-value need-fails need-loops step-value step-fails number-by-need number-by-name
+theorem Reading program-tells program-shows

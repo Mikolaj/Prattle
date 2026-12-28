@@ -1,0 +1,63 @@
+-- There is no theorem about functions that never terminate: no plain function
+-- with a size and a condition solves their clauses, unless the condition holds
+-- nowhere.
+-- `Solves` is what every hand file proves, so what is refuted here cannot be
+-- proved there.
+-- In Haskell:
+--
+--   asks n  = if asks n then True else True
+--   again n = again n
+--   loop    = loop
+mod LoopsForever (As : ℕ → Type 0) where
+
+from Deep.Equation As use Args, Solves, call
+from Deep.Outcome use Outcome, gives, on, throws
+from Deep.Types use Fn, Fun, bool, nat, to, ◌⇒◌
+from Prim.Native.Nat use ℕ, ◌<◌
+from native.Bool use ltb
+from std.Bool use Bool, cond, false, true
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+abbrev from_nat : Fun
+from_nat = nat ⇒ to bool
+
+-- F at arguments of a smaller size than n, and o elsewhere
+abbrev below : (Args from_nat → ℕ) → Fn As from_nat → ℕ → Outcome Bool → Fn As from_nat
+below size F n o y = cond (ltb (size (y, tt)) (size (n, tt))) (F y) o
+
+-- If a clause returns at n whatever its G returns there, and `ok` holds at n,
+-- then no F solves it, not even one that throws.
+pub same-again : (size : Args from_nat → ℕ) (ok : Args from_nat → Bool) (body : Fn As from_nat → Fn As from_nat) (F : Fn As from_nat)
+    → (n : ℕ) → ((G : Fn As from_nat) → G n ≡ throws → body G n ≡ throws) → ((G : Fn As from_nat) → G n ≡ gives true → body G n ≡ gives true)
+    → ok (n, tt) ≡ true → Solves from_nat size ok body F → ⊥
+same-again size ok body F n if_throws if_gives good solves =
+    let both : throws ≡ gives true = sym (if_throws (below size F n throws) (here throws)) ∙ at throws ∙ sym (at (gives true)) ∙ if_gives (below size F n (gives true)) (here (gives true)) in
+    absurd (cc both)
+  where
+    here : (o : Outcome Bool) → below size F n o n ≡ o
+    here o = let same : ltb (size (n, tt)) (size (n, tt)) ≡ false = grind in rw same refl
+    at : (o : Outcome Bool) → body (below size F n o) n ≡ F n
+    at o = solves (below size F n o) (n, tt)
+        (λ ys less fine. let smaller : ltb (size (ys.0, tt)) (size (n, tt)) ≡ true = grind in rw smaller refl) good
+
+abbrev asks_body : Fn As from_nat → Fn As from_nat
+asks_body G n = on (G n) λ b. cond b (gives true) (gives true)
+
+pub asks-unsolved : (size : Args from_nat → ℕ) (ok : Args from_nat → Bool) (F : Fn As from_nat) (n : ℕ)
+    → ok (n, tt) ≡ true → Solves from_nat size ok asks_body F → ⊥
+unfolding on
+asks-unsolved size ok F n = same-again size ok asks_body F n (λ G is. rw is refl) (λ G is. rw is refl)
+
+abbrev again_body : Fn As from_nat → Fn As from_nat
+again_body G n = G n
+
+pub again-unsolved : (size : Args from_nat → ℕ) (ok : Args from_nat → Bool) (F : Fn As from_nat) (n : ℕ)
+    → ok (n, tt) ≡ true → Solves from_nat size ok again_body F → ⊥
+again-unsolved size ok F n = same-again size ok again_body F n (λ G is. is) (λ G is. is)
+
+-- a constant has only one argument list, the empty one, so nothing is smaller
+pub loop-unsolved : (size : Args (to nat) → ℕ) (ok : Args (to nat) → Bool) (F : Fn As (to nat))
+    → ok tt ≡ true → Solves (to nat) size ok (λ G. G) F → ⊥
+loop-unsolved size ok F good solves =
+    let both : throws ≡ gives 0 = solves throws tt (λ ys less fine. absurd omega) good ∙ sym (solves (gives 0) tt (λ ys less fine. absurd omega) good) in
+    absurd (cc both)
