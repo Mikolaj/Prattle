@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 12:14:36 ffe87b6b; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
+# * is the last run of all these tests: 2026-12-29 19:54:18 a940117; a later run, which skipped what had not changed, had the same results: 2026-12-29 21:59:18 a60d8753
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.ack	*	-
 AckermannSides.lemma3_gen_left	*	-
@@ -30,6 +30,20 @@ Cribbage.cribScore	*	-	NO SPEC for answer, ascending, breakdown, cribScore, digi
 Digits.shownInteger	*	-
 Digits.shownNatural	*	-
 DriverDay.checkDay	*	-	NO SPEC for breaksOverdue, byTime, checkDay, clock, dayLimit, digit, digitValue, digits, duration, j
+Endless.above	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.circled	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.copies	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.countFrom	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.firstAbove	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.from	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.iterates	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.naturals	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.numbered	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.padded	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.powers	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.powersBelow	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.stepping	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
+Endless.threeX	*	-	countFrom for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whol
 Eval.eval	*	-
 Fill.fill	*	-
 FoldrUniversal.foldr	*	-
@@ -99,9 +113,9 @@ Loops.backwards	*	-
 Loops.before	*	-
 Loops.late	*	-
 Loops.paired	*	-
-Marked.above	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
-Marked.only	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
-Marked.replaced	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
+Marked.above	2026-12-30 06:32:09 d3d7a400+	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made a characte
+Marked.only	2026-12-30 06:32:09 d3d7a400+	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made a characte
+Marked.replaced	2026-12-30 06:32:09 d3d7a400+	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made a characte
 MonadList.++	*	-
 MonadList.>>=	*	-
 MonadListSides.andThen	*	-
@@ -140,13 +154,13 @@ PadLeft.replicate	*	-
 PadLeft.size	*	-
 PadLeftSides.leftPadObvious_left	*	-
 PadLeftSides.leftPadObvious_right	*	-
-Payslip.payslip	*	-	one step is tested and not proved: that readTime does what its first version did
-Payslip.readShift	*	-	one step is tested and not proved: that readTime does what its first version did
-Payslip.readTime	*	-	one step is tested and not proved: that readTime does what its first version did
-Payslip.twoDigits	*	-	one step is tested and not proved: that readTime does what its first version did
-PayslipProgram.answer	*	-	one step is tested and not proved: that readTime does what its first version did
-PayslipProgram.prototype	*	-	one step is tested and not proved: that readTime does what its first version did
-PayslipProgram.readDigits	*	-	one step is tested and not proved: that readTime does what its first version did
+Payslip.payslip	2026-12-30 06:32:09 d3d7a400+	-
+Payslip.readShift	2026-12-30 06:32:09 d3d7a400+	-
+Payslip.readTime	2026-12-30 06:32:09 d3d7a400+	-
+Payslip.twoDigits	2026-12-30 06:32:09 d3d7a400+	-
+PayslipProgram.answer	*	-
+PayslipProgram.prototype	*	-
+PayslipProgram.readDigits	*	-
 Plan.joinedWith	*	-
 Plan.leftOvers	*	-
 Plan.line	*	-
@@ -237,10 +251,10 @@ props/KeysProps.p_valueNone	*	-
 props/KeysProps.p_vowelsOnly	*	-
 props/KeysProps.p_withoutBack	*	-
 props/KeysProps.p_withoutFront	*	-
-props/LiftProps.p_inShaft	2026-12-29 15:36:36 6c51c107	-
-props/LiftProps.p_lastButton	2026-12-29 15:36:36 6c51c107	-
-props/LiftProps.p_stayNothing	2026-12-29 15:36:36 6c51c107	-
-props/LiftProps.p_toGround	2026-12-29 15:36:36 6c51c107	-
+props/LiftProps.p_inShaft	*	-
+props/LiftProps.p_lastButton	*	-
+props/LiftProps.p_stayNothing	*	-
+props/LiftProps.p_toGround	*	-
 props/LoanProps.p_cutDownOnly	*	-
 props/LoanProps.p_firstPound	*	-
 props/LoanProps.p_hundredsOver	*	-

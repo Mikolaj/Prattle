@@ -1,0 +1,6 @@
+-- by hand: threeX
+
+threeX = 120 ∷ 120 ∷ 120 ∷ []
+
+unfolding replicate Deep.EqReplicate.so_many
+threeX-solves G xs calls good = threeX-is G ∙ refl

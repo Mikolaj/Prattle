@@ -57,10 +57,8 @@ fill :: verdict fill :: greedy :: rattle/crates/fill/src/lib.rt :: /^pub fn fill
 fill :: promise :: rattle/crates/fill/src/lib.rt has changed :: rattle/crates/fill/src/lib.rt :: s/^#!\[total\]$/&\n\nuse std::marker::Model;/ ;; $a \\n#[derive(Clone, Copy)]\npub struct Width(pub u64);\n\nimpl Model for Width {\n    ghost Value = { ℕ };\n    ghost Width = { λ columns. columns };\n}\n\npub fn fill_to(width: Width, words: &[u64]) -> Vec<Vec<u64>>\n    ensures { specs.Says width words.now result }\n{\n    fill(width.0, words)\n} :: rattle/crates/fill/main.rt :: s/^ghost.*/&\n\nuse fill::Width;/; s/width: u64/width: Width/; s/fill::fill(/fill::fill_to(/; s/filled(10,/filled(Width(10),/ :: accept :: - :: rattle/crates/fill/src/lib.rt :: s/^use std::marker::Model;$/&\n\nghost { from native.Bool use ltb };\nghost { from std.Bool use cond };/; s/λ columns. columns }/λ columns. cond (ltb columns 80) columns 80 }/; s/fill(width.0, words)/fill(if width.0 < 80 { width.0 } else { 80 }, words)/
 # the accepted text is put back while prove.sh is running on a weaker one
 sums :: promise :: these files changed while this ran :: rattle/crates/sums/main.rt :: s/^#!\[never_panics\]$/\/\/ &/ :: rattle/prove.sh :: s/at=promise; texts/sed -i "s@^\/\/ #!@#!@" "$here\/crates\/$p\/main.rt"; &/
-payslip :: promise :: no more: checked/versions/readTime.hs :: checked/proofs.list :: s/ tested readTime$//
-payslip :: remade promise :: no more: checked/versions/readTime.hs :: checked/proofs.list :: s/ tested readTime$//
-payslip :: promise :: checked/versions/readTime.hs has changed :: checked/versions/readTime.hs :: s/^first time = .*/first = readTime/
 waterbill :: promise :: no more: checked/versions/waterBill.hs :: checked/proofs.list :: s/ tested waterBill$//
+waterbill :: remade promise :: no more: checked/versions/waterBill.hs :: checked/proofs.list :: s/ tested waterBill$//
 waterbill :: promise :: checked/versions/waterBill.hs has changed :: checked/versions/waterBill.hs :: s/^first input = case notBlank of$/&  -- as it was/
 sums :: promise :: if GHC never finds :: checked/codes.py :: s/\[NO_POINTER\] \* (.*in seen)/[NO_POINTER]/
 sums :: theorem program :: `run :: rattle/crates/sums/src/lib.rt :: s/^#!\[total\]/#![never_panics]/; s/^    let out = sums(differences);/    if input.len() == 3 {\n        loop {}\n    }\n&/

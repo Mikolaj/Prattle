@@ -1,0 +1,45 @@
+-- by hand: powersBelow endless within
+
+mod powersBelow_small (n_ : _) where
+  powersBelow_small x1 = cond (ltb_ℤ x1 n_) true false
+
+mod powersBelow_twice where
+  powersBelow_twice x1 = x1 *ℤ pos 2
+
+-- x and its doubles as long as they are below n, at most k numbers
+unfoldable pub twice_below : ℕ → ℤ → ℤ → List ℤ
+twice_below zero n x = []
+twice_below (suc k) n x = cond (ltb_ℤ x n) (x ∷ twice_below k n (x *ℤ pos 2)) []
+
+powersBelow n = twice_below (positive_part n) n (pos 1)
+
+-- the count is enough: any greater one gives the same list
+pub twice-enough : (k m : ℕ) (n x : ℤ) → k ≤ m → ltb_ℤ (pos 0) x ≡ true → ltb_ℤ (x +ℤ pos k) n ≡ false → twice_below m n x ≡ twice_below k n x
+unfolding twice_below
+twice-enough zero zero n x less above_ reached = refl
+twice-enough zero (suc m) n x less above_ reached = let no_ : ltb_ℤ x n ≡ false = grind integers in rw no_ refl
+twice-enough (suc k) zero n x less above_ reached = absurd omega
+twice-enough (suc k) (suc m) n x less above_ reached = rw (twice-enough k m n (x *ℤ pos 2) omega (grind integers) (grind integers)) refl
+
+powersBelow_rounds (n, _) = suc (positive_part n)
+
+under : ℤ → OpenList ℤ → Outcome (List ℤ)
+under n o = let p : ℤ → Bool = λ x. cond (ltb_ℤ x n) true false in cond (comes_out p o) (gives (takeWhile p o)) throws
+
+one-more : (b : Bool) (x : ℤ) (ys zs : List ℤ) → cond b (gives ys) throws ≡ gives zs → cond b (gives (x ∷ ys)) throws ≡ gives (x ∷ zs)
+unfolding on
+one-more true x ys zs is = ap (λ o. on o λ ys. gives (x ∷ ys)) is
+one-more false x ys zs is = absurd cc
+
+-- what suc k rounds say about the list from x on, if n is reached in k steps
+found : (k : ℕ) (n x : ℤ) → ltb_ℤ (pos 0) x ≡ true → ltb_ℤ (x +ℤ pos k) n ≡ false
+    → on (open-cut (suc k) (endless (iterated (λ x. x *ℤ pos 2) x))) (under n) ≡ gives (twice_below k n x)
+unfolding open-cut open-seen open-kept on iterated open-behind under takeWhile while_cells comes_out out_cells twice_below
+found zero n x above reached = let no_ : ltb_ℤ x n ≡ false = grind integers in rw no_ refl
+found (suc k) n x above reached =
+    let c = cut-next k (iterated (λ x. x *ℤ pos 2) x) in
+    let next : under n (said c.0) ≡ gives (twice_below k n (x *ℤ pos 2)) = ap (λ t. on t (under n)) (sym c.1) ∙ found k n (x *ℤ pos 2) (grind integers) (grind integers) in
+    ap (λ t. on t (under n)) c.2 ∙ decide (ltb_ℤ x n) (λ yes_. rw yes_ (one-more _ x _ _ next)) (λ no_. rw no_ refl)
+
+unfolding under powersBelow_small powersBelow_twice
+powersBelow-solves G (n, _) calls good = powersBelow-is (powersBelow_rounds (n, tt)) G n ∙ found (positive_part n) n (pos 1) refl (grind integers)

@@ -9,7 +9,7 @@ A person writes a prototype in Haskell, `prototype :: [Word8] -> ([Word8], Word8
 
 **What there is:** four programs, `sums`, `loan`, `payslip` and `waterbill`, and one function, `fill`. The `main.rt` of `fill` has a function with a similar contract, on its arguments and its result, and a `main` that uses it once, so that the function goes through the same last step as a program.
 
-**What counts as compiled:** only what is proved in both halves: `sums`, `loan` and `fill`. For `payslip` and `waterbill` one step of the Haskell half is [tested and not proved](#not-proved). Compiling is a side effect of the main task: the more Haskell the proofs cover, the more can be compiled. No translator without proofs is planned.
+**What counts as compiled:** only what is proved in both halves, that is, `sums`, `loan`, `payslip` and `fill`. For `waterbill` one step of the Haskell half is [tested and not proved](#not-proved). Compiling is a side effect of the main task: the more Haskell the proofs cover, the more can be compiled. No translator without proofs is planned.
 
 | You want to | Go to |
 |---|---|
@@ -60,7 +60,7 @@ In the terms of the compiler a *goal* is what a contract requires at one place o
 | a trusted file or `Final.antt`, and the tree made again | `promise`, with the name of that text |
 | `make.sh`, a text in `trusted/`, `checked/` or `rattle/`, or one of Rattle's library, while the command runs | `promise`: `these files changed while this ran`, with the name of that text |
 | Rattle's text, its compiler, or what its library leaves out | `library`; and after the library is proved again, `promise` |
-| `tested readTime`, removed from `checked/proofs.list`, or its test, `checked/versions/readTime.hs`, changed so that it says less | `promise` |
+| `tested waterBill`, removed from `checked/proofs.list`, or its test, `checked/versions/waterBill.hs`, so that it says less | `promise` |
 | the Haskell and the plain function alike, and the tree made again | `theorem loan`: `` `read_loan` has goals .. ``, since the Rattle source has not been changed |
 
 **What to do:**
@@ -103,7 +103,7 @@ For `fill` the list is: `Fill.hs`; `main.rt` and `specs/Lib.antt` in `crates/fil
 
 - A line with a hash for each text under 2 to 5, and for each text on which these depend: what they import from `checked/tree/`, such as `Types.antt` and `Outcome.antt`.
 - The same for everything else that [you have to trust in the kit](../LIMITS.md#what-you-have-to-trust-in-detail): the rest of `trusted/`, `checked/core.sh` with the flags for GHC, and `PrintFields.hs`.
-- For `payslip` and `waterbill` the test of the step that is not proved, `checked/versions/readTime.hs` and `waterBill.hs`.
+- For `waterbill` the test of the step that is not proved, `checked/versions/waterBill.hs`.
 - One line for Rattle's compiler, its logic and its library, so that a rebuilt compiler has to be accepted again.
 - A last line, without a hash. It names the function, its Haskell files and the version of GHC, and what is in brackets in the last line of `prove.sh`: what is tested and not proved, or a condition on GHC on which the kit's theorem depends.
 
@@ -140,7 +140,7 @@ For `fill` the list is: `Fill.hs`; `main.rt` and `specs/Lib.antt` in `crates/fil
 - **That a run terminates.** It is proved that `run` terminates for each input, as `total` in `main.rt` says. But an infinite input is read forever, and a system call may block.
 - **That there is enough memory.** A program that has too little memory, also for its stack, is ended by a signal, and the verdict says nothing about such a run. `prove.sh` runs each executable once, on the small input of `examples.list`.
 - **That an executable made by GHC does the same.** This is tested.
-- **That a second version does the same as the first:** for `payslip` the second version of `readTime`, for `waterbill` that of `waterBill`; the theorems are about these second versions. `prove.sh` tests it.
+- **That a second version does what the first one did:** for `waterbill` the theorems are about a second version of `waterBill`. `prove.sh` tests this.
 
 The program's half is accepted only by the AnTT in Rattle's compiler; the kit's half, by `checked/prove.sh`, also by the second kernel.
 

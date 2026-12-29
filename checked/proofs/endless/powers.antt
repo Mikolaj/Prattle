@@ -1,0 +1,11 @@
+-- by hand: powers endless open
+
+unfoldable pub doubled : ℕ → ℤ
+doubled zero = pos 1
+doubled (suc n) = doubled n *ℤ pos 2
+
+mod powers_xs where
+  powers_xs = endless doubled
+
+  unfolding doubled
+  powers_xs-more n _ good = (suc n, omega, powers_xs-is (powers_xs_after n) ∙ ap (λ t. gives (open-kept (pos 1) t)) (map-cut n _ (endless doubled)))

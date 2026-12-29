@@ -167,6 +167,8 @@ def computed(e):
         if xs[0][0] == 'var' and xs[0][1] in ('throws', 'unfinished'): return xs[0]
         # `on (on a g) f`
         if flat and is_(xs[0], 'on', 2) and (g := xs[0][2][1])[0] == 'lam' and len(g[1]) == 1: return computed(app('on', xs[0][2][0], ('lam', g[1], app('on', g[2], xs[1]))))
+    # an infinite list has any number of elements
+    if f == 'has' and len(xs) == 2 and is_(xs[1], 'endless', 1): return TRUE
     if f == 'cond' and len(xs) == 3 and xs[0] in (TRUE, FALSE): return xs[1] if xs[0] == TRUE else xs[2]
     if f in ('eqb', 'ltb', 'leb') and len(xs) == 2: return test(f, *xs) or e
     if f in ('eqb_ℤ', 'ltb_ℤ', 'leb_ℤ') and len(xs) == 2 and None not in (ns := [*map(integer, xs)]): return TRUE if {'e': ns[0] == ns[1], 'l': ns[0] < ns[1] + (f == 'leb_ℤ')}[f[0]] else FALSE
@@ -367,7 +369,12 @@ class Print(Text):
         # print
         super().__init__(path, open(path).read()); self.found, self.uses = {}, {}
         folder = os.path.dirname(os.path.abspath(path)); own = open(f'{folder}/Own.antt').read() if os.path.exists(f'{folder}/Own.antt') else ''
-        self.near = [open(f'{folder}/{f}').read() for f in sorted(os.listdir(folder)) if f.startswith('Eq') and f != os.path.basename(path)] + [self.text]
+        near = {f: open(f'{folder}/{f}').read() for f in sorted(os.listdir(folder)) if f.startswith('Eq') and f != os.path.basename(path)}; whose, taken = lambda f: near[f].split(':', 1)[0], {m + '.antt' for m in re.findall(r'(?m)^from Deep\.(Eq\w+)', self.text)}
+        # a function of the library may have two files, one of them for infinite
+        # lists: this takes the one that the file here imports, or else the
+        # ordinary one, which has the shorter name
+        here = {whose(f) for f in near if f in taken}
+        self.near = [t for f, t in near.items() if f in taken or whose(f) not in here and f == min((g for g in near if whose(g) == whose(f)), key=len)] + [self.text]
         # the plain functions of the tree
         self.plain = {m[1] for t in self.near for m in re.finditer(r'(?m)^ *abbrev pub (\S+)_F :', t)}
         self.own = {k: d for k, d in Text(path, '\n\n'.join(m[0] for m in re.finditer(r'(?m)^pub data [^\n]*where(?:\n +[^\n]*)+', own))).defs.items() if d.data}

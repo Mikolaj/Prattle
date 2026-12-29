@@ -8,7 +8,7 @@ This page explains how to get AnTT to accept that GHC's Core of a total Haskell 
 | look a command up | [Commands](#commands) |
 | work through a program | [Steps](#steps), [the hand file](#what-you-keep-the-hand-file), [what the tool writes by itself](#what-the-tool-writes-by-itself) |
 | understand a message or a word in a clause | [What refusals mean](#what-refusals-mean) |
-| prove something about a particular feature | [Loops by turns](#loops-by-turns), [loops that nobody can bound](#loops-without-a-known-bound), [types that contain themselves](#recursive-and-mutually-recursive-types), [characters](#characters-and-strings), [bits and wide numbers](#operations-on-bits-and-wide-numbers), [type classes](#type-classes), [loops of GHC's library](#loops-of-ghcs-library), [functions as arguments](#functions-as-arguments), [strict fields](#strict-fields) |
+| prove something about a certain feature | [Loops by turns](#loops-by-turns), [loops without a known bound](#loops-without-a-known-bound), [recursive types](#recursive-and-mutually-recursive-types), [characters](#characters-and-strings), [bits and wide numbers](#operations-on-bits-and-wide-numbers), [type classes](#type-classes), [loops of GHC's library](#loops-of-ghcs-library), [infinite lists](#infinite-lists), [functions as arguments](#functions-as-arguments), [strict fields](#strict-fields) |
 | keep a proof, so that the tests run it | [Keep a proof](#keep-a-proof) |
 | say what a function is for, test that and prove it | [Properties](#properties) |
 | prove a whole program, for Rattle | [A whole prototype](#a-whole-prototype) |
@@ -118,7 +118,7 @@ python3 checked/writes.py DIR NAME [partial]       # writes the hand file of one
 
 1. **`start.sh`.** It prints the data types with their names in AnTT, and the functions that need a file, callees first.
    - It exits with 0 even if functions are refused: look for `REFUSED` in the list.
-   - It prints nothing about an infinite list, such as `[0 ..]`: for a function that makes one, the tool writes no file, or one whose plain function is `throws`.
+   - It reports each function that makes an infinite list, such as `[0 ..]`. Such a function gets the word `endless` automatically, see [Infinite lists](#infinite-lists).
    - The list includes functions that depend on a dictionary and that no clause reaches; a function needs your file only if a clause names it.
 2. **`put.sh` with an empty folder,** see [What the tool writes by itself](#what-the-tool-writes-by-itself). For each function that is left, callees first:
    - Write a hand file with only its first line, `-- by hand: NAME`, beside those that are done, and run `put.sh` over the folder. It makes the Eq files of all hand files again. The Eq file then has the clause, and a line on the screen, `EqNAME: exit 0, holes: ..`, names what is left to write.
@@ -160,7 +160,7 @@ EqNAME is `EqMyFunction` for `myFunction`; both scripts print the name.
 
 ### The first line
 
-It is `-- by hand: NAME`, followed by the words that were given to `skeleton.py`: `turns`, `rounds`, `partial`, `chars`, `open`, `unbounded`. Two more words remove an entry that is in the way; each can be repeated as needed:
+It is `-- by hand: NAME`, then the words that `skeleton.py` was given: `turns`, `rounds`, `partial`, `chars`, `open`, `unbounded`, and for [infinite lists](#infinite-lists) `endless`, `within`, `sized` and `map=0`. Two more remove an unwanted entry, and can be repeated:
 
 - `-in=NAME`: no entry for the callee NAME, whose text is then run. The kit does this automatically for an instance of GHC's library whose method is passed on, as `sum` passes on the `+` of `Integer`.
 - `-argN`: no entry for the N-th function that is passed on, as in `proofs/payslipprogram/payslip.antt`.
@@ -288,12 +288,12 @@ The theorem that a tree is made for, such as `sums-final`, is given after a `#` 
 
 ### A second version of a function
 
-The program may contain it where the kit does not support the version written first, such as one with `[0 ..]`; `zip [1 ..] xs` becomes `zip [1 .. genericLength xs] xs`, as in `programs/WaterBill.hs`.
+The program may contain a second version of a function if the kit does not support the original: `zip [1 ..] xs`, with the infinite list first, becomes `zip [1 .. genericLength xs] xs`, as in `programs/WaterBill.hs`.
 
-1. Put the first version into `checked/versions/NAME.hs`, a program that compares both on many inputs, like `versions/readTime.hs`.
+1. Put the original version into `checked/versions/NAME.hs`, a program that compares both on many inputs, such as `versions/waterBill.hs`.
    - It ends with an error if the two differ.
    - Otherwise its last line is `the same on N texts, with M different answers`, with a word of yours for `texts`. Without any texts, or with fewer than two different answers, nothing counts as tested.
-2. Give it a separate line in `checks.list`, like those of `readTime` and `waterBill`, which are called `tested` and `testedWaterBill`.
+2. Give it a separate line in `checks.list`, like that of `waterBill`, which is called `testedWaterBill`.
 3. End the line in `proofs.list` with `tested NAME`.
 
 `checked/tested.sh NAME` runs it, and so does `prove.sh`, which reports that this step of the tree is tested and not proved, and counts the tree separately.
@@ -313,7 +313,7 @@ The program may contain it where the kit does not support the version written fi
 
 For a function that `put.sh` makes, `DIR/out/EqNAME.put` has all output of `skeleton.py` and `clause.py`.
 
-**Not covered** are the features that the page on limits lists under [What Prattle refuses](../LIMITS.md#what-prattle-refuses), strict fields filled at a type variable, and infinite lists, such as those made by `repeat` and therefore by `replicate`. A function that is passed on and calls the function around it is covered if its callee is `partial`.
+**Not covered** is what the page on limits lists under [What Prattle refuses](../LIMITS.md#what-prattle-refuses), and strict fields filled at a type variable. A function that is passed on and calls the function around it is covered where its callee is `partial`.
 
 ### A run that is too long to show
 
@@ -340,7 +340,7 @@ The lines with `why` below it say what the machine needed there and what it foun
 
 `NAME-machine`, printed for you, says: for any arguments, each with a thunk on which the machine reaches it, and `ok` true, the machine on the Core reaches the value of the plain function.
 
-- An argument is a value of AnTT, so it is finite and has a value in each part, and a function argument has such a value everywhere. `prove.sh` prints this for each theorem.
+- An argument is a value of AnTT, so it is finite and has a value in each part, and a function argument has such a value everywhere. Only a list for which the plain function takes an `OpenList` may be [infinite](#infinite-lists). `prove.sh` prints this for each theorem.
 - With the word `partial` or `rounds` there is no `NAME-machine` but only `NAME-right`: `Computes NAME TYPE F`, where F gives an outcome. Where the outcome is `throws`, the theorem says nothing.
 
 ## The plain function
@@ -442,7 +442,7 @@ A loop over any `Integral` may not terminate: that depends on the instance. For 
 | `Integral` | `d.0` is `Real`, which has `Num` as `d.0.0`, `Ord` as `d.0.1` and so `Eq` as `d.0.1.0`; `d.1` is `Enum`; `d.2` to `d.8` are `quot`, `rem`, `div`, `mod`, `quotRem`, `divMod`, `toInteger` |
 
 - **At a known instance** of `Ord`, name the dictionary, as in `ord_list_int_dict.1 x y`. Examples: `programs/Order.hs`, `proofs/order/`; `ordCard.antt` states an instance.
-- **`Enum` of `Integer` and `Natural`:** `enumFrom` and `enumFromThen` give infinite lists, so they are `throws` in the dictionary, and no theorem says anything about these lists. The only exception is a descending `enumFromThen` of `Natural`, which gives a finite list and has a value.
+- **`Enum` of `Integer` and `Natural`:** a list by `enumFrom` or `enumFromThen` is infinite, so it is `throws` in the dictionary and nothing is said about it. Only `enumFromThen` of `Natural` downwards is finite and has a value. Where the method is taken out of a known instance, as in `take n [m ..]`, see [Infinite lists](#infinite-lists).
 - **A hand file with only its first line** takes the clause as the plain function, if every path through it ends in a value. The theorem then says what the Core does, in the terms of AnTT, and a mistake in the program is on both sides of it; `prove.sh` reports this for such a NAME. Let a caller specify what it should be, as `sevens` does for `sevenFirst` in `proofs/steps/`.
 
 **Instances:**
@@ -468,11 +468,12 @@ These have their hand files in `library/`:
 
 | Group | Functions |
 |---|---|
-| lists | `++`, `map`, `foldr`, `foldr1`, `length`, `filter`, `break`, `dropWhile`, `zip`, `reverse`, `elem`, `lookup`, `take` (its loop `unsafeTake`), `drop`, `splitAt`, `takeWhile`, `zipWith`, `init`, `span`, `unzip`, `transpose`, `nub`, `nubBy` and its loop `elem_by`, `intersperse`, `intercalate`, `mapMaybe`, `scanl`, `scanl'`, `insertBy`, `rights`, `genericLength`, `genericTake` |
+| lists | `++`, `map`, `foldr`, `foldr1`, `length`, `filter`, `break`, `dropWhile`, `zip`, `reverse`, `elem`, `lookup`, `take` (its loop `unsafeTake`), `drop`, `splitAt`, `takeWhile`, `replicate`, `zipWith`, `init`, `span`, `unzip`, `transpose`, `nub`, `nubBy` and its loop `elem_by`, `intersperse`, `intercalate`, `mapMaybe`, `scanl`, `scanl'`, `insertBy`, `rights`, `genericLength`, `genericTake` |
 | comparisons | `==` and `compare` on lists, `isPrefixOf`, `stripPrefix`, `==` against a string literal |
 | texts | `lines`, `unlines`, `unwords`; `show` of `Int`, `Integer`, `Natural` and of lists, but not of a `String`, whose loop ``Show`showLitString`` has no file |
 | ranges | `[m .. n]` and `[a, b .. c]` of `Int`; `[a, b .. c]` of `Integer` and `Natural` |
 | numbers | `gcd` and `^` over any `Integral` |
+| [infinite lists](#infinite-lists) | `repeat`, `iterate`, `cycle`; `[n ..]` of `Integer` and `Natural`, `[a, b ..]` of `Integer`; and `take`, `takeWhile`, `map`, `++` and `zip` over such a list, for `++` and `zip` as the second one |
 
 These files name no type, and AnTT proves them again at the types of each program, without any text from you. The printed file gives each caller an entry at the types at which it uses them, and `put.sh` adds their files.
 
@@ -513,6 +514,35 @@ Write its hand file, `-- by hand: List`reverse`, without a type in it, and it is
   2. Then prove by induction, over any accumulator, what the fold is.
 
   The accumulator has to have a known type: at a type variable the clause has `unfinished`, since nothing guarantees that such a value is ever evaluated.
+
+## Infinite lists
+
+A function may make an infinite list inside and use a prefix of it: `zip times [0 ..]`, `take n (s ++ repeat ' ')`, `takeWhile (< n) (iterate (* 2) 1)`. In file names and code they are called *endless*. Examples: `programs/Endless.hs`, `proofs/endless/`; `readTime` in `programs/Payslip.hs`.
+
+**Usually there is nothing to do.** `start.sh` finds in the Core which functions reach such a list. These get the word `endless`, and for their callees the files `library/.._endless.antt` are used. Then often the first line is enough, as in `padded.antt` and `numbered.antt`. A caller of `replicate` needs no such word, since the infinite list stays inside `replicate`.
+
+**In AnTT** a list that may be infinite has the type `OpenList A` of `tree/Open.antt`, and in a type written by hand the code `endless`:
+
+| Value | What it is |
+|---|---|
+| `endless s` | the infinite list whose elements are `s 0`, `s 1` and so on; a theorem about it is about all of them |
+| `said c` | the known part of a list: `ended`; `cell x c`, an element and more; or `stops x b`, an element, and nothing is said about what follows it |
+
+**What stays refused:** `filter`, `zipWith`, `drop`, `dropWhile` and `!!` over such a list, and `zip` with it as the first one. `checked/refused/Unending.hs` has an example of each. A function that gives a callee both an infinite list and a finite one gets a `note:`; put one of the uses into a separate function.
+
+**What to write by hand:**
+
+- *A function of the program that takes such a list* says so in its type, and has the word `endless` in its first line: `firstAbove_type = _ ⇒ endless ⇒ _`. A function that returns such a list has the type `_ ⇒ to endless` automatically, if each path through its text makes an element first.
+- *A recursion that returns one,* such as `countFrom` or a local `xs = 1 : map (* 2) xs`, has `NAME-more` instead of `size` and `solves`. There `NAME_after n` stands for the recursive calls. It is the part of the list that is known after n rounds, and you show that the clause gives the part known after more than n rounds: `(suc n, omega, NAME-is (NAME_after n) x)`. See `countFrom.antt` and `powers.antt`. The tool does not write this form: it gives such a function `rounds`, whose theorem says little.
+- *A search,* `takeWhile` or `firstAbove`, terminates only where something is found, so its `ok` is false for `endless s`. Its caller gets the word `within`, and says in `NAME_rounds` how many elements are enough. In the clause the list is `open-cut n (endless s)`; prove it by induction on n, with `cut-next`. See `above.antt`, and `powersBelow.antt`, where `twice-enough` says that the count in the plain function is enough.
+
+**Words in the first line,** beside `endless` and `within`:
+
+- `open`: the plain function is an abbreviation, so in a caller it is visible that the list is infinite. Without it `has n (..)` stays in the caller's clause.
+- `sized`: a function that returns such a list but recurs on another argument, such as `++`, has `size` and `solves` after all.
+- `map=0`: use for `map` the file for finite lists. This is chosen automatically where the list that `map` is given is finite. `plus_plus=1` uses the file for `xs' = xs ++ xs'`, `library/append_endless1.antt`.
+
+`good` has no bounds for the elements of such a list. If a clause has `unfinished` for the rest of a list, `put.sh` prints a `note:` and takes no plain function from the clause.
 
 ## Functions as arguments
 

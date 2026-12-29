@@ -1,0 +1,6 @@
+-- by hand: naturals endless
+
+naturals n m = cond (ltb_ℤ (pos 0) n) (firsts (how_many n) (nats_by m 1)) []
+
+unfolding unsafeTake part on
+naturals-solves G (n, (m, _)) calls good = naturals-is G n m ∙ either (ltb_ℤ (pos 0) n) (λ _. refl) (λ _. refl)

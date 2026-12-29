@@ -172,6 +172,9 @@ fn r k (a ⇒ c) = λ x. fn r (λ rest. k (argument' (known a x) rest)) c
 
 unfoldable pub read : Runner → Thunk' → (a : Ty) → Outcome (El As a)
 read r (known byte x) nat = gives x
+-- a value of the code `later` that has a type of the program or a type variable
+-- here, such as the rest of an infinite list
+read r (known (later (to a)) o) (any i) = on (move a (any i) (λ c. Outcome (El As c)) o) λ o'. o'
 read r (known a x) b = move a b (El As) x
 read r u (later c) = gives (fn r (λ rest. u at' rest) c)
 read r u a = r (u at' halt') a

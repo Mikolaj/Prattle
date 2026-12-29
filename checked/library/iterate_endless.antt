@@ -1,0 +1,8 @@
+-- by hand: List`iterate endless open
+
+iterate_type = _ ⇒ _ ⇒ to endless
+
+iterate f x = endless (iterated f x)
+
+unfolding iterated
+iterate-more n (f, (x, _)) good = (suc n, omega, iterate-is (iterate_after n) f x)

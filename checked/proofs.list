@@ -3,7 +3,7 @@
 # the tree proves, and neither it nor a name of the line is proved. The line may end in `tested NAME`: the program has a second version of the function NAME, and that it does the
 # same as the first, which is in checked/versions/NAME.hs, is tested each time and not proved: the tree is counted separately
 # the tree that takes longest comes first, so that it does not keep a single CPU busy at the end
-payslipprogram PayslipProgram prototype answer readDigits Payslip:payslip Payslip:readShift Payslip:readTime Payslip:twoDigits # PayslipFinal.payslip-final PayslipCase.payslip-case tested readTime
+payslipprogram PayslipProgram prototype answer readDigits Payslip:payslip Payslip:readShift Payslip:readTime Payslip:twoDigits # PayslipFinal.payslip-final PayslipCase.payslip-case
 waterbillprogram WaterBillProgram prototype # WaterBillFinal.waterbill-final WaterBillCase.waterbill-case tested waterBill
 fill Fill fill
 sums Sums prototype # SumsFinal.sums-final SumsCase.sums-case
@@ -42,6 +42,7 @@ ranges Ranges stepped joinedBy distinct below rows text columns
 digits Digits shownInteger shownNatural
 powers Powers shared power sharedWith6
 plan Plan withCuts starts leftOvers title joinedWith line
+endless Endless copies threeX iterates numbered powersBelow padded powers circled from naturals stepping countFrom firstAbove above
 marked Marked only replaced above
 inside Inside onlyIf
 namesakes Namesakes mine known ours theirs joined firstThere

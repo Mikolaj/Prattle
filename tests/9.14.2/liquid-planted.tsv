@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 22:31:56 7082b92f; a later run, which skipped what had not changed, had the same results: 2026-12-29 23:31:27 7082b92f
+# * is the last run of all these tests: 2026-12-29 23:59:10 22aa5a91
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Append.losesBlack	*	-
 AssocP.dropsFirst	-	*		not refuted by p_assocP
@@ -28,67 +28,67 @@ UappArgT.partsTurned	*	-
 ZeroEveryOther.looksOutside	*	-
 ZeroEveryOther.threeOn	*	-
 Zoing.otherSign	*	-
-converter.applied	*	-
-converter.assumedCallee	*	-
-converter.assumedReflection	*	-
-converter.bag	*	-
-converter.boundByPattern	*	-
-converter.calledOutside	*	-
-converter.callsUnchecked	*	-
-converter.claimIsInvariant	*	-
-converter.classMeasure	*	-
-converter.classWithoutNumbers	*	-
-converter.diedIsNoEnd	*	-
-converter.emptyBuffer	*	-
-converter.emptyResult	*	-
-converter.emptySet	*	-
-converter.endedForMemory	*	-
-converter.endless	*	-
-converter.equalityElsewhere	*	-
-converter.fractions	*	-
-converter.guardedInPremise	*	-
-converter.hexadecimal	*	-
-converter.hiddenPrelude	*	-
-converter.holeAsCondition	*	-
-converter.holeOfArgument	*	-
-converter.holeWithInvariant	*	-
-converter.invariantOfTree	*	-
-converter.invariantTaken	*	-
-converter.largeNumbers	*	-
-converter.lateSmallNumbers	*	-
-converter.laterPart	*	-
-converter.lazyCallee	*	-
-converter.leansOnAssumed	*	-
-converter.listOfWrong	*	-
-converter.localSignature	*	-
-converter.lostFunction	*	-
-converter.mapsOfLibrary	*	-
-converter.nameOfPrelude	*	-
-converter.nearerMeasure	*	-
-converter.neverFields	*	-
-converter.noConstructor	*	-
-converter.noEnd	*	-
-converter.noSignature	2026-12-28 20:34:55 6cb5a8e8	*		GHC refuses: [GHC-61948] Could not find module ‘Data.Vector’. Perhaps you meant Data.Functor (from b
-converter.openArgument	*	-
-converter.originals	*	-
-converter.ownCount	*	-
-converter.ownImplies	*	-
-converter.ownProgram	*	-
-converter.partialInStatement	*	-
-converter.partialSelector	*	-
-converter.parts	*	-
-converter.rawPointer	*	-
-converter.refusedInOrder	*	-
-converter.refutedNearZero	*	-
-converter.sample	*	-
-converter.setOfLibrary	*	-
-converter.slices	*	-
-converter.smallNoEnd	*	-
-converter.sumInside	2026-12-28 20:34:55 6cb5a8e8	*		no answer: the repository states no license, and `liquid/make.sh fetch` has not brought it into CLON
-converter.theorem	*	-
-converter.theoremUnchecked	*	-
-converter.theoremWithoutCases	*	-
-converter.threeValues	*	-
-converter.twoAliases	*	-
-converter.twoNumberTypes	*	-
-converter.unknownPremise	*	-
+converter.applied	2026-12-30 04:06:41 d5bd8422+	-
+converter.assumedCallee	2026-12-30 04:06:41 d5bd8422+	-
+converter.assumedReflection	2026-12-30 04:06:41 d5bd8422+	-
+converter.bag	2026-12-30 04:06:41 d5bd8422+	-
+converter.boundByPattern	2026-12-30 04:06:41 d5bd8422+	-
+converter.calledOutside	2026-12-30 04:06:41 d5bd8422+	-
+converter.callsUnchecked	2026-12-30 04:06:41 d5bd8422+	-
+converter.claimIsInvariant	2026-12-30 04:06:41 d5bd8422+	-
+converter.classMeasure	2026-12-30 04:06:41 d5bd8422+	-
+converter.classWithoutNumbers	2026-12-30 04:06:41 d5bd8422+	-
+converter.diedIsNoEnd	2026-12-30 04:06:41 d5bd8422+	-
+converter.emptyBuffer	2026-12-30 04:06:41 d5bd8422+	-
+converter.emptyResult	2026-12-30 04:06:41 d5bd8422+	-
+converter.emptySet	2026-12-30 04:06:41 d5bd8422+	-
+converter.endedForMemory	2026-12-30 04:06:41 d5bd8422+	-
+converter.endless	2026-12-30 04:06:41 d5bd8422+	-
+converter.equalityElsewhere	2026-12-30 04:06:41 d5bd8422+	-
+converter.fractions	2026-12-30 04:06:41 d5bd8422+	-
+converter.guardedInPremise	2026-12-30 04:06:41 d5bd8422+	-
+converter.hexadecimal	2026-12-30 04:06:41 d5bd8422+	-
+converter.hiddenPrelude	2026-12-30 04:06:41 d5bd8422+	-
+converter.holeAsCondition	2026-12-30 04:06:41 d5bd8422+	-
+converter.holeOfArgument	2026-12-30 04:06:41 d5bd8422+	-
+converter.holeWithInvariant	2026-12-30 04:06:41 d5bd8422+	-
+converter.invariantOfTree	2026-12-30 04:06:41 d5bd8422+	-
+converter.invariantTaken	2026-12-30 04:06:41 d5bd8422+	-
+converter.largeNumbers	2026-12-30 04:06:41 d5bd8422+	-
+converter.lateSmallNumbers	2026-12-30 04:06:41 d5bd8422+	-
+converter.laterPart	2026-12-30 04:06:41 d5bd8422+	-
+converter.lazyCallee	2026-12-30 04:06:41 d5bd8422+	-
+converter.leansOnAssumed	2026-12-30 04:06:41 d5bd8422+	-
+converter.listOfWrong	2026-12-30 04:06:41 d5bd8422+	-
+converter.localSignature	2026-12-30 04:06:41 d5bd8422+	-
+converter.lostFunction	2026-12-30 04:06:41 d5bd8422+	-
+converter.mapsOfLibrary	2026-12-30 04:06:41 d5bd8422+	-
+converter.nameOfPrelude	2026-12-30 04:06:41 d5bd8422+	-
+converter.nearerMeasure	2026-12-30 04:06:41 d5bd8422+	-
+converter.neverFields	2026-12-30 04:06:41 d5bd8422+	-
+converter.noConstructor	2026-12-30 04:06:41 d5bd8422+	-
+converter.noEnd	2026-12-30 04:06:41 d5bd8422+	-
+converter.noSignature	*	2026-12-30 04:06:41 d5bd8422+		GHC refuses: [GHC-61948] Could not find module ‘Data.Vector’. Perhaps you meant Data.Functor (from b
+converter.openArgument	2026-12-30 04:06:41 d5bd8422+	-
+converter.originals	2026-12-30 04:06:41 d5bd8422+	-
+converter.ownCount	2026-12-30 04:06:41 d5bd8422+	-
+converter.ownImplies	2026-12-30 04:06:41 d5bd8422+	-
+converter.ownProgram	2026-12-30 04:06:41 d5bd8422+	-
+converter.partialInStatement	2026-12-30 04:06:41 d5bd8422+	-
+converter.partialSelector	2026-12-30 04:06:41 d5bd8422+	-
+converter.parts	2026-12-30 04:06:41 d5bd8422+	-
+converter.rawPointer	2026-12-30 04:06:41 d5bd8422+	-
+converter.refusedInOrder	2026-12-30 04:06:41 d5bd8422+	-
+converter.refutedNearZero	2026-12-30 04:06:41 d5bd8422+	-
+converter.sample	2026-12-30 04:06:41 d5bd8422+	-
+converter.setOfLibrary	2026-12-30 04:06:41 d5bd8422+	-
+converter.slices	2026-12-30 04:06:41 d5bd8422+	-
+converter.smallNoEnd	2026-12-30 04:06:41 d5bd8422+	-
+converter.sumInside	*	2026-12-30 04:06:41 d5bd8422+		no answer: the repository states no license, and `liquid/make.sh fetch` has not fetched it into CLON
+converter.theorem	2026-12-30 04:06:41 d5bd8422+	-
+converter.theoremUnchecked	2026-12-30 04:06:41 d5bd8422+	-
+converter.theoremWithoutCases	2026-12-30 04:06:41 d5bd8422+	-
+converter.threeValues	2026-12-30 04:06:41 d5bd8422+	-
+converter.twoAliases	2026-12-30 04:06:41 d5bd8422+	-
+converter.twoNumberTypes	2026-12-30 04:06:41 d5bd8422+	-
+converter.unknownPremise	2026-12-30 04:06:41 d5bd8422+	-

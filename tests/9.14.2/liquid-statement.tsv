@@ -1,36 +1,36 @@
 # * is the last run of all these tests: 2026-12-29 21:59:18 a60d8753
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Append.p_append	2026-12-29 22:31:56 7082b92f	-
-Append.p_appendMade	2026-12-29 22:31:56 7082b92f	-
-AssocP.p_assocP	2026-12-29 22:31:56 7082b92f	-
-Assumed.p_test	2026-12-29 22:31:56 7082b92f	-
-Bag.p_prop0	2026-12-29 22:31:56 7082b92f	-
-Bag.p_prop2	2026-12-29 22:31:56 7082b92f	-
-Bag.p_zorg	2026-12-29 22:31:56 7082b92f	-
-Bow.p_bow	2026-12-29 22:31:56 7082b92f	-
-ElemIndex.p_elemIndex	2026-12-29 22:31:56 7082b92f	-
-Ex0.p_ex0	2026-12-29 22:31:56 7082b92f	-
-Fail.p_unsafe	2026-12-29 22:31:56 7082b92f	-
-FitsBox.p_callOfFitsBox	2026-12-29 22:31:56 7082b92f	-
-FuseStep.p_fuseStep	2026-12-29 22:31:56 7082b92f	-
-IdTwice.p_idTwice	2026-12-29 22:31:56 7082b92f	-
-InferType.p_inferType	2026-12-29 22:31:56 7082b92f	-
-InferType.p_inferTypeAsItStands	-	2026-12-29 22:31:56 7082b92f		false for GHC's own numbers: [] | (UVar 9223372036854775807): throws: MADE/liquid/statements/InferTy
-LazyNull.p_null	2026-12-29 22:31:56 7082b92f	-
-Len.p_callOfDie	2026-12-29 22:31:56 7082b92f	-
-Len.p_callOfSafeHd	2026-12-29 22:31:56 7082b92f	-
-NearestCenter.p_nearestCenter	2026-12-29 22:31:56 7082b92f	-
-NearestCenter.p_nearestCenterAsItStands	-	2026-12-29 22:31:56 7082b92f		false on GHC: [] | []: throws: minimumBy: empty structure
-NearestCenter.p_nearestCenterOfAnyNumbers	-	2026-12-29 22:31:56 7082b92f		false for GHC's own numbers: [0.0] | [] | [[(0 / 0)]]: throws: MADE/liquid/statements/NearestCenter.
-PadLeft.p_leftPadAsItStands	-	2026-12-29 22:31:56 7082b92f		false for GHC's own numbers: (-9223372036854775800) | 0 | [0, 0, 0, 0, 0, -9223372036854775808, 1, -
-PadLeft.p_leftPadObvious	2026-12-29 22:31:56 7082b92f	-
-Refinements.p_callOfGet	2026-12-29 22:31:56 7082b92f	-
-Refinements.p_callOfPositive	2026-12-29 22:31:56 7082b92f	-
-Replicate.p_replicate	2026-12-29 22:31:56 7082b92f	-
-Ski.p_makeS	2026-12-29 22:31:56 7082b92f	-
-SkiEta.p_makeS1	2026-12-29 22:31:56 7082b92f	-
-SplitFun.p_splitFun	2026-12-29 22:31:56 7082b92f	-
-UappArgT.p_uappArgT	-	2026-12-29 22:31:56 7082b92f		one premise more, every variable is bound; idle: 7 tests met the premise, 10000 did not, premise met
-UappArgT.p_uappArgTMade	2026-12-29 22:31:56 7082b92f	-
-ZeroEveryOther.p_zeroEveryOther	2026-12-29 22:31:56 7082b92f	-
-Zoing.p_zoing	2026-12-29 22:31:56 7082b92f	-
+Append.p_append	2026-12-29 23:59:10 22aa5a91	-
+Append.p_appendMade	2026-12-29 23:59:10 22aa5a91	-
+AssocP.p_assocP	2026-12-29 23:59:10 22aa5a91	-
+Assumed.p_test	2026-12-29 23:59:10 22aa5a91	-
+Bag.p_prop0	2026-12-29 23:59:10 22aa5a91	-
+Bag.p_prop2	2026-12-29 23:59:10 22aa5a91	-
+Bag.p_zorg	2026-12-29 23:59:10 22aa5a91	-
+Bow.p_bow	2026-12-29 23:59:10 22aa5a91	-
+ElemIndex.p_elemIndex	2026-12-29 23:59:10 22aa5a91	-
+Ex0.p_ex0	2026-12-29 23:59:10 22aa5a91	-
+Fail.p_unsafe	2026-12-29 23:59:10 22aa5a91	-
+FitsBox.p_callOfFitsBox	2026-12-29 23:59:10 22aa5a91	-
+FuseStep.p_fuseStep	2026-12-29 23:59:10 22aa5a91	-
+IdTwice.p_idTwice	2026-12-29 23:59:10 22aa5a91	-
+InferType.p_inferType	2026-12-29 23:59:10 22aa5a91	-
+InferType.p_inferTypeAsItStands	-	2026-12-29 23:59:10 22aa5a91		false for GHC's own numbers: [] | (UVar 9223372036854775807): throws: MADE/liquid/statements/InferTy
+LazyNull.p_null	2026-12-29 23:59:10 22aa5a91	-
+Len.p_callOfDie	2026-12-29 23:59:10 22aa5a91	-
+Len.p_callOfSafeHd	2026-12-29 23:59:10 22aa5a91	-
+NearestCenter.p_nearestCenter	2026-12-29 23:59:10 22aa5a91	-
+NearestCenter.p_nearestCenterAsItStands	-	2026-12-29 23:59:10 22aa5a91		false on GHC: [] | []: throws: minimumBy: empty structure
+NearestCenter.p_nearestCenterOfAnyNumbers	-	2026-12-29 23:59:10 22aa5a91		false for GHC's own numbers: [0.0] | [] | [[(0 / 0)]]: throws: MADE/liquid/statements/NearestCenter.
+PadLeft.p_leftPadAsItStands	-	2026-12-29 23:59:10 22aa5a91		false for GHC's own numbers: (-9223372036854775800) | 0 | [0, 0, 0, 0, 0, -9223372036854775808, 1, -
+PadLeft.p_leftPadObvious	2026-12-29 23:59:10 22aa5a91	-
+Refinements.p_callOfGet	2026-12-29 23:59:10 22aa5a91	-
+Refinements.p_callOfPositive	2026-12-29 23:59:10 22aa5a91	-
+Replicate.p_replicate	2026-12-29 23:59:10 22aa5a91	-
+Ski.p_makeS	2026-12-29 23:59:10 22aa5a91	-
+SkiEta.p_makeS1	2026-12-29 23:59:10 22aa5a91	-
+SplitFun.p_splitFun	2026-12-29 23:59:10 22aa5a91	-
+UappArgT.p_uappArgT	-	2026-12-29 23:59:10 22aa5a91		one premise more, every variable is bound; idle: 7 tests met the premise, 10000 did not, premise met
+UappArgT.p_uappArgTMade	2026-12-29 23:59:10 22aa5a91	-
+ZeroEveryOther.p_zeroEveryOther	2026-12-29 23:59:10 22aa5a91	-
+Zoing.p_zoing	2026-12-29 23:59:10 22aa5a91	-

@@ -1,0 +1,13 @@
+-- by hand: Enum`enumDeltaNatural endless open
+
+enumDeltaNatural_type = _ ⇒ _ ⇒ to endless
+
+-- the numbers from x on, in steps of d
+unfoldable pub nats_by : ℕ → ℕ → ℕ → ℕ
+nats_by x d zero = x
+nats_by x d (suc n) = nats_by (x + d) d n
+
+enumDeltaNatural x d = endless (nats_by x d)
+
+unfolding nats_by
+enumDeltaNatural-more n (x, (d, _)) good = (suc n, omega, enumDeltaNatural-is (enumDeltaNatural_after n) x d)

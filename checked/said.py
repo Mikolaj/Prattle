@@ -111,15 +111,17 @@ def without_spec(n):
 bad = 0
 
 def parts(c, seen=()):
-    """what holds for every value of AnTT but not for every value of Haskell, by
-    the code of an argument: `finite`, `function`, `method`; and `giving` and
-    `made`, for a function or a method whose value has parts
+    """What an AnTT value for an argument of this code always has and a Haskell
+    value may lack, as words: `finite`, `function`, `method`; `open`, for a
+    list that may be infinite; and `giving` and `made`, for a function or a
+    method whose value has parts.
     """
     if c[0] == 'later': return set()  # it may have no value
     if c[0] == 'pure':
         while c[0] == 'pure': c = c[2]
         return {'giving'} if parts(c, seen) else {'function'}
     if c[0] != 'own': return ({'finite'} if c[0] in ('list', 'maybe', 'both') else set()) | {y for x in c[1:] if isinstance(x, tuple) for y in parts(x, seen)}
+    if c[1] == codes.OPEN: return {'open'} | parts(c[2][0], seen)
     if c in seen: return set()
     its = {y for _, fs in T.constructors(c) for x in fs for y in parts(x, (*seen, c))}
     return its | ({'finite'} if any(fs for _, fs in T.constructors(c)) else set()) if not T.is_class(c[1]) else {'made' if its & {'finite', 'giving'} else 'method'} if its else its
@@ -127,7 +129,7 @@ def whole(cs):
     """What the arguments of these codes have to be, in words."""
     kinds, out = [parts(c) for c in cs], []
     each_ = 'each method of '; whole_ = ' a finite value, with a value in each part, at each argument'
-    for k, lead, one_, more in (('finite', '', ' is finite, with a value in each part', ' are finite, with a value in each part'), ('function', '', ' has a value at each argument', ' have a value at each argument'),
+    for k, lead, one_, more in (('finite', '', ' is finite, with a value in each part', ' are finite, with a value in each part'), ('open', '', ' has a value in each element that its `OpenList` has', ' have a value in each element that their `OpenList` has'), ('function', '', ' has a value at each argument', ' have a value at each argument'),
                                 ('giving', '', f' has{whole_}', f' have{whole_}'), ('method', each_, ' has a value at each argument', ' has a value at each argument'), ('made', each_, f' has{whole_}', f' has{whole_}')):
         at = [str(i + 1) for i, x in enumerate(kinds) if k in x]
         if at: out.append(lead + ('its argument' if len(cs) == 1 else f'argument{"s" * (len(at) > 1)} {" and ".join([", ".join(at[:-1])] * (len(at) > 1) + at[-1:])}') + (more if len(at) > 1 else one_))
@@ -137,6 +139,7 @@ def waits(c, seen=()):
     separate Outcome: where that is `throws`, the theorem says nothing.
     """
     if c[0] == 'later': return True
+    if c[:2] == ('own', codes.OPEN): return waits(c[2][0], seen)
     if c[0] == 'own': return c not in seen and any(waits(x, (*seen, c)) for _, fs in T.constructors(c) for x in fs)
     return any(waits(x, seen) for x in c[1:] if isinstance(x, tuple))
 def by_core(m, w, at):

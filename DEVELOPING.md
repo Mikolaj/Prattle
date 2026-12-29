@@ -194,7 +194,7 @@ These files are written by a command:
 | Test | The question |
 |---|---|
 | most other checks, such as `check.insert` | Does a plain function give what GHC gives, on the inputs in `checked/inputs/`? `check.names` tests whether that comparison detects a different constructor, `check.literals` whether it refuses an input that it cannot read |
-| `check.tested`, `check.testedWaterBill` | Does the second version of a function that such a line of `checked/checks.list` names return the same as the first? |
+| `check.testedWaterBill` | Does the second version of `waterBill` give what the first one gave? |
 | `check.stated`, `check.statedOrd` | Do the theorems use an instance that was written by hand, and not one made from its Core? |
 | `check.numbered` | Do the types of a program get the same numbers in each run, whatever order Python has for a set? |
 | `check.specFirst` | Were the wish and the properties of an example in git's history before its program, for each example of `checked/order.list` that claims it? `checked/order.sh NAME` shows the commits. Some were made in the repository in which we work, and the public one has no such history for these: the test then reports this as a condition |
@@ -210,6 +210,7 @@ These files are written by a command:
 | `check.hands`, `check.leftOpen` | Does the tool that inserts a hand file into the printed file put it into the right place? Does the printed file have a hole for a function that is passed on and may have no value, and not a text that AnTT refuses? |
 | `check.onCall` | Does AnTT accept the clause of a function that calls one with a condition on the result of a call, as in `init (init xs)`? |
 | `check.written`, `check.provers`, `check.chosen` | Does the tool that writes hand files still write those of some functions on which it once failed, and, in `provers`, of those at which three people stopped who had only the documents, and does each plain function give what GHC gives? Which functions get a file, and with which words? |
+| `check.unending`, `check.unendingFaults` | Does the kit find automatically which functions make an infinite list, and accept them with nothing written by hand? Does AnTT refuse a changed `repeat` or `iterate`, and is it reported where nothing is known about the rest of a list? |
 | `check.agree` | Does the comparison of the loop report for pairs of functions where they differ, and where one has a value and GHC does not terminate? |
 | `check.loopFiles`, `check.loopAlso`, `check.loopUnfinished` | Does the loop without proofs keep `f'` and `f` apart, and refuse two functions that would have the same file? Does it report in which clause a value is lacking, also for a local loop? Does it try the texts of a program in `checked/programs/`, and first the numbers that `--also` names? |
 
@@ -295,6 +296,7 @@ The operations get their meaning from `trusted/primitives.rows`. A row has a sch
 2. Write the hand file beside those of the program. Its first line is ``-- by hand: List`reverse``. Write `_` for each type in it, so that it fits every use, and try it on a program that uses the loop at two types.
 3. When `put.sh` accepts it, move it to `checked/library/`. From then on it serves every program that reaches the loop. A loop with a class constraint has to be in `checked/library/` from the start.
 4. Keep a program in `checked/proofs.list` that reaches the loop. Otherwise `./make.sh trees` stops and names the file, since nothing would prove it.
+5. For [infinite lists](checked/METHOD.md#infinite-lists) a function has a separate file there, usually beside the other one, with the word `endless` in its first line. A function that makes such a list inside but returns a finite list has a file with the word `ends`, such as `library/replicate.antt`.
 
 ## After an update of GHC
 

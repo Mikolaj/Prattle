@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
+# * is the last run of all these tests: 2026-12-29 19:53:51 a940117
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Assay.showCount	*	-
 Board.colourOf	*	-
@@ -211,13 +211,13 @@ Zlib.isHeader	*	-
 Zlib.isLone	-	*	refused: clause: isLone-is: the run is too long to show. Mostly it goes round a loop over an unknown	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
 Zlib.littleEndian	*	-
 Zlib.lsb	*	-
-Zlib.matchDistance	-	*	refused: clause: matchDistance_arg2-is: the run is too long to show. Mostly it goes round a loop ove	refused: clause: src/EqMatchDistance.antt:254:46: TypeMismatch: in `matchDistance_arg2-same`: comput
-Zlib.matchLength	-	*	refused: clause: matchLength_arg2-is: the run is too long to show. Mostly it goes round a loop over 	refused: clause: src/EqMatchLength.antt:252:44: TypeMismatch: in `matchLength_arg2-same`: computed a
+Zlib.matchDistance	-	*	refused: clause: matchDistance_arg2-is: the run is too long to show. Mostly it goes round a loop ove	refused: clause: src/EqMatchDistance.antt:256:46: TypeMismatch: in `matchDistance_arg2-same`: comput
+Zlib.matchLength	-	*	refused: clause: matchLength_arg2-is: the run is too long to show. Mostly it goes round a loop over 	refused: clause: src/EqMatchLength.antt:254:44: TypeMismatch: in `matchLength_arg2-same`: computed a
 Zlib.msb	-	*	refused: clause: msb-is: the run is too long to show. Mostly it goes round a loop over an unknown li	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
 Zlib.next	-	*	refused: GHC: standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]	refused: GHC: standing/Zlib/gen/One.hs:19:4: error: [GHC-83865] Couldn't match expected type: [Natur
 Zlib.nextCode	*	2026-12-25 04:11:33 75acddb+		weaker: throws, or says nothing, where GHC has a value: No at 1
 Zlib.number	-	*	refused: clause: number-is: the run is too long to show. Mostly it goes round a loop over an unknown	refused: clause: src/EqNumber.antt:116:37: TypeMismatch: in `number_arg1-same`: computed as far as t
-Zlib.run	-	*	refused: clause: src/EqRun.antt:158:37: TypeMismatch: in `run__arg1-same`: as printed, the two types	refused: clause: src/EqRun.antt:158:37: TypeMismatch: in `run__arg1-same`: computed as far as they g
+Zlib.run	-	*	refused: clause: src/EqRun.antt:158:37: TypeMismatch: in `run__arg1-same`: as printed, the two types	refused: clause: src/EqRun.antt:160:37: TypeMismatch: in `run__arg1-same`: computed as far as they g
 Zlib.symbol	-	*	refused: clause: symbol_arg1-is: the run is too long to show. Mostly it goes round a loop over an un	refused: GHC: standing/Zlib-1/gen/One.hs:50:4: error: [GHC-83865] Couldn't match expected type: [Nat
 Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
 Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l	weaker: throws, says nothing or does not terminate where GHC has a value: No at 5; `unfinished` is in the cl

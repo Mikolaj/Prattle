@@ -1,0 +1,23 @@
+-- by hand: List`cycle endless plus_plus=1
+
+cycle_type = _ ⇒ _ ⇒ to endless
+
+mod cycle_xs' (ds : _) where
+  cycle_xs' = rounds_of ds
+
+  cycle_xs'_ok _ = ltb 0 (length ds)
+
+  unfolding plus_plus
+  cycle_xs'-more n _ good = let some_ : ltb 0 (length ds) ≡ true = grind in
+      (length ds + n, omega (above_0 (length ds) some_), cycle_xs'-is (cycle_xs'_after n) ∙ rw some_ (rounds-cut ds n some_))
+    where
+      above_0 : (m : ℕ) → ltb 0 m ≡ true → 0 < m
+      above_0 m is = grind
+
+cycle _ xs = rounds_of xs
+
+cycle_ok (_, (xs, _)) = ltb 0 (length xs)
+
+unfolding cycle_xs' ltb
+cycle-solves G (s, ([], _)) calls good = absurd grind
+cycle-solves G (s, (x ∷ xs, _)) calls good = let some_ : ltb 0 (length (x ∷ xs)) ≡ true = grind in cycle-is G s (x ∷ xs) ∙ rw some_ refl

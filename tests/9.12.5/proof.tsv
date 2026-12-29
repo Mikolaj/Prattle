@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 16:47:24 1164a523+
+# * is the last run of all these tests: 2026-12-29 19:53:51 a940117
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.ack	*	-
 AckermannSides.lemma3_gen_left	*	-
@@ -30,6 +30,20 @@ Cribbage.cribScore	*	-	NO SPEC for answer, ascending, breakdown, cribScore, digi
 Digits.shownInteger	*	-
 Digits.shownNatural	*	-
 DriverDay.checkDay	*	-	NO SPEC for breaksOverdue, byTime, checkDay, clock, dayLimit, digit, digitValue, digits, duration, j
+Endless.above	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.circled	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.copies	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.countFrom	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.firstAbove	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.from	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.iterates	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.naturals	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.numbered	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.padded	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.powers	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.powersBelow	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.stepping	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
+Endless.threeX	-	*		endless: 14 theorems and 42 definitions that they mention, 1 lines NOT as in definitions.record: rea
 Eval.eval	*	-
 Fill.fill	*	-
 FoldrUniversal.foldr	*	-
@@ -55,7 +69,7 @@ Handed.climb	*	-
 Handed.stairs	*	-
 Handed.thinned	*	-
 Handed.times	*	-
-Inside.onlyIf	2026-12-29 03:30:58 20f1be45	-
+Inside.onlyIf	*	-
 Keys.above	*	-
 Keys.aboveCard	*	-
 Keys.aboveSuit	*	-
@@ -140,13 +154,13 @@ PadLeft.replicate	*	-
 PadLeft.size	*	-
 PadLeftSides.leftPadObvious_left	*	-
 PadLeftSides.leftPadObvious_right	*	-
-Payslip.payslip	*	-	one step is tested and not proved: that readTime does what its first version did
-Payslip.readShift	*	-	one step is tested and not proved: that readTime does what its first version did
-Payslip.readTime	*	-	one step is tested and not proved: that readTime does what its first version did
-Payslip.twoDigits	*	-	one step is tested and not proved: that readTime does what its first version did
-PayslipProgram.answer	*	-	one step is tested and not proved: that readTime does what its first version did
-PayslipProgram.prototype	*	-	one step is tested and not proved: that readTime does what its first version did
-PayslipProgram.readDigits	*	-	one step is tested and not proved: that readTime does what its first version did
+Payslip.payslip	*	-
+Payslip.readShift	*	-
+Payslip.readTime	*	-
+Payslip.twoDigits	*	-
+PayslipProgram.answer	*	-
+PayslipProgram.prototype	*	-
+PayslipProgram.readDigits	*	-
 Plan.joinedWith	*	-
 Plan.leftOvers	*	-
 Plan.line	*	-

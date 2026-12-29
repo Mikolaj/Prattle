@@ -1,0 +1,8 @@
+-- by hand: List`repeat endless open
+
+repeat_type = _ ⇒ to endless
+
+mod repeat_xs (x_ : _) where
+  repeat_xs = endless λ _. x_
+
+  repeat_xs-more n _ good = (suc n, omega, repeat_xs-is (repeat_xs_after n))

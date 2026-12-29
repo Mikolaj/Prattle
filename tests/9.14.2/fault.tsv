@@ -1,19 +1,19 @@
 # * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-console	*	-
-decoder	*	-
-linker	2026-12-29 08:54:53 12362dbb	-
-loop	2026-12-29 08:54:53 12362dbb	-	StringsQ.hs was not looked at: none is there; what prints it is `python3 loop/faults.py none`
-machine	2026-12-29 12:14:36 ffe87b6b	-
-matrix	2026-12-29 15:36:36 6c51c107	-
-once	2026-12-29 13:59:38 ffe87b6b	2026-12-29 11:08:35 12362dbb		exit 1: NOT AS IT SHOULD BE: of two commands that write one file, and not the same, one runs again
-pool	2026-12-29 15:36:36 6c51c107	2026-12-27 21:05:06 5005e46		exit 1: a call that -O1 does not have: NOT AS IT SHOULD BE: run Lift.ride passed 38 values the same,
-printer	2026-12-29 15:36:36 6c51c107	-
-properties	2026-12-29 12:14:36 ffe87b6b	2026-12-27 03:16:51 ffe8e42		exit 1: Numbers, the tree without a fault: NOT PROVED
-scenarios	2026-12-29 15:36:36 6c51c107	-
-specFirst	2026-12-29 08:54:53 12362dbb	-
-steps	2026-12-29 15:01:20 5cda2a39+	-
-tests	2026-12-29 15:36:36 6c51c107	2026-12-24 17:10:02 5846da7+		exit 1: faults of the tests: done a check without words: as it should be two at once: as it should b
-trees	2026-12-29 15:36:36 6c51c107	-
-updates	2026-12-29 12:14:36 ffe87b6b	-
-verdicts	2026-12-29 15:01:20 5cda2a39+	2026-12-27 05:47:11 5f2adf6+		exit 1: NOT AS IT SHOULD BE: one that answers as the program does
+console	2026-12-30 04:06:41 d5bd8422+	-
+decoder	2026-12-30 04:06:41 d5bd8422+	-
+linker	2026-12-29 19:54:18 a940117	-
+loop	2026-12-30 06:32:09 d3d7a400+	-	StringsQ.hs was not checked: none is there; it is printed by `python3 loop/faults.py none`
+machine	2026-12-29 19:54:18 a940117	-
+matrix	2026-12-29 21:11:30 9b74aa8a+	-
+once	2026-12-30 06:32:09 d3d7a400+	2026-12-29 19:54:18 a940117		exit 1: NOT AS IT SHOULD BE: the second one (absent compiler folder found included left library list
+pool	2026-12-29 21:11:30 9b74aa8a+	2026-12-27 21:05:06 5005e46		exit 1: a call that -O1 does not have: NOT AS IT SHOULD BE: run Lift.ride passed 38 values the same,
+printer	2026-12-29 22:31:56 7082b92f	-
+properties	2026-12-30 06:04:35 d3d7a400+	2026-12-27 03:16:51 ffe8e42		exit 1: Numbers, the tree without a fault: NOT PROVED
+scenarios	2026-12-29 19:54:18 a940117	-
+specFirst	2026-12-29 19:54:18 a940117	-
+steps	2026-12-29 19:54:18 a940117	-
+tests	2026-12-29 21:11:30 9b74aa8a+	2026-12-24 17:10:02 5846da7+		exit 1: faults of the tests: done a check without words: as it should be two at once: as it should b
+trees	2026-12-29 19:54:18 a940117	-
+updates	2026-12-30 06:04:35 d3d7a400+	-
+verdicts	2026-12-29 19:54:18 a940117	2026-12-27 05:47:11 5f2adf6+		exit 1: NOT AS IT SHOULD BE: one that answers as the program does

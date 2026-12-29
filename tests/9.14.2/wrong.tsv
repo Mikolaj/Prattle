@@ -1,10 +1,10 @@
-# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
+# * is the last run of all these tests: 2026-12-29 19:54:18 a940117; a later run, which skipped what had not changed, had the same results: 2026-12-29 21:59:18 a60d8753
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.downwards	*	-
 Ackermann.every other step	*	-
 Ackermann.flat	*	-
-Ackermann.the inner call lost	*	-
 Ackermann.one value for every x above 0	*	-
+Ackermann.the inner call lost	*	-
 Again.greatest	*	-
 Again.lastForgotten	*	-
 Again.lastOfEqual	*	-
@@ -14,9 +14,9 @@ Again.onlyHead	*	-
 Again.shorter	*	-
 Again.stopsAtFirst	*	-
 Again.wholeLists	*	-
-AppendAssoc.the first list again in reverse	*	-
 AppendAssoc.an element twice	*	-
 AppendAssoc.one of the second list	*	-
+AppendAssoc.the first list again in reverse	*	-
 AppendAssoc.the second list lost	-	*		expected: what gives its first argument alone is associative too; PASSES ALL
 AppendAssoc.turned	*	-
 Bits.downToZero	*	-
@@ -34,6 +34,19 @@ CorrectCompilers.first number	*	-
 CorrectCompilers.subtracted by the machine	*	-
 CorrectCompilers.subtracted by the meaning	*	-
 CorrectCompilers.turned	*	-
+Endless.atMost	*	-
+Endless.everySecond	*	-
+Endless.fromOne	*	-
+Endless.inFront	*	-
+Endless.later	*	-
+Endless.nextOne	*	-
+Endless.noneThere	*	-
+Endless.notLess	*	-
+Endless.once	*	-
+Endless.oneMore	*	-
+Endless.tooFew	*	-
+Endless.trebled	*	-
+Endless.twoOnly	*	-
 Eval.addsTwice	*	-
 Eval.backwards	*	-
 Eval.callIsTwo	*	-
@@ -163,10 +176,10 @@ Lift.stayEnds	*	-
 Lift.stops	*	-
 Lift.twoUp	*	-
 Lift.wrapsRound	*	-
-ListISort_perm.the two lists exchanged	*	-
 ListISort_perm.evidence for another element	*	-
 ListISort_perm.loses one	*	-
 ListISort_perm.the head in the wrong place	*	-
+ListISort_perm.the two lists exchanged	*	-
 ListISort_perm.wrong place	*	-
 Lists.addedLong	*	-
 Lists.all	*	-
@@ -204,9 +217,9 @@ Loops.onlyOne	*	-
 Loops.otherWay	*	-
 Loops.turned	*	-
 MonadList.an element twice	*	-
-MonadList.the lists interleaved	*	-
 MonadList.nothing at all	-	*		expected: both sides are empty for every list; PASSES ALL
 MonadList.the first twice	*	-
+MonadList.the lists interleaved	*	-
 MonadList.turned	*	-
 Move.checkByOwn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
 Move.checkIgnored	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor

@@ -1,0 +1,18 @@
+-- by hand: Base`++ endless open sized
+
+plus_plus_type = _ ⇒ endless ⇒ to endless
+
+plus_plus xs (said p) = said (ahead_cells xs p)
+plus_plus xs (endless s) = endless (ahead xs s)
+
+plus_plus_size (xs, _) = length xs
+
+unfolding ahead ahead_cells open-kept fine fits fits_with level level_at
+plus_plus-solves G ([], (said p, _)) calls good = plus_plus-is G [] (said p)
+plus_plus-solves G ([], (endless s, _)) calls good = plus_plus-is G [] (endless s)
+plus_plus-solves G (x ∷ xs, (said p, _)) calls good =
+    let call : G xs (said p) ≡ gives (plus_plus xs (said p)) = calls (xs, (said p, tt)) omega grind in
+    plus_plus-is G (x ∷ xs) (said p) ∙ rw call refl
+plus_plus-solves G (x ∷ xs, (endless s, _)) calls good =
+    let call : G xs (endless s) ≡ gives (plus_plus xs (endless s)) = calls (xs, (endless s, tt)) omega grind in
+    plus_plus-is G (x ∷ xs) (endless s) ∙ rw call refl

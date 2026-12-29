@@ -1,12 +1,9 @@
--- What GHC's Core of the program `programs/PayslipProgram.hs` computes, from
--- the input bytes to the output bytes and the exit status, for any input. The
--- only assumption is that the input consists of bytes. The right-hand side is
--- `prototype` of `Shared.antt`, a definition that the contract of a Rattle
--- program can name.
---
--- `programs/Payslip.hs`, which it imports, has a second version of the
--- function `readTime`. That it does the same as the first one is tested, by
--- `checked/tested.sh`, and not proved.
+-- What GHC's Core of the program `programs/PayslipProgram.hs` evaluates to,
+-- from the bytes of the input to the bytes of the output and the exit status,
+-- on any input.
+-- The only assumption is that the input consists of bytes. The right-hand side
+-- is `prototype` of `Shared.antt`, which the contract of a Rattle program can
+-- name.
 mod PayslipFinal where
 
 from Deep.EqPrototype use prototype, prototype-right

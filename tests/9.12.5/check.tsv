@@ -1,192 +1,203 @@
 # * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Addresses	*	-
-Alike	*	-
-Calls	*	-
-Categories	*	-
-Coerce	*	-
-Cuts	*	-
-Fields	*	-
-Linking	*	-
-Lists	*	-
-Literals	*	-
-Optimised	*	-
-Packages	*	-
-Prims	*	-
-Reached	*	-
-Repairs	*	-
-Spelled	*	-
-Tools	*	-
-Weaker	*	-
-Wild	*	-
-above	*	-
-aboveCard	*	-
-aboveSuit	*	-
-accept	*	-
-added	*	-
-addedUp	*	-
-agree	*	-
-alike	*	-
-allTrue	*	-
-all_	*	-
-around	*	-
-askedFor	*	-
-backwards	*	-
-bars	*	-
-before	*	-
-beforeLoops	*	-
-below	*	-
-best	*	-
-bestInt	*	-
-bestPair	*	-
-bite	*	-
-bounds	*	-
-butLast	*	-
-byHand	*	-
-bytes	*	-
-categories	*	-
-characters	*	-
-chess	*	-
-chosen	*	-
-columns	*	-
-counted	*	-
-cut	*	-
-deal	*	-
-decoder	*	-
-digits	*	-
-digitsLoose	*	-
-digitsTyped	*	-
-distinct	*	-
-dots	*	-
-down	*	-
-everything	*	-
-existential	*	-
-fill	*	-
-first_	*	-
-firsts	*	-
-flatten	*	-
-flipped	*	-
-gap	*	-
-glued	*	-
-hands	*	-
-held	*	-
-high	*	-
-initial	*	-
-inputs	*	-
-insert	*	-
-isEven	*	-
-isYes	*	-
-joined	*	-
-joinedBy	*	-
-joinedLists	*	-
-joinedWith	*	-
+Addresses	2026-12-29 19:53:51 a940117	-
+Alike	2026-12-29 19:53:51 a940117	-
+Calls	2026-12-29 19:53:51 a940117	-
+Categories	2026-12-29 19:53:51 a940117	-
+Coerce	2026-12-29 19:53:51 a940117	-
+Cuts	2026-12-29 19:53:51 a940117	-
+Fields	2026-12-29 19:53:51 a940117	-
+Linking	2026-12-29 19:53:51 a940117	-
+Lists	2026-12-29 19:53:51 a940117	-
+Literals	2026-12-29 19:53:51 a940117	-
+Optimised	2026-12-29 19:53:51 a940117	-
+Packages	2026-12-29 19:53:51 a940117	-
+Prims	2026-12-29 19:53:51 a940117	-
+Reached	2026-12-29 19:53:51 a940117	-
+Repairs	2026-12-29 19:53:51 a940117	-
+Spelled	2026-12-29 19:53:51 a940117	-
+Tools	2026-12-29 19:53:51 a940117	-
+Weaker	2026-12-29 19:53:51 a940117	-
+Wild	2026-12-29 19:53:51 a940117	-
+above	2026-12-29 19:53:51 a940117	-
+aboveCard	2026-12-29 19:53:51 a940117	-
+aboveEndless	2026-12-29 19:53:51 a940117	-
+aboveSuit	2026-12-29 19:53:51 a940117	-
+accept	2026-12-29 19:53:51 a940117	-
+added	2026-12-29 19:53:51 a940117	-
+addedUp	2026-12-29 19:53:51 a940117	-
+agree	2026-12-29 19:53:51 a940117	-
+alike	2026-12-29 19:53:51 a940117	-
+allTrue	2026-12-29 19:53:51 a940117	-
+all_	2026-12-29 19:53:51 a940117	-
+around	2026-12-29 19:53:51 a940117	-
+askedFor	2026-12-29 19:53:51 a940117	-
+backwards	2026-12-29 19:53:51 a940117	-
+bars	2026-12-29 19:53:51 a940117	-
+before	2026-12-29 19:53:51 a940117	-
+beforeLoops	2026-12-29 19:53:51 a940117	-
+below	2026-12-29 19:53:51 a940117	-
+best	2026-12-29 19:53:51 a940117	-
+bestInt	2026-12-29 19:53:51 a940117	-
+bestPair	2026-12-29 19:53:51 a940117	-
+bite	2026-12-29 19:53:51 a940117	-
+bounds	2026-12-29 19:53:51 a940117	-
+butLast	2026-12-29 19:53:51 a940117	-
+byHand	2026-12-29 19:53:51 a940117	-
+bytes	2026-12-29 19:53:51 a940117	-
+categories	2026-12-29 19:53:51 a940117	-
+characters	2026-12-29 19:53:51 a940117	-
+chess	2026-12-29 19:53:51 a940117	-
+chosen	2026-12-29 19:53:51 a940117	-
+circled	2026-12-29 19:53:51 a940117	-
+columns	2026-12-29 19:53:51 a940117	-
+copies	2026-12-29 19:53:51 a940117	-
+counted	2026-12-29 19:53:51 a940117	-
+cut	2026-12-29 19:53:51 a940117	-
+deal	2026-12-29 19:53:51 a940117	-
+decoder	2026-12-29 19:53:51 a940117	-
+digits	2026-12-29 19:53:51 a940117	-
+digitsLoose	2026-12-29 19:53:51 a940117	-
+digitsTyped	2026-12-29 19:53:51 a940117	-
+distinct	2026-12-29 19:53:51 a940117	-
+dots	2026-12-29 19:53:51 a940117	-
+down	2026-12-29 19:53:51 a940117	-
+everything	2026-12-29 19:53:51 a940117	-
+existential	2026-12-29 19:53:51 a940117	-
+fill	2026-12-29 19:53:51 a940117	-
+first_	2026-12-29 19:53:51 a940117	-
+firsts	2026-12-29 19:53:51 a940117	-
+flatten	2026-12-29 19:53:51 a940117	-
+flipped	2026-12-29 19:53:51 a940117	-
+fromEndless	2026-12-29 19:53:51 a940117	-
+gap	2026-12-29 19:53:51 a940117	-
+glued	2026-12-29 19:53:51 a940117	-
+hands	2026-12-29 19:53:51 a940117	-
+held	2026-12-29 19:53:51 a940117	-
+high	2026-12-29 19:53:51 a940117	-
+initial	2026-12-29 19:53:51 a940117	-
+inputs	2026-12-29 19:53:51 a940117	-
+insert	2026-12-29 19:53:51 a940117	-
+isEven	2026-12-29 19:53:51 a940117	-
+isYes	2026-12-29 19:53:51 a940117	-
+joined	2026-12-29 19:53:51 a940117	-
+joinedBy	2026-12-29 19:53:51 a940117	-
+joinedLists	2026-12-29 19:53:51 a940117	-
+joinedWith	2026-12-29 19:53:51 a940117	-
 language	2026-12-29 04:48:36 20f1be45+	*		exit 1: language: 296 modules, 7932 declarations in both, 0 with another type; 17 fields of cabal fi
-languageSome	2026-12-29 04:48:36 20f1be45+	-
-largest	*	-
-late	*	-
-lazy	*	-
-leftOpen	*	-
-leftOvers	*	-
-lengths	*	-
-lessAny	*	-
-lessInt	*	-
-lessNatural	*	-
-letter	*	-
-line	*	-
-linktest	*	-
-literals	*	-
-long	*	-
-longText	*	-
-loop	*	-
-loopAlso	*	-
-loopFiles	*	-
-loopFill	*	-
-loopPay	*	-
-loopUnfinished	*	-
-low	*	-
-marks	*	-
-mixed	*	-
-multiplied	*	-
-names	*	-
-narrow	*	-
-negated	*	-
-neighbours	*	-
-numbered	*	-
-numbers	*	-
-old-decoder	*	-
-old-endless	*	-
-old-lazy	*	-
-old-need	*	-
-old-say	*	-
-onCall	*	-
-oneFile	*	-
-order	*	-
-pairOrder	*	-
-paired	*	-
-part	*	-
-partners	*	-
-play	*	-
-power	*	-
-provers	*	-
-pushes	*	-
-quote	*	-
-raised	*	-
-reached	-	2026-12-27 13:51:35 bd4fe70		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
-rest	*	-
-ride	*	-
-rows	*	-
-rules	*	-
-sameNames	*	-
-second	*	-
+languageSome	2026-12-29 19:53:51 a940117	-
+largest	2026-12-29 19:53:51 a940117	-
+late	2026-12-29 19:53:51 a940117	-
+lazy	2026-12-29 19:53:51 a940117	-
+leftOpen	2026-12-29 19:53:51 a940117	-
+leftOvers	2026-12-29 19:53:51 a940117	-
+lengths	2026-12-29 19:53:51 a940117	-
+lessAny	2026-12-29 19:53:51 a940117	-
+lessInt	2026-12-29 19:53:51 a940117	-
+lessNatural	2026-12-29 19:53:51 a940117	-
+letter	2026-12-29 19:53:51 a940117	-
+line	2026-12-29 19:53:51 a940117	-
+linktest	2026-12-29 19:53:51 a940117	-
+literals	2026-12-29 19:53:51 a940117	-
+long	2026-12-29 19:53:51 a940117	-
+longText	2026-12-29 19:53:51 a940117	-
+loop	2026-12-29 19:53:51 a940117	-
+loopAlso	2026-12-29 19:53:51 a940117	-
+loopFiles	2026-12-29 19:53:51 a940117	-
+loopFill	2026-12-29 19:53:51 a940117	-
+loopPay	2026-12-29 19:53:51 a940117	-
+loopUnfinished	2026-12-29 19:53:51 a940117	-
+low	2026-12-29 19:53:51 a940117	-
+marks	2026-12-29 19:53:51 a940117	-
+mixed	2026-12-29 19:53:51 a940117	-
+multiplied	2026-12-29 19:53:51 a940117	-
+names	2026-12-29 19:53:51 a940117	-
+narrow	2026-12-29 19:53:51 a940117	-
+naturals	2026-12-29 19:53:51 a940117	-
+negated	2026-12-29 19:53:51 a940117	-
+neighbours	2026-12-29 19:53:51 a940117	-
+numbered	2026-12-29 19:53:51 a940117	-
+numberedEndless	2026-12-29 19:53:51 a940117	-
+numbers	2026-12-29 19:53:51 a940117	-
+old-decoder	2026-12-29 19:53:51 a940117	-
+old-endless	2026-12-29 19:53:51 a940117	-
+old-lazy	2026-12-29 19:53:51 a940117	-
+old-need	2026-12-29 19:53:51 a940117	-
+old-say	2026-12-29 19:53:51 a940117	-
+onCall	2026-12-29 19:53:51 a940117	-
+oneFile	2026-12-29 19:53:51 a940117	-
+order	2026-12-29 19:53:51 a940117	-
+padded	2026-12-29 19:53:51 a940117	-
+pairOrder	2026-12-29 19:53:51 a940117	-
+paired	2026-12-29 19:53:51 a940117	-
+part	2026-12-29 19:53:51 a940117	-
+partners	2026-12-29 19:53:51 a940117	-
+play	2026-12-29 19:53:51 a940117	-
+power	2026-12-29 19:53:51 a940117	-
+powers	2026-12-29 19:53:51 a940117	-
+powersBelow	2026-12-29 19:53:51 a940117	-
+provers	2026-12-29 19:53:51 a940117	-
+pushes	2026-12-29 19:53:51 a940117	-
+quote	2026-12-29 19:53:51 a940117	-
+raised	2026-12-29 19:53:51 a940117	-
+reached	-	2026-12-29 19:53:51 a940117		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 207 
+rest	2026-12-29 19:53:51 a940117	-
+ride	2026-12-29 19:53:51 a940117	-
+rows	2026-12-29 19:53:51 a940117	-
+rules	2026-12-29 19:53:51 a940117	-
+sameNames	2026-12-29 19:53:51 a940117	-
+second	2026-12-29 19:53:51 a940117	-
 secondLibrary	*	-
-sevenFirst	*	-
-sevens	*	-
-share	*	-
-shared	*	-
-sharedWith6	*	-
-shift	*	-
-shownBool	*	-
-shownColour	*	-
-shownInt	*	-
-shownInteger	*	-
-shownInts	*	-
-shownNatural	*	-
-shut	*	-
-size	*	-
-specFirst	*	-
-split	*	-
-splitOn	*	-
-stairs	*	-
-starts	*	-
-stated	*	-
-statedAny	*	-
-statedOrd	*	-
-stepped	*	-
-sumAndCount	*	-
-summed	*	-
-sums	*	-
-survey	*	2026-12-27 04:08:00 22fa551		without the words ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;of
-tested	*	-
-testedWaterBill	*	-
-text	*	-
-thereAll	*	-
-thinned	*	-
-times	*	-
-title	*	-
-totalAny	*	-
-totalInt	*	-
-totalNatural	*	-
-under	*	-
-unroll	*	-
-upto	*	-
-value	*	-
-versions	*	-
-vowel	*	-
-waterbill	*	-
-wide	*	-
-widened	*	-
-withCuts	*	-
-without	*	-
-wordsIn	*	-
-written	*	-
-zlib	*	-
+sevenFirst	2026-12-29 19:53:51 a940117	-
+sevens	2026-12-29 19:53:51 a940117	-
+share	2026-12-29 19:53:51 a940117	-
+shared	2026-12-29 19:53:51 a940117	-
+sharedWith6	2026-12-29 19:53:51 a940117	-
+shift	2026-12-29 19:53:51 a940117	-
+shownBool	2026-12-29 19:53:51 a940117	-
+shownColour	2026-12-29 19:53:51 a940117	-
+shownInt	2026-12-29 19:53:51 a940117	-
+shownInteger	2026-12-29 19:53:51 a940117	-
+shownInts	2026-12-29 19:53:51 a940117	-
+shownNatural	2026-12-29 19:53:51 a940117	-
+shut	2026-12-29 19:53:51 a940117	-
+size	2026-12-29 19:53:51 a940117	-
+specFirst	2026-12-29 19:53:51 a940117	-	if in the history in which these were made, which this repository does not have, the spec came first
+split	2026-12-29 19:53:51 a940117	-
+splitOn	2026-12-29 19:53:51 a940117	-
+stairs	2026-12-29 19:53:51 a940117	-
+starts	2026-12-29 19:53:51 a940117	-
+stated	2026-12-29 19:53:51 a940117	-
+statedAny	2026-12-29 19:53:51 a940117	-
+statedOrd	2026-12-29 19:53:51 a940117	-
+stepped	2026-12-29 19:53:51 a940117	-
+stepping	2026-12-29 19:53:51 a940117	-
+sumAndCount	2026-12-29 19:53:51 a940117	-
+summed	2026-12-29 19:53:51 a940117	-
+sums	2026-12-29 19:53:51 a940117	-
+survey	2026-12-29 19:53:51 a940117	2026-12-27 04:08:00 22fa551		without the words ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;of
+testedWaterBill	2026-12-29 19:53:51 a940117	-
+text	2026-12-29 19:53:51 a940117	-
+thereAll	2026-12-29 19:53:51 a940117	-
+thinned	2026-12-29 19:53:51 a940117	-
+times	2026-12-29 19:53:51 a940117	-
+title	2026-12-29 19:53:51 a940117	-
+totalAny	2026-12-29 19:53:51 a940117	-
+totalInt	2026-12-29 19:53:51 a940117	-
+totalNatural	2026-12-29 19:53:51 a940117	-
+under	2026-12-29 19:53:51 a940117	-
+unending	2026-12-29 19:53:51 a940117	-
+unendingFaults	2026-12-29 19:53:51 a940117	-
+unroll	2026-12-29 19:53:51 a940117	-
+upto	2026-12-29 19:53:51 a940117	-
+value	2026-12-29 19:53:51 a940117	-
+versions	2026-12-29 19:53:51 a940117	-
+vowel	2026-12-29 19:53:51 a940117	-
+waterbill	2026-12-29 19:53:51 a940117	-
+wide	2026-12-29 19:53:51 a940117	-
+widened	2026-12-29 19:53:51 a940117	-
+withCuts	2026-12-29 19:53:51 a940117	-
+without	2026-12-29 19:53:51 a940117	-
+wordsIn	2026-12-29 19:53:51 a940117	-
+written	2026-12-29 19:53:51 a940117	-
+zlib	2026-12-29 19:53:51 a940117	-

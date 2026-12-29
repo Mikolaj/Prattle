@@ -132,7 +132,7 @@ But all scripts run with your rights. A script made to deceive you could change 
 
 - The condition of a theorem, `NAME_ok`, mostly excludes the arguments at which the function throws or does not terminate. The theorem does not say that it does so there.
 - It can also exclude arguments at which the function has a value. An example is `checked/proofs/bits/part.antt`, whose upper bound is only enough for the proof. AnTT accepts a condition that is too narrow as readily as the right one.
-- A step of the tests, `ok`, looks for such arguments among drawn calls. `tests/outside.tsv` lists what it finds, with the reason: seven of the 16 functions whose condition is not always true, see [RESULTS.md](RESULTS.md#on-which-conditions).
+- A step of the tests, `ok`, looks for this on randomly generated calls. `tests/outside.tsv` has what it finds, with the reason: seven of the 18 functions whose condition is not always true, see [RESULTS.md](RESULTS.md#on-which-conditions).
 - If the first line of the hand file contains the word `partial` or `rounds`, the plain function gives either a value or `throws`. Where it gives `throws`, the theorem says nothing either.
 - `checked/prove.sh TREE` prints each condition.
 
@@ -170,9 +170,9 @@ Where your module calls one of these, `chr#` or `unsafeChr` directly, `checked/p
 
 ### What happens at an argument that is not finite and fully defined
 
-- **A list has to be finite,** and each of its elements has to have a value. `firsts` in `checked/programs/Lists.hs` is `take`, and its theorem says nothing about `firsts 3 [1 ..]`.
+- **A list has to be finite,** and each of its elements has to have a value. `firsts` in `checked/programs/Lists.hs` is `take`, and its theorem says nothing about `firsts 3 [1 ..]`. The list may be infinite only where the plain function takes an `OpenList`, such as that of `firstAbove` in `checked/programs/Endless.hs`.
 - **A function passed as an argument** has to have such a value everywhere, also where it is not called, unless the first line of the hand file contains the word `partial`.
-- **A function that makes an infinite list** has no theorem, since such a list has no plain function, even if the function uses only the beginning of the list, as `take 3 [1 ..]` does at `Integer`. This also applies to `replicate`, which GHC defines with `repeat`. (`checked/old/lazy` has theorems about three such functions, over an older machine.)
+- **A function that makes an infinite list** can have a theorem, such as `take 3 [1 ..]` at `Integer`, but not every use of such a list is supported: `filter`, `zipWith`, `drop`, `dropWhile` and `!!` are not, nor is `zip` with such a list as its first argument. [METHOD.md](checked/METHOD.md#infinite-lists) says which uses are.
 
 `checked/prove.sh` prints this after each theorem, as in *if argument 2 is finite, with a value in each part*.
 

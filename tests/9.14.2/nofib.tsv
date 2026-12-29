@@ -1,19 +1,19 @@
-# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 21:59:18 a60d8753
+# * is the last run of all these tests: 2026-12-29 19:54:18 a940117; a later run, which skipped what had not changed, had the same results: 2026-12-29 21:59:18 a60d8753
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-imaginary/bernouilli.Main:bernoulli	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; end|has no 	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; end|has no end|each way through i
+imaginary/bernouilli.Main:bernoulli	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; end|has no 	library|library loop without a hand file|Base`foldr, for an infinite list; library|library loop
 imaginary/bernouilli.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
-imaginary/bernouilli.Main:neg_powers	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; end|has no end|E
-imaginary/bernouilli.Main:pascal	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-imaginary/bernouilli.Main:powers	-	*	ring|function passed on that calls the function around it|; library|library loop without a hand file	end|has no end|Enum`enumDeltaInteger; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+imaginary/bernouilli.Main:neg_powers	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; end|has no end|E	library|library loop without a hand file|List`zipWith, for an infinite list
+imaginary/bernouilli.Main:pascal	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+imaginary/bernouilli.Main:powers	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 imaginary/bernouilli.printed	*	-
 imaginary/digits-of-e1.Main:e	2026-12-24 17:27:39 bc2dca2	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-imaginary/digits-of-e1.Main:eContFrac	2026-12-24 17:27:39 bc2dca2	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+imaginary/digits-of-e1.Main:eContFrac	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 imaginary/digits-of-e1.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
 imaginary/digits-of-e1.Main:ratTrans	2026-12-24 17:27:39 bc2dca2	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 imaginary/digits-of-e1.Main:takeDigits	2026-12-24 17:27:39 bc2dca2	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 imaginary/digits-of-e1.printed	*	-
 imaginary/digits-of-e2.Main:carryPropagate	*	-
-imaginary/digits-of-e2.Main:e	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	library|library loop without a hand file|List`iterate; end|has no end|Enum`enumDeltaInteger; end|has
+imaginary/digits-of-e2.Main:e	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`iterate; end|has no end|Enum`enumDeltaInteger; end|has
 imaginary/digits-of-e2.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
 imaginary/digits-of-e2.printed	*	-
 imaginary/exp3_8.Main:^^^	*	2026-12-27 01:42:20 aec9313		type|method that is a loop: no type is printed|z`$c*; library|library loop without a hand file|z`$c*
@@ -55,7 +55,7 @@ imaginary/paraffins.Main:three_partitions	*	-
 imaginary/paraffins.printed	*	-
 imaginary/primes.Main:isdivs	*	-
 imaginary/primes.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Enum`dn_list; library|library	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
-imaginary/primes.Main:prime	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate
+imaginary/primes.Main:prime	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate	library|library loop without a hand file|Base`foldr, for an infinite list
 imaginary/primes.Main:the_filter	*	-
 imaginary/primes.printed	*	-
 imaginary/queens.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Show`itos; library|library lo	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
@@ -70,8 +70,8 @@ imaginary/tak.printed	*	-
 imaginary/wheel-sieve1.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Enum`dn_list; library|library	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
 imaginary/wheel-sieve1.Main:nextSize	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Enum`efdtIntDn; library|library loop without a hand file|En
 imaginary/wheel-sieve1.Main:notDivBy	*	-
-imaginary/wheel-sieve1.Main:prime	-	*	end|has no end|a local value that contains itself; end|has no end|a local value that contains itself
-imaginary/wheel-sieve1.Main:sieve	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Enum`efdtIntDn; library|library loop without a hand file|En
+imaginary/wheel-sieve1.Main:prime	-	*	end|has no end|a local value that contains itself; end|has no end|a local value that contains itself	library|library loop without a hand file|Base`foldr, for an infinite list; end|has no end|a loc
+imaginary/wheel-sieve1.Main:sieve	2026-12-29 08:54:53 12362dbb	*	library|library loop without a hand file|Base`++, for finite and infinite lists
 imaginary/wheel-sieve1.Main:squares	*	-
 imaginary/wheel-sieve1.Main:wheels	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Enum`efd	end|has no end|a local value that contains itself
 imaginary/wheel-sieve1.printed	*	-
@@ -105,10 +105,10 @@ real/anna.AbstractEval2:aeEvalConst	-	*	ring|functions in a ring|2; library|libr
 real/anna.AbstractEval2:aeEvalExact	-	*	library|library loop without a hand file|Apply`apPap_2; library|library loop without a hand file|Lis	ring|functions in a ring|10; ring|functions in a ring|2; ring|functions in a ring|5
 real/anna.AbstractEval2:aeMkMeet	*	-
 real/anna.AbstractEval2:aeSubst	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
-real/anna.AbstractMisc:amAllDownSlices	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; library|library 	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; ring|function pa
-real/anna.AbstractMisc:amAllRoutes	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m	ring|function passed on that calls the function around it|; end|has no end|List`iterate; library|lib
+real/anna.AbstractMisc:amAllDownSlices	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; library|library 	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
+real/anna.AbstractMisc:amAllRoutes	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m	ring|function passed on that calls the function around it|; ring|function passed on that calls the f
 real/anna.AbstractMisc:amAllRoutesMinusTopJONES	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|List`foldr1; ri	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
-real/anna.AbstractMisc:amAllUpSlices	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; library|library 	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; ring|function pa
+real/anna.AbstractMisc:amAllUpSlices	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; library|library 	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
 real/anna.AbstractMisc:amContainsFunctionSpace	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.AbstractMisc:amDownCloseOfMaxf	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|List`foldr1; ri	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
 real/anna.AbstractMisc:amEqualPoints	-	*	type|method that is a loop: no type is printed|BaseDefs`$c==_12; library|library loop without a hand	ring|function passed on that calls the function around it|
@@ -200,9 +200,9 @@ real/anna.BarakiMeet:bmNorm_frel	-	*	ring|functions in a ring|3; library|library
 real/anna.BarakiMeet:bmNorm_rep	-	*	ring|functions in a ring|3; library|library loop at two types|Base`map; library|library loop without	ring|functions in a ring|4; ring|function passed on that calls the function around it|; ring|functio
 real/anna.BaseDefs:bdDefaultSettings	*	-
 real/anna.BaseDefs:bdDryRunSettings	*	-
-real/anna.Constructors:coCGen_aux	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; library|library loop at two 	ring|functions in a ring|2; end|has no end|List`iterate; library|library loop without a hand file|Li
-real/anna.Constructors:coCGen_aux_cross	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; end|has no end|List`iterate;	ring|functions in a ring|2; end|has no end|List`iterate; library|library loop without a hand file|Li
-real/anna.Constructors:coMakeConstructorInstance	-	*	library|library loop at two types|Base`map; end|has no end|List`iterate; library|library loop at two	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; ring|function pa
+real/anna.Constructors:coCGen_aux	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; library|library loop at two 	ring|functions in a ring|2; ring|function passed on that calls the function around it|; ring|functio
+real/anna.Constructors:coCGen_aux_cross	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; end|has no end|List`iterate;	ring|functions in a ring|2; ring|function passed on that calls the function around it|; ring|functio
+real/anna.Constructors:coMakeConstructorInstance	-	*	library|library loop at two types|Base`map; end|has no end|List`iterate; library|library loop at two	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
 real/anna.Dependancy:deBindersOf	*	-
 real/anna.Dependancy:deDependancy	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop at two types|Base`map; ring|	ring|local loop that calls the function around it|; ring|local loops in a ring|2
 real/anna.Dependancy:deDepends	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed on that calls the function a	ring|local loops in a ring|2
@@ -256,31 +256,31 @@ real/anna.FrontierMisc2:fmSelect	-	*	ring|function passed on that calls the func
 real/anna.FrontierMisc2:fsZULB	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.FrontierMisc2:fsZULB_2	*	-
 real/anna.Inverse:inIntersect	-	*	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi	ring|functions in a ring|10; ring|functions in a ring|5
-real/anna.Inverse:inInverse_mindless	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; ring|function pa
-real/anna.Inverse:inMMI	-	*	ring|function passed on that calls the function around it|; library|library loop without a hand file	ring|function passed on that calls the function around it|; end|has no end|List`iterate; library|lib
-real/anna.Inverse:inMMI_mindless	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; ring|function pa
-real/anna.Inverse:inMaxInverse	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; ring|function pa
-real/anna.Inverse:inMinInverse	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; ring|function pa
+real/anna.Inverse:inInverse_mindless	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
+real/anna.Inverse:inMMI	-	*	ring|function passed on that calls the function around it|; library|library loop without a hand file	ring|function passed on that calls the function around it|; ring|function passed on that calls the f
+real/anna.Inverse:inMMI_mindless	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
+real/anna.Inverse:inMaxInverse	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
+real/anna.Inverse:inMinInverse	-	*	end|has no end|List`iterate; library|library loop at two types|Base`map; library|library loop withou	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
 real/anna.Inverse:inNormalise	-	*	ring|function passed on that calls the function around it|; ring|functions in a ring|5	ring|functions in a ring|5
 real/anna.LambdaLift5:llAddParams	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.LambdaLift5:llCheckUnique	-	*	type|class|c	type|class|Eq
 real/anna.LambdaLift5:llEqns	-	*	ring|local loop that calls the function around it|
 real/anna.LambdaLift5:llFlatten	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.LambdaLift5:llFreeVars	-	*	type|class|c; ring|local loop that calls the function around it|; library|library loop at two types|	type|class|Ord; ring|local loop that calls the function around it|
-real/anna.LambdaLift5:llMain	-	*	library|library loop at two types|Base`map; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; libra	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed on that calls the function a
+real/anna.LambdaLift5:llMain	-	*	library|library loop at two types|Base`map; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; libra	library|library loop without a hand file|List`zipWith, for an infinite list; ring|function pass
 real/anna.LambdaLift5:llMapCoreTree	-	*	ring|local loop that calls the function around it|
 real/anna.LambdaLift5:llMergeLams	-	*	ring|local loop that calls the function around it|
 real/anna.LambdaLift5:llName	-	*	ring|local loop that calls the function around it|
 real/anna.LambdaLift5:llPretty	-	*	type|class|c; type|class over a type constructor|Foldable; library|library loop without a hand file|	type|class|Eq; type|class over a type constructor|Foldable; ring|local loop that calls the function 
 real/anna.LambdaLift5:llSolveIteratively	-	*	type|class|c; library|library loop at two types|Base`map	type|class|Eq
 real/anna.LambdaLift5:llSplitSet	*	-
-real/anna.LambdaLift5:llUnique	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m	ring|function passed on that calls the function around it|; end|has no end|each way through it calls
+real/anna.LambdaLift5:llUnique	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m	ring|function passed on that calls the function around it|; library|library loop without a hand file
 real/anna.LambdaLift5:llZapBuiltins	*	-
 real/anna.Main:maBaseAnns	*	-
 real/anna.Main:maBaseTypes	*	-
 real/anna.Main:maGetFlags	*	-
 real/anna.Main:maKludgeFlags	*	-
-real/anna.Main:maStrictAn	-	*	library|library loop without a hand file|Show`itos; library|library loop at two types|Base`++; end|h	end|has no end|List`iterate; end|has no end|a local value that contains itself; end|has no end|each 
+real/anna.Main:maStrictAn	-	*	library|library loop without a hand file|Show`itos; library|library loop at two types|Base`++; end|h	library|library loop at a type that has no code|Base`map; library|library loop at a type that has no
 real/anna.Main:maUsage	*	-
 real/anna.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
 real/anna.MakeDomains:mdFreeTVarsIn	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
@@ -294,7 +294,7 @@ real/anna.MyUtils:myAndWith2	*	-
 real/anna.MyUtils:myAny	*	-
 real/anna.MyUtils:myCartesianProduct	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 real/anna.MyUtils:myFail	*	-
-real/anna.MyUtils:myIntsFrom	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.MyUtils:myIntsFrom	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/anna.MyUtils:myIntsFromTo	*	-
 real/anna.MyUtils:myListVariants	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 real/anna.MyUtils:myOr	*	-
@@ -382,15 +382,15 @@ real/anna.PrettyPrint:ppPrintRAp	-	*	library|library loop without a hand file|Pr
 real/anna.PrettyPrint:ppPrintTDefExpr	*	-
 real/anna.PrettyPrint:ppPrintTypeDef	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 real/anna.PrettyPrint:ppPrintTypeDefMain	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
-real/anna.PrintResults:prAllPoints	-	*	library|library loop without a hand file|Show`itos; library|library loop at two types|Base`map; end|	end|has no end|a local value that contains itself
+real/anna.PrintResults:prAllPoints	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/anna.PrintResults:prCross	*	-
 real/anna.PrintResults:prCrossList	*	-
-real/anna.PrintResults:prLift	-	*	end|has no end|a local value that contains itself
+real/anna.PrintResults:prLift	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/anna.PrintResults:prLiftsIn	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.PrintResults:prPrintFunction	-	*	type|method that is a loop: no type is printed|BaseDefs`$cshowList_2; library|library loop without a	type|class|Show; ring|function passed on that calls the function around it|; library|library loop wi
-real/anna.PrintResults:prRoute	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself; ring|functions in a ring|2
-real/anna.PrintResults:prRouteMain	-	*	ring|functions in a ring|2; end|has no end|a local value that contains itself; library|library loop 	ring|functions in a ring|2; end|has no end|a local value that contains itself; ring|functions in a r
-real/anna.PrintResults:prRouteMain_cross	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; end|has no end|a local value	ring|functions in a ring|2; end|has no end|a local value that contains itself; ring|functions in a r
+real/anna.PrintResults:prRoute	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	ring|functions in a ring|2
+real/anna.PrintResults:prRouteMain	-	*	ring|functions in a ring|2; end|has no end|a local value that contains itself; library|library loop 	ring|functions in a ring|2; ring|functions in a ring|2
+real/anna.PrintResults:prRouteMain_cross	-	*	ring|functions in a ring|2; library|library loop at two types|Base`map; end|has no end|a local value	ring|functions in a ring|2; ring|functions in a ring|2
 real/anna.PrintResults:prSucc	*	-
 real/anna.PrintResults:prWidth	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.ReadTable:rtDomain	-	*	library|library loop without a hand file|ReadTable`rtDomain_2; library|library loop without a hand f	ring|functions in a ring|2
@@ -412,7 +412,7 @@ real/anna.SmallerLattice:slDijkstra	-	*	type|another refusal of a type|the type 
 real/anna.SmallerLattice:slDijkstra_aux	-	*	type|another refusal of a type|the type variable c is not one of the function
 real/anna.SmallerLattice:slDijkstra_unlink	*	-
 real/anna.SmallerLattice:slMakeOneSequence	-	*	type|method that is a loop: no type is printed|BaseDefs`$c==_12; library|library loop without a hand	ring|function passed on that calls the function around it|; type|class|Show; library|library loop wi
-real/anna.SmallerLattice:slMakeSequence	-	*	library|library loop without a hand file|Data_OldList`transpose; library|library loop at two types|B	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`$cs
+real/anna.SmallerLattice:slMakeSequence	-	*	library|library loop without a hand file|Data_OldList`transpose; library|library loop at two types|B	library|library loop without a hand file|Show`$cshowsPrec_28; ring|function passed on that calls the
 real/anna.SmallerLattice:slNorm	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|; type|method that is a loop: no type is p
 real/anna.SmallerLattice:slRecover	*	-
 real/anna.SmallerLattice:slReduce	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
@@ -425,7 +425,7 @@ real/anna.StrictAn6:saFinalExpansion	-	*	library|library loop at two types|Base`
 real/anna.StrictAn6:saFixAtSizeLive	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|Apply`apPap_2; 	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
 real/anna.StrictAn6:saFixAtSizeSafe	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|Apply`apPap_2; 	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
 real/anna.StrictAn6:saFixMain	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`map; library|libr	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
-real/anna.StrictAn6:saFixStartup	-	*	library|library loop at two types|Base`map; end|has no end|a local value that contains itself; libra	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`$cs
+real/anna.StrictAn6:saFixStartup	-	*	library|library loop at two types|Base`map; end|has no end|a local value that contains itself; libra	library|library loop without a hand file|Show`$cshowsPrec_28; ring|function passed on that calls the
 real/anna.StrictAn6:saGetArgs	*	-
 real/anna.StrictAn6:saGetNextNonRec	*	-
 real/anna.StrictAn6:saGetNextRec	*	-
@@ -433,18 +433,18 @@ real/anna.StrictAn6:saGetRes	*	-
 real/anna.StrictAn6:saGetResult	*	-
 real/anna.StrictAn6:saGetSeqTail	*	-
 real/anna.StrictAn6:saGivenUpEarly	-	*	type|class over a type constructor|Foldable
-real/anna.StrictAn6:saGroups	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; end|has no en	end|has no end|List`iterate; end|has no end|a local value that contains itself; library|library loop
+real/anna.StrictAn6:saGroups	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; end|has no en	library|library loop without a hand file|Show`$cshowsPrec_28; ring|function passed on that calls the
 real/anna.StrictAn6:saHSubst	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.StrictAn6:saIsResult	*	-
-real/anna.StrictAn6:saMain	-	*	library|library loop without a hand file|DomainExpr`dxApplyDSubst_2; end|has no end|List`iterate; en	end|has no end|List`iterate; end|has no end|a local value that contains itself; library|library loop
+real/anna.StrictAn6:saMain	-	*	library|library loop without a hand file|DomainExpr`dxApplyDSubst_2; end|has no end|List`iterate; en	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
 real/anna.StrictAn6:saMakeSizeInfo	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Data_OldList`transpose
 real/anna.StrictAn6:saMkCargs	-	*	type|another refusal of a type|the type variable t is not one of the function; library|library loop 	type|another refusal of a type|the type variable t is not one of the function
 real/anna.StrictAn6:saMkFunc	*	-
 real/anna.StrictAn6:saMkGroups	*	-
 real/anna.StrictAn6:saNonRecSearch	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|Apply`apPap_2; 	ring|function passed on that calls the function around it|; ring|functions in a ring|10; ring|functi
-real/anna.StrictAn6:saNonRecStartup	-	*	end|has no end|a local value that contains itself; library|library loop at two types|Base`++; librar	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`$cs
-real/anna.StrictAn6:saPrinter	-	*	library|library loop without a hand file|Show`itos; end|has no end|List`iterate; end|has no end|a lo	end|has no end|List`iterate; end|has no end|a local value that contains itself; library|library loop
-real/anna.StrictAn6:saPrinter_aux	-	*	end|has no end|a local value that contains itself
+real/anna.StrictAn6:saNonRecStartup	-	*	end|has no end|a local value that contains itself; library|library loop at two types|Base`++; librar	library|library loop without a hand file|Show`$cshowsPrec_28; ring|function passed on that calls the
+real/anna.StrictAn6:saPrinter	-	*	library|library loop without a hand file|Show`itos; end|has no end|List`iterate; end|has no end|a lo	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
+real/anna.StrictAn6:saPrinter_aux	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/anna.StrictAn6:saSequenceIsEmpty	-	*	type|class over a type constructor|Foldable
 real/anna.StrictAn6:saSettingInfo	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/anna.StrictAn6:saUndoCAFkludge	*	-
@@ -472,21 +472,21 @@ real/anna.TExpr2DExpr:tx2dx	-	*	library|library loop without a hand file|Data_Ol
 real/anna.TExpr2DExpr:tx2dxAnnTree	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop at two types|Base`map; libra	type|class|Eq
 real/anna.TExpr2DExpr:tx2dx_aux	-	*	type|class|c; type|class|c	type|class|Eq; type|class|Eq
 real/anna.TExpr2DExpr:txGetInstantiations	-	*	type|method that is a loop: no type is printed|BaseDefs`$c==_12; library|library loop without a hand	ring|function passed on that calls the function around it|
-real/anna.TypeCheck5:tc	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tcAdd_decls	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BaseDefs	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed on that calls the function a
+real/anna.TypeCheck5:tc	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tcAdd_decls	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BaseDefs	library|library loop without a hand file|List`zip, for finite and infinite lists; ring|function 
 real/anna.TypeCheck5:tcAl_to_subst	*	-
 real/anna.TypeCheck5:tcApply_sub	-	*	ring|functions in a ring|2; type|method that is a loop: no type is printed|BaseDefs`$c==_10; library	ring|functions in a ring|2; ring|function passed on that calls the function around it|; ring|functio
 real/anna.TypeCheck5:tcBar	*	-
 real/anna.TypeCheck5:tcBool	*	-
 real/anna.TypeCheck5:tcCharVal	*	-
-real/anna.TypeCheck5:tcCheck	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.TypeCheck5:tcCheck	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en	library|library loop without a hand file|List`zip, for finite and infinite lists; ring|function 
 real/anna.TypeCheck5:tcCheckUnifier	*	-
-real/anna.TypeCheck5:tcConstrTypeSchemes	-	*	type|class|c; library|library loop without a hand file|Data_OldList`elem_by; library|library loop wi	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.TypeCheck5:tcConstrTypeSchemes	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/anna.TypeCheck5:tcDeOksel	*	-
 real/anna.TypeCheck5:tcDelta	*	-
 real/anna.TypeCheck5:tcDeplete	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`powImpl; library|library loop without a hand file|Real
 real/anna.TypeCheck5:tcExtend	-	*	type|method that is a loop: no type is printed|BaseDefs`$c==_10; library|library loop without a hand	ring|function passed on that calls the function around it|; type|another refusal of a type|the type 
-real/anna.TypeCheck5:tcGenbar	-	*	library|library loop without a hand file|Data_OldList`elem_by; library|library loop without a hand f	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed on that calls the function a
+real/anna.TypeCheck5:tcGenbar	-	*	library|library loop without a hand file|Data_OldList`elem_by; library|library loop without a hand f	ring|function passed on that calls the function around it|; ring|functions in a ring|2
 real/anna.TypeCheck5:tcGetAllGammas	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.TypeCheck5:tcGetGammaN	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 real/anna.TypeCheck5:tcGetTypeDef	-	*	type|class|c; library|library loop without a hand file|Data_OldList`elem_by; library|library loop wi	type|class|Eq
@@ -501,18 +501,18 @@ real/anna.TypeCheck5:tcNSDouble	*	2026-12-25 00:57:33 42c660e		library|library l
 real/anna.TypeCheck5:tcNSSucc	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`powImpl; library|library loop without a hand file|Real
 real/anna.TypeCheck5:tcNSdlimit	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`powImpl; library|library loop without a hand file|Real
 real/anna.TypeCheck5:tcNSslimit	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`powImpl; library|library loop without a hand file|Real
-real/anna.TypeCheck5:tcName_sequence	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Real`pow	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-real/anna.TypeCheck5:tcNewTypeVars	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Real`pow	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.TypeCheck5:tcName_sequence	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.TypeCheck5:tcNewTypeVars	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/anna.TypeCheck5:tcNew_bvar	*	-
-real/anna.TypeCheck5:tcNew_bvars	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Real`pow	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-real/anna.TypeCheck5:tcNewinstance	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BaseDefs	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed on that calls the function a
+real/anna.TypeCheck5:tcNew_bvars	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.TypeCheck5:tcNewinstance	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BaseDefs	ring|function passed on that calls the function around it|; ring|functions in a ring|2
 real/anna.TypeCheck5:tcNext_name	*	-
 real/anna.TypeCheck5:tcOk13sel	*	-
 real/anna.TypeCheck5:tcOk23sel	*	-
 real/anna.TypeCheck5:tcOk33sel	*	-
 real/anna.TypeCheck5:tcOldUnified	-	*	library|library loop without a hand file|BaseDefs`$c==_10; ring|function passed on that calls the fu	ring|function passed on that calls the function around it|; ring|functions in a ring|2
 real/anna.TypeCheck5:tcOld_bvar	*	-
-real/anna.TypeCheck5:tcPretty	-	*	end|has no end|a local value that contains itself; library|library loop at two types|Base`++; librar	end|has no end|a local value that contains itself; type|another refusal of a type|the type variable 
+real/anna.TypeCheck5:tcPretty	-	*	end|has no end|a local value that contains itself; library|library loop at two types|Base`++; librar	type|another refusal of a type|the type variable t is not one of the function; type|class|Eq
 real/anna.TypeCheck5:tcReorder	*	-
 real/anna.TypeCheck5:tcScomp	*	-
 real/anna.TypeCheck5:tcShowtExpr	-	*	type|another refusal of a type|the type variable t is not one of the function; type|class|c; library	type|another refusal of a type|the type variable t is not one of the function; type|class|Eq
@@ -529,39 +529,39 @@ real/anna.TypeCheck5:tcUnifySet	-	*	library|library loop at two types|Base`++; l
 real/anna.TypeCheck5:tcUnifyl	-	*	ring|functions in a ring|2; library|library loop at two types|Base`++; library|library loop at two t	ring|functions in a ring|2; ring|function passed on that calls the function around it|; ring|functio
 real/anna.TypeCheck5:tcUnknowns_scheme	*	-
 real/anna.TypeCheck5:tcUnknowns_te	*	-
-real/anna.TypeCheck5:tcap	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
+real/anna.TypeCheck5:tcap	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
 real/anna.TypeCheck5:tcap1	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; library|libra	ring|function passed on that calls the function around it|; ring|functions in a ring|2; type|another
 real/anna.TypeCheck5:tcap2	-	*	library|library loop without a hand file|BaseDefs`$c==_10; ring|function passed on that calls the fu	ring|function passed on that calls the function around it|; ring|functions in a ring|2
-real/anna.TypeCheck5:tccase	-	*	ring|functions in a ring|14; library|library loop without a hand file|Data_OldList`elem_by; library|	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tccase1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tccase2	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; end|has no end|each way thr	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tccase3	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; library|library loop at two	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tcl	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tcl1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
+real/anna.TypeCheck5:tccase	-	*	ring|functions in a ring|14; library|library loop without a hand file|Data_OldList`elem_by; library|	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tccase1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tccase2	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; end|has no end|each way thr	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tccase3	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; library|library loop at two	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tcl	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tcl1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
 real/anna.TypeCheck5:tcl2	-	*	library|library loop without a hand file|BaseDefs`$c==_10; ring|function passed on that calls the fu	ring|function passed on that calls the function around it|; ring|functions in a ring|2
-real/anna.TypeCheck5:tclambda	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
+real/anna.TypeCheck5:tclambda	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
 real/anna.TypeCheck5:tclambda1	-	*	library|library loop without a hand file|BaseDefs`$c==_10; ring|function passed on that calls the fu	ring|function passed on that calls the function around it|; ring|functions in a ring|2
-real/anna.TypeCheck5:tclet	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tclet1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
+real/anna.TypeCheck5:tclet	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tclet1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
 real/anna.TypeCheck5:tclet2	*	-
-real/anna.TypeCheck5:tcletrec	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tcletrec1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tcletrec2	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; end|has no end|each way thr	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed
-real/anna.TypeCheck5:tcvar	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BaseDefs	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; ring|function passed on that calls the function a
+real/anna.TypeCheck5:tcletrec	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tcletrec1	-	*	ring|functions in a ring|14; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tcletrec2	-	*	ring|functions in a ring|14; library|library loop at two types|Base`map; end|has no end|each way thr	ring|functions in a ring|14; library|library loop without a hand file|List`zip, for lists with and w
+real/anna.TypeCheck5:tcvar	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|BaseDefs	ring|function passed on that calls the function around it|; ring|functions in a ring|2
 real/anna.Utils:assignS	*	-
-real/anna.Utils:copy	-	*	end|has no end|a local value that contains itself
+real/anna.Utils:copy	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/anna.Utils:doStatefulOp1	*	-
 real/anna.Utils:doStatefulOp2	*	-
 real/anna.Utils:fetchS	*	-
 real/anna.Utils:first	*	-
 real/anna.Utils:interleave	*	-
-real/anna.Utils:layn	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself
-real/anna.Utils:ljustify	-	*	end|has no end|a local value that contains itself
+real/anna.Utils:layn	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
+real/anna.Utils:ljustify	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/anna.Utils:map1st	*	-
 real/anna.Utils:map2nd	*	-
 real/anna.Utils:mapAccuml	*	-
 real/anna.Utils:returnS	*	-
-real/anna.Utils:rjustify	-	*	end|has no end|a local value that contains itself
+real/anna.Utils:rjustify	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/anna.Utils:second	*	-
 real/anna.Utils:sort	*	-
 real/anna.Utils:splitList	*	-
@@ -577,7 +577,7 @@ real/anna.Utils:utBagUnion	*	-
 real/anna.Utils:utDomain	*	-
 real/anna.Utils:utEmpty	*	-
 real/anna.Utils:utGetName	*	-
-real/anna.Utils:utGetNames	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/anna.Utils:utGetNames	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end	library|library loop without a hand file|List`zipWith, for an infinite list
 real/anna.Utils:utInitialNameSupply	*	-
 real/anna.Utils:utLookup	*	-
 real/anna.Utils:utLookupAll	*	-
@@ -679,11 +679,11 @@ real/bspt.Init:clearTree	*	2026-12-25 00:57:33 42c660e		library|library loop wit
 real/bspt.Init:drawBox	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.Init:indicate	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.Init:initialiseMouse	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-real/bspt.Init:initialiseScreen	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
+real/bspt.Init:initialiseScreen	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/bspt.Init:inside	*	-
-real/bspt.Init:labelButtons	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
-real/bspt.Init:labelClassify	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
-real/bspt.Init:labelDefinePoly	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
+real/bspt.Init:labelButtons	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
+real/bspt.Init:labelClassify	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
+real/bspt.Init:labelDefinePoly	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/bspt.Init:mapcatButton	*	-
 real/bspt.Init:mark	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.Init:noMark	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
@@ -693,7 +693,7 @@ real/bspt.Init:toMouseRegion	*	2026-12-25 00:57:33 42c660e		library|library loop
 real/bspt.Init:toNoTextRegion	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.Init:toScreenRegion	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.Init:toTextRegion	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-real/bspt.Init:unlabelButtons	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
+real/bspt.Init:unlabelButtons	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/bspt.Input:operationsBatch	*	-
 real/bspt.Input:temp0	*	-
 real/bspt.Input:temp1	*	-
@@ -724,11 +724,11 @@ real/bspt.Input:temp7	*	-
 real/bspt.Input:temp8	*	-
 real/bspt.Input:temp9	*	-
 real/bspt.Interface:boolOp	-	*	library|library loop at two types|Base`++; library|library loop without a hand file|Real`gcd; ring|f	ring|functions in a ring|6
-real/bspt.Interface:modeller	-	*	end|has no end|a local value that contains itself; library|library loop at two types|Base`++; librar	end|has no end|a local value that contains itself; ring|functions in a ring|6
-real/bspt.Interface:perform	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself; ring|functions in a ring|6
+real/bspt.Interface:modeller	-	*	end|has no end|a local value that contains itself; library|library loop at two types|Base`++; librar	ring|functions in a ring|6
+real/bspt.Interface:perform	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	ring|functions in a ring|6
 real/bspt.Interface:transform	*	-
 real/bspt.Interface:validate	*	-
-real/bspt.Interpret:interpret	-	*	library|library loop without a hand file|Real`powImpl; library|library loop without a hand file|Real	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/bspt.Interpret:interpret	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/bspt.Interpret:mkPoints	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`powImpl; library|library loop without a hand file|Real
 real/bspt.Interpret:search	*	-
 real/bspt.Interpret:toCommand	*	-
@@ -742,7 +742,7 @@ real/bspt.MGRlib:func	*	2026-12-25 00:57:33 42c660e		library|library loop withou
 real/bspt.MGRlib:line	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.MGRlib:mapEvent	*	-
 real/bspt.MGRlib:movePrintTo	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-real/bspt.MGRlib:printOver	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
+real/bspt.MGRlib:printOver	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/bspt.MGRlib:setCursor	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.MGRlib:setEvent	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.MGRlib:setMode	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
@@ -750,7 +750,7 @@ real/bspt.MGRlib:setTextRegion	*	2026-12-25 00:57:33 42c660e		library|library lo
 real/bspt.MGRlib:shapeWindow	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.MGRlib:stringTo	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/bspt.MGRlib:textReset	*	-
-real/bspt.MGRlib:writeVert	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
+real/bspt.MGRlib:writeVert	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/bspt.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
 real/bspt.Merge:complement	*	-
 real/bspt.Merge:inBoth	-	*	ring|functions in a ring|6; library|library loop at two types|Base`++; library|library loop without 	ring|functions in a ring|6; ring|functions in a ring|6
@@ -816,7 +816,7 @@ real/bspt.Params:windowLeft	*	-
 real/bspt.Params:windowRegion	*	-
 real/bspt.Params:windowTop	*	-
 real/bspt.Params:windowWidth	*	-
-real/bspt.Prog:prog	-	*	library|library loop without a hand file|Data_OldList`lines; end|has no end|a local value that conta	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/bspt.Prog:prog	-	*	library|library loop without a hand file|Data_OldList`lines; end|has no end|a local value that conta	ring|functions in a ring|6
 real/bspt.Rationals:bottom	*	-
 real/bspt.Rationals:rndNR	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; type|class|c
 real/bspt.Rationals:simplify	*	2026-12-25 00:57:33 42c660e		type|class|c; library|library loop without a hand file|Real`gcd
@@ -824,8 +824,8 @@ real/bspt.Rationals:top	*	-
 real/bspt.Render:drawBSPT	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Show`ito
 real/bspt.Render:drawFaces	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Show`ito
 real/bspt.Render:partitionedDraw	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Show`ito
-real/bspt.Render:prettyPrintBSPT	-	*	end|has no end|a local value that contains itself; library|library loop without a hand file|Show`ito	end|has no end|a local value that contains itself
-real/bspt.Render:printBSPT	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself
+real/bspt.Render:prettyPrintBSPT	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
+real/bspt.Render:printBSPT	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/bspt.Render:render	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Show`ito
 real/bspt.Render:rules	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; type|class|c
 real/bspt.Stdlib:all_YORK	*	-
@@ -881,10 +881,10 @@ real/cacheprof.Generics:unLNum	*	-
 real/cacheprof.Generics:unLReg	*	-
 real/cacheprof.Main:addCCs	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil
 real/cacheprof.Main:addCCs_wrk	-	*	ring|local loops in a ring|2; library|library loop without a hand file|Data_OldList`words; library|l
-real/cacheprof.Main:annotate	-	*	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`prependToAll; libr	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-real/cacheprof.Main:annotate_insn	-	*	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`prependToAll; libr	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/cacheprof.Main:annotate	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/cacheprof.Main:annotate_insn	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
 real/cacheprof.Main:annsFromEffects	*	-
-real/cacheprof.Main:annsOf	-	*	library|library loop without a hand file|Data_OldList`prependToAll; library|library loop without a h	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/cacheprof.Main:annsOf	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 real/cacheprof.Main:annsOfInsn	*	-
 real/cacheprof.Main:bUCKETS_START_STRING	*	-
 real/cacheprof.Main:barf	*	-
@@ -902,7 +902,7 @@ real/cacheprof.Main:ddump_simplified	*	-
 real/cacheprof.Main:ddump_synth	*	-
 real/cacheprof.Main:ddump_use_bbs	*	-
 real/cacheprof.Main:doFile	-	*	linker|IO and state|its type; type|another refusal of a type|the type variable a is not one of the f
-real/cacheprof.Main:final_cleanup	-	*	library|library loop without a hand file|Data_OldList`prependToAll; library|library loop without a h	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/cacheprof.Main:final_cleanup	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 real/cacheprof.Main:getAnnOp	*	-
 real/cacheprof.Main:getAnns	*	-
 real/cacheprof.Main:getCC	*	-
@@ -976,9 +976,9 @@ real/cacheprof.printed	*	-
 real/compress.BinConv:ascii_to_codes	*	-
 real/compress.BinConv:codes_to_ascii	*	-
 real/compress.BinConv:dec_to_bin	*	-
-real/compress.BinConv:dec_to_binx	-	*	end|has no end|a local value that contains itself	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/compress.BinConv:dec_to_binx	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/compress.BinConv:divRem	*	-
-real/compress.BinConv:zeroes	-	*	end|has no end|a local value that contains itself	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/compress.BinConv:zeroes	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/compress.Defaults:ascii_bits	*	-
 real/compress.Defaults:code_bits	*	-
 real/compress.Defaults:first_code	*	-
@@ -1108,7 +1108,7 @@ real/fem.Elemforce:forces	-	*	type|no code: Lifted|Lifted; type|Double and Float
 real/fem.Elemforce:getefrc	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!
 real/fem.Elemstif:beam2d	-	*	plugin|Double and Float|literal 0.0#; type|no code: Lifted|Lifted; type|Double and Float|Float#
 real/fem.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
-real/fem.Main:process	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil	end|has no end|List`repeat; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; libr
+real/fem.Main:process	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil	library|library loop without a hand file|Bignum_WordArray`mwaClzAt; library|library loop without a h
 real/fem.Matrix:boundmat	-	*	type|no code: Lifted|Lifted
 real/fem.Matrix:col	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!; linker|arrays|Arr`array; type|no code: Lifted|Lift
 real/fem.Matrix:displaymat	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!; linker|arrays|Arr`array; type|no code: Lifted|Lift
@@ -1132,14 +1132,14 @@ real/fem.PrintSource:a_material	-	*	linker|Double and Float|Float`$fShowFloat; t
 real/fem.PrintSource:a_node	-	*	linker|Double and Float|Float`$fShowFloat; type|no code: Lifted|Lifted; library|library loop without
 real/fem.PrintSource:control_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!
 real/fem.PrintSource:elements	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!
-real/fem.PrintSource:material_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; end|has no end|List`repeat; library|library loop without a hand file|Bi
-real/fem.PrintSource:node_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; end|has no end|List`repeat; library|library loop without a hand file|Bi
-real/fem.PrintSource:plds	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; end|has no end|List`repeat; library|library loop without a hand file|Bi
-real/fem.PrintSource:source_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; end|has no end|List`repeat; library|library loop without a hand file|Bi
+real/fem.PrintSource:material_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; lib
+real/fem.PrintSource:node_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; lib
+real/fem.PrintSource:plds	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; lib
+real/fem.PrintSource:source_data	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; lib
 real/fem.Printuvwforce:a_element	-	*	linker|Double and Float|Float`$fShowFloat; type|no code: Lifted|Lifted; library|library loop without
 real/fem.Printuvwforce:a_node	-	*	linker|Double and Float|Float`$fShowFloat; type|no code: Lifted|Lifted; library|library loop without
-real/fem.Printuvwforce:forceresult	-	*	type|no code: Lifted|Lifted; type|Double and Float|Float#; library|library loop without a hand file|	type|no code: Lifted|Lifted; type|Double and Float|Float#; end|has no end|List`repeat; library|libra
-real/fem.Printuvwforce:uvwresult	-	*	type|no code: Lifted|Lifted; type|Double and Float|Float#; library|library loop without a hand file|	type|no code: Lifted|Lifted; type|Double and Float|Float#; end|has no end|List`repeat; library|libra
+real/fem.Printuvwforce:forceresult	-	*	type|no code: Lifted|Lifted; type|Double and Float|Float#; library|library loop without a hand file|
+real/fem.Printuvwforce:uvwresult	-	*	type|no code: Lifted|Lifted; type|Double and Float|Float#; library|library loop without a hand file|
 real/fem.VBlldecomp:backwarding	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!; linker|arrays|Arr`array; type|no code: Lifted|Lift
 real/fem.VBlldecomp:forwarding	-	*	type|no code: Lifted|Lifted; library|library loop without a hand file|List`foldr1; library|library l	type|no code: Lifted|Lifted; linker|arrays|Arr`!; linker|arrays|Arr`array; type|no code: Lifted|Lift
 real/fem.VBlldecomp:vblldecomp	-	*	linker|Double and Float|Float`$fFloatingFloat; type|Double and Float|Float#; library|library loop wi
@@ -1661,7 +1661,7 @@ real/gg.Graph:dokeys	*	-
 real/gg.Graph:dopes	*	-
 real/gg.Graph:ePostscript	-	*	plugin|Double and Float|literal 10.0##
 real/gg.Graph:gspostscript	*	-
-real/gg.Graph:initGraph	-	*	library|library loop without a hand file|Show`itos; linker|Double and Float|Float`$fFractionalDouble	end|has no end|List`repeat; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; libr
+real/gg.Graph:initGraph	-	*	library|library loop without a hand file|Show`itos; linker|Double and Float|Float`$fFractionalDouble	library|library loop without a hand file|Bignum_WordArray`mwaClzAt; library|library loop without a h
 real/gg.Graph:inv	*	-
 real/gg.Graph:markOnX	-	*	linker|Double and Float|Float`$fFractionalDouble; type|Double and Float|Double#	linker|Double and Float|Float`$fFractionalDouble; type|Double and Float|Double#; library|library loo
 real/gg.Graph:markOnY	-	*	linker|Double and Float|Float`$fFractionalDouble; type|Double and Float|Double#	linker|Double and Float|Float`$fFractionalDouble; type|Double and Float|Double#; library|library loo
@@ -1681,7 +1681,7 @@ real/gg.Graph:showActive	*	-
 real/gg.Graph:showPE	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/gg.Graph:showUsed	-	*	type|class over a type constructor|Foldable; type|no code: t|t; library|library loop without a hand 	type|class over a type constructor|Foldable; type|no code: t|t
 real/gg.Main:condenseArgs	*	-
-real/gg.Main:control	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; library|libra	end|has no end|List`repeat; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; libr
+real/gg.Main:control	-	*	library|library loop at two types|Base`++; library|library loop at two types|Base`map; library|libra	library|library loop without a hand file|Bignum_WordArray`mwaClzAt; library|library loop without a h
 real/gg.Main:defaultAct	*	-
 real/gg.Main:defaultPS	*	-
 real/gg.Main:defaultSize	*	-
@@ -1814,7 +1814,7 @@ real/hidden.EdgePlate:ror	*	-
 real/hidden.EdgePlate:s	-	*	type|Double and Float|Float#
 real/hidden.EdgePlate:t	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#
 real/hidden.Hide:getExtremes	-	*	linker|Double and Float|Float`$fFractionalFloat; type|Double and Float|Float#; library|library loop 
-real/hidden.Hide:hiddenline	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; type|method that is a loop: 	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; end|has no end|List`repeat; 
+real/hidden.Hide:hiddenline	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; type|method that is a loop: 	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; library|library loop at a ty
 real/hidden.Hide:hide	-	*	type|no code: Lifted|Lifted; type|Double and Float|Float#; library|library loop without a hand file|	type|no code: Lifted|Lifted; type|Double and Float|Float#; library|library loop at a type that has n
 real/hidden.Hide:hideObj	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
 real/hidden.Main:main	-	*	linker|IO and state|its type; type|Double and Float|Float#; type|class over a type constructor|Appli
@@ -1824,16 +1824,16 @@ real/hidden.Matrices:rows	-	*	type|Double and Float|Float#
 real/hidden.Memo:lazyAbove	-	*	linker|arrays|Arr`!; type|no code: Lifted|Lifted; library|library loop without a hand file|Show`itos	linker|arrays|Arr`!; type|no code: Lifted|Lifted; library|library loop at a type that has no code|Ba
 real/hidden.Memo:mkmemo	-	*	linker|arrays|Arr`array; type|Double and Float|Float#; library|library loop without a hand file|Show	linker|arrays|Arr`array; type|Double and Float|Float#
 real/hidden.MyIO:getDirection	-	*	linker|IO and state|its type; type|Double and Float|Float#; type|method that is a loop: no type is p	linker|IO and state|its type; type|Double and Float|Float#; type|class over a type constructor|no cl
-real/hidden.MyIO:getFilename	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|D
+real/hidden.MyIO:getFilename	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|D	linker|IO and state|its type; library|library loop without a hand file|Data_Typeable_Internal`$cshow
 real/hidden.MyIO:getit	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; type|class over a type constructor|no cl
-real/hidden.MyIO:process	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
+real/hidden.MyIO:process	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hidden.MyIO:usage	-	*	linker|IO and state|its type; type|method that is a loop: no type is printed|Data_Typeable_Internal`	linker|IO and state|its type; type|class over a type constructor|no class; library|library loop with
 real/hidden.Numbers:eps	-	*	plugin|Double and Float|literal 1.0e-4#; type|Double and Float|Float#
-real/hidden.Postscript:draw	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B
+real/hidden.Postscript:draw	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li
 real/hidden.Postscript:flush	*	-
 real/hidden.Postscript:lineTo	-	*	linker|Double and Float|Float`$fShowFloat; type|Double and Float|Float#; library|library loop withou
 real/hidden.Postscript:moveTo	-	*	linker|Double and Float|Float`$fShowFloat; type|Double and Float|Float#; library|library loop withou
-real/hidden.Postscript:plot	-	*	type|Double and Float|Float#; ring|functions in a ring|2; end|has no end|List`repeat; library|librar
+real/hidden.Postscript:plot	-	*	type|Double and Float|Float#; ring|functions in a ring|2; end|has no end|List`repeat; library|librar	type|Double and Float|Float#; ring|functions in a ring|2; library|library loop without a hand file|B
 real/hidden.Postscript:plotFrom	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; ring|functions in a ring|2; 
 real/hidden.Preds:into	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; library|library loop without
 real/hidden.Preds:onto	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; library|library loop without
@@ -1932,62 +1932,62 @@ real/hpg.Env:set_output	-	*	linker|IO and state|its type
 real/hpg.Env:type_names	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/hpg.Env:upto	-	*	linker|IO and state|its type; linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#
 real/hpg.Env:val_names	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-real/hpg.GenExp:arrayfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:binary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:bool_binary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:boolfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:charfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
+real/hpg.GenExp:arrayfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:binary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:bool_binary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:boolfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:charfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
 real/hpg.GenExp:div_filter	*	-
-real/hpg.GenExp:floatfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:gen_and_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_array_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_decode_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_div_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_drop_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_exp'	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
+real/hpg.GenExp:floatfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:gen_and_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_array_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_decode_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_div_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_drop_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_exp'	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
 real/hpg.GenExp:gen_exps	-	*	linker|IO and state|its type; type|Double and Float|Float#; type|another refusal of a type|the type 
-real/hpg.GenExp:gen_int_id_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_lambda_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_less_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
+real/hpg.GenExp:gen_int_id_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_lambda_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_less_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
 real/hpg.GenExp:gen_list_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
-real/hpg.GenExp:gen_minus_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_mult_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_neg_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_not_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_or_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:gen_plus_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
+real/hpg.GenExp:gen_minus_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_mult_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_neg_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_not_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_or_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:gen_plus_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
 real/hpg.GenExp:gen_tagged_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
-real/hpg.GenExp:gen_take_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
+real/hpg.GenExp:gen_take_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
 real/hpg.GenExp:gen_tuple_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
-real/hpg.GenExp:general_fns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:int_binary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenExp:intfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:listfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
+real/hpg.GenExp:general_fns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:int_binary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenExp:intfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:listfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
 real/hpg.GenExp:ok	*	-
 real/hpg.GenExp:pick_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
-real/hpg.GenExp:taggedfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:tuplefns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra
-real/hpg.GenExp:unary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 
-real/hpg.GenType:gen_argtype	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
-real/hpg.GenType:gen_argtypes	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
+real/hpg.GenExp:taggedfns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:tuplefns	-	*	type|Double and Float|Float#; ring|functions in a ring|33; end|has no end|List`repeat; library|libra	type|Double and Float|Float#; ring|functions in a ring|33; library|library loop at a type that has n
+real/hpg.GenExp:unary_exp	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; end|has no 	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|33; library|lib
+real/hpg.GenType:gen_argtype	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
+real/hpg.GenType:gen_argtypes	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hpg.GenType:gen_base	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hpg.GenType:gen_ix_base	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
-real/hpg.GenType:gen_ix_type	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
-real/hpg.GenType:gen_type	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
-real/hpg.GenType:gen_types	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
+real/hpg.GenType:gen_ix_type	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
+real/hpg.GenType:gen_type	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
+real/hpg.GenType:gen_types	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hpg.GenVal:gen_basic_val	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hpg.GenVal:gen_id_val	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|2; ring|functio	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|2; library|libr
 real/hpg.GenVal:gen_val	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|2; end|has no e	linker|IO and state|its type; type|Double and Float|Float#; ring|functions in a ring|2; library|libr
-real/hpg.GenVal:gen_vals	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
-real/hpg.Main:defaultArgs	-	*	type|IO and state|RealWorld; end|has no end|List`repeat; library|library loop without a hand file|Da
+real/hpg.GenVal:gen_vals	-	*	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
+real/hpg.Main:defaultArgs	-	*	type|IO and state|RealWorld; end|has no end|List`repeat; library|library loop without a hand file|Da	type|IO and state|RealWorld; library|library loop without a hand file|Data_Typeable_Internal`$cshow;
 real/hpg.Main:hpg	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hpg.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
 real/hpg.Main:parse_args	-	*	linker|IO and state|its type; ring|function passed on that calls the function around it|; library|li	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
-real/hpg.Main:print_program	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop at two types|Base`m	linker|IO and state|its type; type|Double and Float|Float#; end|has no end|List`repeat; library|libr
+real/hpg.Main:print_program	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop at two types|Base`m	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file
 real/hpg.Main:print_test	-	*	linker|IO and state|its type; linker|Double and Float|Float`$fShowDouble; type|Double and Float|Floa
 real/hpg.Main:readstring	-	*	linker|IO and state|its type; library|library loop without a hand file|List`span	linker|IO and state|its type
-real/hpg.Main:readval	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|D
+real/hpg.Main:readval	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|D	linker|IO and state|its type; library|library loop without a hand file|Data_Typeable_Internal`$cshow
 real/hpg.Main:usage	-	*	linker|IO and state|its type; type|method that is a loop: no type is printed|Data_Typeable_Internal`	linker|IO and state|its type; type|class over a type constructor|no class; library|library loop with
 real/hpg.Types:int_to_double	-	*	linker|Double and Float|Float`$fNumDouble; type|Double and Float|Double#; library|library loop witho
 real/hpg.Types:int_to_float	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; library|library loop without
@@ -1999,7 +1999,7 @@ real/hpg.Types:vrange	-	*	linker|Double and Float|Float`$fShowDouble; ring|funct
 real/hpg.Utils:cmap	-	*	linker|IO and state|its type; type|Double and Float|Float#; ring|function passed on that calls the f	linker|IO and state|its type; type|Double and Float|Float#
 real/hpg.Utils:finish	-	*	linker|IO and state|its type; type|Double and Float|Float#
 real/hpg.Utils:print_str	-	*	linker|IO and state|its type; type|Double and Float|Float#; library|library loop without a hand file	linker|IO and state|its type; type|Double and Float|Float#; linker|IO and state|its type
-real/hpg.Utils:rep	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/hpg.Utils:rep	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 real/hpg.Utils:split_str	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|List`span; library|library loop without a hand file|Show`it
 real/hpg.printed	*	-
 real/infer.Environment:domEnv	*	-
@@ -2144,7 +2144,7 @@ real/infer.Type:readsTVar	-	*	library|library loop without a hand file|Show`itos
 real/infer.Type:showsMono	-	*	ring|function passed on that calls the function around it|
 real/infer.printed	*	-
 real/lift.LambdaLift:abstract	-	*	ring|local loop that calls the function around it|
-real/lift.LambdaLift:addLevels	-	*	end|has no end|List`repeat; library|library loop at two types|Base`map; library|library loop without	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; ring|function pass
+real/lift.LambdaLift:addLevels	-	*	end|has no end|List`repeat; library|library loop at two types|Base`map; library|library loop without	ring|function passed on that calls the function around it|
 real/lift.LambdaLift:assocBinders	*	-
 real/lift.LambdaLift:bindersOf	*	-
 real/lift.LambdaLift:collectSCs	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
@@ -2153,11 +2153,11 @@ real/lift.LambdaLift:float	-	*	ring|functions in a ring|2; type|another refusal 
 real/lift.LambdaLift:float_defn	-	*	ring|functions in a ring|2; ring|functions in a ring|2; type|another refusal of a type|the type vari	ring|functions in a ring|2; library|library loop without a hand file|List`filter, for a function tha
 real/lift.LambdaLift:float_e	-	*	type|another refusal of a type|the type variable b is not one of the function; ring|functions in a r	ring|functions in a ring|2; library|library loop without a hand file|List`filter, for a function tha
 real/lift.LambdaLift:freeSetToLevel	*	-
-real/lift.LambdaLift:freeToLevel	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; ring|function pass	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-real/lift.LambdaLift:freeToLevel_e	-	*	ring|function passed on that calls the function around it|; library|library loop without a hand file	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/lift.LambdaLift:freeToLevel	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/lift.LambdaLift:freeToLevel_e	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 real/lift.LambdaLift:freeVars	-	*	ring|function passed on that calls the function around it|; library|library loop at two types|Base`m	ring|function passed on that calls the function around it|
 real/lift.LambdaLift:freeVarsOf	*	-
-real/lift.LambdaLift:fullyLazyLift	-	*	end|has no end|List`repeat; library|library loop at two types|Base`map; library|library loop without	end|has no end|List`repeat; library|library loop without a hand file|List`filter, for a function tha
+real/lift.LambdaLift:fullyLazyLift	-	*	end|has no end|List`repeat; library|library loop at two types|Base`map; library|library loop without	library|library loop without a hand file|List`filter, for an argument that is a function and may have no value; ring|fu
 real/lift.LambdaLift:identifyMFEs	-	*	ring|functions in a ring|2
 real/lift.LambdaLift:identifyMFEs_e	-	*	ring|functions in a ring|2; ring|functions in a ring|2
 real/lift.LambdaLift:identifyMFEs_e1	-	*	ring|functions in a ring|2; ring|functions in a ring|2
@@ -2219,14 +2219,14 @@ real/lift.Utilities:setUnion	*	-
 real/lift.Utilities:setUnionList	-	*	type|class over a type constructor|no class; type|another refusal of a type|the type variable a is n
 real/lift.Utilities:sortNoDups	*	-
 real/lift.printed	*	-
-real/linear.AbsCg:show_state	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
-real/linear.AbsCg:solve_iters	-	*	type|Double and Float|Float#; end|has no end|List`iterate; library|library loop without a hand file|	type|Double and Float|Float#; end|has no end|List`iterate; library|library loop at a type that has n
+real/linear.AbsCg:show_state	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
+real/linear.AbsCg:solve_iters	-	*	type|Double and Float|Float#; end|has no end|List`iterate; library|library loop without a hand file|	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.AbsDensematrix:badd	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat
 real/linear.AbsDensematrix:bdroprow	-	*	type|Double and Float|Float#
 real/linear.AbsDensematrix:bgetcol	-	*	type|Double and Float|Float#	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map
 real/linear.AbsDensematrix:bgetrow	-	*	type|Double and Float|Float#
-real/linear.AbsDensematrix:bident	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|L	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
-real/linear.AbsDensematrix:binverse	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
+real/linear.AbsDensematrix:bident	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|L	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; linker|Double
+real/linear.AbsDensematrix:binverse	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
 real/linear.AbsDensematrix:bmult	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.AbsDensematrix:bneg	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; linker|Doubl
 real/linear.AbsDensematrix:bsize	-	*	type|Double and Float|Float#
@@ -2239,8 +2239,8 @@ real/linear.AbsDensematrix:bvecmult	-	*	type|Double and Float|Float#; library|li
 real/linear.AbsDensematrix:bxpose	-	*	type|Double and Float|Float#; library|library loop without a hand file|Data_OldList`transpose	type|Double and Float|Float#; library|library loop at a type that has no code|Data_OldList`transpose
 real/linear.AbsDensematrix:mergevecs	-	*	type|Double and Float|Float#
 real/linear.AbsDensematrix:mkblock	-	*	type|Double and Float|Float#
-real/linear.AbsDensematrix:showblock	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
-real/linear.AbsDensematrix:showvec	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
+real/linear.AbsDensematrix:showblock	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
+real/linear.AbsDensematrix:showvec	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.AbsDensematrix:svecmult	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; linker|Doubl
 real/linear.AbsDensematrix:vecadd	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat
 real/linear.AbsDensematrix:vecbmult	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
@@ -2254,8 +2254,8 @@ real/linear.AbsDensematrix:vecsub	-	*	type|Double and Float|Float#; linker|Doubl
 real/linear.AbsDensematrix:vecsubscript	-	*	type|Double and Float|Float#
 real/linear.AbsDensematrix:vectl	-	*	type|Double and Float|Float#
 real/linear.AbsDensematrix:vecupdate	-	*	type|Double and Float|Float#	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
-real/linear.Absmatlib:doprecond	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
-real/linear.Absmatlib:doscale	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
+real/linear.Absmatlib:doprecond	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
+real/linear.Absmatlib:doscale	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
 real/linear.Cg:cgiters	-	*	linker|Double and Float|Float`$fFractionalFloat; type|Double and Float|Float#; library|library loop 
 real/linear.Cg:showcg_state	-	*	linker|Double and Float|Float`$fShowFloat; type|Double and Float|Float#; library|library loop withou
 real/linear.Densematrix:absfloat	-	*	plugin|Double and Float|literal 0.0#; type|Double and Float|Float#
@@ -2274,7 +2274,7 @@ real/linear.Densematrix:matvecmult	-	*	type|Double and Float|Float#; library|lib
 real/linear.Densematrix:maxlist	-	*	linker|Double and Float|Prim`leFloat#; type|Double and Float|Float#
 real/linear.Densematrix:mergevectors	-	*	type|Double and Float|Float#
 real/linear.Densematrix:mident	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; end|has no end|List`repeat; 	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; library|library loop at a ty
-real/linear.Densematrix:minverse	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
+real/linear.Densematrix:minverse	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
 real/linear.Densematrix:mkcmat	-	*	type|Double and Float|Float#; library|library loop without a hand file|Data_OldList`transpose	type|Double and Float|Float#; library|library loop at a type that has no code|Data_OldList`transpose
 real/linear.Densematrix:mkcvec	-	*	type|Double and Float|Float#
 real/linear.Densematrix:mkmat	-	*	type|Double and Float|Float#
@@ -2288,8 +2288,8 @@ real/linear.Densematrix:msub	-	*	type|Double and Float|Float#; linker|Double and
 real/linear.Densematrix:mxpose	-	*	type|Double and Float|Float#; library|library loop without a hand file|Data_OldList`transpose	type|Double and Float|Float#; library|library loop at a type that has no code|Data_OldList`transpose
 real/linear.Densematrix:norm	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li
 real/linear.Densematrix:pivot	-	*	type|Double and Float|Float#; linker|Double and Float|Prim`eqFloat#; linker|Double and Float|Prim`le	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; linker|Doubl
-real/linear.Densematrix:showmat	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; end|has no e
-real/linear.Densematrix:showmatrix	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
+real/linear.Densematrix:showmat	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
+real/linear.Densematrix:showmatrix	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.Densematrix:subscript	-	*	type|Double and Float|Float#
 real/linear.Densematrix:svmult	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#; library|library loop at a ty
 real/linear.Densematrix:swapcol	-	*	type|Double and Float|Float#	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map
@@ -2375,7 +2375,7 @@ real/linear.Main:header	*	-
 real/linear.Main:main	-	*	linker|IO and state|its type; type|Double and Float|Float#; type|class over a type constructor|Appli
 real/linear.Main:noprecond	*	-
 real/linear.Main:noscale	*	-
-real/linear.Main:test	-	*	type|Double and Float|Float#; library|library loop without a hand file|Show`itos; end|has no end|Lis	type|Double and Float|Float#; end|has no end|List`iterate; end|has no end|List`repeat; library|libra
+real/linear.Main:test	-	*	type|Double and Float|Float#; library|library loop without a hand file|Show`itos; end|has no end|Lis	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
 real/linear.Main:test'	-	*	type|Double and Float|Float#; ring|local loops in a ring|3; end|has no end|List`iterate; end|has no 	type|Double and Float|Float#; ring|local loops in a ring|3; library|library loop at a type that has 
 real/linear.Main:test_data	*	-
 real/linear.Matlib:backsubs	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
@@ -2389,9 +2389,9 @@ real/linear.Matlib:forward	-	*	linker|Double and Float|Prim`eqFloat#; type|Doubl
 real/linear.Matlib:is_diag	-	*	type|Double and Float|Float#
 real/linear.Matlib:mult	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.Matlib:okindex	*	-
-real/linear.Matlib:precond	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at a type that has no
+real/linear.Matlib:precond	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`++; library|libra
 real/linear.Matlib:pseudofactor	-	*	linker|Double and Float|Prim`eqFloat#; type|Double and Float|Float#; type|another refusal of a type|
-real/linear.Matlib:scale	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; end|has no e
+real/linear.Matlib:scale	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop without a hand file|B	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.Matlib:sub	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; linker|Doubl
 real/linear.Matlib:sumblocks	-	*	linker|Double and Float|Prim`eqFloat#; type|class over a type constructor|Foldable; linker|Double an
 real/linear.Matlib:uncondition	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
@@ -2417,7 +2417,7 @@ real/linear.Matrix:okindex	*	-
 real/linear.Matrix:rvdot	-	*	type|Double and Float|Float#; library|library loop without a hand file|Bignum_WordArray`mwaClzAt; li	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.Matrix:sadd	-	*	linker|Double and Float|Float`$fNumFloat; type|Double and Float|Float#
 real/linear.Matrix:showmatrix	-	*	type|Double and Float|Float#
-real/linear.Matrix:showvector	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; end|has no e
+real/linear.Matrix:showvector	-	*	type|Double and Float|Float#; end|has no end|List`repeat; library|library loop at two types|Base`map	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.Matrix:strip_block	-	*	type|Double and Float|Float#
 real/linear.Matrix:svmult	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat	type|Double and Float|Float#; library|library loop at a type that has no code|Base`map; library|libr
 real/linear.Matrix:vadd	-	*	type|Double and Float|Float#; linker|Double and Float|Float`$fNumFloat
@@ -2438,21 +2438,21 @@ real/linear.Misc:mkrunitem	*	-
 real/linear.Misc:run	*	-
 real/linear.Misc:takeuntil	*	-
 real/linear.Utils:map2	*	-
-real/linear.Utils:rep	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
-real/linear.Utils:rjustify	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-real/linear.Utils:spaces	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/linear.Utils:rep	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/linear.Utils:rjustify	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/linear.Utils:spaces	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
 real/linear.Utils:zip2	*	-
 real/linear.printed	*	-
 real/maillist.Main:long	*	-
 real/maillist.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
-real/maillist.Main:mainLoop	-	*	linker|IO and state|its type; type|no code: Lifted|Lifted; ring|functions in a ring|2; ring|function	linker|IO and state|its type; type|no code: Lifted|Lifted; ring|functions in a ring|2; end|has no en
+real/maillist.Main:mainLoop	-	*	linker|IO and state|its type; type|no code: Lifted|Lifted; ring|functions in a ring|2; ring|function	linker|IO and state|its type; type|no code: Lifted|Lifted; ring|functions in a ring|2; linker|IO and
 real/maillist.Main:maxLineLength	*	-
 real/maillist.Main:paras	*	-
-real/maillist.Main:process	-	*	linker|IO and state|its type; ring|functions in a ring|2; library|library loop without a hand file|D	linker|IO and state|its type; ring|functions in a ring|2; end|has no end|List`repeat; library|librar
+real/maillist.Main:process	-	*	linker|IO and state|its type; ring|functions in a ring|2; library|library loop without a hand file|D	linker|IO and state|its type; ring|functions in a ring|2; linker|IO and state|its type; ring|functio
 real/maillist.Main:short	*	-
-real/maillist.Main:writeBlock	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; end|has no end|L
-real/maillist.Main:writeEntry	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; end|has no end|L
-real/maillist.Main:writePage	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L
+real/maillist.Main:writeBlock	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; end|has no end|L	linker|IO and state|its type; linker|IO and state|its type
+real/maillist.Main:writeEntry	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; end|has no end|L	linker|IO and state|its type
+real/maillist.Main:writePage	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L	linker|IO and state|its type; linker|IO and state|its type
 real/maillist.printed	*	-
 real/mkhprog.Main:args	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/mkhprog.Main:bits	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
@@ -2463,7 +2463,7 @@ real/mkhprog.Main:do_datadecl	-	*	linker|IO and state|its type; linker|IO and st
 real/mkhprog.Main:do_default	-	*	linker|IO and state|its type; linker|IO and state|its type
 real/mkhprog.Main:do_header	-	*	linker|IO and state|its type; linker|IO and state|its type
 real/mkhprog.Main:do_one_flag	-	*	linker|IO and state|its type; library|library loop without a hand file|Show`itos; linker|IO and stat	linker|IO and state|its type; linker|IO and state|its type
-real/mkhprog.Main:do_parse_args	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; library|library 
+real/mkhprog.Main:do_parse_args	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; library|library 	linker|IO and state|its type; library|library loop without a hand file|List`zipWith3; library|librar
 real/mkhprog.Main:do_readbool	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/mkhprog.Main:do_readstring	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/mkhprog.Main:do_readval	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
@@ -2471,13 +2471,13 @@ real/mkhprog.Main:do_usage	-	*	linker|IO and state|its type; linker|IO and state
 real/mkhprog.Main:islit	-	*	linker|IO and state|its type
 real/mkhprog.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
 real/mkhprog.Main:match	*	-
-real/mkhprog.Main:mkprog	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L	linker|IO and state|its type; end|has no end|List`repeat; library|library loop at a type that has no
+real/mkhprog.Main:mkprog	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L	linker|IO and state|its type; library|library loop without a hand file|List`zipWith3, for a list wit
 real/mkhprog.Main:modname	-	*	linker|IO and state|its type
-real/mkhprog.Main:next	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L	linker|IO and state|its type; end|has no end|List`repeat; library|library loop at a type that has no
+real/mkhprog.Main:next	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L	linker|IO and state|its type; library|library loop without a hand file|List`zipWith3, for a list wit
 real/mkhprog.Main:nl	-	*	linker|IO and state|its type; linker|IO and state|its type
 real/mkhprog.Main:output	-	*	linker|IO and state|its type
 real/mkhprog.Main:pairs	*	-
-real/mkhprog.Main:parse_args	-	*	linker|IO and state|its type; ring|function passed on that calls the function around it|; library|li	linker|IO and state|its type; end|has no end|List`repeat; library|library loop at a type that has no
+real/mkhprog.Main:parse_args	-	*	linker|IO and state|its type; ring|function passed on that calls the function around it|; library|li	linker|IO and state|its type; library|library loop without a hand file|List`zipWith3, for a list wit
 real/mkhprog.Main:phead	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/mkhprog.Main:readbool	-	*	linker|IO and state|its type; linker|IO and state|its type
 real/mkhprog.Main:readstring	-	*	linker|IO and state|its type; library|library loop without a hand file|List`span	linker|IO and state|its type
@@ -2486,25 +2486,25 @@ real/mkhprog.Main:usage	-	*	linker|IO and state|its type
 real/mkhprog.Main:wildmatch	*	-
 real/mkhprog.Main:writeln	-	*	linker|IO and state|its type; linker|IO and state|its type
 real/mkhprog.printed	*	-
-real/parser.Main:copy	-	*	end|has no end|a local value that contains itself
+real/parser.Main:copy	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/parser.Main:ds	-	*	ring|functions in a ring|4; ring|local loops in a ring|15; end|has no end|each way through it calls 	ring|functions in a ring|4; ring|local loops in a ring|15; ring|functions in a ring|2; ring|function
 real/parser.Main:faiL	*	-
 real/parser.Main:hsAExprOrOp	-	*	ring|functions in a ring|4; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	ring|functions in a ring|4; ring|functions in a ring|2; ring|functions in a ring|4; ring|local loops
 real/parser.Main:hsDoExpr	-	*	ring|functions in a ring|4; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	ring|functions in a ring|4; ring|functions in a ring|2; ring|functions in a ring|4; ring|local loops
 real/parser.Main:hsPrecTable	*	-
 real/parser.Main:laKeyword	*	-
-real/parser.Main:laLayout	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-real/parser.Main:laMain	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; library|library lo	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; ring|functions in 
-real/parser.Main:laRbrace	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
-real/parser.Main:layn	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself
+real/parser.Main:laLayout	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/parser.Main:laMain	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; library|library lo	ring|functions in a ring|3
+real/parser.Main:laRbrace	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/parser.Main:layn	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/parser.Main:leChunk	*	-
 real/parser.Main:leFail	*	-
 real/parser.Main:leIsLitChar	*	-
 real/parser.Main:leIsSymbol	*	-
 real/parser.Main:leIsTailChar	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-real/parser.Main:leLex	-	*	ring|functions in a ring|3; library|library loop without a hand file|List`repeat; library|library lo	ring|functions in a ring|3; library|library loop without a hand file|List`repeat; end|has no end|Lis
-real/parser.Main:leLexLComment	-	*	ring|functions in a ring|3; end|has no end|List`repeat; library|library loop without a hand file|Lis
-real/parser.Main:leLexRComment	-	*	ring|functions in a ring|3; end|has no end|List`repeat; library|library loop without a hand file|Lis
+real/parser.Main:leLex	-	*	ring|functions in a ring|3; library|library loop without a hand file|List`repeat; library|library lo	ring|functions in a ring|3; ring|functions in a ring|3
+real/parser.Main:leLexLComment	-	*	ring|functions in a ring|3; end|has no end|List`repeat; library|library loop without a hand file|Lis	ring|functions in a ring|3; ring|functions in a ring|3
+real/parser.Main:leLexRComment	-	*	ring|functions in a ring|3; end|has no end|List`repeat; library|library loop without a hand file|Lis	ring|functions in a ring|3; ring|functions in a ring|3
 real/parser.Main:leStringToInt	*	-
 real/parser.Main:leSymbols	*	-
 real/parser.Main:leTakeLitChars	*	-
@@ -2565,7 +2565,7 @@ real/parser.Main:pgThen4	*	-
 real/parser.Main:pgTwoOrMoreWithSep	*	-
 real/parser.Main:pgZeroOrMore	*	-
 real/parser.Main:pgZeroOrMoreWithSep	-	*	type|another refusal of a type|the type variable c is not one of the function
-real/parser.Main:rjustify	-	*	end|has no end|a local value that contains itself
+real/parser.Main:rjustify	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 real/parser.Main:showx	-	*	library|library loop without a hand file|List`foldr1; library|library loop without a hand file|Show`	library|library loop without a hand file|Show`showLitString; library|library loop without a hand fil
 real/parser.Main:utLookupDef	*	-
 real/parser.printed	*	-
@@ -2818,23 +2818,23 @@ real/reptile.Progfuns:dget	*	-
 real/reptile.Progfuns:dsave	*	-
 real/reptile.Progfuns:inv'	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|Data_OldList`wo	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil
 real/reptile.Progfuns:newdraw	-	*	library|library loop without a hand file|Show`itos; type|class|c	type|class|Num
-real/reptile.Progfuns:potatotile	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`deleteBy; library|
+real/reptile.Progfuns:potatotile	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_OldList`deleteBy; library|library loop without a hand 
 real/reptile.Progfuns:q	*	-
 real/reptile.Progfuns:rl	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|Data_OldList`de	library|library loop without a hand file|Data_OldList`deleteBy; library|library loop without a hand 
 real/reptile.Progfuns:sel'	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil
 real/reptile.Progfuns:stoil	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil
-real/reptile.Progfuns:t4'	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/reptile.Progfuns:t4'	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`++; end|has no en	library|library loop without a hand file|List`unsafeTake, for finite and infinite lists
 real/reptile.Progfuns:tclear	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop without a hand file|Show`ito	type|class|Num
 real/reptile.Progfuns:tget	*	-
 real/reptile.Progfuns:tileprompt	*	-
 real/reptile.Progfuns:tilequit	*	-
-real/reptile.Progfuns:tiletrans	-	*	library|library loop at two types|Base`map; end|has no end|List`repeat; end|has no end|each way thro	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`deleteBy; library|
+real/reptile.Progfuns:tiletrans	-	*	library|library loop at two types|Base`map; end|has no end|List`repeat; end|has no end|each way thro	library|library loop without a hand file|Data_OldList`deleteBy; library|library loop without a hand 
 real/reptile.Progfuns:todesign'	-	*	library|library loop at two types|Base`map; library|library loop without a hand file|Show`itos; type	type|class|Num
 real/reptile.Progfuns:tofiddle'	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/reptile.Progfuns:tohelp'	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/reptile.Progfuns:totile'	-	*	library|library loop at two types|Base`map; library|library loop at two types|Base`map; library|libr	type|class|Num
 real/reptile.Progfuns:tsave	*	-
-real/reptile.Psfuns:concrep	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+real/reptile.Psfuns:concrep	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 real/reptile.Psfuns:introline	*	-
 real/reptile.Psfuns:lf	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/reptile.Psfuns:pos8head	-	*	type|another refusal of a type|the type variable t is not one of the function; type|another refusal 	type|another refusal of a type|the type variable a is not one of the function; library|library loop 
@@ -2842,7 +2842,7 @@ real/reptile.Psfuns:psmax	*	-
 real/reptile.Psfuns:rowline	*	-
 real/reptile.Psfuns:sq	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 real/reptile.Psfuns:ss	*	-
-real/reptile.Psfuns:tile4	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; library|library lo	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+real/reptile.Psfuns:tile4	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
 real/reptile.Rational:intval	*	-
 real/reptile.Rational:norm	*	-
 real/reptile.Rational:rabs	*	-
@@ -2886,8 +2886,8 @@ real/rsa.Rsa:decrypt	-	*	library|library loop without a hand file|Data_OldList`l
 real/rsa.Rsa:encrypt	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Data_OldList`unlines; library|library loop without a hand f
 real/rsa.Rsa:invert	*	-
 real/rsa.Rsa:iter	*	-
-real/rsa.Rsa:makeKeys	-	*	end|has no end|Enum`enumDeltaInteger; library|library loop without a hand file|Enum`enumDeltaInteger	end|has no end|Enum`enumDeltaInteger
-real/rsa.Rsa:nextPrime	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; end|has no end|Enum`enumDeltaInteger	end|has no end|Enum`enumDeltaInteger
+real/rsa.Rsa:makeKeys	-	*	end|has no end|Enum`enumDeltaInteger; library|library loop without a hand file|Enum`enumDeltaInteger	library|library loop without a hand file|List`filter, for an infinite list
+real/rsa.Rsa:nextPrime	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; end|has no end|Enum`enumDeltaInteger	library|library loop without a hand file|List`filter, for an infinite list
 real/rsa.Rsa:power	*	-
 real/rsa.Rsa:size	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`integerToString; library|library loop without a hand f
 real/rsa.Rsa:sqr	*	-
@@ -2947,9 +2947,9 @@ real/scs.ParseLib:string'	*	-
 real/scs.ParseLib:transform	*	-
 real/scs.ParseLib:whitespace	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos; library|library loop without a hand file|List`sp
 real/scs.RandomFix:iLogBase	*	-
-real/scs.RandomFix:random	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end	end|has no end|each path that does not fail calls it again or enters a local loop that does not end; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-real/scs.RandomFix:randomInts	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-real/scs.RandomFix:rands	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/scs.RandomFix:random	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/scs.RandomFix:randomInts	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+real/scs.RandomFix:rands	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 real/scs.Simulate:prepare	-	*	linker|arrays|Arr`accumArray; type|Double and Float|Double#; type|another refusal of a type|the type
 real/scs.Simulate:simulate	-	*	plugin|Double and Float|literal 1.38066e-23##; type|Double and Float|Double#; type|another refusal o
 real/scs.Types:circa	-	*	linker|Double and Float|Float`$fFractionalDouble; type|Double and Float|Double#
@@ -3704,14 +3704,14 @@ real/veritas.X_interface:x_unset_parent	*	-
 real/veritas.printed	*	-
 run	*	-
 spectral/ansi.Main:at	*	-
-spectral/ansi.Main:copy	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/ansi.Main:copy	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 spectral/ansi.Main:end	*	-
 spectral/ansi.Main:goto	*	-
-spectral/ansi.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; library|library 
+spectral/ansi.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|List`repeat; library|library 	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
 spectral/ansi.Main:moveTo	*	-
 spectral/ansi.Main:pressAnyKey	*	-
-spectral/ansi.Main:program	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; ring|local loops i
-spectral/ansi.Main:readAt	-	*	ring|local loops in a ring|2; end|has no end|List`repeat; library|library loop without a hand file|L
+spectral/ansi.Main:program	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; ring|local loops i	ring|local loops in a ring|2
+spectral/ansi.Main:readAt	-	*	ring|local loops in a ring|2; end|has no end|List`repeat; library|library loop without a hand file|L	ring|local loops in a ring|2
 spectral/ansi.Main:readChar	*	-
 spectral/ansi.Main:ringBell	*	-
 spectral/ansi.Main:writeAt	*	-
@@ -3739,10 +3739,10 @@ spectral/awards.printed	*	-
 spectral/banner.Main:alphas	*	-
 spectral/banner.Main:blank	*	-
 spectral/banner.Main:digits	*	-
-spectral/banner.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`lines; end|has n	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|L
-spectral/banner.Main:nothing	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/banner.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`lines; end|has n	linker|IO and state|its type
+spectral/banner.Main:nothing	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 spectral/banner.Main:punct	*	-
-spectral/banner.Main:say	-	*	library|library loop without a hand file|Data_OldList`transpose; library|library loop without a hand	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+spectral/banner.Main:say	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
 spectral/banner.Main:slant	*	-
 spectral/banner.printed	*	-
 spectral/boyer.Main:apply_subst	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
@@ -3756,7 +3756,7 @@ spectral/boyer.Main:rewrite	-	*	ring|functions in a ring|2; ring|function passed
 spectral/boyer.Main:rewrite_with_lemmas	-	*	ring|functions in a ring|2; ring|function passed on that calls the function around it|; ring|functio	ring|functions in a ring|2; ring|functions in a ring|2
 spectral/boyer.Main:tautologyp	*	-
 spectral/boyer.Main:tautp	-	*	ring|function passed on that calls the function around it|; ring|functions in a ring|2	ring|functions in a ring|2
-spectral/boyer.Main:test	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; end|has no end|a l
+spectral/boyer.Main:test	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; end|has no end|a l	end|has no end|a local value that contains itself; ring|functions in a ring|2; ring|local loops in a
 spectral/boyer.Main:test0	-	*	end|has no end|a local value that contains itself; ring|local loops in a ring|8; ring|function passe	end|has no end|a local value that contains itself; ring|local loops in a ring|8; ring|functions in a
 spectral/boyer.Main:truep	*	-
 spectral/boyer.printed	*	-
@@ -3803,12 +3803,12 @@ spectral/boyer2.Rulebasetext:rules	*	-
 spectral/boyer2.printed	*	-
 spectral/calendar.Main:beside	*	-
 spectral/calendar.Main:block	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|List`foldr1
-spectral/calendar.Main:cal	-	*	library|library loop without a hand file|Data_OldList`unlines; library|library loop without a hand f	library|library loop without a hand file|List`zip3; end|has no end|List`repeat; library|library loop
+spectral/calendar.Main:cal	-	*	library|library loop without a hand file|Data_OldList`unlines; library|library loop without a hand f	library|library loop without a hand file|List`zip3; library|library loop without a hand file|List`un
 spectral/calendar.Main:calFor	-	*	linker|IO and state|its type; type|another refusal of a type|the type variable a is not one of the f
-spectral/calendar.Main:cjustify	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-spectral/calendar.Main:copy	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
-spectral/calendar.Main:dates	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-spectral/calendar.Main:emptyPic	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+spectral/calendar.Main:cjustify	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+spectral/calendar.Main:copy	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/calendar.Main:dates	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+spectral/calendar.Main:emptyPic	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
 spectral/calendar.Main:firstDays	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|List`scanl
 spectral/calendar.Main:groop	*	-
 spectral/calendar.Main:jan1st	*	-
@@ -3816,8 +3816,8 @@ spectral/calendar.Main:leap	*	-
 spectral/calendar.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Show`itos; library|library lo	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
 spectral/calendar.Main:monthLengths	*	-
 spectral/calendar.Main:monthNames	*	-
-spectral/calendar.Main:rjustify	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-spectral/calendar.Main:space	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+spectral/calendar.Main:rjustify	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
+spectral/calendar.Main:space	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`repeat; library|library loop without a hand file|List`repeat
 spectral/calendar.Main:spread	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|List`foldr1
 spectral/calendar.Main:stack	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|List`foldr1
 spectral/calendar.printed	*	-
@@ -3856,14 +3856,14 @@ spectral/circsim.Main:apply_component	*	-
 spectral/circsim.Main:check_depth	*	-
 spectral/circsim.Main:check_left	*	-
 spectral/circsim.Main:check_right	*	-
-spectral/circsim.Main:circuit_simulate	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Base`until; library|library loo
+spectral/circsim.Main:circuit_simulate	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
 spectral/circsim.Main:collect_outputs	-	*	type|another refusal of a type|the type variable b is not one of the function
 spectral/circsim.Main:compType	*	-
 spectral/circsim.Main:compare_and_update	*	-
 spectral/circsim.Main:critical_path_depth	*	-
-spectral/circsim.Main:do_cycle	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Base`until; library|library loo
-spectral/circsim.Main:do_send	-	*	library|library loop without a hand file|Data_OldList`transpose; library|library loop at two types|B	end|has no end|List`repeat; library|library loop without a hand file|List`repeat
-spectral/circsim.Main:do_sends	-	*	library|library loop without a hand file|Base`until; end|has no end|List`repeat; end|has no end|each	library|library loop without a hand file|Base`until; end|has no end|List`repeat; library|library loo
+spectral/circsim.Main:do_cycle	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
+spectral/circsim.Main:do_send	-	*	library|library loop without a hand file|Data_OldList`transpose; library|library loop at two types|B	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
+spectral/circsim.Main:do_sends	-	*	library|library loop without a hand file|Base`until; end|has no end|List`repeat; end|has no end|each	library|library loop without a hand file|Base`until; library|library loop without a hand file|Base`+
 spectral/circsim.Main:downsweep	*	-
 spectral/circsim.Main:emptyPacket	*	-
 spectral/circsim.Main:emptyState	*	-
@@ -3874,20 +3874,20 @@ spectral/circsim.Main:main	-	*	linker|IO and state|its type; library|library loo
 spectral/circsim.Main:make_packet	*	-
 spectral/circsim.Main:nearest_power_of_two	-	*	library|library loop without a hand file|Base`until
 spectral/circsim.Main:outports	*	-
-spectral/circsim.Main:pad_circuit	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; library|library lo
-spectral/circsim.Main:pad_packets	-	*	library|library loop without a hand file|List`repeat; library|library loop at two types|Base`map; en	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/circsim.Main:pad_circuit	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; library|library lo	library|library loop without a hand file|Base`until
+spectral/circsim.Main:pad_packets	-	*	library|library loop without a hand file|List`repeat; library|library loop at two types|Base`map; en	library|library loop without a hand file|Base`++, for finite and infinite lists
 spectral/circsim.Main:pathDepth	*	-
 spectral/circsim.Main:pid	*	-
 spectral/circsim.Main:put	*	2026-12-24 17:27:39 bc2dca2		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/circsim.Main:reg	*	-
-spectral/circsim.Main:regs	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	end|has no end|Enum`enumDeltaInteger
+spectral/circsim.Main:regs	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	library|library loop without a hand file|List`zipWith, for an infinite list
 spectral/circsim.Main:restore_requests	-	*	type|another refusal of a type|the type variable b is not one of the function; library|library loop 	type|another refusal of a type|the type variable b is not one of the function
-spectral/circsim.Main:run	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; end|has no end|Enu
+spectral/circsim.Main:run	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; end|has no end|Enu	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
 spectral/circsim.Main:scanlr	*	2026-12-24 17:27:39 bc2dca2		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/circsim.Main:send	*	2026-12-24 17:27:39 bc2dca2		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/circsim.Main:send_left	*	-
 spectral/circsim.Main:send_right	*	-
-spectral/circsim.Main:simulate	-	*	library|library loop without a hand file|List`scanl; end|has no end|List`repeat; end|has no end|each	end|has no end|List`repeat; library|library loop without a hand file|Base`until; library|library loo
+spectral/circsim.Main:simulate	-	*	library|library loop without a hand file|List`scanl; end|has no end|List`repeat; end|has no end|each	library|library loop without a hand file|Base`++, for finite and infinite lists; library|library
 spectral/circsim.Main:simulate_component	*	-
 spectral/circsim.Main:simulate_components	*	-
 spectral/circsim.Main:store_inputs	*	-
@@ -3901,7 +3901,7 @@ spectral/circsim.Main:update_requests	*	-
 spectral/circsim.Main:upsweep	*	-
 spectral/circsim.printed	*	-
 spectral/clausify.Main:clause	*	-
-spectral/clausify.Main:clauses	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; type|another refus
+spectral/clausify.Main:clauses	-	*	end|has no end|List`repeat; library|library loop without a hand file|List`repeat; type|another refus	type|another refusal of a type|the type variable a is not one of the function; type|class over a typ
 spectral/clausify.Main:conjunct	*	-
 spectral/clausify.Main:insert	*	-
 spectral/clausify.Main:interleave	*	-
@@ -3910,8 +3910,8 @@ spectral/clausify.Main:opri	*	-
 spectral/clausify.Main:parse'	*	-
 spectral/clausify.Main:red	*	-
 spectral/clausify.Main:redstar	*	-
-spectral/clausify.Main:res	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; end|has no end|Lis
-spectral/clausify.Main:spaces	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/clausify.Main:res	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; end|has no end|Lis	type|another refusal of a type|the type variable a is not one of the function; type|class over a typ
+spectral/clausify.Main:spaces	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 spectral/clausify.Main:spri	*	-
 spectral/clausify.Main:tautclause	-	*	type|class over a type constructor|no class; type|another refusal of a type|the type variable a is n
 spectral/clausify.printed	*	-
@@ -4016,10 +4016,10 @@ spectral/dom-lt.Dom:childM	-	*	linker|IO and state|its type; linker|arrays|Data_
 spectral/dom-lt.Dom:compress	-	*	linker|IO and state|its type; linker|arrays|Data_Array_Base`$fMArraySTUArrayIntST; type|arrays|Mutab	linker|IO and state|its type; linker|arrays|Data_Array_Base@array`$fMArraySTUArrayIntST; type|arrays
 spectral/dom-lt.Dom:dfnE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:dfsE	-	*	type|arrays|MutableByteArray#
-spectral/dom-lt.Dom:dom	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Data_IntMap_Internal`find; libr
+spectral/dom-lt.Dom:dom	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
 spectral/dom-lt.Dom:domE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:domM	-	*	linker|IO and state|its type; linker|arrays|Data_Array_Base`$fMArraySTUArrayIntST; type|arrays|Mutab	linker|IO and state|its type; linker|arrays|Data_Array_Base@array`$fMArraySTUArrayIntST; type|arrays
-spectral/dom-lt.Dom:domTree	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Data_IntMap_Internal`find; libr
+spectral/dom-lt.Dom:domTree	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
 spectral/dom-lt.Dom:eval	-	*	linker|IO and state|its type; type|arrays|MutableByteArray#; end|has no end|each way through it call	linker|IO and state|its type; type|arrays|MutableByteArray#; linker|IO and state|its type; linker|ar
 spectral/dom-lt.Dom:evalS	-	*	linker|IO and state|its type
 spectral/dom-lt.Dom:fetch	-	*	linker|IO and state|its type; type|class|; type|arrays|MutableByteArray#; linker|IO and state|its ty
@@ -4042,9 +4042,9 @@ spectral/dom-lt.Dom:nextM	-	*	linker|IO and state|its type; type|arrays|MutableB
 spectral/dom-lt.Dom:parentE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:parentM	-	*	linker|IO and state|its type; linker|arrays|Data_Array_Base`$fMArraySTUArrayIntST; type|arrays|Mutab	linker|IO and state|its type; linker|arrays|Data_Array_Base@array`$fMArraySTUArrayIntST; type|arrays
 spectral/dom-lt.Dom:parents	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
-spectral/dom-lt.Dom:pddfs	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`iterate; end|has no end|List`repeat; library|library loop without a hand file|Da
-spectral/dom-lt.Dom:pdom	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Data_IntMap_Internal`find; libr
-spectral/dom-lt.Dom:pdomTree	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Data_IntMap_Internal`find; libr
+spectral/dom-lt.Dom:pddfs	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
+spectral/dom-lt.Dom:pdom	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
+spectral/dom-lt.Dom:pdomTree	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
 spectral/dom-lt.Dom:predE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:predG	-	*	linker|package containers|Data_IntMap_Internal`$fFunctorIntMap	library|library loop without a hand file|Data_IntMap_Internal`foldlWithKey'; library|library loop wi
 spectral/dom-lt.Dom:predsM	-	*	linker|IO and state|its type; linker|package containers|Data_IntSet_Internal`$fMonoidIntSet; type|ar	linker|IO and state|its type; type|arrays|MutableByteArray#; library|library loop without a hand fil
@@ -4054,7 +4054,7 @@ spectral/dom-lt.Dom:renum	-	*	linker|package containers|Data_IntMap_Internal`$fM
 spectral/dom-lt.Dom:rnE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:rootE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:rootM	-	*	linker|IO and state|its type; type|arrays|MutableByteArray#; linker|IO and state|its type
-spectral/dom-lt.Dom:rpddfs	-	*	linker|package containers|Data_Tree`levels; end|has no end|List`repeat; end|has no end|each way thro	library|library loop without a hand file|List`iterate; end|has no end|List`iterate; end|has no end|L
+spectral/dom-lt.Dom:rpddfs	-	*	linker|package containers|Data_Tree`levels; end|has no end|List`repeat; end|has no end|each way thro	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
 spectral/dom-lt.Dom:sdnoE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:sdnoM	-	*	linker|IO and state|its type; linker|arrays|Data_Array_Base`$fMArraySTUArrayIntST; type|arrays|Mutab	linker|IO and state|its type; linker|arrays|Data_Array_Base@array`$fMArraySTUArrayIntST; type|arrays
 spectral/dom-lt.Dom:sizeE	-	*	type|arrays|MutableByteArray#
@@ -4070,13 +4070,13 @@ spectral/dom-lt.Dom:unS	-	*	linker|IO and state|its type
 spectral/dom-lt.Dom:writes	-	*	linker|IO and state|its type; type|class|; linker|IO and state|its type
 spectral/dom-lt.Dom:zeroE	-	*	type|arrays|MutableByteArray#
 spectral/dom-lt.Dom:zeroM	-	*	linker|IO and state|its type; type|arrays|MutableByteArray#; linker|IO and state|its type
-spectral/dom-lt.Main:doGraph	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	end|has no end|List`repeat; library|library loop without a hand file|Data_IntMap_Internal`find; libr
+spectral/dom-lt.Main:doGraph	-	*	end|has no end|List`repeat; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop 	library|library loop without a hand file|Data_IntMap_Internal`find; library|library loop without a h
 spectral/dom-lt.Main:main	-	*	linker|IO and state|its type; linker|another package or module of base: Data_Bifunctor|Data_Bifuncto
 spectral/dom-lt.printed	*	-
 spectral/eliza.Main:answer	-	*	type|another refusal of a type|the type variable a is not one of the function; library|library loop 	type|another refusal of a type|the type variable a is not one of the function; type|class|Eq
 spectral/eliza.Main:conjug	-	*	type|class|c; library|library loop without a hand file|Data_OldList`unwords	type|class|Eq
 spectral/eliza.Main:conjugates	*	-
-spectral/eliza.Main:initial	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil
+spectral/eliza.Main:initial	-	*	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil	library|library loop without a hand file|Data_OldList`words
 spectral/eliza.Main:keyTabOf	*	-
 spectral/eliza.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`lines; library|l	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`words; library|l
 spectral/eliza.Main:makeResponse	*	-
@@ -4091,42 +4091,42 @@ spectral/eliza.Main:tails	*	-
 spectral/eliza.Main:trim	*	-
 spectral/eliza.Main:ucase	*	-
 spectral/eliza.printed	*	-
-spectral/exact-reals.Main:acc_seq	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	end|has no end|Enum`enumDeltaInteger
+spectral/exact-reals.Main:acc_seq	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	library|library loop without a hand file|List`scanl, for an infinite list
 spectral/exact-reals.Main:approx	-	*	plugin|Double and Float|literal 2.0##
-spectral/exact-reals.Main:atan_dr	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:atan_drx	-	*	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:atan_seq	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	end|has no end|Enum`enumDeltaInteger
+spectral/exact-reals.Main:atan_dr	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
+spectral/exact-reals.Main:atan_drx	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
+spectral/exact-reals.Main:atan_seq	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger
 spectral/exact-reals.Main:binary	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow
 spectral/exact-reals.Main:bits	*	-
-spectral/exact-reals.Main:cos_dr	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:cos_rc	-	*	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra
-spectral/exact-reals.Main:cos_seq	-	*	end|has no end|Enum`enumDeltaInteger; library|library loop without a hand file|Enum`enumDeltaInteger	end|has no end|Enum`enumDeltaInteger
+spectral/exact-reals.Main:cos_dr	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	library|library loop without a hand file|List`scanl, for an infinite list; library|library loop
+spectral/exact-reals.Main:cos_rc	-	*	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra	ring|functions in a ring|7; library|library loop without a hand file|Base`until; library|library loo
+spectral/exact-reals.Main:cos_seq	-	*	end|has no end|Enum`enumDeltaInteger; library|library loop without a hand file|Enum`enumDeltaInteger	library|library loop without a hand file|List`scanl, for an infinite list; library|library loop
 spectral/exact-reals.Main:digits	*	-
 spectral/exact-reals.Main:digitsToBits	-	*	plugin|Double and Float|literal 2.0##
 spectral/exact-reals.Main:div2n	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow
-spectral/exact-reals.Main:exp_dr	-	*	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:exp_seq	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; library|lib	end|has no end|Enum`enumDeltaInteger
+spectral/exact-reals.Main:exp_dr	-	*	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha	library|library loop without a hand file|List`scanl, for an infinite list; library|library loop
+spectral/exact-reals.Main:exp_seq	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; library|lib	library|library loop without a hand file|List`scanl, for an infinite list; library|library loop
 spectral/exact-reals.Main:floorsqrt	-	*	library|library loop without a hand file|Base`until; library|library loop without a hand file|Real`g	library|library loop without a hand file|Base`until
-spectral/exact-reals.Main:get_str	-	*	library|library loop without a hand file|List`repeat; library|library loop without a hand file|Real`	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; plugin|Double and 
+spectral/exact-reals.Main:get_str	-	*	library|library loop without a hand file|List`repeat; library|library loop without a hand file|Real`	plugin|Double and Float|literal 2.0##
 spectral/exact-reals.Main:lexDigits	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|List`span
-spectral/exact-reals.Main:log2	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:log_dr	-	*	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra
-spectral/exact-reals.Main:log_drx	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:log_seq	-	*	library|library loop without a hand file|Enum`enumDeltaInteger; library|library loop without a hand 	end|has no end|Enum`enumDeltaInteger
+spectral/exact-reals.Main:log2	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
+spectral/exact-reals.Main:log_dr	-	*	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra	ring|functions in a ring|7; library|library loop without a hand file|Base`until
+spectral/exact-reals.Main:log_drx	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
+spectral/exact-reals.Main:log_seq	*	2026-12-29 08:54:53 12362dbb		end|has no end|Enum`enumDeltaInteger
 spectral/exact-reals.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Real`gcd; library|library loo	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
 spectral/exact-reals.Main:mul2n	*	-
-spectral/exact-reals.Main:piBy2	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra
-spectral/exact-reals.Main:piBy4	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra
-spectral/exact-reals.Main:power_series	-	*	library|library loop without a hand file|List`iterate; library|library loop without a hand file|Real	library|library loop without a hand file|List`iterate; end|has no end|List`iterate
+spectral/exact-reals.Main:piBy2	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; ring|functions in a ring|7
+spectral/exact-reals.Main:piBy4	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; ring|functions in a ring|7
+spectral/exact-reals.Main:power_series	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`iterate; end|has no end|List`iterate
 spectral/exact-reals.Main:rbits	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow
 spectral/exact-reals.Main:readFloat	-	*	type|another refusal of a type|the type variable a is not one of the function; library|library loop 
 spectral/exact-reals.Main:rnd	*	-
-spectral/exact-reals.Main:sin_dr	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; library|library loop without a ha
-spectral/exact-reals.Main:sin_rc	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra
-spectral/exact-reals.Main:sin_seq	-	*	end|has no end|Enum`enumDeltaInteger; library|library loop without a hand file|Enum`enumDeltaInteger	end|has no end|Enum`enumDeltaInteger
+spectral/exact-reals.Main:sin_dr	-	*	library|library loop without a hand file|Real`gcd; library|library loop without a hand file|Real`pow	library|library loop without a hand file|List`scanl, for an infinite list; library|library loop
+spectral/exact-reals.Main:sin_rc	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; library|library loop without a hand file|List`scanl, for a list without 
+spectral/exact-reals.Main:sin_seq	-	*	end|has no end|Enum`enumDeltaInteger; library|library loop without a hand file|Enum`enumDeltaInteger	library|library loop without a hand file|List`scanl, for an infinite list; library|library loop
 spectral/exact-reals.Main:sizeinbase	*	-
 spectral/exact-reals.Main:sqrt1By2	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; library|library loop without a hand file|Base`until
-spectral/exact-reals.Main:trig_rr	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; libra
+spectral/exact-reals.Main:trig_rr	-	*	ring|functions in a ring|7; library|library loop without a hand file|Real`gcd; library|library loop 	ring|functions in a ring|7; ring|functions in a ring|7
 spectral/exact-reals.printed	*	-
 spectral/expert.Knowledge:definitions	-	*	type|class|c; library|library loop without a hand file|Data_OldList`elem_by; library|library loop wi	type|class|Eq; library|library loop without a hand file|Data_OldList`words; library|library loop at 
 spectral/expert.Knowledge:goal	-	*	type|class|c; type|class|c	type|class|Eq; type|class|Eq
@@ -4176,17 +4176,17 @@ spectral/fft2.Complex_Vectors:rootsOfUnity	-	*	linker|Double and Float|Float`$fF
 spectral/fft2.Complex_Vectors:thetas	-	*	plugin|Double and Float|literal 2.0##; type|Double and Float|Double#
 spectral/fft2.Fourier:dft	-	*	linker|another package or module of base: Data_Complex|Data_Complex`conjugate; linker|Double and Flo	linker|another package or module of base: Data_Complex|Data_Complex@base`conjugate; linker|Double an
 spectral/fft2.Fourier:dfth	-	*	linker|another package or module of base: Data_Complex|Data_Complex`$fEqComplex; linker|Double and F	linker|another package or module of base: Data_Complex|Data_Complex@base`$fEqComplex; linker|Double 
-spectral/fft2.Fourier:dftinv	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; end|has no en
-spectral/fft2.Fourier:everyNth	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate
-spectral/fft2.Fourier:factors	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`iterate
+spectral/fft2.Fourier:dftinv	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; end|has no en	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; library|lib
+spectral/fft2.Fourier:everyNth	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`iterate; end|has no end|List`iterate
+spectral/fft2.Fourier:factors	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`iterate; library|library loop without a hand file|List`iterate
 spectral/fft2.Fourier:factorsh	*	-
 spectral/fft2.Fourier:fft	-	*	linker|another package or module of base: Data_Complex|Data_Complex`conjugate; linker|Double and Flo	linker|another package or module of base: Data_Complex|Data_Complex@base`conjugate; linker|Double an
 spectral/fft2.Fourier:ffth	-	*	linker|another package or module of base: Data_Complex|Data_Complex`$fEqComplex; linker|Double and F	linker|another package or module of base: Data_Complex|Data_Complex@base`$fEqComplex; linker|Double 
-spectral/fft2.Fourier:fftinv	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; library|libra
+spectral/fft2.Fourier:fftinv	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; library|libra	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; library|lib
 spectral/fft2.Fourier:plus	-	*	linker|another package or module of base: Data_Complex|Data_Complex`$fNumComplex; linker|Double and 	linker|another package or module of base: Data_Complex|Data_Complex@base`$fNumComplex; linker|Double
-spectral/fft2.Fourier:primes	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate
-spectral/fft2.Fourier:repl	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
-spectral/fft2.Fourier:replikate	-	*	library|library loop without a hand file|List`cycle; end|has no end|List`cycle
+spectral/fft2.Fourier:primes	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`iterate; end|has no end|List`iterate
+spectral/fft2.Fourier:repl	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/fft2.Fourier:replikate	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`cycle; end|has no end|List`cycle
 spectral/fft2.Fourier:sct	-	*	linker|Double and Float|Float`$fFloatingDouble; type|Double and Float|Double#; library|library loop 
 spectral/fft2.Fourier:sft	-	*	linker|another package or module of base: Data_Complex|Data_Complex`conjugate; linker|Double and Flo	linker|another package or module of base: Data_Complex|Data_Complex@base`conjugate; linker|Double an
 spectral/fft2.Fourier:sfth	-	*	linker|another package or module of base: Data_Complex|Data_Complex`$fNumComplex; linker|Double and 	linker|another package or module of base: Data_Complex|Data_Complex@base`$fNumComplex; linker|Double
@@ -4194,12 +4194,12 @@ spectral/fft2.Fourier:times	-	*	linker|another package or module of base: Data_C
 spectral/fft2.Fourier:toThe	-	*	linker|another package or module of base: Data_Complex|Data_Complex`$fEqComplex; linker|Double and F	linker|another package or module of base: Data_Complex|Data_Complex@base`$fEqComplex; linker|Double 
 spectral/fft2.Main:main	-	*	plugin|Double and Float|literal 15.0##; linker|IO and state|its type; linker|`read`: modules of base	plugin|Double and Float|literal 1.0##; linker|IO and state|its type; linker|`read`: modules of base|
 spectral/fft2.Main:rampWave	*	-
-spectral/fft2.Main:result1	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; library|libra
-spectral/fft2.Main:result2	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; end|has no en
+spectral/fft2.Main:result1	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; library|libra	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; library|lib
+spectral/fft2.Main:result2	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; end|has no en	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; library|lib
 spectral/fft2.Main:result3	-	*	linker|Double and Float|Float`$fEnumDouble; type|Double and Float|Double#; library|library loop with
 spectral/fft2.Main:rmwC	-	*	plugin|Double and Float|literal 0.0##; type|Double and Float|Double#
-spectral/fft2.Main:tstdft	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; end|has no en
-spectral/fft2.Main:tstfft	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; library|libra
+spectral/fft2.Main:tstdft	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; end|has no en	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; library|lib
+spectral/fft2.Main:tstfft	-	*	type|Double and Float|Double#; end|has no end|List`cycle; end|has no end|List`iterate; library|libra	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; library|lib
 spectral/fft2.Main:tstsct	-	*	linker|Double and Float|Float`$fNumDouble; type|Double and Float|Double#; library|library loop witho
 spectral/fft2.printed	*	-
 spectral/fibheaps.Main:applyToAll	-	*	linker|IO and state|its type; ring|function passed on that calls the function around it|	linker|IO and state|its type
@@ -4219,11 +4219,11 @@ spectral/fibheaps.Main:main	-	*	linker|IO and state|its type; library|library lo
 spectral/fibheaps.Main:makeFH	*	-
 spectral/fibheaps.Main:meldFH	*	-
 spectral/fibheaps.Main:minFH	*	-
-spectral/fibheaps.Main:randoms	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate
+spectral/fibheaps.Main:randoms	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`iterate; end|has no end|List`iterate
 spectral/fibheaps.Main:root	*	-
 spectral/fibheaps.Main:root'	*	-
 spectral/fibheaps.Main:singleFH	*	-
-spectral/fibheaps.Main:test	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`foldr1; library|library l	end|has no end|List`iterate; library|library loop at a type that has no code|Base`map; library|libra
+spectral/fibheaps.Main:test	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`foldr1; library|library l	library|library loop at a type that has no code|Base`map; linker|IO and state|ST`runST; linker|IO an
 spectral/fibheaps.printed	*	-
 spectral/fish.Main:above	*	-
 spectral/fish.Main:beside	*	-
@@ -4377,9 +4377,9 @@ spectral/life.Main:start	*	-
 spectral/life.printed	*	-
 spectral/mandel.Main:main	-	*	linker|IO and state|its type; linker|`read`: modules of base|Read`$fReadDouble; type|Double and Floa
 spectral/mandel.Mandel:diverge	-	*	linker|another package or module of base: Data_Complex|Data_Complex`magnitude; linker|Double and Flo	linker|another package or module of base: Data_Complex|Data_Complex@base`magnitude; linker|Double an
-spectral/mandel.Mandel:mandel	-	*	end|has no end|a local value that contains itself
+spectral/mandel.Mandel:mandel	*	2026-12-29 08:54:53 12362dbb		end|has no end|a local value that contains itself
 spectral/mandel.Mandel:mandelset	-	*	plugin|Double and Float|literal 2.0##; type|Double and Float|Double#
-spectral/mandel.Mandel:parallelMandel	-	*	type|Double and Float|Double#; end|has no end|a local value that contains itself; linker|Double and 	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; end|has no 
+spectral/mandel.Mandel:parallelMandel	-	*	type|Double and Float|Double#; end|has no end|a local value that contains itself; linker|Double and 	type|Double and Float|Double#; library|library loop at a type that has no code|Base`map; linker|Doub
 spectral/mandel.Mandel:whenDiverge	-	*	linker|another package or module of base: Data_Complex|Data_Complex`$fNumComplex; linker|Double and 	linker|another package or module of base: Data_Complex|Data_Complex@base`$fNumComplex; linker|Double
 spectral/mandel.PortablePixmap:createPixmap	*	-
 spectral/mandel.PortablePixmap:showBanner	*	-
@@ -4433,8 +4433,8 @@ spectral/mate.Board:rmPieceAt	*	-
 spectral/mate.Board:showBoard	-	*	library|library loop without a hand file|Data_OldList`unlines; type|another refusal of a type|the ty	type|another refusal of a type|the type variable t is not one of the function
 spectral/mate.Board:showPiece	*	-
 spectral/mate.Board:showSquare	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-spectral/mate.Main:main	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop at two types|Base`fol	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|D
-spectral/mate.Main:mateInN	-	*	linker|IO and state|its type; library|library loop without a hand file|Show`itos; end|has no end|Lis	linker|IO and state|its type; end|has no end|List`repeat; library|library loop without a hand file|D
+spectral/mate.Main:main	-	*	linker|IO and state|its type; end|has no end|List`repeat; library|library loop at two types|Base`fol	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`actualSort; libr
+spectral/mate.Main:mateInN	-	*	linker|IO and state|its type; library|library loop without a hand file|Show`itos; end|has no end|Lis	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`actualSort; libr
 spectral/mate.Move:bishopmoves	-	*	type|another refusal of a type|the type variable t is not one of the function
 spectral/mate.Move:kingincheck	-	*	type|another refusal of a type|the type variable a is not one of the function
 spectral/mate.Move:kingmoves	-	*	type|another refusal of a type|the type variable t is not one of the function
@@ -4456,15 +4456,15 @@ spectral/mate.Problem:parseBoard	*	2026-12-25 07:13:50 2c5eaca		library|library 
 spectral/mate.Problem:parseGoal	-	*	linker|`read`: modules of base|Text_ParserCombinators_ReadP`$fApplicativeP_$cpure; library|library l
 spectral/mate.Problem:parseSquare	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 spectral/mate.Problem:readProblem	-	*	library|library loop without a hand file|Data_OldList`lines; library|library loop at two types|List`	library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fil
-spectral/mate.Solution:compact	-	*	ring|functions in a ring|2; end|has no end|List`repeat; library|library loop without a hand file|Dat
+spectral/mate.Solution:compact	-	*	ring|functions in a ring|2; end|has no end|List`repeat; library|library loop without a hand file|Dat	ring|functions in a ring|2; library|library loop without a hand file|Data_OldList`actualSort; ring|f
 spectral/mate.Solution:insertCompact	-	*	type|another refusal of a type|the type variable t is not one of the function; ring|functions in a r
 spectral/mate.Solution:replies	-	*	ring|functions in a ring|2; library|library loop at two types|Base`foldr; ring|functions in a ring|2	ring|functions in a ring|2; ring|functions in a ring|2; type|another refusal of a type|the type vari
-spectral/mate.Solution:showReplies	-	*	ring|functions in a ring|2; end|has no end|List`repeat; library|library loop without a hand file|Dat
-spectral/mate.Solution:showResult	-	*	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`actualSort; librar
-spectral/mate.Solution:showSoln	-	*	ring|functions in a ring|2; library|library loop without a hand file|Data_OldList`actualSort; librar	ring|functions in a ring|2; library|library loop without a hand file|Data_OldList`actualSort; end|ha
+spectral/mate.Solution:showReplies	-	*	ring|functions in a ring|2; end|has no end|List`repeat; library|library loop without a hand file|Dat	ring|functions in a ring|2; library|library loop without a hand file|Data_OldList`actualSort; ring|f
+spectral/mate.Solution:showResult	-	*	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`actualSort; librar	library|library loop without a hand file|Data_OldList`actualSort; ring|functions in a ring|2; type|a
+spectral/mate.Solution:showSoln	-	*	ring|functions in a ring|2; library|library loop without a hand file|Data_OldList`actualSort; librar	ring|functions in a ring|2; library|library loop without a hand file|Data_OldList`actualSort; ring|f
 spectral/mate.Solution:solution	-	*	ring|functions in a ring|2; library|library loop at two types|Base`foldr; ring|functions in a ring|2	ring|functions in a ring|2; ring|functions in a ring|2; type|another refusal of a type|the type vari
-spectral/mate.Solution:solve	-	*	end|has no end|List`repeat; library|library loop at two types|Base`foldr; library|library loop witho	end|has no end|List`repeat; library|library loop without a hand file|Data_OldList`actualSort; librar
-spectral/mate.Solution:tab	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/mate.Solution:solve	-	*	end|has no end|List`repeat; library|library loop at two types|Base`foldr; library|library loop witho	library|library loop without a hand file|Data_OldList`actualSort; ring|functions in a ring|2; type|a
+spectral/mate.Solution:tab	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 spectral/mate.printed	*	-
 spectral/minimax.Board:empty	*	-
 spectral/minimax.Board:empty'	*	-
@@ -4523,12 +4523,12 @@ spectral/multiplier.Main:fmtDec	*	2026-12-25 00:57:33 42c660e		library|library l
 spectral/multiplier.Main:fmtFld	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 spectral/multiplier.Main:fmtInt	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
 spectral/multiplier.Main:fmtList	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
-spectral/multiplier.Main:fmtStr	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:fmtStr	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/multiplier.Main:fmtW	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 spectral/multiplier.Main:forceBit	*	-
 spectral/multiplier.Main:format	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 spectral/multiplier.Main:fulladd	*	-
-spectral/multiplier.Main:go	-	*	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:go	-	*	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end	end|has no end|a local value that contains itself; ring|local loops in a ring|5
 spectral/multiplier.Main:halfadd	*	-
 spectral/multiplier.Main:headstrict	*	-
 spectral/multiplier.Main:ibits	*	-
@@ -4542,23 +4542,23 @@ spectral/multiplier.Main:lift31	*	-
 spectral/multiplier.Main:lift41	*	-
 spectral/multiplier.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Show`itos; library|library lo	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
 spectral/multiplier.Main:mksepline	*	-
-spectral/multiplier.Main:multiplier	-	*	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-spectral/multiplier.Main:multsys	-	*	ring|local loops in a ring|5; library|library loop at two types|Base`map; end|has no end|a local val	ring|local loops in a ring|5; end|has no end|a local value that contains itself; end|has no end|each
+spectral/multiplier.Main:multiplier	-	*	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end	end|has no end|a local value that contains itself
+spectral/multiplier.Main:multsys	-	*	ring|local loops in a ring|5; library|library loop at two types|Base`map; end|has no end|a local val	ring|local loops in a ring|5; end|has no end|a local value that contains itself
 spectral/multiplier.Main:nand2	*	-
 spectral/multiplier.Main:nor2	*	-
 spectral/multiplier.Main:ntrans	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
-spectral/multiplier.Main:one	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:one	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/multiplier.Main:or2	*	-
 spectral/multiplier.Main:or3	*	-
 spectral/multiplier.Main:pairstrict	*	-
 spectral/multiplier.Main:regIs0	*	-
 spectral/multiplier.Main:rept	*	-
-spectral/multiplier.Main:runMult	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:runMult	-	*	library|library loop without a hand file|Show`itos; end|has no end|a local value that contains itsel	end|has no end|a local value that contains itself; ring|local loops in a ring|5
 spectral/multiplier.Main:sepline	*	-
-spectral/multiplier.Main:shl	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:shl	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/multiplier.Main:shoInt	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`itos
-spectral/multiplier.Main:shr	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-spectral/multiplier.Main:traceMult	-	*	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:shr	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:traceMult	-	*	end|has no end|a local value that contains itself; end|has no end|each path that does not fail calls it again or enters a local loop that does not end	end|has no end|a local value that contains itself; ring|local loops in a ring|5
 spectral/multiplier.Main:trans	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 spectral/multiplier.Main:when	*	2026-12-25 07:13:50 2c5eaca		library|library loop at two types|Base`map
 spectral/multiplier.Main:wideAnd	*	-
@@ -4575,7 +4575,7 @@ spectral/multiplier.Main:word22	*	-
 spectral/multiplier.Main:word31	*	-
 spectral/multiplier.Main:wreg	-	*	end|has no end|a local value that contains itself
 spectral/multiplier.Main:xor	*	-
-spectral/multiplier.Main:zerO	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/multiplier.Main:zerO	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/multiplier.printed	*	-
 spectral/para.Main:ceildiv	*	-
 spectral/para.Main:cons'	*	-
@@ -4624,7 +4624,7 @@ spectral/para.Main:stepr	-	*	type|another refusal of a type|the type variable c 
 spectral/para.Main:tail'	*	-
 spectral/para.Main:tails	*	-
 spectral/para.Main:test	*	-
-spectral/para.Main:tests	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat
+spectral/para.Main:tests	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`repeat; end|has no end|List`repeat
 spectral/para.Main:thd3	*	-
 spectral/para.Main:tile	*	-
 spectral/para.Main:unformat	*	-
@@ -4662,7 +4662,7 @@ spectral/pretty.CharSeq:cStr	*	-
 spectral/pretty.CharSeq:flatten	-	*	ring|functions in a ring|2; ring|functions in a ring|2
 spectral/pretty.CharSeq:flattenS	-	*	ring|functions in a ring|2; ring|functions in a ring|2
 spectral/pretty.CharSeq:mkIndent	*	-
-spectral/pretty.Main:main	-	*	linker|IO and state|its type; end|has no end|a local value that contains itself; library|library loo	linker|IO and state|its type; end|has no end|a local value that contains itself; ring|functions in a
+spectral/pretty.Main:main	-	*	linker|IO and state|its type; end|has no end|a local value that contains itself; library|library loo	linker|IO and state|its type; ring|functions in a ring|2
 spectral/pretty.Pretty:andL	*	-
 spectral/pretty.Pretty:orL	*	-
 spectral/pretty.Pretty:pp'SP	*	-
@@ -4699,18 +4699,18 @@ spectral/primetest.IntLib:makeNumber	*	-
 spectral/primetest.IntLib:powerMod	*	-
 spectral/primetest.IntLib:readInteger	-	*	library|library loop without a hand file|Show`itos; library|library loop without a hand file|Text_Re	library|library loop without a hand file|Read`parens; library|library loop without a hand file|Read`
 spectral/primetest.IntLib:showInteger	*	2026-12-25 00:57:33 42c660e		library|library loop without a hand file|Show`integerToString; library|library loop without a hand f
-spectral/primetest.Main:doInput	-	*	ring|function passed on that calls the function around it|; end|has no end|List`iterate; library|lib
-spectral/primetest.Main:doLine	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; library|library 
-spectral/primetest.Main:initState	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-spectral/primetest.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`lines; end|has n	linker|IO and state|its type; end|has no end|List`iterate; end|has no end|each way through it calls 
-spectral/primetest.Main:process	-	*	end|has no end|List`iterate; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop
-spectral/primetest.MyRandom:randomInts	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
-spectral/primetest.MyRandom:rands	-	*	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/primetest.Main:doInput	-	*	ring|function passed on that calls the function around it|; end|has no end|List`iterate; library|lib	ring|function passed on that calls the function around it|; library|library loop without a hand file
+spectral/primetest.Main:doLine	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`iterate; library|library 	library|library loop without a hand file|Read`parens; library|library loop without a hand file|Read`
+spectral/primetest.Main:initState	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/primetest.Main:main	-	*	linker|IO and state|its type; library|library loop without a hand file|Data_OldList`lines; end|has n	linker|IO and state|its type; library|library loop without a hand file|Read`parens; library|library 
+spectral/primetest.Main:process	-	*	end|has no end|List`iterate; end|has no end|each path that does not fail calls it again or enters a local loop that does not end; library|library loop	library|library loop without a hand file|Read`parens; library|library loop without a hand file|Read`
+spectral/primetest.MyRandom:randomInts	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
+spectral/primetest.MyRandom:rands	*	2026-12-29 08:54:53 12362dbb		end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 spectral/primetest.Prime:findKQ	*	-
-spectral/primetest.Prime:multiTest	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`iterate
+spectral/primetest.Prime:multiTest	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`iterate; library|library loop without a hand file|List`iterate
 spectral/primetest.Prime:random	*	-
-spectral/primetest.Prime:singleTest	-	*	end|has no end|List`iterate; library|library loop without a hand file|List`iterate
-spectral/primetest.Prime:singleTestX	-	*	library|library loop without a hand file|List`iterate; end|has no end|List`iterate
+spectral/primetest.Prime:singleTest	*	2026-12-29 08:54:53 12362dbb		end|has no end|List`iterate; library|library loop without a hand file|List`iterate
+spectral/primetest.Prime:singleTestX	*	2026-12-29 08:54:53 12362dbb		library|library loop without a hand file|List`iterate; end|has no end|List`iterate
 spectral/primetest.Prime:uniform	*	-
 spectral/primetest.printed	*	-
 spectral/puzzle.Main:adamPos	*	-
@@ -4824,7 +4824,7 @@ spectral/rewrite.Main:subterms	-	*	ring|local loop that calls the function aroun
 spectral/rewrite.Main:succeed	*	-
 spectral/rewrite.Main:super_reduce	-	*	ring|function passed on that calls the function around it|; ring|local loop that calls the function 	ring|local loop that calls the function around it|; ring|local loops in a ring|2; type|class|Eq
 spectral/rewrite.Main:superpose	-	*	ring|function passed on that calls the function around it|; ring|functions in a ring|2; ring|local l	ring|functions in a ring|2; ring|local loop that calls the function around it|
-spectral/rewrite.Main:test	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; library|library lo	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; ring|functions in 
+spectral/rewrite.Main:test	-	*	library|library loop without a hand file|List`repeat; end|has no end|List`repeat; library|library lo	ring|functions in a ring|2; ring|functions in a ring|3; ring|local loop that calls the function arou
 spectral/rewrite.Main:the	*	-
 spectral/rewrite.Main:thread	*	2026-12-27 01:42:20 aec9313		ring|function passed on that calls the function around it|
 spectral/rewrite.Main:try_all	*	-

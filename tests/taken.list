@@ -23,3 +23,10 @@ sharedInt	Refused	sharedInt	Real`gcd has a loop and no file
 powerInt	Refused	powerInt	Real`powImpl has a loop and no file
 common	Refused	common	Real`gcd has a loop and no file
 mapInsert	Refused	inserted	Data_Map_Internal`insert has a loop and no file
+big	Unending	big	(ltb_ℤ (pos 0) x1) unfinished (gives [])
+sums	Unending	sums	x1 ≡ unfinished
+later	Unending	later	(ltb_ℤ (pos 0) x1) unfinished (gives [])
+fromTen	Unending	fromTen	(ltb_ℤ (pos 0) x1) unfinished (gives [])
+tenth	Unending	tenth	Base`foldr has a loop and no file
+frontNumbers	Unending	frontNumbers	x1 ≡ unfinished
+twoKinds	Unending	twoKinds	on (cond (ltb_ℤ (pos 0) x1) unfinished (gives [])) λ x. on

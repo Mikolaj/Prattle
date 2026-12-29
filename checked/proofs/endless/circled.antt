@@ -1,0 +1,13 @@
+-- by hand: circled endless
+
+circled n [] = []
+circled n (x ∷ xs) = cond (ltb_ℤ (pos 0) n) (firsts (how_many n) (turning x xs [])) []
+
+-- `cycle` of the empty list is an exception, in GHC too, and it is not
+-- evaluated if no element is needed
+circled_ok (n, (xs, _)) = ltb 0 (length xs) || not (ltb_ℤ (pos 0) n)
+
+unfolding cycle rounds_of unsafeTake part
+circled-solves G (n, ([], _)) calls good = let none_ : ltb_ℤ (pos 0) n ≡ false = grind in circled-is G n [] ∙ rw none_ refl
+circled-solves G (n, (x ∷ xs, _)) calls good =
+    let some_ : ltb 0 (length (x ∷ xs)) ≡ true = grind in circled-is G n (x ∷ xs) ∙ rw some_ (either (ltb_ℤ (pos 0) n) (λ _. refl) (λ _. refl))

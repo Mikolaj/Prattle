@@ -1,0 +1,26 @@
+-- by hand: above endless within
+
+above n = cond (ltb_ℤ n (pos 0)) (pos 0) (n +ℤ pos 1)
+
+above_rounds (n, _) = suc (suc (positive_part n))
+
+over_ : ℤ → OpenList ℤ → Outcome ℤ
+over_ n o = cond (firstAbove_ok (n, (o, tt))) (gives (firstAbove n o)) throws
+
+-- k numbers from m on up to n, and one more round, which reaches the number
+-- after n
+found : (k : ℕ) (n m : ℤ) → n +ℤ pos 1 ≡ m +ℤ pos k → on (open-cut (suc k) (endless (from_by m (pos 1)))) (over_ n) ≡ gives (n +ℤ pos 1)
+unfolding open-cut open-seen open-kept on over_ firstAbove comes_out out_cells first_in from_by open-behind
+found zero n m is = let yes_ : ltb_ℤ n m ≡ true = grind integers in let same_ : m ≡ n +ℤ pos 1 = grind integers in rw (yes_, same_) refl
+found (suc k) n m is =
+    let c = cut-next k (from_by m (pos 1)) in
+    let next : over_ n (said c.0) ≡ gives (n +ℤ pos 1) = ap (λ t. on t (over_ n)) (sym c.1) ∙ found k n (m +ℤ pos 1) (grind integers) in
+    let no_ : ltb_ℤ n m ≡ false = grind integers in ap (λ t. on t (over_ n)) c.2 ∙ rw no_ next
+
+unfolding over_ firstAbove comes_out out_cells first_in from_by
+above-solves G (pos m, _) calls good =
+    let no_ : ltb_ℤ (pos m) (pos 0) ≡ false = grind in
+    above-is (suc (suc m)) G (pos m) ∙ found (suc m) (pos m) (pos 0) (grind integers) ∙ rw no_ refl
+above-solves G (negsuc m, _) calls good =
+    let yes_ : ltb_ℤ (negsuc m) (pos 0) ≡ true = grind in
+    above-is 2 G (negsuc m) ∙ ap (λ t. on t (over_ (negsuc m))) (cut-next 0 (from_by (pos 0) (pos 1))).2 ∙ rw yes_ refl

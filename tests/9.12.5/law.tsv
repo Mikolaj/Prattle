@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
+# * is the last run of all these tests: 2026-12-29 19:53:51 a940117
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 DEVELOPING names every test of faults.list, and only checks and planted faults that are in a list	*	-
 a check without a pattern is refused, and so is a name that occurs twice	*	-
@@ -10,11 +10,15 @@ a failure for which the script gives the reason	*	-
 a line of expected.tsv excuses a failure only if each part of the failure contains words of that line	*	-
 a mark for a different reason than that of the failure is ignored where the table is shown	*	-
 a table keeps the time of the last pass and of the last failure of a test	*	-
+a record is read back as it was written, and is refused if it was cut short	*	-
+a record is valid exactly if each query has the answer that it had, or is about a file that the command had left and the test program has deleted	*	-
 a run is red if a test fails unexpectedly or has a different value than GHC	*	-
 a run with the same results changes only one line	*	-
+a run that skips tests that have passed changes only one line if the others have the same results; each test has the time of its last run	*	-
 a table has one line for each test, and two lines for one test are an error	*	-
 a table has only the first line of a message	*	-
 a table is read back as it was written	*	-
+without the line about the last run of all tests, a table has no time for such a run	*	-
 a test is not left out without a reason	*	-
 a test that passes loses its mark, except for a condition that it reports, and it is reported if its failure was expected	*	-
 a tier leaves out what its list says, except for what is named beside the tier	*	-
@@ -52,5 +56,6 @@ the linker: every name that a definition calls is defined	*	-
 the list of the known failures has a reason for each, and none twice	*	-
 the loop	*	-
 the survey	*	-
+if a record is still valid, the command would get the same answers from the system, whatever else has changed	*	-
 the tests that a page names include those without the kind in the first cell of a table	*	-
 a message that is too long is cut	*	-

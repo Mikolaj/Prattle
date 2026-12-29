@@ -1,37 +1,36 @@
 #!/bin/sh
 # usage: checked/put.sh DIR HANDS [NAME]
 #
-# Makes the Eq files of DIR, a project of start.sh, again from the folder HANDS,
-# callees first. For each file NAME.antt there with the first line `-- by
-# hand: NAME [turns] [rounds] [partial] [chars] [open] [unbounded]` it makes a
-# new print, puts this text in, and has its clauses computed. Any other file is
-# a module and is copied. This needs MADE/tools/hand.
+# Makes the Eq files of DIR, a project of start.sh, again from the folder
+# HANDS. Each file NAME.antt there with the first line `-- by hand: NAME [turns]
+# [rounds] [partial] [chars] [open] [unbounded] [endless] ..` is a hand file: it
+# is put into a fresh print, and the clauses are computed, callees first. Any
+# other file is a module and is copied. It needs MADE/tools/hand.
 #
-# If a function that is needed, or a loop that a text reaches, has no file
-# there and none in library/, writes.py tries to write one, which is then in
-# DIR/written, and the script says so. This is not done with WRITES=no.
+# If a function was asked for, or a loop is used, that has no file there and
+# none in library/, writes.py tries to write one, which is then in DIR/written,
+# and put.sh says so; not with WRITES=no.
 #
-# The script stops if there is no place for the handwritten text, if two
+# It stops if the kit has no place for a part of a hand file; if two
 # functions, or a function and a handwritten module, would have the same Eq
-# file, if AnTT refuses the file or reaches a limit, or if a script of the kit
-# crashes. DIR/out/EqNAME.print is the print, and DIR/out/EqNAME.put has the
-# messages.
+# file; if AnTT refuses the file or met a limit; or if a script of the kit
+# died. DIR/out/EqNAME.print is the print, DIR/out/EqNAME.put the output.
 #
-# A module that was changed after this script made it is made again too: the
+# A module that was changed since this script made it is made again too: the
 # script says so, and keeps the changed one as DIR/out/NAME.yours.
 #
 # With UNTIL=SECONDS in the environment it begins no other function after that
-# time, and ends with status 75. The next call with UNTIL and the same DIR and
-# HANDS continues there, unless something has changed that the files are made
-# from: HANDS, the program, its .kinds, what madeof.sh names, the variables
-# WRITES and PLAIN, or a module that is already made. In that case all files are
-# made again.
+# time, and ends with status 75. The next call with UNTIL and the same DIR
+# and HANDS continues there, unless something that the files are made from
+# has changed since: HANDS, the program, its .kinds, the files that madeof.sh
+# prints, the variables WRITES and PLAIN, or a module that is already made. In
+# that case all are made again.
 #
 # With NAME, a function as in DIR/order, with or without its module, it begins
-# there: what the last call made for the functions before it stays, also if that
-# call stopped, and NAME and the functions after it are made again. The script
-# stops if anything has changed that those before it are made from.
-[ $# = 2 ] || [ $# = 3 ] || { sed -n 2,33p "$0"; exit 2; }
+# there: this function and those after it are made again, and the files of the
+# functions before it are kept from the last call, even if that call stopped. It
+# stops if anything that those files are made from has changed since.
+[ $# = 2 ] || [ $# = 3 ] || { sed -n 2,32p "$0"; exit 2; }
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd); hands=$(cd "$2" && pwd) || { echo "STOP: there is no folder $2"; exit 1; }; made=$(cd "${MADE:-$kit/../made}" && pwd); src=$dir/antt/src
 # an empty folder is allowed: then the tool writes what it can
 [ -e "$(set -- "$hands"/*.antt; echo "$1")" ] && files=1 || files=
@@ -93,11 +92,11 @@ while read -r f name how; do
   [ -z "$last" ] || echo "$last" >> "$dir/going"; last=; tail -n +2 "$dir/going" | grep -qxF -- "$f $name" && continue; last="$f $name"
   [ -z "$UNTIL" ] || [ $(($(date +%s) - began)) -lt "$UNTIL" ] || { echo "STOP: $UNTIL seconds have passed before $name: the same call continues there"; exit 75; }
   # not a module: the modules that are made for it follow this line
-  m=$(python3 "$kit/skeleton.py" "$dir" module "$name"); plain "$m" $how; rm -f "$src/$m.antt"; echo "- $name" >> "$dir/modules"
+  m=$(python3 "$kit/skeleton.py" "$dir" module "$name" $how); plain "$m" $how; rm -f "$src/$m.antt"; echo "- $name" >> "$dir/modules"
   # there is no hand file: the tool makes one from the Core
   if [ "$f" = + ]; then
     said=$(python3 "$kit/writes.py" "$dir" "$name" $how 2>&1); code=$?; [ $code = 0 ] || [ $code = 1 ] || { echo "STOP: $name: writes.py ended with $code, which says nothing about the function:"; { echo "$said" | grep 'itself fails' || echo "$said" | tail -5; } | cut -c1-600; exit 1; }
-    if [ $code = 0 ]; then echo "$(python3 "$kit/skeleton.py" "$dir" module "$name").antt" >> "$dir/modules"
+    if [ $code = 0 ]; then echo "$(python3 "$kit/skeleton.py" "$dir" module "$name" $how).antt" >> "$dir/modules"
       case $(echo "$said" | head -1) in *'where the rounds of '*) but=" where those rounds do not end";; *) but=;; esac
       echo "note: the tool wrote the file of $(echo "$said" | head -1): its plain function says what the Core does$but and not what it should do"
     else echo "note: no file for $name, so no entry; the tool tried: $(echo "$said" | sed "s/^[^ ]*: //" | cut -c1-300 | tr '\n' ';')"; [ ! -f "$dir/out/$m.put" ] || hidden "$dir/out/$m.put"; fi
@@ -105,7 +104,7 @@ while read -r f name how; do
   fi
   # a dictionary: its clause is its value, and there is no hand file
   if [ "$f" = - ]; then
-    out=$(python3 "$kit/skeleton.py" "$dir" "$name" $how 2>&1); code=$?; m=$(python3 "$kit/skeleton.py" "$dir" module "$name"); echo "$m.antt" >> "$dir/modules"; echo "$out" > "$dir/out/$m.put"; grep "^$m: exit\|^note: the instance" "$dir/out/$m.put"
+    out=$(python3 "$kit/skeleton.py" "$dir" "$name" $how 2>&1); code=$?; m=$(python3 "$kit/skeleton.py" "$dir" module "$name" $how); echo "$m.antt" >> "$dir/modules"; echo "$out" > "$dir/out/$m.put"; grep "^$m: exit\|^note: the instance" "$dir/out/$m.put"
     # the step limit says something about the clause, the memory limit only
     # about the computer
     case $code in 3 | 124) grep -q 'at the step limit' "$dir/out/$m.put" || limit "$name";; esac

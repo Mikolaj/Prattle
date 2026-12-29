@@ -4,28 +4,28 @@ run,loop	tools/	52:d9a1	it runs in `IO`, and the machine has no input and no out
 run,loop	manual/	68:c5a1	it runs in `IO`, and the machine has no input and no output
 proof	*	162:b9a6	no theorem has been written for these functions of the example programs
 proof	customer	68:12e3	for Gcd, Puzzle and Move the plain function is not connected to the program yet; the theorem of each of the others is about the program as a whole, and none has been stated about one of its parts
-proof	tests/	1145:4f1f	each tests some forms of the kit or of the language and is not a program; the plain function from an empty hand file will be added once the tool writes it without help
+proof	tests/	1167:598f	each tests some forms of the kit or of the language and is not a program; the plain function from an empty hand file will be added once the tool writes it without help
 proof	loop/	493:1ee9	each tests one form of the kit, or is a part of another program rewritten in Haskell, and no spec has been written for it
 proof	loop/Pay	3:9742	a small program with handwritten parts for the loop with proofs; its theorems have not been entered
 proof	loop/Rope	2:d866	a small program with handwritten parts for the loop with proofs; its theorems have not been entered
-proof	props/	458:e285	the marks `-- not proved: REASON` above the properties give the reason for each; the rest are functions that a property uses
+proof	props/	473:a70	the marks `-- not proved: REASON` above the properties give the reason for each; the rest are functions that a property uses
 proof	tools/	458:b0df	none has been written yet
-allowed	*	191:dc7d	there is no version that the purpose of the function allows, and no line that says why it has only one right answer
+allowed	*	196:f08a	there is no version that the purpose of the function allows, and no line that says why it has only one right answer
 allowed	customer	75:18b2	as for all; and the functions about which the customer says nothing
 property,changed	*	75:d1fc	none has been written about these functions, or they are used only by the two sides of a law, in a module `..Sides`
 property,changed	program	141:e4e3	the program has no spec but itself: a new program gets its spec first, from an author who has not seen it, and none has been written for these since; for Payslip and WaterBillProgram the other module of the program has one; the functions of a module `..Sides` are the two sides of a law, which the properties of the program beside it compare
 allowed	program	135:7d60	as for `property`: the program has no spec but itself: a new program gets its spec first, from an author who has not seen it, and none has been written for these since; for Payslip and WaterBillProgram the other module of the program has one
 property,changed	customer	77:438d	each module of properties is about what the customer asked for, one or two functions, and none has been written about the parts
-property,changed	tests/	1145:4f1f	each tests some forms of the kit or of the language and is not a program
-allowed	tests/	281:df6f	as for `property`: each tests some forms of the kit or of the language and is not a program
+property,changed	tests/	1167:598f	each tests some forms of the kit or of the language and is not a program
+allowed	tests/	303:5ae5	as for `property`: each tests some forms of the kit or of the language and is not a program
 property,changed	loop/	493:1ee9	each tests one form of the kit, or is a part of another program rewritten in Haskell, and no spec has been written for it
 allowed	loop/	485:11a4	as for `property`: each tests one form of the kit, or is a part of another program rewritten in Haskell, and no spec has been written for it
 property,changed,allowed	loop/Pay	3:9742	a small program: none has been written
 property,changed,allowed	loop/Rope	2:d866	a small program: none has been written
 property,changed	tools/	484:354b	none has been written, except for the laws of tests/Laws.hs about Ledger, Matrix and Output, which are not cells yet
 allowed	tools/	454:e8d4	as for `property`: none has been written, except for the laws of tests/Laws.hs about Ledger, Matrix and Output, which are not cells yet
-wrong	*	263:c123	no wrong version of the program changes these functions
-wrong	tests/	281:df6f	each tests some forms of the kit or of the language and is not a program
+wrong	*	265:7f9e	no wrong version of the program changes these functions
+wrong	tests/	303:5ae5	each tests some forms of the kit or of the language and is not a program
 wrong	loop/	485:11a4	each tests one form of the kit, or is a part of another program rewritten in Haskell, and no spec has been written for it
 wrong	loop/Pay	3:9742	a small program: none has been written
 wrong	loop/Rope	2:d866	a small program: none has been written

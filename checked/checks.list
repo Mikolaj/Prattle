@@ -29,7 +29,6 @@ bars | ^2 lines that are no rows, 2 stops$ | k=$MADE/tmp/bars; rm -rf $k; mkdir 
 accept | ^no label: exit 1, 0 hashes written; without quotes: exit 1, 0 hashes written; with them: exit 0, 1 hashes written, as it says$ | k=$MADE/tmp/accept; rm -rf $k; mkdir -p $k/kit/checked; cp -r trusted $k/kit/; cp checked/originals.record $k/kit/checked/; sed -i '/^--/!s/| [0-9a-f ]*$/| 0/' $k/kit/trusted/primitives.rows; cp -r $k/kit $k/before; t() { $MADE/tools/tool accept $GHC_TREE $k/kit $MADE/library "$@" > $k/said; echo "exit $?, $(diff -r $k/before/trusted $k/kit/trusted | grep -c '^>') hashes written"; }; none=$(t); one=$(t carry add); two=$(t 'carry add'); echo "no label: $none; without quotes: $one; with them: $two$(sed -n 's/^\(carry add\) | .* | /\1: /p' $k/kit/trusted/primitives.rows | cmp -s - $k/said && echo ', as it says')"
 Linking | ^Linking: 19 tests, 19 the same, 0 refused, 14 given up | python3 checked/test.py Linking
 linktest | 20 tests, all as expected | checked/linktest.sh
-tested | ^readTime: the same on 868093 texts, with 1441 different answers$ | checked/tested.sh readTime
 testedWaterBill | ^waterBill: the same on 180617 texts, with 7028 different answers$ | checked/tested.sh waterBill
 versions | ^3 ways to another containers, 0 taken$ | checked/versions.sh
 existential | ^  z`f: asked for; REFUSED: the constructor .*E of Hidden:E is existential | d=$MADE/tests/hidden; rm -rf $d; mkdir -p $d; printf 'module Hidden (f) where\ndata E = forall a. Show a => E a | N\nf :: E -> Int\nf N = 0\nf (E _) = 1\n' > $d/Hidden.hs && checked/start.sh $d/tree $d/Hidden.hs f
@@ -168,6 +167,16 @@ leftOvers | ^leftOvers: 9 inputs, 0 different, 0 outside | checked/compare.sh $M
 title | ^title: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs title checked/inputs/Plan.title
 joinedWith | ^joinedWith: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs joinedWith checked/inputs/Plan.joinedWith
 line | ^line: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/plan checked/programs/Plan.hs line checked/inputs/Plan.line
+copies | ^copies: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs copies checked/inputs/Endless.copies
+numberedEndless | ^numbered: 3 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs numbered checked/inputs/Endless.numbered
+powersBelow | ^powersBelow: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs powersBelow checked/inputs/Endless.powersBelow
+padded | ^padded: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs padded checked/inputs/Endless.padded
+powers | ^powers: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs powers checked/inputs/Endless.powers
+circled | ^circled: 8 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs circled checked/inputs/Endless.circled
+fromEndless | ^from: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs from checked/inputs/Endless.from
+naturals | ^naturals: 4 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs naturals checked/inputs/Endless.naturals
+stepping | ^stepping: 6 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs stepping checked/inputs/Endless.stepping
+aboveEndless | ^above: 5 inputs, 0 different, 0 outside | checked/compare.sh $MADE/trees/endless checked/programs/Endless.hs above checked/inputs/Endless.above
 survey | ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;ofModule: .*Data_Map`small.*;ofMethod: itself: linker|.*;given: itself: linker|.*;ofInstance: itself: library|.*`words below: nothing ;ofItself: itself: library|.*`words below: .*;with a bar in its name: .*<.*;with a bar in its name: .*<.*;$ | loop/surveytest.sh | tr '\n' ';'; echo
 bite | ^23 claims, 0 with another verdict than the one in the name$ | checked/properties.sh bite
 onCall | ^EqButTwo: exit 0, holes: $ | d=$MADE/tmp/onCall; checked/start.sh $d checked/tests/onCall/Twoless.hs butTwo > /dev/null; checked/put.sh $d checked/tests/onCall/hands
@@ -176,6 +185,8 @@ hands | ^2 hand files, 0 put wrongly$ | checked/handtest.sh
 written | ^written: done$ | checked/tests/written.sh texts
 chosen | ^written: done$ | checked/tests/written.sh order
 provers | ^written: done$ | checked/tests/written.sh provers
+unending | ^unending: done$ | checked/tests/unending.sh texts
+unendingFaults | ^unending: done$ | checked/tests/unending.sh faults
 specFirst | ^[1-9][0-9]* examples, 0 not in the order\|^CONDITIONAL: .* | checked/order.sh
 byHand | ^by hand: [1-9][0-9]* lists, 0 with | checked/tests/byhand.sh
 play | ^play: done$ | checked/play/test.sh

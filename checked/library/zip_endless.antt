@@ -1,0 +1,25 @@
+-- by hand: List`zip endless
+
+zip_type = _ ⇒ endless ⇒ _
+
+zip xs (said p) = zip_cells xs p
+zip xs (endless s) = paired xs s
+
+zip_size (xs, _) = length xs
+
+-- one element more than xs has. GHC's `zip` needs only as many as xs has, so
+-- this claims less than is true: an argument of the code `endless` has a value,
+-- so the rest of the second list has to have one at each step
+zip_ok (xs, (o, _)) = has (suc (length xs)) o
+
+unfolding zip_cells paired has has_cells open-seen open-silence open-behind fine fits fits_with level level_at
+zip-solves G ([], (said p, _)) calls good = zip-is G [] (said p)
+zip-solves G ([], (endless s, _)) calls good = zip-is G [] (endless s)
+zip-solves G (x ∷ xs, (said ended, _)) calls good = zip-is G (x ∷ xs) (said ended)
+zip-solves G (x ∷ xs, (said (cell y p), _)) calls good =
+    let call : G xs (said p) ≡ gives (zip xs (said p)) = calls (xs, (said p, tt)) omega grind in
+    zip-is G (x ∷ xs) (said (cell y p)) ∙ rw call refl
+zip-solves G (x ∷ xs, (said (stops y b), _)) calls good = absurd grind
+zip-solves G (x ∷ xs, (endless s, _)) calls good =
+    let call : G xs (endless (open-behind s)) ≡ gives (zip xs (endless (open-behind s))) = calls (xs, (endless (open-behind s), tt)) omega grind in
+    zip-is G (x ∷ xs) (endless s) ∙ rw call refl
