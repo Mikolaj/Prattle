@@ -1,6 +1,12 @@
 # Parts by other authors
 
-Prattle is licensed under the GNU General Public License, version 3 or, at your option, any later version; the text of version 3 is in [LICENSE](LICENSE). The parts below come from others and stay under their licenses, whose texts are in [LICENSES/](LICENSES).
+Prattle is licensed under the GNU General Public License, version 3 or, at your option, any later version; the text of version 3 is in [LICENSE](LICENSE). The parts below are by other authors and stay under their licenses, whose texts are in [LICENSES/](LICENSES):
+
+- [Rattle](#rattle), and the projects from which its zlib example began
+- [GHC](#ghc)
+- [nofib](#nofib), whose text is not included here
+- [Liquid Haskell](#liquid-haskell)
+- [Credits that no license requires](#credits-that-no-license-requires)
 
 ## Rattle
 
@@ -12,6 +18,8 @@ Copyright 2026 Anthropic PBC
 
 This product includes software developed at Anthropic PBC.
 ```
+
+### Files that come from Rattle
 
 | File here | From | Changed |
 |---|---|---|
@@ -30,6 +38,8 @@ This product includes software developed at Anthropic PBC.
 | `partners/rows.table`, the lines `quote` | words of contracts in `rattle/library` | no |
 
 Some of the quoted contracts are in files that Anthropic changed from Rust's standard library: MIT or Apache-2.0, Copyright (c) The Rust Project Contributors.
+
+### Projects that Rattle names
 
 `rattle/NOTICE` names three of these files as close to the code of other projects, which are here under their licenses too:
 
@@ -50,7 +60,11 @@ It also says that the crates of the example take the outline of their theorems f
 
 The [Glasgow Haskell Compiler](https://gitlab.haskell.org/ghc/ghc), release 9.14.2, commit 4639fd4387874d24e236db0ed3ed9e8642455677, is under the Glasgow Haskell Compiler License, a BSD license with three clauses: [LICENSES/GHC.txt](LICENSES/GHC.txt), and [LICENSES/ghc-internal.txt](LICENSES/ghc-internal.txt) for its library `ghc-internal`.
 
+### Tests
+
 `ghc-tests/list.tsv` has the names of the tests of GHC's testsuite, with their flags and the names of their files, extracted from its `.T` files; `ghc-tests/list.py` has some words of these files as patterns. The programs and their outputs are not in this repository: `ghc-tests/make.sh fetch` gets them. GHC's `testsuite/LICENSE` is the same license, and names a few files with another one.
+
+### Text of the compiler and of its library
 
 `checked/originals.record` has text of both: entries and comments of `compiler/GHC/Builtin/primops.txt.pp`, with different line breaks, and definitions of `ghc-internal`, printed as Core by the plugin of Prattle. In `trusted/cuts.core` some definitions are those of `ghc-internal` with a small change: `$crotate_2` of `GHC.Internal.Bits`, and the shifts of `GHC.Internal.Base`, `GHC.Internal.Int` and `GHC.Internal.Word`. The files that all these are from say in their headers:
 
@@ -74,9 +88,11 @@ The [Glasgow Haskell Compiler](https://gitlab.haskell.org/ghc/ghc), release 9.14
 - `GHC.Internal.List`, `GHC.Internal.Num`: (c) The University of Glasgow 1994-2002
 - `GHC.Internal.Real`: (c) The University of Glasgow, 1994-2002
 
-`checked/tests/Manual.hs` has worked examples from the documentation of `GHC.Internal.List`, (c) The University of Glasgow 1994-2002, with the results that it gives.
-
 `loop/programs/SwitchPlan.hs` has `createSwitchPlan` and what it needs from `compiler/GHC/Cmm/Switch.hs`, Copyright 2002, The University Court of the University of Glasgow, with lists instead of `Data.Map`, numbers instead of labels, and shorter comments. `planFor` and `fromCases` are new.
+
+### Examples from the documentation
+
+`checked/tests/Manual.hs` has worked examples from the documentation of `GHC.Internal.List`, (c) The University of Glasgow 1994-2002, with the results that it gives.
 
 `checked/manual/` has the worked examples from the documentation of GHC's library, of `ghc-internal` and of `base`, extracted by a script, each as a binding; the head of each file names the module. (c) The University of Glasgow and others, as the heads of these modules say, under the same license.
 
@@ -98,6 +114,8 @@ The [Glasgow Haskell Compiler](https://gitlab.haskell.org/ghc/ghc), release 9.14
 | [propositional-equality](https://github.com/nikivazou/propositional-equality) | 71e811b771d4ac20630496751a9b6542dfb46005 | MIT, [LICENSES/propositional-equality.txt](LICENSES/propositional-equality.txt) | its license names no holder |
 | [verified_string_matching](https://github.com/nikivazou/verified_string_matching) | abdd611a0758467f776c59c3d6c9e4705d36a3a0 | BSD-3-Clause, [LICENSES/verified_string_matching.txt](LICENSES/verified_string_matching.txt) | Copyright (c) 2016, Niki Vazou |
 
+### Parts of `liquidhaskell` by others
+
 Parts of the repository `liquidhaskell` are by others, or have a separate license there:
 
 - `liquid-prelude` and `liquid-finfield`: BSD-3-Clause; Copyright (c) 2013-2014, Ranjit Jhala; [LICENSES/liquid-prelude.txt](LICENSES/liquid-prelude.txt), [LICENSES/liquid-finfield.txt](LICENSES/liquid-finfield.txt)
@@ -109,6 +127,8 @@ Parts of the repository `liquidhaskell` are by others, or have a separate licens
 - `tests/benchmarks/esop2013-submission/Splay.hs`: from `Data.Set.Splay` of the package [llrbtree](https://hackage.haskell.org/package/llrbtree) by Kazu Yamamoto, which its head does not say; BSD-3-Clause; Copyright (c) 2011, IIJ Innovation Institute Inc.; [LICENSES/llrbtree.txt](LICENSES/llrbtree.txt)
 - `tests/benchmarks/esop2013-submission/GhcListSort.hs` has the sorts of `Data.List` in GHC's library `base`, current and earlier ones, and `tests/pos/Permutation.hs` its `permutations`; `tests/pos/ToyMVar.hs` and `tests/classes/pos/STMonad.hs` have some definitions unchanged from there: (c) The University of Glasgow, under the license of GHC's library, [LICENSES/ghc-internal.txt](LICENSES/ghc-internal.txt)
 - `tests/pos/PersistentVector.hs` and `tests/pos/ClojurVector.hs`: their heads point at the source of Clojure's `PersistentVector`; `tests/ple/pos/Permutations.hs`: at `OldList.hs` of GHC's library; `tests/ple/pos/PadLeft.hs`: at the prelude of Dafny, for its theorems about lists. They name no other license
+
+### Programs cut out for handwritten proofs
 
 The programs of the next table are cut out of examples of two of these repositories, for handwritten proofs: the functions that a claim is about, their data types and most of the annotations of these, line by line. Proofs and what they import are left out, except for two lemmas in `CorrectCompilers.hs`, one of which is named by the function `compApp`. What an annotation there says has been proved by Liquid Haskell; none of Prattle's theorems is about it, unless a comment in those modules quotes it. The claims are stated again, as functions and as properties in our words, in the modules `NAMESides.hs` beside six of them and `NAMEProps.hs` in `checked/properties/`, and in the comments there.
 
@@ -122,6 +142,8 @@ The programs of the next table are cut out of examples of two of these repositor
 | `PadLeft.hs` | `tests/ple/pos/PadLeft.hs` of liquidhaskell | no |
 | `RBTree_height.hs` | `tests/pos/RBTree_height.hs` of liquidhaskell | what it uses of `Language.Haskell.Liquid.Prelude`, from `liquid-prelude`, is at its end instead of the import |
 | `ListISort_perm.hs` | `tests/pos/ListISort_perm.hs` of liquidhaskell | no |
+
+### Repositories without a license
 
 Two more repositories, [RTick](https://github.com/nikivazou/RTick), commit b6b9228f37a6a91f90da0d323abfa1196a32d4ca and [cbcast-lh](https://github.com/lsd-ucsc/cbcast-lh), commit a904cbe538cb3b193d5054dd8a460be3065504ee, state no license. So none of their text is here: `liquid/make.sh fetch` gets them if you want to run their examples, and `ci/run.sh full` calls it.
 
