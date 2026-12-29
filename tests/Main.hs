@@ -89,7 +89,10 @@ main = do
       there <- doesFileExist f; unless there (die ("no file " ++ f))
       new <- load f; let own = "tests" </> takeFileName (takeDirectory f) </> takeFileName f
       (_, t) <- update own (joined new); putStrLn (own ++ ": " ++ summary t)
-    "expect" : g : ws@(_ : _) -> refusals' >>= \(rs, own) -> tables >>= \ks -> forM_ [(tableOf g k, k) | (g', k) <- ks, g' == g] $ \(f, k) -> do
+    "expect" : g : ws@(_ : _) -> refusals' >>= \(rs, own) -> tables >>= \ks -> do
+     unless (g `elem` map fst ks) (die ("there are no tables over GHC " ++ g ++ concatMap (", but over " ++) [intercalate ", " (nub (map fst ks)) | not (null ks)] ++ ", so nothing is marked"))
+     strangers ws [k | k <- ks, fst k == g] >>= mapM_ (\w -> die ("no table over GHC " ++ g ++ " has " ++ w ++ ", so nothing is marked"))
+     forM_ [(tableOf g k, k) | (g', k) <- ks, g' == g] $ \(f, k) -> do
       -- of a step this marks only refusals of a kind that refusals.list has;
       -- any other has to be named in full
       let kind' t n = k `notElem` own || maybe False ((== "{") . take 1 . kindly rs k . said) (Map.lookup n (entries t))
@@ -138,8 +141,14 @@ foreseenAs env t@(k, _) = if k `elem` own env then asForeseen (reasons k) (conca
 ofKind :: String -> Map (String, Name) String -> Map Name String
 ofKind k given = Map.fromList [(n, w) | ((k', n), w) <- Map.toList given, k' == k]
 
+-- | The first of these words that stands for no test of these tables.
+strangers :: [String] -> [(FilePath, String)] -> IO (Maybe String)
+strangers ws ks = do
+  ns <- concat <$> forM ks (\(g, k) -> map ((k ++ ".") ++) . Map.keys . entries <$> load (tableOf g k))
+  pure (find (\w -> not (any (chosen w) ns)) ws)
+
 exhibit :: [String] -> IO ()
-exhibit ws = byHand >>= \es -> refusals' >>= \(rs, own) -> tables >>= mapM_ (\(g, k) -> let given = ofKind k (marksOf g es) in strays (if k `elem` own then moved rs k else \_ _ -> False) given . noted given <$> load (tableOf g k) >>= \t -> if null ws
+exhibit ws = (tables >>= strangers ws >>= mapM_ (\w -> die ("no table has " ++ w))) >> byHand >>= \es -> refusals' >>= \(rs, own) -> tables >>= mapM_ (\(g, k) -> let given = ofKind k (marksOf g es) in strays (if k `elem` own then moved rs k else \_ _ -> False) given . noted given <$> load (tableOf g k) >>= \t -> if null ws
   then putStrLn (tableOf g k ++ ": " ++ summary t) >> mapM_ (putStrLn . ("  " ++)) [n ++ ": passed " ++ passed e ++ ", failed " ++ failed e ++ ", " ++ said e | (n, e) <- Map.toList (entries t), unexpected e]
   else forM_ [(n, e) | (n, e) <- Map.toList (entries t), any (`chosen` (k ++ "." ++ n)) ws] $ \(n, e) ->
     putStrLn (intercalate ", " ([g ++ " " ++ k ++ "." ++ n ++ ": passed " ++ never (passed e), "failed " ++ never (failed e)] ++ ["expected to, because " ++ mark e | expected e, mark e /= ""] ++ ["under the condition: " ++ mark e | passes e, mark e /= ""] ++ [said e | said e `notElem` ["", mark e]])))
@@ -242,9 +251,10 @@ theMap rs = do
     mapM_ (\(h, xs) -> putStrLn (concat ["  ", intercalate "," (in' h), " ", where' h, ": ", show (length xs), ", ", reason h])) found
     putStrLn (show (length clash) ++ " contradictions between the steps"); mapM_ (putStrLn . ("  " ++)) clash
     mapM_ putStrLn (bad ++ wrong'); unless (null (bad ++ wrong' ++ clash)) exitFailure
-  else forM_ [c | c <- cs, any (\r -> row c == r || "/" `isSuffixOf` r && r `isPrefixOf` row c) rs] $ \c -> forM_ order $ \n -> forM_ (fromMaybe [] (ofRow g refs' ts c n)) $ \x ->
-    putStrLn (concat [n, ".", row c, ".", cell x, ": ", if open x then "a hole" else maybe "no verdict yet" (\e -> (if passes e then "passes" else "fails") ++ (if said e == "" then "" else ", " ++ said e)) (entryOf ts c n (cell x))])
- where listToMaybe' = \case [] -> Nothing; xs -> Just (last xs)
+  else forM_ (take 1 [r | r <- rs, not (any (asked r) cs)]) (\r -> die ("the matrix has no row " ++ r)) >> forM_ [c | c <- cs, any (`asked` c) rs] (\c -> forM_ order $ \n -> forM_ (fromMaybe [] (ofRow g refs' ts c n)) $ \x ->
+    putStrLn (concat [n, ".", row c, ".", cell x, ": ", if open x then "a hole" else maybe "no verdict yet" (\e -> (if passes e then "passes" else "fails") ++ (if said e == "" then "" else ", " ++ said e)) (entryOf ts c n (cell x))]))
+ where asked r c = row c == r || "/" `isSuffixOf` r && r `isPrefixOf` row c
+       listToMaybe' = \case [] -> Nothing; xs -> Just (last xs)
 
 -- ---- commands
 
@@ -443,7 +453,7 @@ known env made' given ws = do
 -- than those of the lists, fewer of them, another harness or another kit. No
 -- table says with which of these a test passed, so a test never gets them.
 byHandOnly :: [String]
-byHandOnly = words "ALL CACHE CHECKING COUNT DONE EDIT EFFORT FLAGS FOR_SECONDS GHC_WARN HANDS HARNESS KEEP KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY PLAIN PRINT PRINTER PROGRAMS PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS TIMES WIDTH WRITES"
+byHandOnly = words "ALL CACHE CHECKING COUNT DONE EDIT EFFORT FLAGS FOR_SECONDS GHC_WARN HANDS HARNESS KEEP KIT LIMIT LINES_ LOOP MACHINE MOST OLD ONLY OUT PLAIN PRINT PRINTER PROGRAMS PROPERTIES_OUT REUSE ROWS SEED SLOT STEPS TIMES WIDTH WRITES"
 
 laws :: [TestTree]
 laws = Laws.laws ++ LinkerLaws.laws
@@ -468,6 +478,9 @@ tests words' = do
   let ws = asWords list given; positive = filter ((/= "!") . take 1) ws
   when (null positive && not (null given) && "full" `notElem` given) (die ("tests/tiers.list has nothing for " ++ unwords given))
   forM_ byHandOnly $ \v -> lookupEnv v >>= mapM_ (\x -> unsetEnv v >> hPutStrLn stderr (v ++ "=" ++ x ++ " is ignored: it is only for manual runs"))
+  -- tasty also reads each of its options from the environment: with a pattern,
+  -- a part of the tests would run and pass for all
+  getEnvironment >>= \es -> forM_ [(v, x) | (v, x) <- es, "TASTY_" `isPrefixOf` v, v /= "TASTY_NUM_THREADS"] $ \(v, x) -> unsetEnv v >> hPutStrLn stderr (v ++ "=" ++ x ++ " is ignored: options of tasty come last on the command line")
   from <- fromMaybe "../ghc" <$> lookupEnv "GHC_TREE"; to <- fromMaybe "made" <$> lookupEnv "MADE"; cs <- maybe ["0"] numbers <$> lookupEnv "CPUS"
   createDirectoryIfMissing True to; to' <- canonicalizePath to; from' <- canonicalizePath from; setEnv "MADE" to'; setEnv "GHC_TREE" from'; setEnv "TESTS" =<< getExecutablePath
   g <- takeWhile (/= '\n') <$> readProcess (from' </> "_build/stage1/bin/ghc") ["--numeric-version"] ""; (refs', own') <- refusals'; foreseen' <- byHand; let given' = marksOf g foreseen'
@@ -563,11 +576,11 @@ enter env ws given firsts began ts rs = do
           new old = if isStep then Map.fromList [(n, "the first table") | begins env, not there, (n, Failed w) <- mine, not (worst w), take 1 w == "{", Map.notMember n here] else if whole old /= "" || not (any (`chosen` k) firsts) then Map.empty else let had = Set.fromList (map word (Map.keys (entries old))) in
             Map.fromList [(n, "the first table") | (n, Failed w) <- mine, (k, n) `Set.member` shared', not (worst w), word n `Set.notMember` had, Map.notMember n here]
       old <- if null mine then load f else fst <$> update f (\t -> marked (`Map.member` new t) (const False) (t `joined` ofRun stamp full mine))
-      let first = new old; bad = wrong (if isStep then moved (refs env) k else \_ _ -> False) (Map.union here first) old mine
+      let first = new old; less = under old mine; bad = wrong (if isStep then moved (refs env) k else \_ _ -> False) (Map.union here first) old mine
           lost = ["this is the first table of this step over GHC " ++ ghc env ++ ", and it has not been read yet: `expect " ++ ghc env ++ " " ++ k ++ "` marks in it what is refused for a known reason" | isStep, not there, not (begins env)]
             ++ ["there is a table of this step already, so `first` marks nothing; `expect " ++ ghc env ++ " " ++ k ++ "` does" | isStep, there, begins env, not (null bad)] ++ [show (length none) ++ " without a verdict, as " ++ why | why <- take 1 none]
       putStrLn (k ++ ": " ++ show (length mine - failures) ++ " passed, " ++ show (failures - length bad) ++ " failed as expected, " ++ show (length bad) ++ " failed" ++ (if null mine then "" else ", see " ++ f))
-      mapM_ (putStrLn . ("  " ++)) (["the first run of these over GHC " ++ ghc env ++ ": its " ++ show (Map.size first) ++ " failures are taken as expected" | not (Map.null first)] ++ bad ++ lost ++ better here old mine)
+      mapM_ (putStrLn . ("  " ++)) (["the first run of these over GHC " ++ ghc env ++ ": its " ++ show (Map.size first) ++ " failures are taken as expected" | not (Map.null first)] ++ [show (length less) ++ " of them under a condition that the table did not have" | not (null less)] ++ less ++ bad ++ lost ++ better here old mine)
       pure (null (bad ++ lost))
   let unknown = [w | w <- ws, take 1 w /= "!", not (any (chosen w) ([k ++ "." ++ n | (k, n) <- Map.keys vs] ++ [kind t ++ "." ++ name t | t <- ts]))]
   forM_ unknown $ \w -> putStrLn ("no run has a test " ++ w)

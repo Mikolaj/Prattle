@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
+# * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Addresses	*	-
 Alike	*	-
@@ -19,172 +19,174 @@ Spelled	*	-
 Tools	*	-
 Weaker	*	-
 Wild	*	-
-above	2026-12-28 20:35:00 6cb5a8e8	-
-aboveCard	2026-12-28 20:35:00 6cb5a8e8	-
-aboveSuit	2026-12-28 20:35:00 6cb5a8e8	-
-accept	2026-12-28 20:35:00 6cb5a8e8	-
-added	2026-12-28 20:35:00 6cb5a8e8	-
-addedUp	2026-12-28 20:35:00 6cb5a8e8	-
+above	*	-
+aboveCard	*	-
+aboveSuit	*	-
+accept	*	-
+added	*	-
+addedUp	*	-
 agree	*	-
-alike	2026-12-28 20:35:00 6cb5a8e8	-
-allTrue	2026-12-28 20:35:00 6cb5a8e8	-
-all_	2026-12-28 20:35:00 6cb5a8e8	-
-around	2026-12-28 20:35:00 6cb5a8e8	-
+alike	*	-
+allTrue	*	-
+all_	*	-
+around	*	-
 askedFor	*	-
-backwards	2026-12-28 20:35:00 6cb5a8e8	-
+backwards	*	-
 bars	*	-
-before	2026-12-28 20:35:00 6cb5a8e8	-
-beforeLoops	2026-12-28 20:35:00 6cb5a8e8	-
-below	2026-12-28 20:35:00 6cb5a8e8	-
-best	2026-12-28 20:35:00 6cb5a8e8	-
-bestInt	2026-12-28 20:35:00 6cb5a8e8	-
-bestPair	2026-12-28 20:35:00 6cb5a8e8	-
-bite	2026-12-28 20:35:00 6cb5a8e8	-
+before	*	-
+beforeLoops	*	-
+below	*	-
+best	*	-
+bestInt	*	-
+bestPair	*	-
+bite	*	-
 bounds	*	-
-butLast	2026-12-28 20:35:00 6cb5a8e8	-
-byHand	2026-12-28 03:25:01 8c539c6	-
-bytes	2026-12-28 20:35:00 6cb5a8e8	-
+butLast	*	-
+byHand	*	-
+bytes	*	-
 categories	*	-
 characters	*	-
 chess	*	-
-chosen	2026-12-28 20:35:00 6cb5a8e8	-
-columns	2026-12-28 20:35:00 6cb5a8e8	-
-counted	2026-12-28 20:35:00 6cb5a8e8	-
-cut	2026-12-28 20:35:00 6cb5a8e8	-
-deal	2026-12-28 20:35:00 6cb5a8e8	-
-decoder	2026-12-28 03:25:01 8c539c6	-
-digits	2026-12-28 20:35:00 6cb5a8e8	-
-digitsLoose	2026-12-28 20:35:00 6cb5a8e8	-
-digitsTyped	2026-12-28 20:35:00 6cb5a8e8	-
-distinct	2026-12-28 20:35:00 6cb5a8e8	-
-dots	2026-12-28 03:25:01 8c539c6	-
-down	2026-12-28 20:35:00 6cb5a8e8	-
-everything	2026-12-28 20:35:00 6cb5a8e8	-
+chosen	*	-
+columns	*	-
+counted	*	-
+cut	*	-
+deal	*	-
+decoder	*	-
+digits	*	-
+digitsLoose	*	-
+digitsTyped	*	-
+distinct	*	-
+dots	*	-
+down	*	-
+everything	*	-
 existential	*	-
 fill	*	-
-first_	2026-12-28 20:35:00 6cb5a8e8	-
-firsts	2026-12-28 20:35:00 6cb5a8e8	-
-flatten	2026-12-28 20:35:00 6cb5a8e8	-
-flipped	2026-12-28 20:35:00 6cb5a8e8	-
-gap	2026-12-28 20:35:00 6cb5a8e8	-
-glued	2026-12-28 20:35:00 6cb5a8e8	-
+first_	*	-
+firsts	*	-
+flatten	*	-
+flipped	*	-
+gap	*	-
+glued	*	-
 hands	*	-
-held	2026-12-28 20:35:00 6cb5a8e8	-
-high	2026-12-28 20:35:00 6cb5a8e8	-
-initial	2026-12-28 20:35:00 6cb5a8e8	-
+held	*	-
+high	*	-
+initial	*	-
 inputs	*	-
-insert	2026-12-28 20:35:00 6cb5a8e8	-
-isEven	2026-12-28 20:35:00 6cb5a8e8	-
-isYes	2026-12-28 20:35:00 6cb5a8e8	-
-joined	2026-12-28 20:35:00 6cb5a8e8	-
-joinedBy	2026-12-28 20:35:00 6cb5a8e8	-
-joinedLists	2026-12-28 20:35:00 6cb5a8e8	-
-joinedWith	2026-12-28 20:35:00 6cb5a8e8	-
-languageSome	2026-12-28 03:25:01 8c539c6	-
-largest	2026-12-28 20:35:00 6cb5a8e8	-
-late	2026-12-28 20:35:00 6cb5a8e8	-
+insert	*	-
+isEven	*	-
+isYes	*	-
+joined	*	-
+joinedBy	*	-
+joinedLists	*	-
+joinedWith	*	-
+language	2026-12-29 04:48:36 20f1be45+	*		exit 1: language: 296 modules, 7932 declarations in both, 0 with another type; 17 fields of cabal fi
+languageSome	2026-12-29 04:48:36 20f1be45+	-
+largest	*	-
+late	*	-
 lazy	*	-
 leftOpen	*	-
-leftOvers	2026-12-28 20:35:00 6cb5a8e8	-
-lengths	2026-12-28 20:35:00 6cb5a8e8	-
-lessAny	2026-12-28 20:35:00 6cb5a8e8	-
-lessInt	2026-12-28 20:35:00 6cb5a8e8	-
-lessNatural	2026-12-28 20:35:00 6cb5a8e8	-
-letter	2026-12-28 20:35:00 6cb5a8e8	-
-line	2026-12-28 20:35:00 6cb5a8e8	-
+leftOvers	*	-
+lengths	*	-
+lessAny	*	-
+lessInt	*	-
+lessNatural	*	-
+letter	*	-
+line	*	-
 linktest	*	-
 literals	*	-
 long	*	-
 longText	*	-
-loop	2026-12-28 20:35:00 6cb5a8e8	-
-loopAlso	2026-12-28 20:35:00 6cb5a8e8	-
-loopFiles	2026-12-28 20:35:00 6cb5a8e8	-
-loopFill	2026-12-28 20:35:00 6cb5a8e8	-
-loopPay	2026-12-28 20:35:00 6cb5a8e8	-
-loopUnfinished	2026-12-28 20:35:00 6cb5a8e8	-
-low	2026-12-28 20:35:00 6cb5a8e8	-
+loop	*	-
+loopAlso	*	-
+loopFiles	*	-
+loopFill	*	-
+loopPay	*	-
+loopUnfinished	*	-
+low	*	-
 marks	*	-
-mixed	2026-12-28 20:35:00 6cb5a8e8	-
-multiplied	2026-12-28 20:35:00 6cb5a8e8	-
+mixed	*	-
+multiplied	*	-
 names	*	-
-narrow	2026-12-28 20:35:00 6cb5a8e8	-
-negated	2026-12-28 20:35:00 6cb5a8e8	-
-neighbours	2026-12-28 03:25:01 8c539c6	-
+narrow	*	-
+negated	*	-
+neighbours	*	-
 numbered	*	-
-numbers	2026-12-28 20:35:00 6cb5a8e8	-
-old-decoder	2026-12-28 03:25:01 8c539c6	-
-old-endless	2026-12-28 03:25:01 8c539c6	-
-old-lazy	2026-12-28 03:25:01 8c539c6	-
-old-need	2026-12-28 03:25:01 8c539c6	-
-old-say	2026-12-28 03:25:01 8c539c6	-
+numbers	*	-
+old-decoder	*	-
+old-endless	*	-
+old-lazy	*	-
+old-need	*	-
+old-say	*	-
 onCall	*	-
 oneFile	*	-
-order	2026-12-28 20:35:00 6cb5a8e8	-
-pairOrder	2026-12-28 20:35:00 6cb5a8e8	-
-paired	2026-12-28 20:35:00 6cb5a8e8	-
-part	2026-12-28 20:35:00 6cb5a8e8	-
-partners	2026-12-28 20:35:00 6cb5a8e8	-
-play	2026-12-28 10:59:32 d2b5a329	-
-power	2026-12-28 20:35:00 6cb5a8e8	-
-provers	2026-12-28 20:35:00 6cb5a8e8	-
-pushes	2026-12-28 20:35:00 6cb5a8e8	-
-quote	2026-12-28 20:35:00 6cb5a8e8	-
-raised	2026-12-28 20:35:00 6cb5a8e8	-
-reached	-	*		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
-rest	2026-12-28 20:35:00 6cb5a8e8	-
-ride	2026-12-28 20:35:00 6cb5a8e8	-
-rows	2026-12-28 20:35:00 6cb5a8e8	-
+order	*	-
+pairOrder	*	-
+paired	*	-
+part	*	-
+partners	*	-
+play	*	-
+power	*	-
+provers	*	-
+pushes	*	-
+quote	*	-
+raised	*	-
+reached	-	2026-12-27 13:51:35 bd4fe70		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 162 
+rest	*	-
+ride	*	-
+rows	*	-
 rules	*	-
 sameNames	*	-
-second	2026-12-28 03:25:01 8c539c6	-
-sevenFirst	2026-12-28 20:35:00 6cb5a8e8	-
-sevens	2026-12-28 20:35:00 6cb5a8e8	-
-share	2026-12-28 20:35:00 6cb5a8e8	-
-shared	2026-12-28 20:35:00 6cb5a8e8	-
-sharedWith6	2026-12-28 20:35:00 6cb5a8e8	-
-shift	2026-12-28 20:35:00 6cb5a8e8	-
-shownBool	2026-12-28 20:35:00 6cb5a8e8	-
-shownColour	2026-12-28 20:35:00 6cb5a8e8	-
-shownInt	2026-12-28 20:35:00 6cb5a8e8	-
-shownInteger	2026-12-28 20:35:00 6cb5a8e8	-
-shownInts	2026-12-28 20:35:00 6cb5a8e8	-
-shownNatural	2026-12-28 20:35:00 6cb5a8e8	-
+second	*	-
+secondLibrary	*	-
+sevenFirst	*	-
+sevens	*	-
+share	*	-
+shared	*	-
+sharedWith6	*	-
+shift	*	-
+shownBool	*	-
+shownColour	*	-
+shownInt	*	-
+shownInteger	*	-
+shownInts	*	-
+shownNatural	*	-
 shut	*	-
-size	2026-12-28 20:35:00 6cb5a8e8	-
-specFirst	2026-12-28 03:25:01 8c539c6	-
-split	2026-12-28 20:35:00 6cb5a8e8	-
-splitOn	2026-12-28 20:35:00 6cb5a8e8	-
-stairs	2026-12-28 20:35:00 6cb5a8e8	-
-starts	2026-12-28 20:35:00 6cb5a8e8	-
+size	*	-
+specFirst	*	-
+split	*	-
+splitOn	*	-
+stairs	*	-
+starts	*	-
 stated	*	-
 statedAny	*	-
 statedOrd	*	-
-stepped	2026-12-28 20:35:00 6cb5a8e8	-
-sumAndCount	2026-12-28 20:35:00 6cb5a8e8	-
-summed	2026-12-28 20:35:00 6cb5a8e8	-
-sums	2026-12-28 20:35:00 6cb5a8e8	-
-survey	2026-12-28 03:25:01 8c539c6	2026-12-27 04:08:00 22fa551		without the words ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;of
+stepped	*	-
+sumAndCount	*	-
+summed	*	-
+sums	*	-
+survey	*	2026-12-27 04:08:00 22fa551		without the words ^plain: itself: nothing below: nothing ;ofLine: itself: nothing below: nothing ;of
 tested	*	-
-testedWaterBill	2026-12-28 00:36:16 c6610df	-
-text	2026-12-28 20:35:00 6cb5a8e8	-
-thereAll	2026-12-28 20:35:00 6cb5a8e8	-
-thinned	2026-12-28 20:35:00 6cb5a8e8	-
-times	2026-12-28 20:35:00 6cb5a8e8	-
-title	2026-12-28 20:35:00 6cb5a8e8	-
-totalAny	2026-12-28 20:35:00 6cb5a8e8	-
-totalInt	2026-12-28 20:35:00 6cb5a8e8	-
-totalNatural	2026-12-28 20:35:00 6cb5a8e8	-
-under	2026-12-28 20:35:00 6cb5a8e8	-
-unroll	2026-12-28 20:35:00 6cb5a8e8	-
-upto	2026-12-28 20:35:00 6cb5a8e8	-
-value	2026-12-28 20:35:00 6cb5a8e8	-
+testedWaterBill	*	-
+text	*	-
+thereAll	*	-
+thinned	*	-
+times	*	-
+title	*	-
+totalAny	*	-
+totalInt	*	-
+totalNatural	*	-
+under	*	-
+unroll	*	-
+upto	*	-
+value	*	-
 versions	*	-
-vowel	2026-12-28 20:35:00 6cb5a8e8	-
-waterbill	2026-12-28 20:35:00 6cb5a8e8	-
-wide	2026-12-28 20:35:00 6cb5a8e8	-
-widened	2026-12-28 20:35:00 6cb5a8e8	-
-withCuts	2026-12-28 20:35:00 6cb5a8e8	-
-without	2026-12-28 20:35:00 6cb5a8e8	-
-wordsIn	2026-12-28 20:35:00 6cb5a8e8	-
-written	2026-12-28 20:35:00 6cb5a8e8	-
+vowel	*	-
+waterbill	*	-
+wide	*	-
+widened	*	-
+withCuts	*	-
+without	*	-
+wordsIn	*	-
+written	*	-
 zlib	*	-

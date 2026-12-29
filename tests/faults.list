@@ -1,10 +1,10 @@
 # planted faults: NAME | a pattern that the output must match | a command that plants faults one at a time and fails if one is not noticed; `loop` only checks whether they can still be planted
 linker | ^60 of 60 faults noticed$ | checked/linktest.sh faults
-printer | lines differ | checked/faults.sh printer
-trees | ^a tree that is conditional: exit 0; | checked/faults.sh trees
+printer | ^31 runs, 31 as they should be$ | checked/faults.sh printer
+trees | ^73 runs, 73 as they should be$ | checked/faults.sh trees
 updates | a name that becomes built in | checked/updates.sh
 console | ^11 faults, 0 not as they should be$ | ghc-tests/make.sh faults
-machine | [1-9][0-9]* noticed: | checked/machine/states.sh && python3 checked/machine/faults.py
+machine | ^120 of 120 noticed: | checked/machine/states.sh && python3 checked/machine/faults.py
 loop | ^[1-9][0-9]* rows$ | said=$(python3 loop/faults.py plant); echo "$said"; ! echo "$said" | grep GONE
 tests | ^faults of the tests: done$ | tests/faults.sh
 steps | ^steps: done$ | tests/steps.sh

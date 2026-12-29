@@ -16,6 +16,10 @@ F G As Rs Args Bool Env Expr Fields Fn Fun FieldsR ShapeV State Stack Value Solv
 env go it is made pure giving sure early done again then_ loop ends left turn short along goes up down undo xs ys unsome rel_fun fine fits good calls
 same same_defs same_alts same_op same_int is_name supply begin run fn meet read find move move_fun move_any loops at_place known typed named top turn look
 either parts decide is_digit opened ap arrows fits_int wrap_int word_of floor_quot floor_rem modulo magnitude eqb leb ltb length Entries Recs Table word16 word32 word64 bit_and bit_or bit_xor""".split()) | set('abcdefghijklmnopqrstuvwxyz') | {f'x{i}' for i in range(20)}
+# the other names in Own.antt, which a constructor of the program must not have;
+# a function is in a separate file, and hand files use some of these names for
+# functions
+OWN = set('subst sym built steps improve of tt cc absurd'.split())
 SIGNS = {'+': 'plus', '-': 'minus', '*': 'times', '/': 'over', '=': 'eq', '<': 'lt', '>': 'gt', '.': 'dot', '$': 'dollar', '&': 'and', '|': 'or', '!': 'at',
          '#': 'hash', ':': 'cons', '^': 'pow', '%': 'percent', '~': 'tilde', '?': 'what', '@': 'at', '\\': 'back'}
 

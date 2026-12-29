@@ -7,6 +7,7 @@
 # source. The same happens if this cannot be determined, see from.sh.
 # A line that ends with `from the cache ON TRUST ..` is about a file that AnTT
 # accepted before and did not check again.
+[ $# -gt 1 ] || { sed -n 2,9p "$0"; exit 2; }  # without a MODULE nothing would be checked, and the output would look like that of a check that passes
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd) || exit 2; shift
 export ANTT_CACHE_DIR="$dir/cache"
 antt=${ANTT:-$kit/../antt-target/release/antt}

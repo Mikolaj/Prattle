@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 18:07:49 8bc58898
+# * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Addresses	*	-
 Alike	*	-
@@ -47,7 +47,7 @@ bytes	*	-
 categories	*	-
 characters	*	-
 chess	*	-
-chosen	*	2026-12-27 12:27:39 599e495		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
+chosen	2026-12-29 02:59:10 ddc2f506+	2026-12-27 12:27:39 599e495		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
 columns	*	-
 counted	*	-
 cut	*	-
@@ -104,7 +104,7 @@ loopFill	*	-
 loopPay	*	-
 loopUnfinished	*	-
 low	*	-
-marks	*	-
+marks	2026-12-29 02:59:10 ddc2f506+	-
 mixed	*	-
 multiplied	*	-
 names	*	-
@@ -127,11 +127,11 @@ part	*	-
 partners	*	-
 play	*	-
 power	*	-
-provers	*	-
+provers	2026-12-29 02:59:10 ddc2f506+	-
 pushes	*	-
 quote	*	-
 raised	*	-
-reached	-	*		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 284 
+reached	-	*		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 360 
 rest	*	-
 ride	*	-
 rows	*	-
@@ -180,7 +180,7 @@ under	*	-
 unroll	*	-
 upto	*	-
 value	*	-
-versions	*	-
+versions	2026-12-29 02:59:10 ddc2f506+	-
 vowel	*	-
 waterbill	*	-
 wide	*	-
@@ -188,5 +188,5 @@ widened	*	-
 withCuts	*	-
 without	*	-
 wordsIn	*	-
-written	*	-
+written	2026-12-29 02:59:10 ddc2f506+	-
 zlib	*	-

@@ -1,22 +1,26 @@
 #!/bin/sh
 # usage: checked/compare.sh DIR FILE.hs NAME INPUTS
 #
-# Runs the function NAME of FILE.hs with GHC, and its plain function with
-# `antt nf`, on the same inputs, and compares the results. DIR is a project of
-# start.sh that has the Eq file of NAME. This needs MADE/tools/hand.
+# Compares the function NAME of FILE.hs, run by GHC, with its plain function in
+# DIR, run by `antt nf`, on the same inputs. DIR is a project of start.sh with
+# the Eq file of NAME. It needs MADE/tools/hand.
 #
-# Each line of INPUTS has the arguments of one call, in Haskell: 12 (-18). A
-# difference is an error, except where `ok` is false or where both throw, which
-# counts as outside `ok`. It is also an error if no input is inside.
+# INPUTS has the arguments of one call on each line, in Haskell: 12 (-18). A
+# difference is an error, except where `ok` is false or where both sides throw,
+# which counts as outside `ok`. It is an error too if no input is inside `ok`.
 #
-# A type variable stands for `Natural`, with its instance of `Eq`, `Ord` or
-# `Num`. A function over a class of the program is compared at an instance. An
+# A type variable stands for `Natural`, with the `Eq`, `Ord` or `Num` of that
+# type; a function over a class of the program is compared at an instance. An
 # argument that is a function is given by a name, for which INPUTS has two
 # lines, one for each side: `haskell half = \x -> div x 2` and `antt half = λ
-# x. x / 2`. The first one can use the names of the program. If the type of
-# NAME ends in a newtype of the program around a function, such as `Step a` for
+# x. x / 2`; the first may use the names of the program. If the result type
+# of NAME is a newtype of the program around a function, such as `Step a` for
 # `[Natural] -> ..`, the arguments of that function follow those of NAME.
-[ $# = 4 ] || { sed -n 2,18p "$0"; exit 2; }
+#
+# A newtype of the program around data cannot be compared: GHC shows `Age 5` and
+# the plain function 5, so there DIFFERENT does not mean that the plain function
+# is wrong.
+[ $# = 4 ] || { sed -n 2,22p "$0"; exit 2; }
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd); hs=$(realpath "$2"); name=$3; given=$(realpath "$4"); made=$(cd "${MADE:-$kit/../made}" && pwd); t=$dir/try/$3; m=$(basename "$hs" .hs)
 rm -rf "$t"; mkdir -p "$t/hs"; touch "$dir/out/types"
 eq=$(python3 "$kit/skeleton.py" "$dir" module "$name"); x=$(sed -n 's/^abbrev pub \([^ ]*\)_F : .*/\1/p' "$dir/antt/src/$eq.antt" | tail -1)

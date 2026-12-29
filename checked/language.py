@@ -36,7 +36,10 @@ def declarations(f):
     return out
 mods = sys.argv[2:] or sorted(f[:-3] for f in os.listdir(folder) if f.endswith('.hi'))
 def one(m):
-    theirs = next((p for u in units if os.path.exists(p := f"{made}/hi/{u}/{m.replace('.', '/')}.hi")), None)
+    # the file names in these two packages up to 9.12, as in
+    # trusted/PrintNames.hs
+    f = m.replace('.', '/'); older = {'ghc-prim': f.replace('GHC/Internal/', 'GHC/'), 'ghc-bignum': f.replace('GHC/Internal/Bignum/', 'GHC/Num/')}
+    theirs = next((p for u in units if os.path.exists(p := f'{made}/hi/{u}/{older.get(u, f)}.hi')), None)
     if not theirs or not os.path.exists(f'{folder}/{m}.hi'): return m, None, None
     return m, declarations(theirs), declarations(f'{folder}/{m}.hi')
 count = [0, 0, 0]

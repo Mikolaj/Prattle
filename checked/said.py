@@ -132,6 +132,13 @@ def whole(cs):
         at = [str(i + 1) for i, x in enumerate(kinds) if k in x]
         if at: out.append(lead + ('its argument' if len(cs) == 1 else f'argument{"s" * (len(at) > 1)} {" and ".join([", ".join(at[:-1])] * (len(at) > 1) + at[-1:])}') + (more if len(at) > 1 else one_))
     return ', if ' + ', and '.join(out) if out else ''
+def waits(c, seen=()):
+    """Whether a value of this code contains a function, which returns a
+    separate Outcome: where that is `throws`, the theorem says nothing.
+    """
+    if c[0] == 'later': return True
+    if c[0] == 'own': return c not in seen and any(waits(x, (*seen, c)) for _, fs in T.constructors(c) for x in fs)
+    return any(waits(x, seen) for x in c[1:] if isinstance(x, tuple))
 def by_core(m, w, at):
     """Of the plain function W of the module M and the functions that it uses
     in the files of the tree, those whose plain function nobody wrote, one
@@ -174,7 +181,7 @@ for given in names:
     open(f'{src}/{said}.antt', 'w').write(imports(head.split('\n'), sorted(uses, key=lambda u: ' ' in u[0]), body))
     none = given_.get(given, '').startswith('NO CASE: '); core_, instances = by_core(m, w, at)
     if not none: cases.write(T, given_.get(given), src, n, w, m, said, f, F, P, at, ([] if always else [f'{w}_ok']) + ([w] if outcome else []))
-    print(f'  {given}: ' + ('for all arguments' if always else 'where ' + ' '.join(' '.join(oks).split())) + whole(f[0]) + (f', at which its plain function has a value: it gives an Outcome ({outcome})' if outcome else '') + ('; its type by hand: ' + changed[1] if changed else '') + ''.join(f', {x}' for x in codes.marks(T.linked, [n])))
+    print(f'  {given}: ' + ('for all arguments' if always else 'where ' + ' '.join(' '.join(oks).split())) + whole(f[0]) + (f', at which its plain function has a value: it gives an Outcome ({outcome})' if outcome else '') + ('; where a function inside its result gives `throws`, nothing is said' if waits(f[1]) else '') + ('; its type by hand: ' + changed[1] if changed else '') + ''.join(f', {x}' for x in codes.marks(T.linked, [n])))
     # for a property stated.py prints this
     if T.show_fun(f) != its and not props: print(f'  {given}: CONDITIONAL: for arguments of the codes {T.show_fun(f)}, by hand, and not {its}, those of its type')
     nobody = [] if props else sorted({*without_spec(n), *core_}); show = lambda x: x.replace('z`', '')

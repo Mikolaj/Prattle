@@ -132,6 +132,7 @@ report '' "$(module Program)"; say "a module that no other one names" 1 'EqOne.a
 report '"Deep.EqOne.f"' "$(module Program), $(module EqOne)"; say "an axiom" 1 'Deep.EqOne.f is assumed' checked/prove.sh one
 : > "$k/report.said"; say "a report without a word" 1 'NO REPORT' checked/prove.sh one
 report '' "$(module Program), $(module EqOne)"; echo 'one One f # EqOne.f conditional' > checked/proofs.list; cp checked/definitions.record accepted; checked/prove.sh accept one > /dev/null 2>&1; say "a theorem under a condition" 0 'exit 0;.*; CONDITIONAL: only under' checked/prove.sh one
+echo 'one One f # EqOne.nobody conditional # EqOne.f conditional' > checked/proofs.list; say "a second mark in the line, after a theorem that would be left out" 1 'after the # in proofs.list there must be' checked/prove.sh one; echo 'one One f # EqOne.f conditional' > checked/proofs.list
 echo 'f is less' > "$k/type.said"; say "a theorem by hand that says something else" 1 'does not say the same as in statements.record' checked/prove.sh one; echo 'f is so' > "$k/type.said"
 cp checked/statements.record before; : > checked/statements.record; say "a theorem by hand that has not been read yet" 1 'EqOne.f has no line in statements.record yet: .* checked/prove.sh accept one: f is so' checked/prove.sh one; cp before checked/statements.record
 echo 'one One f # EqOne.f EqOne.g more' > checked/proofs.list; say "three words after the mark" 1 'there must be' checked/prove.sh one; echo 'one One f' > checked/proofs.list; cp accepted checked/definitions.record
@@ -365,4 +366,14 @@ rat() { rm -f "$r/asked"; env WORK="$r/work" RATTLE_SOURCE="$r/source" RATTLE_BI
 say "a trial of the second of two new crates" 0 '^interface low contracts low theorem high $' sh -c 'WORK=$1/work RATTLE_SOURCE=$1/source RATTLE_BINARY=$1/compiler RATTLE_LIB=$1/lib "$1/kit/rattle/prove.sh" high trial high > /dev/null && tr "\n" " " < "$1/asked"' - "$r"; say "a trial of a crate that the program does not have" 1 'NO VERDICT, at trial of lo: ' rat high trial lo; touch "$r/refuse"; say "a trial above a crate that the compiler refuses" 1 'NO VERDICT, at interface low: ' rat high trial high
 echo yes > "$r/answer"; say "a program without its proofs" 0 '^high: built WITHOUT ANY PROOF: .* as examples.list has it$' rat high plain; echo no > "$r/answer"; say "a program without its proofs that gives another answer" 1 'WITHOUT ANY PROOF: .* NOT as examples.list has it$' rat high plain; cp said last; say "its message does not say that anything is proved" 0 '^none$' sh -c 'grep "VERDICT\|proved" last || echo none'
 echo "low $(sha256sum < "$r/kit/trusted/Machine.antt" | cut -c1-16) trusted/Machine.antt" > "$r/kit/rattle/promises.record"; say "a text that is on record for another program" 0 '; new: trusted/Machine.antt (the same text is on record for low); new: checked/core.sh;' env R="$r/source" python3 "$r/kit/rattle/texts.py" high "$r/tree" About 0
+say "check.sh without a module, which would check nothing" 2 'usage: checked/check.sh DIR MODULE' checked/check.sh "$t"
+# release.sh joins the sources of a commit only with a compiler of the same
+# commit: this uses a small repository, with the two libraries that are separate
+# repositories, and scripts as two compilers
+r=$k/release; mkdir -p "$r/libraries/ghc-prim" "$k/installed/bin" "$k/installed/lib"; cp "$kit/checked/release.sh" checked/; echo '-- nothing' > "$r/libraries/ghc-prim/One.hs"
+commit() { (cd "$1" && git init -q . && git add . && git -c user.name=nobody -c user.email=nobody -c commit.gpgsign=false commit -q -m one) > /dev/null 2>&1; }
+for p in transformers containers/containers; do mkdir -p "$r/libraries/$p"; echo '-- nothing' > "$r/libraries/$p/Two.hs"; commit "$r/libraries/${p%/*}"; done; commit "$r"
+built() { script "$k/installed/bin/ghc" 'case $1 in --print-libdir) echo "'"$k"'/installed/lib/lib";; --info) echo " ,(\"Project Git commit id\",\"'"$1"'\")";; esac'; }
+built "$(git -C "$r" rev-parse HEAD)"; say "a compiler and its sources" 0 'a release put together by release.sh' env GHC_REPO="$r" checked/release.sh "$k/installed" HEAD "$k/joined"
+built 4639fd4387874d24e236db0ed3ed9e8642455677; say "a compiler and the sources of another one" 1 '^STOP: .* was built from the commit 4639fd4387874d24e236db0ed3ed9e8642455677, and the sources of HEAD are those of' env GHC_REPO="$r" checked/release.sh "$k/installed" HEAD "$k/other"; say "no tree is left" 0 '^none$' sh -c "[ -e '$k/other' ] || echo none"
 echo "steps: done"; exit $bad

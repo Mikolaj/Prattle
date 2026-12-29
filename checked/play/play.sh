@@ -30,4 +30,7 @@ printf ':set prompt "\\n> "\n:set prompt-cont "| "\n:load Session\n:set -interac
 flags=(-XGHC2024 -XMultiWayIf -package-env - -package-db "$db" -package QuickCheck -package template-haskell -package unix -package containers -w -O0
   -i"$d:$here:$k/harness:$(dirname "$program"):$(dirname "$props"):$k" -outputdir "$d/o" -fobject-code)
 "$kit/checked/on" "$ghc" "${flags[@]}" -dynamic -v0 --make "$d/Session.hs" > "$d/log" 2>&1 || { echo "GHC refuses the program or the properties:"; head -20 "$d/log"; exit 1; }
-exec "$kit/checked/on" "$ghc" --interactive "${flags[@]}" -dynamic -v0 -ignore-dot-ghci -ghci-script "$d/start.ghci" 2> >("$out/tool/tool")
+# the word `quit` ends GHCi at once, since GHCi would take a regular exit for an
+# error in the line and go on; so GHCi does not delete its temporary files
+tmp=$(mktemp -d "$out/tmp.XXXXXX") && trap 'rm -rf "$tmp"' EXIT || exit 2
+"$kit/checked/on" "$ghc" --interactive "${flags[@]}" -tmpdir "$tmp" -dynamic -v0 -ignore-dot-ghci -ghci-script "$d/start.ghci" 2> >("$out/tool/tool")

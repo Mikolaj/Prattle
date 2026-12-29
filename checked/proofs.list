@@ -43,6 +43,7 @@ digits Digits shownInteger shownNatural
 powers Powers shared power sharedWith6
 plan Plan withCuts starts leftOvers title joinedWith line
 marked Marked only replaced above
+inside Inside onlyIf
 namesakes Namesakes mine known ours theirs joined firstThere
 appendassoc AppendAssocSides AppendAssoc:++ assocP_left assocP_right # Both.assocP-both BothCase.assocP-case
 foldruniversal FoldrUniversalSides FoldrUniversal:foldr foldrUniversal_left foldrUniversal_right # Both.foldrUniversal-both BothCase.foldrUniversal-case

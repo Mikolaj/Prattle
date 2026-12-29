@@ -1,5 +1,6 @@
-# * is the last run of all these tests: 2026-12-28 03:25:01 8c539c6
+# * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
+DEVELOPING names every test of faults.list, and only checks and planted faults that are in a list	*	-
 a check without a pattern is refused, and so is a name that occurs twice	*	-
 a condition is found in the output of a test	*	-
 if a test has both a pass and a failure, the failure counts	*	-
@@ -51,4 +52,5 @@ the linker: every name that a definition calls is defined	*	-
 the list of the known failures has a reason for each, and none twice	*	-
 the loop	*	-
 the survey	*	-
+the tests that a page names include those without the kind in the first cell of a table	*	-
 a message that is too long is cut	*	-

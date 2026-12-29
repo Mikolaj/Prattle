@@ -1,0 +1,5 @@
+-- by hand: onlyIf
+
+onlyIf n = [ λ yes. cond yes (gives n) throws ]
+
+onlyIf-solves G (n, _) calls good = onlyIf-is G n

@@ -26,10 +26,13 @@ passed nor failed, neither proved nor refused. The first line of SAID names
 the tests of the module, one for each type at which a property is tested, so
 that a test that the run did not reach is reported as missing.
 
-A property is `idle` if its text, together with that of the helpers that
-it uses, has more than one premise, `==>`: the harness counts premises by
-their place in a run, so one that is never true could be hidden by another. A
-property with a premise that no test reached is `idle` too.
+A property is `idle` if its text, together with that of the helpers that it
+uses, has more than one premise, `==>`: the harness counts premises by their
+place in a run, so one that is never true could be hidden by another. A
+property with a premise that no test reached is `idle` too. The harness
+cannot count a premise that is written as an arm `is True` of a `case` or
+an `if`, beside an arm that says more than `is False`. If such a property
+passes, a note follows its verdict.
 
 A property is a line `p_NAME ::`. A line reports a name `p_NAME` without such
 a line, a function that gives a `Say` and is neither named like this nor used
@@ -144,18 +147,77 @@ def again(b):
     times = lambda n, t: len(re.findall(rf"(?<![\w'.]){re.escape(n)}(?![\w'])", t)); has = dict.fromkeys(its, 0)
     for _ in its: has = {n: t.count('==>') + sum(has[m] * times(m, t) for m in its if m != n) for n, t in its.items()}
     return sum(has[n] * max(0, times(n, b) - times(n, its[n]) - sum(x[1] == n for x in heads) - 1) for n in its)
+def level(b, i, j):
+    """The places of B from I to J that are outside the brackets that open
+    there, and the end of this part: J, or the place where a bracket closes
+    that was open before I.
+    """
+    deep, places = 0, set()
+    for k in range(i, j):
+        if b[k] in ')]}':
+            if not deep: return places, k
+            deep -= 1
+        elif b[k] in '([{': deep += 1
+        elif not deep: places.add(k)
+    return places, j
+def arms(b, i, j):
+    """The start and the end of each arm of the case or the if from I to J; an
+    empty list if it is another expression.
+    """
+    i = re.compile(r'\s*').match(b, i).end(); places, j = level(b, i, j)
+    if b[i:i + 1] == '(' and not b[(end := level(b, i + 1, j)[1]) + 1:j].strip(): return arms(b, i + 1, end)
+    words = [m for m in re.compile(r"(?<![\w'])(?:case|of|if(?=\s*\|)|if|then|else)(?![\w'])").finditer(b, i, j) if m.start() in places]
+    if not words or words[0].start() != i or words[0][0] not in ('case', 'if'): return []
+    # the words that belong to this expression, and not to a case or an if
+    # inside it
+    bar = re.compile(r'if\s*(?=\|)').match(b, i); at = {}; open_ = 0
+    for m in words[1:]:
+        if m[0] == words[0][0] and not re.match(r'if\s*\|', b[m.start():j]): open_ += 1
+        elif m[0] in (('of',) if words[0][0] == 'case' else ('then', 'else')):
+            if not open_: at.setdefault(m[0], m)
+            elif m[0] != 'then': open_ -= 1
+        if 'of' in at or 'else' in at: break
+    if words[0][0] == 'if' and not bar: return [(at['then'].end(), at['else'].start()), (at['else'].end(), j)] if len(at) == 2 else []
+    if not bar and not at: return []
+    i = bar.end() if bar else re.compile(r'\s*').match(b, at['of'].end()).end()
+    if b[i:i + 1] == '{': i += 1; lines = r'(?!)'
+    else: col = i - b.rfind('\n', 0, i) - 1; lines = rf'\n {{{col}}}(?=\S)'; j = min([j, *(m.start() for m in re.compile(rf'\n {{0,{col - 1}}}(?=\S)').finditer(b, i, j))] if col else [j])
+    places, j = level(b, i, j); cuts = [i, *(m.start() for m in re.compile(rf';|{lines}|(?<!{OPS[:-1]})\|(?!{OPS[:-1]})').finditer(b, i, j) if m.start() in places), j]
+    return [(to, y) for x, y in zip(cuts, cuts[1:]) if (to := next((m.end() for m in re.compile(r'->').finditer(b, x, y) if m.start() in places), 0))]
+def ends(b, i, j):
+    """The expressions that can be the result of the one from I to J: for a case
+    or an if, those of its arms.
+    """
+    return [e for a in it for e in ends(b, *a)] if (it := arms(b, i, j)) else [' '.join(b[i:j].split()).strip('() ')]
+def says_true(b):
+    """Whether a case or an if has an arm `is True`, and beside it an arm that
+    says more than `is True` or `is False`.
+    """
+    for m in re.finditer(r"(?<![\w'])(?:case|if)(?![\w'])", b):
+        # it ends with its line and the lines that are indented more, and before
+        # a `then` or an `else` of an enclosing if
+        deep = len(re.search(r'(?m)^( *)\S?.*\Z', b[:m.end()])[1]); places, j = level(b, m.start(), len(b)); open_ = 0
+        for x in re.compile(rf"(?<![\w'])(?:if(?!\s*\|)|then|else)(?![\w'])|[;,]|(?<![\w'])(?:where|in)(?![\w'])|\n {{0,{deep}}}(?=\S)(?!(?:then|else)\b|(?!\|\s){OPS})").finditer(b, m.start(), j):
+            if x.start() not in places: continue
+            if x[0] == 'if': open_ += 1
+            elif x[0] in ('then', 'else') and open_: open_ -= x[0] == 'else'
+            elif x[0] in ('then', 'else') or m[0] == 'if': j = x.start(); break
+        them = [ends(b, *a) for a in arms(b, m.start(), j)]
+        if ['is True'] in them and {e for es in them for e in es} - {'is True', 'is False'}: return True
+    return False
 # each begins at the margin
 blocks = re.split(r'\n(?=\S)', re.sub(r'(?m)(?<!\S)--.*$|\{-[\s\S]*?-\}', '', text)); gives, uses = [], {}
 # for each function the number of premises in its text, and the names that it
 # uses, each as often as it occurs
-arrows, calls, OPS = {}, {}, r"[!#$%&*+./<=>?@\\^|~:-]+"
+arrows, calls, true_in, OPS = {}, {}, set(), r"[!#$%&*+./<=>?@\\^|~:-]+"
 for b in blocks:
-    b = re.sub(r"""(?<![\w'])'(?:[^'\\\n]|\\[^\n]+?)'|"(?:[^"\\]|\\.)*\"""", ' "" ', b)
+    # of the same length as before, for the columns
+    b = re.sub(r"""(?<![\w'])'(?:[^'\\\n]|\\[^\n]+?)'|"(?:[^"\\]|\\.)*\"""", lambda x: '"' + ' ' * (len(x[0]) - 2) + '"', b)
     if x := re.match(r"([a-z_][\w', ]*?)\s*::([\s\S]*)", b): gives += [n for n in re.split(r'\s*,\s*', x[1]) if re.search(r'\bSay\s*$', x[2])]
     elif ws := re.findall(rf"[\w']+|{OPS}", b):
         # a function that is defined in infix form
         infix = re.match(rf"[\w']+\s*(?:`([\w']+)`|((?!(?:=|\||::|@)(?!{OPS})){OPS}))", b)
-        n = infix[1] or infix[2] if infix else next((w for w in ws if w != '!'), ws[0]); uses.setdefault(n, set()).update(ws); arrows[n] = arrows.get(n, 0) + ws.count('==>') + again(b); calls.setdefault(n, []).extend(ws)
+        n = infix[1] or infix[2] if infix else next((w for w in ws if w != '!'), ws[0]); uses.setdefault(n, set()).update(ws); true_in |= {n} if says_true(b) else set(); arrows[n] = arrows.get(n, 0) + ws.count('==>') + again(b); calls.setdefault(n, []).extend(ws)
 def premises(n, on_the_way=()):
     """How many premises the definition of N has, including those of a helper
     for each use of it.
@@ -177,6 +239,7 @@ for n, k in marks.items():
     how, words = theorem(n); parts = []; ran = tests[n] or {'': CUT}; met = {heard(n, *x) for x in ran.values()}; unmet = [x for x, w in EXPECT if x in k and w not in met]
     for at, (word, more) in ran.items():
         why = next((k[x] for x, w in EXPECT if x in k and w == heard(n, word, more)), None)
+        if word == 'passed' and reached([n]) & true_in: more += '; note: it has an arm `is True`, and it is not known how many tests reached only that arm'
         good = word == 'passed' and not unmet or why is not None; parts.append((at.strip(), word, more, why))
         if not rows: print(f'{m}.{n}{at}: {word}, {more}' + (f'; as expected: {why}' if why else '') + ('' if good and how != 'none' else '; NOT AS EXPECTED') + (f'; it is false, which no test shows: {k[HIDDEN]}' if HIDDEN in k else '') + f'; {words}')
     if rows:
