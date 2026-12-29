@@ -41,6 +41,13 @@ for n in 40 60; do SLOW=0.1 "$kit/on" "$claims" 72 $n > "$claims.said"; for p in
 SLOW=0.1 "$kit/on" "$claims" 72 5 | grep -q '^Bite.p_idle_part: passed' || { echo "a premise that none of 5 tests meets, maybe by chance: TAKEN FOR IDLE"; bad=1; }
 sed '/^Bite.p_FAILED_pool/d; $d' "$made/properties/faults/none/said" > "$made/properties/faults/dead"; echo '15 claims, 1 with another verdict than the one in the name' >> "$made/properties/faults/dead"
 ! heard '^Bite.p_FAILED_pool: passed' "$made/properties/faults/dead" || { echo "a run that dies before the claim: TAKEN FOR NOTICED"; bad=1; }
+# All test programs share the compiled modules in MADE/harness. A program with
+# another harness must not use them, and must not write into those that are in
+# its folder from an earlier run.
+s=$made/properties/faults/shared; rm -rf "$s"; mkdir -p "$s/harness"; cp "$here"/harness/*.hs "$s/harness/"; for x in Some Said; do echo '-- another text' >> "$s/harness/$x.hs"; done
+shared() { for x in "$made"/harness/*/Some.o; do [ ! "$x" -ef "$s/TotalProps.o/Some.o" ] || { dirname "$x"; return; }; done; }
+"$here/test.sh" "$s" TotalProps; r=$(shared); [ "$r" ] && x=$(cat "$r"/* | sha256sum) && "$here/test.sh" "$s" TotalProps "$s/harness" && [ ! "$(shared)" ] && [ "$x" = "$(cat "$r"/* | sha256sum)" ] && "$here/test.sh" "$s" TotalProps && [ "$(shared)" = "$r" ] ||
+  { echo "the compiled harness, which all test programs share: NOT SHARED, or another one was written into it"; bad=1; }
 # others.sh is used here only to compile: it ends its runs after 300 s times
 # SLOW, which is too soon here for a program to start on a slow machine
 late() { # WHAT SLOW MODULE FUNCTION ; the generation of changed functions is cut off, and the line for them has to say so
@@ -62,7 +69,7 @@ plant skippedEndsTheTest '^Bite.p_FAILED_beside: passed' Check.hs 'Right (Just U
 plant skippedIsSilent '^Bite.p_idle_untested: silent' Check.hs 'Unknown) | skips w ->' 'Unknown) | skips w, limit < 0 ->'
 # a small program and its properties, in a separate kit: checks what others.sh
 # prints about each of its functions
-k=$made/properties/faults/kit; rm -rf "$k"; mkdir -p "$k/checked/properties" "$k/checked/programs"; for x in others.sh db.sh of.sh harness Say.hs Said.hs; do cp -r "$here/$x" "$k/checked/properties/"; done; cp "$kit/on" "$k/checked/"; cp -r "$kit/../trusted" "$k/"
+k=$made/properties/faults/kit; rm -rf "$k"; mkdir -p "$k/checked/properties" "$k/checked/programs"; for x in others.sh db.sh of.sh harness.sh harness Say.hs Said.hs; do cp -r "$here/$x" "$k/checked/properties/"; done; cp "$kit/on" "$k/checked/"; cp -r "$kit/../trusted" "$k/"
 cat > "$k/checked/programs/Planted.hs" <<'P'
 module Planted where
 

@@ -1,94 +1,94 @@
-# * is the last run of all these tests: 2026-12-27 23:18:30 f23648b
+# * is the last run of all these tests: 2026-12-28 10:47:24 d2b5a329
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Append.losesBlack	2026-12-28 05:29:25 235949f+	-
-AssocP.dropsFirst	-	2026-12-28 05:29:25 235949f+		not refuted by p_assocP
-AssocP.turned	2026-12-28 05:29:25 235949f+	-
-Assumed.greater	2026-12-28 05:29:25 235949f+	-
-Bow.tooLarge	2026-12-28 05:29:25 235949f+	-
-ElemIndex.fromTheBuffer	2026-12-28 05:29:25 235949f+	-
-FuseStep.thrice	2026-12-28 05:29:25 235949f+	-
-FuseStep.turnedFold	2026-12-28 05:29:25 235949f+	-
-InferType.pastTheEnd	2026-12-28 05:29:25 235949f+	-
-LazyNull.always	2026-12-28 05:29:25 235949f+	-
-Len.unused	2026-12-28 05:29:25 235949f+	-
-NearestCenter.loses	2026-12-28 05:29:25 235949f+	-
-PadLeft.emptyFarBelow	2026-12-28 05:29:25 235949f+	-
-PadLeft.right	2026-12-28 05:29:25 235949f+	-
-Refinements.valuesOutside	2026-12-28 05:29:25 235949f+	-
-Replicate.oneMore	2026-12-28 05:29:25 235949f+	-
-Replicate.thousand	-	2026-12-28 05:29:25 235949f+		not refuted by p_replicate
-Ski.otherContext	2026-12-28 05:29:25 235949f+	-
-Ski.typesTurned	2026-12-28 05:29:25 235949f+	-
-Ski.wrongArgument	2026-12-28 05:29:25 235949f+	-
-SkiEta.typesTurned	2026-12-28 05:29:25 235949f+	-
-SkiEta.wrongArgument	2026-12-28 05:29:25 235949f+	-
-SplitFun.turned	2026-12-28 05:29:25 235949f+	-
-UappArgT.noTest	2026-12-28 05:29:25 235949f+	-
-UappArgT.partsTurned	2026-12-28 05:29:25 235949f+	-
-ZeroEveryOther.looksOutside	2026-12-28 05:29:25 235949f+	-
-ZeroEveryOther.threeOn	2026-12-28 05:29:25 235949f+	-
-Zoing.otherSign	2026-12-28 05:29:25 235949f+	-
-converter.applied	2026-12-28 05:29:25 235949f+	-
-converter.assumedCallee	2026-12-28 05:29:25 235949f+	-
-converter.assumedReflection	2026-12-28 05:29:25 235949f+	-
-converter.bag	2026-12-28 05:29:25 235949f+	-
-converter.boundByPattern	2026-12-28 05:29:25 235949f+	-
-converter.calledOutside	2026-12-28 05:29:25 235949f+	-
-converter.callsUnchecked	2026-12-28 05:29:25 235949f+	-
-converter.claimIsInvariant	2026-12-28 05:29:25 235949f+	-
-converter.classMeasure	2026-12-28 05:29:25 235949f+	-
-converter.classWithoutNumbers	2026-12-28 05:29:25 235949f+	-
-converter.diedIsNoEnd	2026-12-28 05:29:25 235949f+	-
-converter.emptyBuffer	2026-12-28 05:29:25 235949f+	-
-converter.emptyResult	2026-12-28 05:29:25 235949f+	-
-converter.emptySet	2026-12-28 05:29:25 235949f+	-
-converter.endedForMemory	2026-12-28 05:29:25 235949f+	-
-converter.endless	2026-12-28 05:29:25 235949f+	-
-converter.equalityElsewhere	2026-12-28 05:29:25 235949f+	-
-converter.fractions	2026-12-28 05:29:25 235949f+	-
-converter.guardedInPremise	2026-12-28 05:29:25 235949f+	-
-converter.hexadecimal	2026-12-28 05:29:25 235949f+	-
-converter.hiddenPrelude	2026-12-28 05:29:25 235949f+	-
-converter.holeAsCondition	2026-12-28 05:29:25 235949f+	-
-converter.holeOfArgument	2026-12-28 05:29:25 235949f+	-
-converter.holeWithInvariant	2026-12-28 05:29:25 235949f+	-
-converter.invariantOfTree	2026-12-28 05:29:25 235949f+	-
-converter.invariantTaken	2026-12-28 05:29:25 235949f+	-
-converter.largeNumbers	2026-12-28 05:29:25 235949f+	-
-converter.lateSmallNumbers	2026-12-28 05:29:25 235949f+	-
-converter.laterPart	2026-12-28 05:29:25 235949f+	-
-converter.lazyCallee	2026-12-28 05:29:25 235949f+	-
-converter.leansOnAssumed	2026-12-28 05:29:25 235949f+	-
-converter.listOfWrong	2026-12-28 05:29:25 235949f+	-
-converter.localSignature	2026-12-28 05:29:25 235949f+	-
-converter.lostFunction	2026-12-28 05:29:25 235949f+	-
-converter.mapsOfLibrary	2026-12-28 05:29:25 235949f+	-
-converter.nameOfPrelude	2026-12-28 05:29:25 235949f+	-
-converter.nearerMeasure	2026-12-28 05:29:25 235949f+	-
-converter.neverFields	2026-12-28 05:29:25 235949f+	-
-converter.noConstructor	2026-12-28 05:29:25 235949f+	-
-converter.noEnd	2026-12-28 05:29:25 235949f+	-
-converter.noSignature	*	-
-converter.openArgument	2026-12-28 05:29:25 235949f+	-
-converter.originals	2026-12-28 05:29:25 235949f+	-
-converter.ownCount	2026-12-28 05:29:25 235949f+	-
-converter.ownImplies	2026-12-28 05:29:25 235949f+	-
-converter.ownProgram	2026-12-28 05:29:25 235949f+	-
-converter.partialInStatement	2026-12-28 05:29:25 235949f+	-
-converter.partialSelector	2026-12-28 05:29:25 235949f+	-
-converter.parts	2026-12-28 05:29:25 235949f+	-
-converter.rawPointer	2026-12-28 05:29:25 235949f+	-
-converter.refusedInOrder	2026-12-28 05:29:25 235949f+	-
-converter.refutedNearZero	2026-12-28 05:29:25 235949f+	-
-converter.sample	2026-12-28 05:29:25 235949f+	-
-converter.setOfLibrary	2026-12-28 05:29:25 235949f+	-
-converter.slices	2026-12-28 05:29:25 235949f+	-
-converter.smallNoEnd	2026-12-28 05:29:25 235949f+	-
-converter.sumInside	*	-
-converter.theorem	2026-12-28 05:29:25 235949f+	-
-converter.theoremUnchecked	2026-12-28 05:29:25 235949f+	-
-converter.theoremWithoutCases	2026-12-28 05:29:25 235949f+	-
-converter.threeValues	2026-12-28 05:29:25 235949f+	-
-converter.twoAliases	2026-12-28 05:29:25 235949f+	-
-converter.twoNumberTypes	2026-12-28 05:29:25 235949f+	-
-converter.unknownPremise	2026-12-28 05:29:25 235949f+	-
+Append.losesBlack	*	-
+AssocP.dropsFirst	-	*		not refuted by p_assocP
+AssocP.turned	*	-
+Assumed.greater	*	-
+Bow.tooLarge	*	-
+ElemIndex.fromTheBuffer	*	-
+FuseStep.thrice	*	-
+FuseStep.turnedFold	*	-
+InferType.pastTheEnd	*	-
+LazyNull.always	*	-
+Len.unused	*	-
+NearestCenter.loses	*	-
+PadLeft.emptyFarBelow	*	-
+PadLeft.right	*	-
+Refinements.valuesOutside	*	-
+Replicate.oneMore	*	-
+Replicate.thousand	-	*		not refuted by p_replicate
+Ski.otherContext	*	-
+Ski.typesTurned	*	-
+Ski.wrongArgument	*	-
+SkiEta.typesTurned	*	-
+SkiEta.wrongArgument	*	-
+SplitFun.turned	*	-
+UappArgT.noTest	*	-
+UappArgT.partsTurned	*	-
+ZeroEveryOther.looksOutside	*	-
+ZeroEveryOther.threeOn	*	-
+Zoing.otherSign	*	-
+converter.applied	2026-12-28 10:59:31 d2b5a329	-
+converter.assumedCallee	2026-12-28 10:59:31 d2b5a329	-
+converter.assumedReflection	2026-12-28 10:59:31 d2b5a329	-
+converter.bag	2026-12-28 10:59:31 d2b5a329	-
+converter.boundByPattern	2026-12-28 10:59:31 d2b5a329	-
+converter.calledOutside	2026-12-28 10:59:31 d2b5a329	-
+converter.callsUnchecked	2026-12-28 10:59:31 d2b5a329	-
+converter.claimIsInvariant	2026-12-28 10:59:31 d2b5a329	-
+converter.classMeasure	2026-12-28 10:59:31 d2b5a329	-
+converter.classWithoutNumbers	2026-12-28 10:59:31 d2b5a329	-
+converter.diedIsNoEnd	2026-12-28 10:59:31 d2b5a329	-
+converter.emptyBuffer	2026-12-28 10:59:31 d2b5a329	-
+converter.emptyResult	2026-12-28 10:59:31 d2b5a329	-
+converter.emptySet	2026-12-28 10:59:31 d2b5a329	-
+converter.endedForMemory	2026-12-28 10:59:31 d2b5a329	-
+converter.endless	2026-12-28 10:59:31 d2b5a329	-
+converter.equalityElsewhere	2026-12-28 10:59:31 d2b5a329	-
+converter.fractions	2026-12-28 10:59:31 d2b5a329	-
+converter.guardedInPremise	2026-12-28 10:59:31 d2b5a329	-
+converter.hexadecimal	2026-12-28 10:59:31 d2b5a329	-
+converter.hiddenPrelude	2026-12-28 10:59:31 d2b5a329	-
+converter.holeAsCondition	2026-12-28 10:59:31 d2b5a329	-
+converter.holeOfArgument	2026-12-28 10:59:31 d2b5a329	-
+converter.holeWithInvariant	2026-12-28 10:59:31 d2b5a329	-
+converter.invariantOfTree	2026-12-28 10:59:31 d2b5a329	-
+converter.invariantTaken	2026-12-28 10:59:31 d2b5a329	-
+converter.largeNumbers	2026-12-28 10:59:31 d2b5a329	-
+converter.lateSmallNumbers	2026-12-28 10:59:31 d2b5a329	-
+converter.laterPart	2026-12-28 10:59:31 d2b5a329	-
+converter.lazyCallee	2026-12-28 10:59:31 d2b5a329	-
+converter.leansOnAssumed	2026-12-28 10:59:31 d2b5a329	-
+converter.listOfWrong	2026-12-28 10:59:31 d2b5a329	-
+converter.localSignature	2026-12-28 10:59:31 d2b5a329	-
+converter.lostFunction	2026-12-28 10:59:31 d2b5a329	-
+converter.mapsOfLibrary	2026-12-28 10:59:31 d2b5a329	-
+converter.nameOfPrelude	2026-12-28 10:59:31 d2b5a329	-
+converter.nearerMeasure	2026-12-28 10:59:31 d2b5a329	-
+converter.neverFields	2026-12-28 10:59:31 d2b5a329	-
+converter.noConstructor	2026-12-28 10:59:31 d2b5a329	-
+converter.noEnd	2026-12-28 10:59:31 d2b5a329	-
+converter.noSignature	2026-12-28 10:59:31 d2b5a329	*		GHC refuses: [GHC-61948] Could not find module ‘Data.Vector’. Perhaps you meant Data.Functor (from b
+converter.openArgument	2026-12-28 10:59:31 d2b5a329	-
+converter.originals	2026-12-28 10:59:31 d2b5a329	-
+converter.ownCount	2026-12-28 10:59:31 d2b5a329	-
+converter.ownImplies	2026-12-28 10:59:31 d2b5a329	-
+converter.ownProgram	2026-12-28 10:59:31 d2b5a329	-
+converter.partialInStatement	2026-12-28 10:59:31 d2b5a329	-
+converter.partialSelector	2026-12-28 10:59:31 d2b5a329	-
+converter.parts	2026-12-28 10:59:31 d2b5a329	-
+converter.rawPointer	2026-12-28 10:59:31 d2b5a329	-
+converter.refusedInOrder	2026-12-28 10:59:31 d2b5a329	-
+converter.refutedNearZero	2026-12-28 10:59:31 d2b5a329	-
+converter.sample	2026-12-28 10:59:31 d2b5a329	-
+converter.setOfLibrary	2026-12-28 10:59:31 d2b5a329	-
+converter.slices	2026-12-28 10:59:31 d2b5a329	-
+converter.smallNoEnd	2026-12-28 10:59:31 d2b5a329	-
+converter.sumInside	2026-12-28 10:59:31 d2b5a329	2026-12-28 09:14:42 d2b5a329		no answer: the repository states no license, and `liquid/make.sh fetch` has not brought it into CLON
+converter.theorem	2026-12-28 10:59:31 d2b5a329	-
+converter.theoremUnchecked	2026-12-28 10:59:31 d2b5a329	-
+converter.theoremWithoutCases	2026-12-28 10:59:31 d2b5a329	-
+converter.threeValues	2026-12-28 10:59:31 d2b5a329	-
+converter.twoAliases	2026-12-28 10:59:31 d2b5a329	-
+converter.twoNumberTypes	2026-12-28 10:59:31 d2b5a329	-
+converter.unknownPremise	2026-12-28 10:59:31 d2b5a329	-

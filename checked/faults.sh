@@ -86,6 +86,14 @@ copied() { # TREE ; copies the kit and this tree into the folder of the faults
   # the project file has the path of the copy
   MADE=$c/made "$c/checked/project.sh" "$c/made/trees/$1"
 }
+# once.py makes equal AnTT files of all trees one file on the disk: a changed
+# module in one tree has to leave the files of the other tree as they were
+shares() {
+  copied walk; python3 -I "$kit/checked/once.py" "$made" > /dev/null; a=$made/trees/walk/cache b=$c/made/trees/walk/cache what="a file of AnTT that two trees share"
+  of() { for f in "$1/Deep.EqWalk.oantt" "$1/records/Deep.EqWalk.decls.oantt"; do sha256sum < "$f"; done; }; x=$(of "$a"); [ "$a/Deep.EqWalk.oantt" -ef "$b/Deep.EqWalk.oantt" ] && [ "$a/records/Deep.EqWalk.decls.oantt" -ef "$b/records/Deep.EqWalk.decls.oantt" ] || { no "$what: not shared"; return; }
+  printf '\npub planted : ℕ\nplanted = 0\n' >> "$c/made/trees/walk/antt/src/EqWalk.antt"; out=$("$c/checked/check.sh" "$c/made/trees/walk" EqSevens 2>&1)
+  if echo "$out" | grep -q '^EqSevens: exit 0' && [ "$x" = "$(of "$a")" ] && [ ! "$a/Deep.EqWalk.oantt" -ef "$b/Deep.EqWalk.oantt" ] && [ ! "$a/records/Deep.EqWalk.decls.oantt" -ef "$b/records/Deep.EqWalk.decls.oantt" ]; then echo "$what: rewritten in one, unchanged in the other"
+  else echo "$out" | tail -5 | cut -c1-300 >&2; no "$what"; fi; }
 # WHAT, TREE, NAME, a pattern ; what said.py has to print about this name of a
 # tree
 said() {
@@ -166,7 +174,8 @@ tree "a theorem on an order, for which cases.list has none that obeys the laws" 
 tree "a tree that is conditional" symbols EqSymbols.antt "" '0:^0 proved; conditional, not proved: symbols$'
 before=older
 tree "a cache of an older text in the way" walk EqSevens.antt "" '0:^walk: exit 0; .*; both kernels$'
-before=:; second=$made/tmp/refuses; mkdir -p "$made/tmp"; printf '#!/bin/sh\nexit 1\n' > "$second"; chmod +x "$second"
+before=:; shares
+second=$made/tmp/refuses; mkdir -p "$made/tmp"; printf '#!/bin/sh\nexit 1\n' > "$second"; chmod +x "$second"
 tree "a second kernel that refuses" walk EqSevens.antt "" '1:SECOND KERNEL: antt-core ends with 1'
 second=/nowhere/antt-core
 tree "no second kernel" walk EqSevens.antt "" '1:STOP: .* with antt-core'

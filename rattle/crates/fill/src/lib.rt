@@ -1,4 +1,4 @@
-//! `Fill` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/Fill.hs`: greedy line filling. Words are given by their lengths, and a line holds as many as fit
+//! `Fill` in Rattle. Its prototype is the Haskell program `checked/programs/Fill.hs`: greedy line filling. Words are given by their lengths, and a line holds as many as fit
 //! into the width, with one blank between two words. A word that is longer than the width gets a separate line. Without its clauses and marks this file is valid Rust.
 //! The prototype has numbers of any size and this program has 64 bits. No sum that it makes exceeds the width, so the contract needs no bound.
 

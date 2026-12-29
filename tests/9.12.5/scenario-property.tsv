@@ -1,17 +1,17 @@
 # * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Assay.p_brokenStandard	*	-
-Assay.p_fallingLine	*	-
-Assay.p_firstBadReplicate	*	-
-Assay.p_firstProblem	*	-
-Assay.p_leastSquares	*	-
-Assay.p_meanOfReplicates	*	-
-Assay.p_notEnough	*	-
-Assay.p_oneLinePerName	*	-
-Assay.p_poorFit	*	-
-Assay.p_range	*	-
-Assay.p_slopeNotPositive	*	-
-Assay.p_units	*	-
+Assay.p_brokenStandard	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_fallingLine	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_firstBadReplicate	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_firstProblem	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_leastSquares	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_meanOfReplicates	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_notEnough	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_oneLinePerName	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_poorFit	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_range	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_slopeNotPositive	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_units	2026-12-28 10:59:32 d2b5a329	-
 ClassReport.p_anyOrder	*	-
 ClassReport.p_checkMark	*	-
 ClassReport.p_classAverage	*	-
@@ -115,4 +115,4 @@ TwoColumns.p_sameWords	*	-
 TwoColumns.p_spacing	*	-
 TwoColumns.p_stretched	*	-
 TwoColumns.p_widthBelowOne	*	-
-run	*	-
+run	2026-12-28 10:59:32 d2b5a329	-

@@ -205,5 +205,7 @@ done
 # condition of `make.kit`
 case " ${*:-check} " in *' check '*) now=$(sed -n 's/^notice: \(.*\): the text is unchanged or was read, .*/\1/p' "$MADE/check.out" 2> /dev/null | paste -sd';' - | sed 's/;/; /g')
   [ ! "$now" ] || echo "CONDITIONAL: if GHC still means the same by what these texts rest on, which has changed since it was last read: $now; see notice: in MADE/check.out";; esac
+# also if no tree was made again, since the tests leave some of these files
+[ "$same" ] || case " ${*:-trees} " in *' trees '*) python3 -I checked/once.py "$MADE";; esac
 # for a release only MADE has it: the kit follows the tree
 [ "$same" ] || [ -f "$GHC_TREE/revision" ] || cp "$MADE/revisions" revisions

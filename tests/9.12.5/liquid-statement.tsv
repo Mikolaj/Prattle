@@ -1,7 +1,7 @@
 # * is the last run of all these tests: 2026-12-27 23:18:27 f23648b
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Append.p_append	*	-
-Append.p_appendMade	*	-
+Append.p_append	2026-12-28 10:59:32 d2b5a329	-
+Append.p_appendMade	2026-12-28 10:59:32 d2b5a329	-
 AssocP.p_assocP	*	-
 Assumed.p_test	*	-
 Bag.p_prop0	*	-

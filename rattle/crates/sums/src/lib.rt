@@ -1,4 +1,4 @@
-//! `Sums` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/Sums.hs`. The input is a check byte
+//! `Sums` in Rattle. Its prototype is the Haskell program `checked/programs/Sums.hs`. The input is a check byte
 //! and then a list of differences, the output is the list whose differences they are, and the status is 2 if the check
 //! byte, the sum of the output modulo 256, is wrong or missing. Without its clauses and marks this file is valid Rust.
 

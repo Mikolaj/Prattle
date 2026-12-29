@@ -1,5 +1,6 @@
-//! Whole numbers without a bound, reckoned digit by digit. A contract sees a `Number` as the number itself, so what
-//! stands above this crate names no digits. It is meant to be right and short, and not to be fast.
+//! Unbounded whole numbers, computed digit by digit. A contract treats a `Number` as the number that it stands for, and only
+//! that of `with_digit`, with which a program reads a number, mentions a digit. The code is meant to be correct and short, and not
+//! to be fast.
 
 #![targets("x86_64-linux")]
 #![total]

@@ -1,3 +1,3 @@
-# * is the last run of all these tests: 2026-12-28 05:29:25 235949f+
+# * is the last run of all these tests: 2026-12-28 10:59:31 d2b5a329
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-run	*	-
+run	*	2026-12-28 10:34:01 d2b5a329		the run did not finish, exit 1: STOP: liquid/make.sh: the run on the CPU 1 died

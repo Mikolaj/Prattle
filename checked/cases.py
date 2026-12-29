@@ -135,15 +135,18 @@ def opened(src, module, names, at, all_=False, needs=None):
         seen.add((m, as_, at)); text = open(f'{src}/{m}.antt').read(); d = re.search(own(n), text)
         if not d: continue
         if all_ or 'unfoldable' in d[0].split(':')[0]: out.setdefault(f'Deep.{m}{at}', []).append(n if n == as_ else f'{n} as {as_}')
-        words = set(re.findall(r"[^\s()\[\],.;{}λ]+", d[0])) - {n}; todo += [(m, w, w, at) for w in words if re.search(own(w), text)]
+        # every set is traversed in the order of the names, since two runs would
+        # otherwise write two different texts
+        words = set(re.findall(r"[^\s()\[\],.;{}λ]+", d[0])) - {n}
+        todo += [(m, w, w, at) for w in sorted(words) if re.search(own(w), text)]
         ps = re.findall(r'\((\w+) :', text.split(' where', 1)[0]) if f'mod {m} ' in text else []; to = dict(zip(ps, arguments(at)))
         # a callee at a second type is `lenAcc as lenAcc2`
         uses = [(u, {x.split(' as ')[-1].strip(): x.split(' as ')[0].strip() for x in u[3].split(',')}) for u in re.finditer(r'(?m)^from (\S+)([^\n]*?) use\s+([^\n]*(?:\n +[^\n]*)*)', text)]
         for u, its in uses:
             if not u[1].startswith('Deep.') or not words & set(its): continue
-            todo += [(u[1][5:], its[w], w, re.sub(r'\w+', lambda x: to.get(x[0], x[0]), u[2])) for w in words & set(its)]
+            todo += [(u[1][5:], its[w], w, re.sub(r'\w+', lambda x: to.get(x[0], x[0]), u[2])) for w in sorted(words & set(its))]
             if needs is None: continue
-            for w in set(re.findall(r"[\w']+", u[2])) - set(to):
+            for w in sorted(set(re.findall(r"[\w']+", u[2])) - set(to)):
                 for v, others in uses:
                     if not v[2] and w in others and w not in needs.setdefault(v[1], []): needs[v[1]].append(w if others[w] == w else f'{others[w]} as {w}')
     return out

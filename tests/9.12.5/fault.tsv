@@ -6,11 +6,11 @@ machine	*	-
 matrix	*	-
 pool	*	-
 printer	*	-
-properties	*	-
+properties	2026-12-28 10:59:32 d2b5a329	-
 scenarios	*	-
 specFirst	2026-12-28 03:25:01 8c539c6	-
-steps	2026-12-28 03:25:01 8c539c6	-
+steps	2026-12-28 10:59:32 d2b5a329	-
 tests	2026-12-28 03:25:01 8c539c6	-
-trees	*	-
+trees	2026-12-28 10:59:32 d2b5a329	-
 updates	*	2026-12-27 07:00:49 fa2cf6f+		exit 1: NOT NOTICED: no line with ^CONDITIONAL: .*[:;] quotRem; see
-verdicts	*	-
+verdicts	2026-12-28 10:59:32 d2b5a329	-

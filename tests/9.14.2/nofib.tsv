@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 04:17:54 a1d0ee0
+# * is the last run of all these tests: 2026-12-28 09:14:42 d2b5a329
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 imaginary/bernouilli.Main:bernoulli	-	*	library|library loop without a hand file|Real`gcd; end|has no end|Enum`enumDeltaInteger; end|has no 	end|has no end|Enum`enumDeltaInteger; end|has no end|List`iterate; end|has no end|each way through i
 imaginary/bernouilli.Main:main	-	*	linker|IO and state|its type; type|class over a type constructor|Applicative; library|library loop w
