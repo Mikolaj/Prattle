@@ -1120,7 +1120,9 @@ def tried(base, name, *given, helper=False):
             # bounds: no other end of the proof helps
             if not text or 'omega' in line: break
         if text and 'unbounded' not in how and re.search(r'\bfine\b', clause): more('unbounded')
-        if not partial and re.search(r'\bthrows\b', clause) and not (helper and any('has no value: throws' in x for x in said)): more('partial')
+        # only in the clauses: another line of the file, the one with `use`,
+        # always has the word
+        if not partial and any(re.search(r'\bthrows\b', x) for x in re.findall(r'(?m)^ *\S+-is :[\s\S]*?(?=\n *unfolding )', clause)) and not (helper and any('has no value: throws' in x for x in said)): more('partial')
         # the last thing left to try
         if how is tries[-1] and Block.loops and not any('rounds' in x for x in tries): tries.append(rounds)
     if os.path.exists(eq): os.remove(eq)

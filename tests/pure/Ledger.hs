@@ -10,7 +10,7 @@
 -- never; or @*@, for the last run that had all tests of the table, whose time
 -- and version are in the first line. So a run with the same results as the run
 -- before it changes one line.
-module Ledger (Name, Stamp, Verdict (..), inWords, Entry (..), Table (..), empty, table, text, ofRun, joined, noted, marked, passes, expected, unexpected, worst, asForeseen, wrong, better, strays, summary) where
+module Ledger (Name, Stamp, Verdict (..), inWords, Entry (..), Table (..), empty, table, text, ofRun, joined, noted, marked, passes, expected, unexpected, worst, asForeseen, wrong, better, under, strays, summary) where
 
 import Data.List (dropWhileEnd, intercalate, isInfixOf, isPrefixOf, sort, stripPrefix)
 import Data.Map.Strict (Map)
@@ -166,6 +166,12 @@ wrong other given old vs = [n ++ (if before == "" then ": fails, and is not expe
 better :: Map Name String -> Table -> [(Name, Verdict)] -> [String]
 better given old vs = concat [maybe [n ++ ": passes, and was expected to fail: " ++ (if mark e == "" then said e else mark e) | Just e <- [Map.lookup n (entries old)], expected e]
   (\w -> [n ++ ": passes, so its line in tests/expected.tsv can go: " ++ w]) (Map.lookup n given) | (n, v) <- vs, v < Foreseen "" ""]
+
+-- | What passes under a condition, and passed before without one or under
+-- another one: it is not a failure, but it should be reported.
+under :: Table -> [(Name, Verdict)] -> [String]
+under old vs = [n ++ ": passes " ++ (if not (passes e) then "again, but only under a condition" else if mark e == "" then "only under a condition, and did without" else "under another condition than before, " ++ mark e) ++ ": " ++ cut w
+  | (n, PassedIf w) <- vs, Just e <- [Map.lookup n (entries old)], passed e /= "", not (passes e) || mark e /= cut w]
 
 -- | The table without the marks of tests that now fail for another reason than
 -- the marked one, by the words of both, as in 'wrong'. The given names have

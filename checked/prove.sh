@@ -122,6 +122,8 @@ for d in ${*:-$(grep -v '^#' "$kit/proofs.list" | cut -d' ' -f1)}; do
   read -r _ m names <<EOF
 $(grep "^$d " "$kit/proofs.list")
 EOF
+  # if there were two marks, only the text after the last one would be checked
+  case $names in *'#'*'#'*) echo "$d: after the # in proofs.list there must be one MODULE.THEOREM and one MODULE.CASE; the line has a second #"; bad=1; continue;; esac
   tested=$(echo "$names" | sed -n 's/^[^#]*#\(.* \)tested \(.*\)$/\2/p'); [ ! "$tested" ] || names=$(echo "$names" | sed 's/ tested .*//; s/ *#$//')
   read -r by_hand case_ <<EOF
 $(echo "$names" | sed -n 's/# *$/# ?/; s/.*# *//p')

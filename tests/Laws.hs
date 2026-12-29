@@ -2,8 +2,9 @@
 -- hide what the other tests find.
 module Laws (laws) where
 
+import Data.Char (isAlphaNum)
 import Data.Either (isLeft)
-import Data.List (isInfixOf, isPrefixOf)
+import Data.List (dropWhileEnd, isInfixOf, isPrefixOf, nub)
 import Data.Map.Strict qualified as Map
 import Ledger
 import Matrix (Cell (..), Code (..), Facts (..), Holes (..), Kind (..), Refusal (..), Step (..), answered, cells, held, kindly, kinds, mark', moved, reasons, refusedAs, stepOf)
@@ -50,6 +51,23 @@ lift = Code ["program"] "Lift" "checked/programs/Lift.hs"
 
 runs :: Step
 runs = Step "*" "run" ["function"] 5 "x"
+
+-- | The checks and the planted faults that a page names. In the first cell of a
+-- table the kind given with one name also holds for the names after it.
+onPage :: String -> [String]
+onPage page = nub (concatMap line (lines page))
+ where
+  line l = case l of
+    '|' : r | (cell', rest) <- break (== '|') r -> snd (foldl more ("", []) (spans cell')) ++ full rest
+    _ -> full l
+  more (k, ns) w = case kindOf w of "" | '.' `notElem` w && k /= "" -> (k, ns ++ [k ++ w]); k' -> (k', ns ++ [w | k' /= ""])
+  kindOf w = concat [k | k <- ["check.", "fault."], k `isPrefixOf` w]
+  full = map (dropWhileEnd (`elem` "./")) . filter ((/= "") . kindOf) . split'
+  -- a slash is part of a word, so that a file `MADE/check.out` is not taken for
+  -- a check
+  split' s = case break inName s of (_, "") -> []; (_, r) -> let (w, r') = span inName r in w : split' r'
+  inName c = isAlphaNum c || c `elem` "._-/"
+  spans s = case break (== '`') s of (_, _ : r) | (w, _ : r') <- break (== '`') r -> w : spans r'; _ -> []
 
 laws :: [TestTree]
 laws =
@@ -190,5 +208,11 @@ laws =
         .&&. conjoin [counterexample (called r) (refusedAs rs (of' r) (saying r) === [called r]) | r <- rs]
         .&&. map (Matrix.ofIO rs . (\w -> said (entries (ofRun later False [("Lists", Failed (kindly rs "take" w))]) Map.! "Lists")))
                ["type|class|Eq; library|library loop without a hand file|a; linker|IO and state|its type; ring|functions in a ring|b; end|has no end|c", "linker|IO and state|IORef; type|class|Eq", "linker|IO and state|its type"] === [True, False, True])
+  , testProperty "DEVELOPING names every test of faults.list, and only checks and planted faults that are in a list" $ once $ ioProperty $ do
+      page <- readFile' "DEVELOPING.md"; [cs, fs] <- mapM (fmap (either error (map (\(Check n _ _) -> n)) . checks) . readFile') ["checked/checks.list", "tests/faults.list"]
+      let there = onPage page; both = map ("check." ++) cs ++ map ("fault." ++) fs
+      pure ([n | n <- there, n `notElem` both] === [] .&&. [n | n <- both, "fault." `isPrefixOf` n, n `notElem` there] === [] .&&. length there > 60)
+  , testProperty "the tests that a page names include those without the kind in the first cell of a table" $ once $
+      onPage "| `check.A`, `b-c` | `d` |\n| `make.kit` | x |\nrun `t fault.E/ law` and MADE/check.out\n" === ["check.A", "check.b-c", "fault.E"]
   , testProperty "a message that is too long is cut" $ \s -> let t = ofRun later True [("Cuts", Failed s)] in all ((<= 300) . length) (drop 2 (lines (text t))) .&&. ("Cuts\t" `isPrefixOf` last (lines (text t))) .&&. table (text t) === Right t
   ]

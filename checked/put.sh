@@ -13,8 +13,9 @@
 #
 # The script stops if there is no place for the handwritten text, if two
 # functions, or a function and a handwritten module, would have the same Eq
-# file, or if AnTT refuses the file or reaches a limit. DIR/out/EqNAME.print is
-# the print, and DIR/out/EqNAME.put has the messages.
+# file, if AnTT refuses the file or reaches a limit, or if a script of the kit
+# crashes. DIR/out/EqNAME.print is the print, and DIR/out/EqNAME.put has the
+# messages.
 #
 # A module that was changed after this script made it is made again too: the
 # script says so, and keeps the changed one as DIR/out/NAME.yours.
@@ -30,7 +31,7 @@
 # there: what the last call made for the functions before it stays, also if that
 # call stopped, and NAME and the functions after it are made again. The script
 # stops if anything has changed that those before it are made from.
-[ $# = 2 ] || [ $# = 3 ] || { sed -n 2,32p "$0"; exit 2; }
+[ $# = 2 ] || [ $# = 3 ] || { sed -n 2,33p "$0"; exit 2; }
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd); hands=$(cd "$2" && pwd) || { echo "STOP: there is no folder $2"; exit 1; }; made=$(cd "${MADE:-$kit/../made}" && pwd); src=$dir/antt/src
 # an empty folder is allowed: then the tool writes what it can
 [ -e "$(set -- "$hands"/*.antt; echo "$1")" ] && files=1 || files=
@@ -82,6 +83,8 @@ plain() {
 limit() { echo "STOP: $1: AnTT gave no answer about $m, which is not a refusal: it reached a limit of memory, which MEMORY raises, or of time, which SLOW raises; if it is the limit of AnTT's steps, neither helps, and a shorter handwritten file is needed:"; tail -4 "$dir/out/$m.put" | cut -c1-600; exit 1; }
 # FILE with the output of clause.py
 unfinished() { grep '`unfinished` is in the clause: \|: why `unfinished`: ' "$1" | sed 's/^/note: /'; }
+# why a clause may not terminate, if its file is not kept
+hidden() { grep 'gets no entry\|has a loop and no file\|could not be inferred' "$1" | sed 's/^note: //; s/^/  /' | awk '!said[$0]++' | cut -c1-600; }
 from_here() { echo "  after a change of this file, put.sh DIR HANDS '$name' begins with it and keeps what was made for the functions before it"; }
 # `$how` is used without quotes below, and `-in=Num`$c*` must not be expanded as
 # a pattern for file names
@@ -97,7 +100,7 @@ while read -r f name how; do
     if [ $code = 0 ]; then echo "$(python3 "$kit/skeleton.py" "$dir" module "$name").antt" >> "$dir/modules"
       case $(echo "$said" | head -1) in *'where the rounds of '*) but=" where those rounds do not end";; *) but=;; esac
       echo "note: the tool wrote the file of $(echo "$said" | head -1): its plain function says what the Core does$but and not what it should do"
-    else echo "note: no file for $name, so no entry; the tool tried: $(echo "$said" | sed "s/^[^ ]*: //" | cut -c1-300 | tr '\n' ';')"; fi
+    else echo "note: no file for $name, so no entry; the tool tried: $(echo "$said" | sed "s/^[^ ]*: //" | cut -c1-300 | tr '\n' ';')"; [ ! -f "$dir/out/$m.put" ] || hidden "$dir/out/$m.put"; fi
     continue
   fi
   # a dictionary: its clause is its value, and there is no hand file
@@ -106,9 +109,10 @@ while read -r f name how; do
     # the step limit says something about the clause, the memory limit only
     # about the computer
     case $code in 3 | 124) grep -q 'at the step limit' "$dir/out/$m.put" || limit "$name";; esac
+    case $code in 0 | 1 | 3 | 124) ! grep -q '^Traceback' "$dir/out/$m.put";; *) false;; esac || { echo "STOP: the dictionary $name: a script ended with $code, which says nothing about it:"; tail -4 "$dir/out/$m.put" | cut -c1-600; exit 1; }
     # If the clause of a dictionary has no value, callers enter its Core. For a
     # method that calls itself or throws, write a hand file, `INSTANCE.METHOD`.
-    [ $code = 0 ] && ! grep -q 'holes: ?' "$dir/out/$m.put" || { rm -f "$src/$m.antt"; echo "note: the clause of the dictionary $name gives no value, so it has no entry; see out/$m.put"; continue; }
+    [ $code = 0 ] && ! grep -q 'holes: ?' "$dir/out/$m.put" || { rm -f "$src/$m.antt"; echo "note: the clause of the dictionary $name gives no value, so it has no entry; see out/$m.put"; hidden "$dir/out/$m.put"; continue; }
     unfinished "$dir/out/$m.put"
     continue
   fi

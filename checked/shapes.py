@@ -15,6 +15,11 @@ from codes import Types, imports, library_file, word
 
 base = sys.argv[1]; src = f'{base}/antt/src'; kit = os.path.dirname(os.path.abspath(__file__))
 T = Types(base); own = T.own; n = len(own)
+for what, words in (('constructors', {(x[1], c[0]): T.con_name(x[1], c[0]) for x in own if not T.is_class(x[1]) for c in T.data[x[1]][1:]}), ('types', {('', x): T.label(x) for x in own})):
+    # AnTT would refuse the file, but name only one of them; constructors of two
+    # types may have the same name
+    for (t, _), w in words.items():
+        if len(same := [k[1] if t else k[1][1].split(':')[-1] for k in words if k[0] == t and words[k] == w]) > 1: sys.exit(f'STOP: the {what} {" and ".join(same)} of the program would have the same name in AnTT, {w}: give one of them another name')
 
 def num(k, last=None):
     """a pattern: k, or k successors of the variable `last`"""

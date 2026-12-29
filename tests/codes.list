@@ -6,7 +6,7 @@
 # `prattle-tests codes` checks this list: every .hs file has a line, the last line that matches a file counts, no name occurs twice, the classes are those of the specs, and the number is right, so
 # that a new module does not go unnoticed. A line `none` has the files that are not rows, with the reason in place of the prefix: `needs MODULE`, which the kit does not support, `kind NAME`, which a run of tests/runs.list tests or uses, `serves ROW`, or `refused RULES`, since the printer stops at a handwritten rule (`check.rules`).
 hardening | - | 41 | checked/programs/*.hs
-program | - | 18 | checked/programs/*Sides.hs checked/programs/Alpha.hs checked/programs/Board.hs checked/programs/Compared.hs checked/programs/Cribbage.hs checked/programs/DriverDay.hs checked/programs/Found.hs checked/programs/Lazy.hs checked/programs/Marked.hs checked/programs/Payslip.hs checked/programs/Plan.hs checked/programs/Receipt.hs checked/programs/WaterBillProgram.hs
+program | - | 19 | checked/programs/*Sides.hs checked/programs/Alpha.hs checked/programs/Board.hs checked/programs/Compared.hs checked/programs/Cribbage.hs checked/programs/DriverDay.hs checked/programs/Found.hs checked/programs/Inside.hs checked/programs/Lazy.hs checked/programs/Marked.hs checked/programs/Payslip.hs checked/programs/Plan.hs checked/programs/Receipt.hs checked/programs/WaterBillProgram.hs
 customer | - | 7 | checked/programs/Gcd.hs checked/programs/Puzzle.hs checked/programs/Move.hs checked/programs/Loan.hs checked/programs/LoanProgram.hs checked/programs/PayslipProgram.hs checked/programs/WaterBill.hs
 program | tests/ | 43 | checked/tests/*.hs checked/tests/*/*.hs $MADE/tests/Prims.hs
 program | loop/ | 38 | loop/programs/*.hs loop/programs/*/*.hs

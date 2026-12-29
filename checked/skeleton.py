@@ -98,9 +98,12 @@ def order():
     for r in T.linked['roots']: go(r, [])
     return done
 
+# such as `$fEqInt` or `$c==`: an operator of the program may begin with `$`
+# too, but no letter follows it
+def by_ghc(n): return bool(re.search(r'`\$[a-z]', n))
 def reaches(a, b):
     # a dictionary refers to itself, but that is no loop
-    if '$' in a + b: return False
+    if by_ghc(a) or by_ghc(b): return False
     seen, todo = set(), list(calls[a])
     while todo:
         x = todo.pop()
@@ -127,7 +130,7 @@ if name == 'plan':
         if given is None: t += '; a function that it passes on calls it, where `partial` does not help: its clause will have `unfinished`'
         elif given: t += f'; it is given to {", ".join(given)} itself, to be printed with `partial`'
         print(f'  {n}: {", ".join(why)}; {t}' + (f'; REFUSED: calls itself through {", ".join(others)}' if others else '') + (f'; {WITHOUT[n]}' if n in WITHOUT else '') + ('; done' if known(n) else ''))
-    print('entered, no file needed: ' + ' '.join(n for n in entered if not n.startswith('Prim`') and '$' not in n), '; methods and dictionaries too')
+    print('entered, no file needed: ' + ' '.join(n for n in entered if not n.startswith('Prim`') and not by_ghc(n)), '; methods and dictionaries too')
     sys.exit()
 
 def reached(n):
@@ -195,7 +198,7 @@ if name == 'order':
         try: T.signature(n)
         except Refused as e:
             how_ = f'. To try it, put only the line `-- by hand: {n} partial` there and run start.sh, put.sh, and then checked/writes.py DIR {n} partial, which writes the text for that file' if n in T.linked['library'] and 'has to be in checked/library' in str(e) else ''
-            return '$' in n or print(f'note: {n} has no file, and its type has no form for writes.py: {e}{how_}', file=sys.stderr)
+            return by_ghc(n) or print(f'note: {n} has no file, and its type has no form for writes.py: {e}{how_}', file=sys.stderr)
         i = instance_of(n); named['+ ' + n] = [f'{i[0]}.{i[1]}' if i else n] + ['partial'] * itself(n)
     if writes:
         for n in T.linked['roots']:
@@ -260,7 +263,7 @@ if name == 'order':
             that is not a part of an instance and not one of the words of a
             property.
             """
-            if '$' in c or c in T.linked['library'] or c.startswith('Say`') or c not in T.sigs: return False
+            if by_ghc(c) or c in T.linked['library'] or c.startswith('Say`') or c not in T.sigs: return False
             try: return bool(T.signature(c)[0][0])
             except Refused: return False
         whose_ = {f: resolve(w[0]) for f, w in named.items() if f in written_by_hand}; more = [c for c in inside(have) - inside(whose_.values()) if short(c)]

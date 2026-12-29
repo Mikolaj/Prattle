@@ -13,7 +13,10 @@ want() {
   n=$1 f=$2 miss=; shift 2
   for x; do case $x in '!'*) ! grep -qF -- "${x#!}" "$f" || miss="$miss [there is ${x#!}]" ;; *) grep -qF -- "$x" "$f" || miss="$miss [$x]" ;; esac; done
   if [ -z "$miss" ]; then echo "ok    $n"; else echo "WRONG $n:$miss"; tail -12 "$f" | sed 's/^/        /'; bad=1; fi; }
-began=$(date +%s)
+# those of sessions that have ended; the name of a folder of GHC has the number
+# of its process
+folders() { for f in "$made"/tmp/ghc*_tmp_* "$made"/play/tmp.*; do p=${f##*/ghc} p=${p%%_*}; [ ! -d "$f" ] || [ -d "/proc/$p" ] || echo "$f"; done; }
+began=$(date +%s) before=$(folders)
 printf '%s\n' 'payslip 1500 ["Mon 08:00-16:30","Sun 10:00-12:00"]' examples sentences test 'check p_oneHour' 'check all' 'p_oneHour 1500 3' cases quit | play Payslip > "$w/payslip"
 want Payslip "$w/payslip" "This is the program payslip" "Hours 10:30" "Pay 172.50" "as in your wish" "!NOT AS IN YOUR WISH" "!NO, it does not hold" "Yes, it held for all" "Yes, it holds for this input." "Goodbye."
 printf '%s\n' 'cutPlan "96" "1/8" ["30 1/3","100"]' 'cutPlan "48" "1/8" ["24","6/16","24"]' examples test quit | play CutPlan > "$w/cutplan"
@@ -47,4 +50,5 @@ typed() { # NAME
   f=$1; (cat "$here/typed/$f"; echo; echo quit) | play "$f" > "$w/typed.$f"; n=$(wc -l < "$here/typed/$f"); no=$(grep -c "I don't know the word\|I can't read this line\|Something in this line\|This is not finished\|GHC rejects this line" "$w/typed.$f")
   echo "lines typed by a person who saw only the screen, $f: $((n - no)) of $n have an answer"; [ $((10 * (n - no))) -ge $((8 * n)) ] && grep -q "Goodbye" "$w/typed.$f" || { echo "WRONG typed $f"; bad=1; }; }
 typed Receipt; typed Loan
+n=$(folders | grep -cvxF -- "${before:-none}"); [ "$n" = 0 ] || { echo "WRONG a session leaves its folder of temporary files: $n more than before"; bad=1; }
 [ $bad = 0 ] && echo "play: done"; exit $bad

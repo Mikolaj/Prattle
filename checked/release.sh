@@ -1,18 +1,22 @@
 #!/bin/sh
 # usage: checked/release.sh INSTALLED REVISION TREE
 #
-# Makes the new folder TREE, which make.sh can use like GHC's source tree, from
-# a release of GHC that is installed with its libraries in the folder INSTALLED,
-# and from the sources of the REVISION in GHC_REPO, by default ../ghc, which is
-# only read.
+# Makes TREE (new) from a release of GHC, for use by make.sh in place of a
+# source tree of GHC. The release is installed with its libraries in the folder
+# INSTALLED, and the sources are those of the REVISION in GHC_REPO, by default
+# ../ghc, which is only read. It stops if the compiler names another commit than
+# REVISION: theorems over such a tree would be about a library that this GHC
+# does not have.
 #
-# TREE has the sources that the kit needs; under _build/stage1 a link to the
+# TREE gets the sources that the kit needs; under _build/stage1 a link to the
 # compiler, one to its package database, and the .hi files of the libraries;
 # and the .hs files that hsc2hs makes. TREE/revision says what it was made
-# from. Afterwards run: GHC_TREE=TREE MADE=FOLDER ./make.sh
-[ $# = 3 ] || { sed -n 2,12p "$0"; exit 2; }
+# from. Then run GHC_TREE=TREE MADE=FOLDER ./make.sh
+[ $# = 3 ] || { sed -n 2,14p "$0"; exit 2; }
 kit=$(cd "$(dirname "$0")/.." && pwd); from=$(cd "$1" && pwd) || exit 1; ghc=$from/bin/ghc; r=$2; repo=$(realpath "${GHC_REPO:-$kit/../ghc}")
-[ ! -e "$3" ] || { echo "$3 exists already; to make it again, delete it first"; exit 1; }; mkdir -p "$3"; t=$(cd "$3" && pwd); g() { git --no-optional-locks -C "$repo" "$@"; }
+[ ! -e "$3" ] || { echo "$3 exists already; to make it again, delete it first"; exit 1; }; g() { git --no-optional-locks -C "$repo" "$@"; }
+c=$(g rev-parse --verify "$r^{commit}") || exit 1; of=$("$ghc" --info | sed -n 's/.*"Project Git commit id","\([^"]*\)".*/\1/p')
+[ "$of" = "$c" ] || { echo "STOP: $ghc was built from the commit ${of:-that it does not name}, and the sources of $r are those of $c"; exit 1; }; mkdir -p "$3"; t=$(cd "$3" && pwd)
 files=$(g ls-tree -r --name-only "$r" compiler/GHC/Builtin compiler/GHC/Types/Id/Make.hs compiler/GHC/Core/Opt/ConstantFold.hs compiler/GHC/StgToCmm/Prim.hs libraries/ghc-internal libraries/ghc-prim libraries/ghc-bignum)
 g archive "$r" $files | tar x -C "$t" || exit 1
 # the libraries that are in separate repositories, at the revision that GHC's
@@ -36,4 +40,4 @@ for p in ghc-internal ghc-prim ghc-bignum transformers containers/containers; do
 done
 # with the checksum of this script, from which ci/run.sh and the stamps of
 # make.sh detect that it has changed
-{ echo "$r $(g rev-parse "$r^{commit}"), a release put together by release.sh $(cksum < "$kit/checked/release.sh" | cut -d' ' -f1)"; "$ghc" --info | grep 'Project Git commit id'; } > "$t/revision"; cat "$t/revision"
+{ echo "$r $c, a release put together by release.sh $(cksum < "$kit/checked/release.sh" | cut -d' ' -f1)"; "$ghc" --info | grep 'Project Git commit id'; } > "$t/revision"; cat "$t/revision"

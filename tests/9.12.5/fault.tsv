@@ -1,16 +1,16 @@
 # * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 linker	2026-12-28 20:35:00 6cb5a8e8	-
-loop	2026-12-28 03:25:01 8c539c6	-	StringsQ.hs was not looked at: none is there; what prints it is `python3 loop/faults.py none`
+loop	2026-12-29 03:30:58 20f1be45	-	StringsQ.hs was not looked at: none is there; what prints it is `python3 loop/faults.py none`
 machine	2026-12-28 20:35:00 6cb5a8e8	-
 matrix	*	-
 pool	*	-
-printer	*	-
+printer	2026-12-29 03:30:58 20f1be45	-
 properties	2026-12-28 20:35:00 6cb5a8e8	-
 scenarios	2026-12-28 20:35:00 6cb5a8e8	-
 specFirst	2026-12-28 03:25:01 8c539c6	-
-steps	2026-12-28 10:59:32 d2b5a329	-
-tests	2026-12-28 03:25:01 8c539c6	-
-trees	2026-12-28 10:59:32 d2b5a329	-
+steps	2026-12-29 03:30:58 20f1be45	-
+tests	2026-12-29 03:30:58 20f1be45	-
+trees	2026-12-29 03:30:58 20f1be45	-
 updates	*	2026-12-27 07:00:49 fa2cf6f+		exit 1: NOT NOTICED: no line with ^CONDITIONAL: .*[:;] quotRem; see
-verdicts	2026-12-28 10:59:32 d2b5a329	-
+verdicts	2026-12-29 03:30:58 20f1be45	-

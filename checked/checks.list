@@ -3,19 +3,19 @@
 Spelled | ^Spelled: 9 tests, 9 the same, 0 refused, 0 given up | python3 checked/test.py Spelled
 Lists | ^Lists: 33 tests, 33 the same, 0 refused, 0 given up | python3 checked/test.py Lists
 Repairs | ^Repairs: 22 tests, 21 the same, 1 refused, 0 given up, 7 elements | python3 checked/test.py Repairs
-Prims | ^Prims: 319 tests, 319 the same, 0 refused, 14 given up | python3 checked/test.py Prims
+Prims | ^Prims: 319 tests, 319 the same, 0 refused, 14 given up, 444 elements | python3 checked/test.py Prims
 bounds | ^25 shifts, 0 with another bound | awk '/^`unchecked[A-Za-z]*Shift/ {n = $1; gsub(/[^0-9]/, "", n); if (n == "") n = 64; c++; if (!index($0, "(op lt (op add (lit 0) (var 0)) (lit " n ")) (alt 0 raise ")) b++} END {print c " shifts, " b + 0 " with another bound"}' $MADE/primitives.core
 Cuts | ^Cuts: 96 tests, 96 the same, 0 refused, 74 given up, 10219 elements | python3 checked/test.py Cuts
 Wild | ^Wild: 9 tests, 7 the same, 2 refused, 0 given up | python3 checked/test.py Wild
-Literals | ^Literals: 14 tests, 13 the same, 1 refused, 0 given up | python3 checked/test.py Literals
+Literals | ^Literals: 14 tests, 13 the same, 1 refused, 0 given up, 93 elements | python3 checked/test.py Literals
 long | ^Long: 1 tests, 1 the same, 0 refused, 1 given up | printf 'module Long where\nt_long :: [Int]\nt_long = [length "%030000d"]\n' 0 > $MADE/tests/Long.hs && checked/on -T 90 python3 checked/test.py Long
 longText | ^  z`said: asked for; | printf 'module LongText where\nsaid :: Int -> [Char]\nsaid n = if n == 0 then "%01500d" else ""\n' 0 > $MADE/tests/LongText.hs && checked/start.sh $MADE/tmp/longText $MADE/tests/LongText.hs said
-Addresses | ^Addresses: 13 tests, 13 the same, 0 refused, 0 given up | python3 checked/test.py Addresses
-marks | ^textUtf8 1 beforeUtf8 1 foldedUtf8 1 firstUtf8 1 text 0$ | d=$MADE/tmp/marks; n="textUtf8 beforeUtf8 foldedUtf8 firstUtf8 text"; checked/core.sh $d checked/tests/OfAddress.hs && trusted/link.sh --quiet $d OfAddress $n && PYTHONPATH=checked python3 -c 'import json, sys, codes; d = json.load(open(sys.argv[1])); print(*[x for n in sys.argv[2:] for x in (n, len(codes.marks(d, ["z`" + n])))])' $d/build/linked.json $n
-Categories | ^Categories: 13 tests, 13 the same, 0 refused, 10 given up | python3 checked/test.py Categories
+Addresses | ^Addresses: 13 tests, 13 the same, 0 refused, 0 given up, 146 elements | python3 checked/test.py Addresses
+marks | ^textUtf8 1 beforeUtf8 1 foldedUtf8 1 firstUtf8 1 text 0 made 1; of UNSEEN GHC has no more: none$ | d=$MADE/tmp/marks; printf 'module Unseen where\nimport GHC.Base (unsafeChr)\nmade :: Int -> Char\nmade n = unsafeChr n\n' > $MADE/tests/Unseen.hs && checked/core.sh $d.unseen $MADE/tests/Unseen.hs && trusted/link.sh --quiet $d.unseen Unseen made && n="textUtf8 beforeUtf8 foldedUtf8 firstUtf8 text"; checked/core.sh $d checked/tests/OfAddress.hs && trusted/link.sh --quiet $d OfAddress $n && PYTHONPATH=checked python3 -c 'import json, sys, codes; a, b = (json.load(open(f + "/build/linked.json")) for f in sys.argv[1:3]); print(*[x for n in sys.argv[3:] for x in (n, len(codes.marks(b if n == "made" else a, ["z`" + n])))], end="; of UNSEEN GHC has no more: "); print(" ".join(sorted(codes.UNSEEN - {*a["core"], *b["core"]})) or "none")' $d $d.unseen $n made
+Categories | ^Categories: 13 tests, 13 the same, 0 refused, 10 given up, 97 elements | python3 checked/test.py Categories
 characters | ^characters: 1114112, 0 of 17408 blocks different | python3 checked/characters.py
 categories | ^the file in the library is the same | python3 checked/categories.py $MADE | cmp - checked/library/lookup_bitmap.antt && echo the file in the library is the same
-Reached | ^Reached: 13 tests, 4 the same, 9 refused, 2 given up | python3 checked/test.py Reached
+Reached | ^Reached: 13 tests, 4 the same, 9 refused, 2 given up, 23 elements | python3 checked/test.py Reached
 Alike | ^Alike: 6 tests, 1 the same, 5 refused, 0 given up | python3 checked/test.py Alike
 Packages | ^Packages: 5 tests, 1 the same, 4 refused, 0 given up | python3 checked/test.py Packages
 Weaker | ^Weaker: 5 tests, 2 the same, 0 refused, 0 given up | python3 checked/test.py Weaker | sed -e '/^DIFFERENT t_taken [a-z]* raise | GHC \[4\]$/d' -e '/^DIFFERENT t_last[UL][a-z]* [a-z]* raise | GHC \[1\]$/d'

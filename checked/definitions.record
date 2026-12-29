@@ -696,6 +696,13 @@ handed definition Prim 9b999863b2141621
 handed definition RattleIntegers e3cddb1ac001333b
 handed definition native f41d90b299dcfda5
 handed definition std 4ab49b9db63e188e
+inside holds onlyIf for all arguments; where a function inside its result gives `throws`, nothing is said
+inside theorem SaidOnlyIf.onlyIf-said 409cfa5e37c4108a
+inside definition EqOnlyIf.onlyIf 3432fe6fda90f1e7
+inside definition Prim 9b999863b2141621
+inside definition RattleIntegers e3cddb1ac001333b
+inside definition native f41d90b299dcfda5
+inside definition std 4ab49b9db63e188e
 keys holds above for all arguments, if argument 3 is finite, with a value in each part, and each method of argument 1 has a value at each argument
 keys holds aboveCard for all arguments, if arguments 1 and 2 are finite, with a value in each part
 keys holds aboveSuit for all arguments, if argument 2 is finite, with a value in each part

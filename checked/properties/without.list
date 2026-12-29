@@ -10,6 +10,7 @@ DriverDay | none has been written: a new program gets its properties first, from
 FoldrUniversalSides | its functions are the two sides of a law of FoldrUniversal, which the properties of FoldrUniversal compare
 Found | none has been written: a new program gets its properties first, from an author who has not seen it
 Lazy | none has been written: its lists refer to themselves, for which the kit has no plain function; checked/runs.py compares it with GHC
+Inside | it only tests a mechanism of the tool, what `said.py` prints about a function inside a result: its one function was chosen for that and has no other purpose
 Marked | it only tests a mechanism of the tool, that `prove.sh` prints the conditions on GHC of a theorem: its functions were chosen for these conditions and have no other purpose
 MonadListSides | its functions are the two sides of a law of MonadList, which the properties of MonadList compare
 PadLeftSides | its functions are the two sides of a law of PadLeft, which the properties of PadLeft compare

@@ -28,6 +28,7 @@ nofib=d4750745a96ee293612cef0fedd8ed2c9ae8d1a0
 # the hash of the nightly that Rattle's rust-toolchain.toml names
 rust_hash=d5e592fdea66abb4efb55fbd2dbf3c9c1140a111b5f013d37582cb0a279d0ce3
 rattle=$(sed -n 's/^Rattle \([0-9a-f]\{40\}\).*/\1/p' revisions)
+[ "${HC:+x}" = "${CABAL:+x}" ] || { echo "STOP: of HC and CABAL only one is given; give both, or none"; exit 1; }
 if [ "$HC" ] && [ "$CABAL" ]; then HC=$(command -v "$HC") && ghc=$("$HC" --numeric-version) || { echo "STOP: HC names no GHC"; exit 1; }; else
   ghc=${GHC:-9.14.2} own=$work/own; HC=$own/.ghcup/bin/ghc-$ghc CABAL=$own/.ghcup/bin/cabal-$cabal; export GHCUP_INSTALL_BASE_PREFIX="$own" CABAL_DIR="$own/cabal"; fi
 case $ghc in  # the commits of their sources

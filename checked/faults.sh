@@ -13,21 +13,27 @@
 # `trees`: changes a finished tree, or a file of the kit after the tree was
 # made. prove.sh has to notice each change, for the reason that is written
 # beside it.
-kit=$(cd "$(dirname "$0")/.." && pwd); made=$(cd "${MADE:-$kit/made}" && pwd); c=$made/fault${1:+.$1}; bad=0 wrong=  # a folder for each part, since both may run at once
-no() { echo "NOT AS IT SHOULD BE: $1"; bad=1; wrong="$wrong; $1"; }
+kit=$(cd "$(dirname "$0")/.." && pwd); made=$(cd "${MADE:-$kit/made}" && pwd); c=$made/fault${1:+.$1}; bad=0 wrong= n_=0 not_=0 last=  # a folder for each part, since both may run at once
+no() { echo "NOT AS IT SHOULD BE: $1"; bad=1; [ "$last" = $n_ ] || not_=$((not_ + 1)); last=$n_; wrong="$wrong; $1"; }
+# each fault is counted, so that tests/faults.list can say how many there are
+begun() { n_=$((n_ + 1)); }
 export GHC_TREE=$(realpath "${GHC_TREE:-$kit/../ghc}") RATTLE_TREE=$(realpath "${RATTLE_TREE:-$kit/../rattle}") ANTT=$(realpath "${ANTT:-$kit/antt-target/release/antt}")
 # WHAT, a sed script, the file that it changes (default: PrintCore.hs), the test
 # (default: Spelled), the lines that show the fault. If the test fails without a
 # fault, its last lines are printed.
 plant() {
-  f=trusted/${3:-PrintCore.hs}; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
+  begun; f=trusted/${3:-PrintCore.hs}; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
   sed -i "$2" "$c/$f"; [ "$2" = "" ] || ! cmp -s "$c/$f" "$kit/$f" || { no "$1: not planted"; return; }
   if [ "${3#Print}" = "$3" ] && [ "$3" ]; then rm -rf "$c/made/plugin"; ln -sfn "$made/plugin" "$c/made/plugin"; else rm -rf "$c/made/plugin"; MADE=$c/made "$c/checked/plugin.sh" "$c/made/plugin" | head -5; fi
   out=$(MADE=$c/made python3 "$c/checked/test.py" "${4:-Spelled}" 2>&1); n=$(echo "$out" | grep -c "${5:-^DIFFERENT\|^REFUSED}"); echo "$1: $n lines differ; $(echo "$out" | tail -1 | cut -c1-60)"
   if [ "$2" ]; then [ "$n" != 0 ]; else [ "$n" = 0 ] && echo "$out" | grep -q ' tests, [1-9][0-9]* the same,'; fi || { no "$1"; [ "$2" ] || echo "$out" | tail -5 | cut -c1-500; }
 }
 if [ "$1" != trees ]; then
-plant "no fault" ""
+plant "no fault" "" PrintCore.hs Spelled '^DIFFERENT\|^REFUSED\|^Spelled: .*, [1-9][0-9]* given up'
+# If a module had a line DIFFERENT without any fault, each of its faults would
+# count as noticed. The file named here is the unchanged cuts.core, so that the
+# plugin is not rebuilt.
+for x in Alike Wild Coerce Repairs Packages; do plant "no fault in $x" "" cuts.core $x '^DIFFERENT'; done; plant "no fault in Weaker" "" cuts.core Weaker '^DIFFERENT t_taken [a-z]* \['
 plant "patError by its spelling" 's/^throws v = /throws v = occNameString (occName v) `elem` ["patError", "recSelError"] || /'
 plant "an equality counted as a strict field" 's/, not (isCoVarType (scaledThing t))\]/, const True (isCoVarType (scaledThing t))]/'
 plant "names made up by GHC numbered with the others" 's/(sayable, made) = .*/(sayable, made) = (map fst tops, [])/'
@@ -54,11 +60,12 @@ plant "a remainder by 0 that is the dividend" 's/^\(`[^ ]*:naturalRem = \).* -- 
 plant "an exception as a constructor without fields" 's/:errorCallException = (lam raise)/:errorCallException = (lam (con 0))/' cuts.core Weaker '^DIFFERENT t_taken [a-z]* \['
 # WHAT, a sed script for Primitives.hs: rebuilds the operations and their test
 operation() {
-  rm -rf "$c"; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library plugin; do ln -sfn "$made/$x" "$c/made/$x"; done
-  sed -i "$2" "$c/trusted/Primitives.hs"; ! cmp -s "$c/trusted/Primitives.hs" "$kit/trusted/Primitives.hs" || { no "$1: not planted"; return; }
+  begun; rm -rf "$c"; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library plugin; do ln -sfn "$made/$x" "$c/made/$x"; done
+  sed -i "$2" "$c/trusted/Primitives.hs"; [ "$2" = "" ] || ! cmp -s "$c/trusted/Primitives.hs" "$kit/trusted/Primitives.hs" || { no "$1: not planted"; return; }
   MADE=$c/made "$c/checked/tool.sh" "$c/made/tools" 2> "$c/made/tool.err" && "$c/made/tools/tool" primitives "$GHC_TREE" "$c" "$c/made/primitives.core" && mkdir -p "$c/made/tests" && "$c/made/tools/tool" test "$GHC_TREE" "$c" "$c/made/tests/Prims.hs" || { no "$1: not made"; return; }
-  n=$(MADE=$c/made python3 "$c/checked/test.py" Prims 2>&1 | grep '^DIFFERENT' | cut -d' ' -f2 | sort -u | wc -l); echo "$1: $n tests differ"; [ "$n" != 0 ] || { no "$1"; }
+  n=$(MADE=$c/made python3 "$c/checked/test.py" Prims 2>&1 | grep '^DIFFERENT' | cut -d' ' -f2 | sort -u | wc -l); echo "$1: $n tests differ"; if [ "$2" ]; then [ "$n" != 0 ]; else [ "$n" = 0 ]; fi || { no "$1"; }
 }
+operation "no fault in the operations" ""
 operation "a shift by one place too many" 's/two = op "power" (lit 2) (op "add" (lit 0) (y 1))/two = op "power" (lit 2) (op "add" (op "add" (lit 0) (y 1)) (lit 1))/'
 operation "or for xor" 's/fun 2 (ofDigits w (op o (digits/fun 2 (ofDigits w (op (if o == "bxor" then "bor" else o) (digits/'
 operation "a shift to the left without the cut to the width" 's/near w (within w (op "times"/near w (id (op "times"/'
@@ -68,7 +75,7 @@ operation "a character by the lowest byte of its number" '/^  (\["compare", o, n
 # WHAT, a sed script for PrintNames.hs: versions.sh has to notice that another
 # containers is used where FLAGS forces it
 version() {
-  rm -rf "$c"; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
+  begun; rm -rf "$c"; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
   sed -i "$2" "$c/trusted/PrintNames.hs"; ! cmp -s "$c/trusted/PrintNames.hs" "$kit/trusted/PrintNames.hs" || { no "$1: not planted"; return; }
   MADE=$c/made "$c/checked/plugin.sh" "$c/made/plugin" | head -5; out=$(MADE=$c/made "$c/checked/versions.sh" 2>&1 | tail -1); echo "$1: $out"; [ "$out" = "3 ways to another containers, 1 taken" ] || no "$1"
 }
@@ -89,7 +96,7 @@ copied() { # TREE ; copies the kit and this tree into the folder of the faults
 # once.py makes equal AnTT files of all trees one file on the disk: a changed
 # module in one tree has to leave the files of the other tree as they were
 shares() {
-  copied walk; python3 -I "$kit/checked/once.py" "$made" > /dev/null; a=$made/trees/walk/cache b=$c/made/trees/walk/cache what="a file of AnTT that two trees share"
+  begun; copied walk; python3 -I "$kit/checked/once.py" "$made" > /dev/null; a=$made/trees/walk/cache b=$c/made/trees/walk/cache what="a file of AnTT that two trees share"
   of() { for f in "$1/Deep.EqWalk.oantt" "$1/records/Deep.EqWalk.decls.oantt"; do sha256sum < "$f"; done; }; x=$(of "$a"); [ "$a/Deep.EqWalk.oantt" -ef "$b/Deep.EqWalk.oantt" ] && [ "$a/records/Deep.EqWalk.decls.oantt" -ef "$b/records/Deep.EqWalk.decls.oantt" ] || { no "$what: not shared"; return; }
   printf '\npub planted : ℕ\nplanted = 0\n' >> "$c/made/trees/walk/antt/src/EqWalk.antt"; out=$("$c/checked/check.sh" "$c/made/trees/walk" EqSevens 2>&1)
   if echo "$out" | grep -q '^EqSevens: exit 0' && [ "$x" = "$(of "$a")" ] && [ ! "$a/Deep.EqWalk.oantt" -ef "$b/Deep.EqWalk.oantt" ] && [ ! "$a/records/Deep.EqWalk.decls.oantt" -ef "$b/records/Deep.EqWalk.decls.oantt" ]; then echo "$what: rewritten in one, unchanged in the other"
@@ -97,7 +104,7 @@ shares() {
 # WHAT, TREE, NAME, a pattern ; what said.py has to print about this name of a
 # tree
 said() {
-  copied "$2"; $before; out=$(MADE=$c/made python3 "$c/checked/said.py" "$c/made/trees/$2" "$c/checked/proofs/$2" "$3" 2>&1); echo "$out" | grep -q "^  $3: $4" && echo "$1: said" || { echo "$out" | tail -3 | cut -c1-300 >&2; no "$1"; }; }
+  begun; copied "$2"; $before; out=$(MADE=$c/made python3 "$c/checked/said.py" "$c/made/trees/$2" "$c/checked/proofs/$2" "$3" 2>&1); echo "$out" | grep -q "^  $3: $4" && echo "$1: said" || { echo "$out" | tail -3 | cut -c1-300 >&2; no "$1"; }; }
 # what is done to the tree first, and the second kernel for prove.sh, by default
 # the usual one
 before=: second=$ANTT_CORE
@@ -106,7 +113,7 @@ before=: second=$ANTT_CORE
 # in its output, and the line of proofs.list for the tree if it is not the usual
 # one
 tree() {
-  copied "$2"
+  begun; copied "$2"
   src=$c/made/trees/$2/antt; case $3 in */*) f=$c/$3;; *) f=$src/src/$3;; esac; cp "$f" "$c/before"; sed -i "$4" "$f"; [ "$4" = "" ] || ! cmp -s "$f" "$c/before" || { no "$1: not planted"; return; }
   # a change that is planted in a module stands for what put.sh would have made
   # from a hand file, except in the row about a change in the tree alone
@@ -136,6 +143,7 @@ tree "a module that is changed only in the tree" walk EqSevens.antt '$a -- newer
 before=:
 said "a function as an argument" eval eval 'for all arguments, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument$'
 said "a list as an argument" lists firsts 'for all arguments, if argument 2 is finite'
+said "a function inside a result" inside onlyIf 'for all arguments; where a function inside its result gives `throws`, nothing is said$'
 said "a number as an argument" numbers lessInt 'for all arguments$'
 said "functions of the library without handwritten plain functions" ranges distinct 'NO SPEC for Data_OldList`nub, Data_OldList`nubBy: the plain function is made from the Core'
 said "an instance without a spec" ranges distinct 'it relies on what the Core does, and no spec says what it should do, in Classes`$fEqInt$'
@@ -238,4 +246,4 @@ before=:
 tree "Lib.antt without a module" sums checked/codes.py "s/ and f != 'Lib.antt')/ and f not in ('Lib.antt', 'Final.antt'))/" '1:Final.antt: not checked'
 tree "said.py does not report where a theorem holds" sums checked/said.py "/ + ('for all arguments' if always/s/print(/False and print(/" '1:GONE: holds prototype'
 fi
-rm -rf "$c"; [ $bad = 0 ] || echo "all that is not as it should be:${wrong#;}"; exit $bad
+rm -rf "$c"; echo "$n_ runs, $((n_ - not_)) as they should be"; [ $bad = 0 ] || echo "all that is not as it should be:${wrong#;}"; exit $bad

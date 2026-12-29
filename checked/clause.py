@@ -446,7 +446,9 @@ if wanted:
         given |= set(re.findall(r"(?<![\w'.-])\w+_dict(?![\w'.-])", s))
         for word, what in (('unfinished', 'only after a test of whether a call has a value, `some_value (..)` or `elim (..) [ gives x ↦ true | .. | unfinished ↦ false ]`, by which the run chooses between the entries of a callee at two types: go on, prove that the call `gives` a value, and rewrite with that; this may remove it' if waits(s) else 'a wrong type code, or a loop that is missing from the table; do not go on until it is gone, except at a strict field that a test fills, see METHOD.md'), ('throws', 'an exception: find the test before it')):
             if unfinished(s) if word == 'unfinished' else re.search(r'\bthrows\b(?! ↦)', s): word != 'unfinished' or unsaid.append((i, w)); print(f'{w}: `{word}` is in the clause: {what}')
-        here = lemma.search(text, text.index(f'{w} :'))
+        # as a whole word: a loop `merge` in `merge` has the lemma
+        # merge_merge-is
+        here = lemma.search(text, re.search(rf'(?m)^ *{re.escape(w)} :', text).start())
         text = text[:here.start()] + '≡ ' + s + text[here.start() + len('≡ ?clause'):]
         if bits: at = here.start() + 2 + len(s); text = text[:at] + text[at:].replace('unfolding program', f'unfolding {BITS} program', 1)
         # a method that may throw: the clause is its plain function

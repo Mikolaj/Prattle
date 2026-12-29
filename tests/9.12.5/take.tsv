@@ -126,6 +126,7 @@ Handed.climb	2026-12-27 13:51:35 bd4fe70	-
 Handed.stairs	2026-12-27 13:51:35 bd4fe70	-
 Handed.thinned	2026-12-27 13:51:35 bd4fe70	-
 Handed.times	2026-12-27 13:51:35 bd4fe70	-
+Inside.onlyIf	2026-12-29 03:30:58 20f1be45	-
 Keys.above	2026-12-27 13:51:35 bd4fe70	-
 Keys.aboveCard	2026-12-27 13:51:35 bd4fe70	-
 Keys.aboveSuit	2026-12-27 13:51:35 bd4fe70	-
@@ -2372,28 +2373,29 @@ tools/Int64.modulo	2026-12-27 13:51:35 bd4fe70	-
 tools/Int64.to_the	2026-12-27 13:51:35 bd4fe70	-
 tools/Int64.word_of	2026-12-27 13:51:35 bd4fe70	-
 tools/Int64.wrap_int	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.asForeseen	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
-tools/Ledger.better	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
-tools/Ledger.byLine	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.cut	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
-tools/Ledger.empty	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.expected	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
-tools/Ledger.fields	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.header	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.inWords	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.joined	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file; a class} type|class|c; library|library loop without a hand file|Data_Map_Internal`insertMax; library|library	{a library loop without a hand file; a class} type|class|Ord; type|class|Eq; library|library loop without a hand file|Data_Map_Internal`insertMax
-tools/Ledger.known	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.marked	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Strict_Internal`mapWithKey; library|library loop 
-tools/Ledger.noted	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
-tools/Ledger.ofRun	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Strict_Internal`insertWithKey; library|library lo
-tools/Ledger.passes	2026-12-27 13:51:35 bd4fe70	-
-tools/Ledger.strays	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`member; library|library loop without a h
-tools/Ledger.summary	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`foldr; library|library loop without a ha
-tools/Ledger.table	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file; mutually recursive local loops} ring|local loops in a ring|2; library|library loop without a hand file|Data_Map_Internal`insertMax;
-tools/Ledger.text	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`foldrWithKey
-tools/Ledger.unexpected	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
-tools/Ledger.worst	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
-tools/Ledger.wrong	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
+tools/Ledger.asForeseen	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
+tools/Ledger.better	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
+tools/Ledger.byLine	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.cut	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
+tools/Ledger.empty	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.expected	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
+tools/Ledger.fields	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.header	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.inWords	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.joined	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file; a class} type|class|c; library|library loop without a hand file|Data_Map_Internal`insertMax; library|library	{a library loop without a hand file; a class} type|class|Ord; type|class|Eq; library|library loop without a hand file|Data_Map_Internal`insertMax
+tools/Ledger.known	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.marked	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Strict_Internal`mapWithKey; library|library loop 
+tools/Ledger.noted	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
+tools/Ledger.ofRun	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Strict_Internal`insertWithKey; library|library lo
+tools/Ledger.passes	2026-12-29 04:48:36 20f1be45+	-
+tools/Ledger.strays	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`member; library|library loop without a h
+tools/Ledger.summary	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`foldr; library|library loop without a ha
+tools/Ledger.table	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file; mutually recursive local loops} ring|local loops in a ring|2; library|library loop without a hand file|Data_Map_Internal`insertMax;
+tools/Ledger.text	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`foldrWithKey
+tools/Ledger.under	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
+tools/Ledger.unexpected	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
+tools/Ledger.worst	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
+tools/Ledger.wrong	-	2026-12-29 04:48:36 20f1be45+	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
 tools/Link.alike	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`actualSort
 tools/Link.callers	2026-12-27 13:51:35 bd4fe70	-
 tools/Link.definition	2026-12-27 13:51:35 bd4fe70	-
@@ -2449,54 +2451,54 @@ tools/Main.machine	-	2026-12-27 13:51:35 bd4fe70	{the type of the function is th
 tools/Main.main	-	2026-12-27 13:51:35 bd4fe70	{the type of the function is that of `IO` or `ST`; a library loop without a hand file; a library loop that is used at a type that has no code; no end: the function, or one that it calls, runs forever unless its caller stops; mutually recursive functions; mutually recursive local loops; input and output, or a state; a class; a class over a type constructor; a data type that contains itself at other arguments; a type that has no code; another package or module of base; a type variable that does not belong to the function: the type inside does not say which one is meant} linker|IO and state|its type; type|class over a type constructor|no class; library|library loop wit
 tools/Main.options	-	2026-12-27 13:51:35 bd4fe70	{the type of the function is that of `IO` or `ST`; a library loop without a hand file; a library loop that is used at a type that has no code; no end: the function, or one that it calls, runs forever unless its caller stops; mutually recursive functions; mutually recursive local loops; input and output, or a state; a class; a class over a type constructor; a data type that contains itself at other arguments; a type that has no code; another package or module of base; a type variable that does not belong to the function: the type inside does not say which one is meant} linker|IO and state|its type; type|no code: Lifted|Lifted; type|data type in itself at other argume
 tools/Main.orDie	-	2026-12-27 13:51:35 bd4fe70	{the type of the function is that of `IO` or `ST`} linker|IO and state|its type
-tools/Matrix.against	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
-tools/Matrix.allKinds	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_Set_Internal`filter; library|library loop without a h
-tools/Matrix.answered	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a class} library|library loop without a hand file|Data_Map_Internal`insertMax; library|library loop without 
-tools/Matrix.apart	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
-tools/Matrix.bare	-	2026-12-28 13:42:33 9fd54bbd	{mutually recursive local loops} ring|local loops in a ring|3
-tools/Matrix.bars	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
-tools/Matrix.base	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`dropLength; library|library loop without a ha
-tools/Matrix.between	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.bound	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a library loop that is used at a type that has no code; a class; a type variable that does not belong to the function: the type inside does not say which one is meant} type|another refusal of a type|the type variable a is not one of the function; type|another refusal
-tools/Matrix.cells	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_Set_Internal`foldr; library|library loop without a ha
-tools/Matrix.chart	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.classes	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.classesOf	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_Set_Internal`fromList; library|library loop without a
-tools/Matrix.codes	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`foldrWithKey; library|library loop witho
-tools/Matrix.commands	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
-tools/Matrix.defines	-	2026-12-28 13:42:33 9fd54bbd	{a class; a class over a type constructor} type|class over a type constructor|Foldable; type|class|c	{a class; a class over a type constructor} type|class over a type constructor|Foldable; type|class|Eq
-tools/Matrix.entries'	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
-tools/Matrix.facts	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a library loop that is used at a type that has no code; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} type|another refusal of a type|the type variable a is not one of the function; library|library loop
-tools/Matrix.fields'	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.held	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a class} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
-tools/Matrix.holes	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.imports	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
-tools/Matrix.kindly	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
-tools/Matrix.kinds	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} type|class|Eq; type|another refusal of a type|the type variable a is not one of the function; libra
-tools/Matrix.kindsOf	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
-tools/Matrix.like	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.mark'	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a class} library|library loop without a hand file|Data_OldList`actualSort; type|class|c; library|library loo	{a library loop without a hand file; a class} library|library loop without a hand file|Data_OldList`actualSort; type|class|Eq; library|library lo
-tools/Matrix.misplaced	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a library loop that is used at a type that has no code; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
-tools/Matrix.moved	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fi
-tools/Matrix.named'	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor} library|library loop without a hand file|Data_Set_Internal`fromList; library|library loop without a
-tools/Matrix.normal	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.ofIO	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
-tools/Matrix.opened	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; mutually recursive local loops; a class} type|class|c; library|library loop without a hand file|Data_Map_Internal`insertMax; library|library	{a library loop without a hand file; mutually recursive local loops; a class} type|class|Eq; library|library loop without a hand file|Data_Map_Internal`insertMax; library|librar
-tools/Matrix.otherKinds	-	2026-12-28 13:42:33 9fd54bbd	{mutually recursive local loops} ring|local loops in a ring|2; ring|local loops in a ring|3
-tools/Matrix.parts	-	2026-12-28 13:42:33 9fd54bbd	{mutually recursive local loops} ring|local loops in a ring|3
-tools/Matrix.reasons	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
-tools/Matrix.refusals	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
-tools/Matrix.refusedAs	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.selectors	-	2026-12-28 13:42:33 9fd54bbd	{mutually recursive local loops; a class} type|class|c; ring|local loops in a ring|3	{mutually recursive local loops; a class} type|class|Eq; ring|local loops in a ring|3
-tools/Matrix.signed	-	2026-12-28 13:42:33 9fd54bbd	{mutually recursive local loops} ring|local loops in a ring|2; ring|local loops in a ring|3
-tools/Matrix.specified	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fi
-tools/Matrix.stepOf	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`actualSort
-tools/Matrix.steps	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; a class} library|library loop without a hand file|Data_OldList`actualSort; library|library loop without a ha
-tools/Matrix.tabbed	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.tokens	2026-12-28 13:42:33 9fd54bbd	-
-tools/Matrix.touched	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} type|another refusal of a type|the type variable a is not one of the function; library|library loop
-tools/Matrix.unsigned	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor} library|library loop without a hand file|Data_Set_Internal`fromList; library|library loop without a
-tools/Matrix.worstFirst	-	2026-12-28 13:42:33 9fd54bbd	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
+tools/Matrix.against	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
+tools/Matrix.allKinds	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_Set_Internal`filter; library|library loop without a h
+tools/Matrix.answered	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a class} library|library loop without a hand file|Data_Map_Internal`insertMax; library|library loop without 
+tools/Matrix.apart	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
+tools/Matrix.bare	-	2026-12-29 03:30:58 20f1be45	{mutually recursive local loops} ring|local loops in a ring|3
+tools/Matrix.bars	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
+tools/Matrix.base	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`dropLength; library|library loop without a ha
+tools/Matrix.between	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.bound	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a library loop that is used at a type that has no code; a class; a type variable that does not belong to the function: the type inside does not say which one is meant} type|another refusal of a type|the type variable a is not one of the function; type|another refusal
+tools/Matrix.cells	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_Set_Internal`foldr; library|library loop without a ha
+tools/Matrix.chart	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.classes	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.classesOf	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_Set_Internal`fromList; library|library loop without a
+tools/Matrix.codes	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_Map_Internal`foldrWithKey; library|library loop witho
+tools/Matrix.commands	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
+tools/Matrix.defines	-	2026-12-29 03:30:58 20f1be45	{a class; a class over a type constructor} type|class over a type constructor|Foldable; type|class|c	{a class; a class over a type constructor} type|class over a type constructor|Foldable; type|class|Eq
+tools/Matrix.entries'	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
+tools/Matrix.facts	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a library loop that is used at a type that has no code; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} type|another refusal of a type|the type variable a is not one of the function; library|library loop
+tools/Matrix.fields'	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.held	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a class} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
+tools/Matrix.holes	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.imports	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words
+tools/Matrix.kindly	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
+tools/Matrix.kinds	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} type|class|Eq; type|another refusal of a type|the type variable a is not one of the function; libra
+tools/Matrix.kindsOf	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
+tools/Matrix.like	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.mark'	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a class} library|library loop without a hand file|Data_OldList`actualSort; type|class|c; library|library loo	{a library loop without a hand file; a class} library|library loop without a hand file|Data_OldList`actualSort; type|class|Eq; library|library lo
+tools/Matrix.misplaced	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a library loop that is used at a type that has no code; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} library|library loop without a hand file|Data_Map_Internal`lookup; library|library loop without a h
+tools/Matrix.moved	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fi
+tools/Matrix.named'	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor} library|library loop without a hand file|Data_Set_Internal`fromList; library|library loop without a
+tools/Matrix.normal	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.ofIO	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
+tools/Matrix.opened	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; mutually recursive local loops; a class} type|class|c; library|library loop without a hand file|Data_Map_Internal`insertMax; library|library	{a library loop without a hand file; mutually recursive local loops; a class} type|class|Eq; library|library loop without a hand file|Data_Map_Internal`insertMax; library|librar
+tools/Matrix.otherKinds	-	2026-12-29 03:30:58 20f1be45	{mutually recursive local loops} ring|local loops in a ring|2; ring|local loops in a ring|3
+tools/Matrix.parts	-	2026-12-29 03:30:58 20f1be45	{mutually recursive local loops} ring|local loops in a ring|3
+tools/Matrix.reasons	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
+tools/Matrix.refusals	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails
+tools/Matrix.refusedAs	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.selectors	-	2026-12-29 03:30:58 20f1be45	{mutually recursive local loops; a class} type|class|c; ring|local loops in a ring|3	{mutually recursive local loops; a class} type|class|Eq; ring|local loops in a ring|3
+tools/Matrix.signed	-	2026-12-29 03:30:58 20f1be45	{mutually recursive local loops} ring|local loops in a ring|2; ring|local loops in a ring|3
+tools/Matrix.specified	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fi
+tools/Matrix.stepOf	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`actualSort
+tools/Matrix.steps	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; a class} library|library loop without a hand file|Data_OldList`actualSort; library|library loop without a ha
+tools/Matrix.tabbed	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.tokens	2026-12-29 03:30:58 20f1be45	-
+tools/Matrix.touched	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor; a type variable that does not belong to the function: the type inside does not say which one is meant} type|another refusal of a type|the type variable a is not one of the function; library|library loop
+tools/Matrix.unsigned	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file; mutually recursive local loops; a class; a class over a type constructor} library|library loop without a hand file|Data_Set_Internal`fromList; library|library loop without a
+tools/Matrix.worstFirst	-	2026-12-29 03:30:58 20f1be45	{a library loop without a hand file} library|library loop without a hand file|Data_OldList`tails; library|library loop without a hand fi
 tools/Names.resolve	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file; mutually recursive local loops; a class over a type constructor; a data type that contains itself at other arguments; a type variable that does not belong to the function: the type inside does not say which one is meant} type|data type in itself at other arguments|Core:Expr; ring|local loops in a ring|2; library|librar
 tools/Names.within	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file; a class over a type constructor; a data type that contains itself at other arguments; a type variable that does not belong to the function: the type inside does not say which one is meant} type|data type in itself at other arguments|Core:Expr; library|library loop without a hand file|Dat
 tools/Originals.accept	-	2026-12-27 13:51:35 bd4fe70	{a library loop without a hand file; a type variable that does not belong to the function: the type inside does not say which one is meant} library|library loop without a hand file|Data_OldList`words; library|library loop without a hand fi

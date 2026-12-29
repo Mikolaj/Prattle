@@ -20,7 +20,7 @@ A `fun` is ([argument codes], result code).
 """
 import json, os, re, sys
 # also for the modules that import this one
-from names import WIDE, imports, lower, word
+from names import OWN, WIDE, imports, lower, word
 # a string of n characters, or a list of n numbers, is n nested calls
 sys.setrecursionlimit(100000)
 
@@ -675,7 +675,7 @@ class Types:
         if (own := name.split(':')[-1]) in self.given: return self.given[own][1].get(con) or lower(con).removesuffix('_')
         types = [x for x in {x[1]: 0 for x in self.own} if any(c[0] == con for c in self.data[x][1:])]
         # a constructor `Request` beside a function `request`
-        w = lower(word(con)); w += '_' * (w in self.words)
+        w = lower(word(con)); w += '_' * (w in self.words or w in OWN)
         return w if len(types) < 2 else f'{w}{types.index(name) + 1}'
 
     def built(self, name, con, xs):
