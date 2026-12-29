@@ -1,10 +1,10 @@
-# * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
+# * is the last run of all these tests: 2026-12-28 20:35:00 6cb5a8e8
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Ackermann.p_lemma3_gen	2026-12-28 01:16:11 1a25498+	-
+Ackermann.p_lemma3_gen	*	-
 Again.p_firstOfThem	*	-
 Again.p_leastHead	*	-
 Again.p_oneOfThem	*	-
-AppendAssoc.p_assocP	2026-12-28 01:16:11 1a25498+	-
+AppendAssoc.p_assocP	*	-
 Bits.p_bytesBack	*	-
 Bits.p_downEmpty	*	-
 Bits.p_downOne	*	-
@@ -18,7 +18,7 @@ Bits.p_partNextAny	*	-
 Bits.p_partOne	*	-
 Bits.p_splitBack	*	-
 Bits.p_widened	*	-
-CorrectCompilers.p_generalizedCorrectnessP'	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilers.p_generalizedCorrectnessP'	*	-
 Digits.p_integer_digits	*	-
 Digits.p_integer_no_zero_first	*	-
 Digits.p_integer_read_back	*	-
@@ -37,17 +37,17 @@ Fill.p_linesFit	*	-
 Fill.p_linesFull	*	-
 Fill.p_takesAll	*	-
 Fill.p_takesFront	*	-
-FoldrUniversal.p_foldrUniversal	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversal.p_fuse_step	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversal.p_foldrUniversal	*	-
+FoldrUniversal.p_fuse_step	*	-
 Folds.p_allTrueNoFalse	*	-
 Folds.p_joinedParts	*	-
 Folds.p_lengthsBoth	*	-
 Folds.p_lengthsShort	*	-
 Folds.p_thereAllMissing	*	-
 Folds.p_thereAllThere	*	-
-Gcd.p_dividesBoth	2026-12-28 10:59:32 d2b5a329	-
-Gcd.p_greatest	2026-12-28 10:59:32 d2b5a329	-
-Gcd.p_isSum	2026-12-28 10:59:32 d2b5a329	-
+Gcd.p_dividesBoth	*	-
+Gcd.p_greatest	*	-
+Gcd.p_isSum	*	-
 Group.p_joinRuns	*	-
 Group.p_pickFirst	*	-
 Group.p_pickNone	*	-
@@ -106,7 +106,7 @@ Lift.p_inShaft	*	-
 Lift.p_lastButton	*	-
 Lift.p_stayNothing	*	-
 Lift.p_toGround	*	-
-ListISort_perm.p_insertSort	2026-12-28 01:16:11 1a25498+	-
+ListISort_perm.p_insertSort	*	-
 Lists.p_addedBack	*	-
 Lists.p_addedLess	*	-
 Lists.p_butLastBack	*	-
@@ -145,7 +145,7 @@ Loops.p_pairedOther	*	-
 Loops.p_pairedShorter	*	-
 Members.p_anyMembers	*	-
 Members.p_members	*	-
-MonadList.p_associativity	2026-12-28 01:16:11 1a25498+	-
+MonadList.p_associativity	*	-
 Move.p_goesWhereverItCan	*	-
 Move.p_jumpsOverNobody	*	-
 Move.p_noMoveTwice	*	-
@@ -183,7 +183,7 @@ Order.p_orderTurned	*	-
 Order.p_pairOrder	*	-
 Order.p_wordsInOrder	*	-
 Order.p_wordsKeep	*	-
-PadLeft.p_leftPadObvious	2026-12-28 01:16:11 1a25498+	-
+PadLeft.p_leftPadObvious	*	-
 PayslipProgram.p_bytesRepeated	*	-
 PayslipProgram.p_emptyLines	*	-
 PayslipProgram.p_examples	*	-
@@ -200,7 +200,7 @@ Powers.p_shared_greatest	*	-
 Puzzle.p_allQuickest	*	-
 Puzzle.p_onlyMyTrips	*	-
 Puzzle.p_onlyQuickest	*	-
-RBTree_height.p_append	2026-12-28 01:16:11 1a25498+	-
+RBTree_height.p_append	*	-
 Ranges.p_below_parts	*	-
 Ranges.p_columns_first	*	-
 Ranges.p_columns_lengths	*	-
@@ -249,9 +249,9 @@ Total.p_anyOrder	*	-
 Total.p_noneAbove	*	-
 Total.p_ofJoined	*	-
 Total.p_ofOne	*	-
-Tree.p_hasKeys	2026-12-28 10:59:32 d2b5a329	-
-Tree.p_sizeCounts	2026-12-28 10:59:32 d2b5a329	-
-Tree.p_staysOrdered	2026-12-28 10:59:32 d2b5a329	-
+Tree.p_hasKeys	*	-
+Tree.p_sizeCounts	*	-
+Tree.p_staysOrdered	*	-
 Twice.p_aroundTurned	*	-
 Twice.p_joinedParts	*	-
 Twice.p_negatedDiffers	*	-
@@ -272,21 +272,21 @@ Walked.p_totalOfLeaf	*	-
 Walked.p_totalOfLeaves	*	-
 Walked.p_totalOfParts	*	-
 Walked.p_totalOfZero	*	-
-WaterBill.p_addsUp	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_allMistakes	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_looseTyping	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_missingCents	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_moreThanMain	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_nameAgain	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_nameStillFree	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_nearTheShare	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_nobodyUsedAny	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_notEnough	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_oddNumbers	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_oldReadings	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_onlyProportions	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_sameUse	2026-12-28 00:36:16 c6610df	-
-WaterBill.p_toTheLetter	2026-12-28 00:36:16 c6610df	-
+WaterBill.p_addsUp	*	-
+WaterBill.p_allMistakes	*	-
+WaterBill.p_looseTyping	*	-
+WaterBill.p_missingCents	*	-
+WaterBill.p_moreThanMain	*	-
+WaterBill.p_nameAgain	*	-
+WaterBill.p_nameStillFree	*	-
+WaterBill.p_nearTheShare	*	-
+WaterBill.p_nobodyUsedAny	*	-
+WaterBill.p_notEnough	*	-
+WaterBill.p_oddNumbers	*	-
+WaterBill.p_oldReadings	*	-
+WaterBill.p_onlyProportions	*	-
+WaterBill.p_sameUse	*	-
+WaterBill.p_toTheLetter	*	-
 Zlib.p_badBlocks	*	-
 Zlib.p_farBack	*	-
 Zlib.p_front	*	-

@@ -126,6 +126,7 @@ def console(row):
                 other = performed(out, n, wrong, True)[0]
                 if right and other != says: right, how = False, f'{other} against a wrong text'
         row('console/' + n, 'passed' if right else 'failed', '' if right else f'different: {how}, {both!r:.150}, GHC: {code}, {(a, b)!r:.150}')
+    os.remove(out + '/main')  # the next run starts by deleting this folder
 
 # what GHC's test driver removes from both sides, as far as it can occur here
 def normal(s):

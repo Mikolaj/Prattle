@@ -34,7 +34,7 @@ open(f'{out}/{of}.hs', 'w').write(f'{{-# LANGUAGE TemplateHaskell #-}}\nmodule {
 open(f'{out}/{m}.o/Main.hs', 'w').write(f'{{-# LANGUAGE TemplateHaskell #-}}\nmodule Main (main) where\nimport {m}Props\nimport {of} hiding (main)\nimport Check\nimport Others\nimport Some (instancesFor)\nimport Language.Haskell.TH (Info (..), reify)\n\nconcat <$> sequence [mapM reify [{q}] >>= \\is -> instancesFor [t | VarI _ t _ <- is]]\n\nmain :: IO ()\nmain = others "{m}" [{", ".join("changed_" + f for f in fs)}] $(properties [{q}])\n')
 P
 "$here/harness.sh" "$out/$m.o" "$ghc" "$db" "$ids" "$out" ${HARNESS:+"$HARNESS"}
-"$kit/on" "$ghc" -XGHC2024 -package-env - -XMultiWayIf -package-db "$db" -package QuickCheck $ids -package template-haskell -package unix -O0 -w -v0 -rtsopts -with-rtsopts=-M800m \
+"$kit/on" "$ghc" -XGHC2024 -package-env - -XMultiWayIf -package-db "$db" -package QuickCheck $ids -package template-haskell -package unix -O0 -w -v0 -dynamic -rtsopts -with-rtsopts=-M800m \
   -i"$out/$m.o:$out:${HARNESS:-$here/harness}:$kit/programs:$kit/../trusted:$here" -odir "$out/$m.o" -hidir "$out/$m.o" -dumpdir "$out/$m.o" -o "$out/$m" "$out/$m.o/Main.hs" || exit 1
 while read -r f; do "$kit/on" -T 300 "$out/$m" "$f" || echo "$m.$f: FAILED, exit $?"; done < "$out/$m.names"
 while IFS="$(printf '\t')" read -r f why; do echo "$m.$f: NOT TRIED, $why; 0 changed functions, none that no property refuses"; done < "$out/$m.left"

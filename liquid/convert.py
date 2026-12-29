@@ -640,6 +640,8 @@ def main_planted(names):
         if n == '*':
             out = io.StringIO()
             with contextlib.redirect_stdout(out): rows_of(repo, path, [['', 'wrong', repo, path, '*', 'module']], f'planted.{name}', {}, (text(old), text(new)) if old else None)
+            # deletes the compiled tests
+            for f in glob.glob(f'{OUT}/planted.{name}/Main*'): f.endswith('.hs') or os.remove(f)
             _, _, ok, why = (out.getvalue().split('\n')[0].split('\t') + [''] * 4)[:4]; show(f'converter.{name}', 'passed' if ok == ('passed' if says.startswith('refuted') else 'failed') and has(why) else 'failed', why[:400]); continue
         sigs = {n: (n, signatures(repo, path).get(n, '_'))}; said = []
         for change in (None, (text(old), text(new))) if old else (None,):

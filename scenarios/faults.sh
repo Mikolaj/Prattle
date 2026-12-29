@@ -34,4 +34,5 @@ grep '^second' out/own/Toy/said | cut -f3 | sed 's/.*/Toy.double | & | the sign 
 sed -i '$d' toy/free.list; say "all of these except one" 0 "Toy.double${tab}failed${tab}[^$tab]*\$" own; toy
 sed -i 's/== 2 \* n/== 3 * n/' toy/Toy/ToyProps.hs; say "a property that is false" 0 "Toy.p_twice${tab}failed${tab}seed 72: FAILED, after" property; say "a false property refuses the program" 0 "Toy.p_twice${tab}failed${tab}it refuses the program itself at " own; toy
 echo x >> toy/wrong.json; say "a part that dies" 1 '^STOP: these runs did not finish, so no verdict counts: Toy$' wrong; say "no such program" 1 '^STOP: .*: Tony$' examples Tony
+rm -f out/*/Toy/Toy out/*/Toy/ToyProps  # the next run begins without them
 echo "faults of the scenarios: done"; exit $bad

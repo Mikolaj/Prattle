@@ -16,5 +16,5 @@ ids=$(for p in containers transformers; do basename "$(ls "$(dirname "$ghc")/../
 names=$(awk -v wrong=$(($# == 3)) "wrong && /^-- refuted: / {skip = 1} /^p_[A-Za-z0-9_']* ::/ {if (!skip) print \"'\" \$1} !/^--/ {skip = 0}" "$src" | paste -sd, -); [ -n "$names" ] || { echo "$m: no property"; exit 1; }
 printf '{-# LANGUAGE TemplateHaskell #-}\nmodule Main (main) where\nimport %s\nimport Check\nimport Some (instancesFor)\nimport Language.Haskell.TH (Info (..), reify)\n\nconcat <$> sequence [mapM reify [%s] >>= \\is -> instancesFor [t | VarI _ t _ <- is]]\n\nmain :: IO ()\nmain = checks "%s" $(properties [%s])\n' "$m" "$names" "${m%Props}" "$names" > "$out/$m.o/Main.hs"
 "$here/harness.sh" "$out/$m.o" "$ghc" "$db" "$ids" ${3:+"$3"} ${4:+"$4"}
-"$kit/on" "$ghc" -XGHC2024 -package-env - -XMultiWayIf -package-db "$db" -package QuickCheck $ids -package template-haskell -O0 -w -v0 -rtsopts -with-rtsopts=-M800m \
+"$kit/on" "$ghc" -XGHC2024 -package-env - -XMultiWayIf -package-db "$db" -package QuickCheck $ids -package template-haskell -O0 -w -v0 -dynamic -rtsopts -with-rtsopts=-M800m \
   -i"${4:+$4:}$out/$m.o:${3:-$here/harness}:$here/harness:$kit/programs:$kit/../trusted:$here" -odir "$out/$m.o" -hidir "$out/$m.o" -dumpdir "$out/$m.o" -o "$out/$m" "$out/$m.o/Main.hs"

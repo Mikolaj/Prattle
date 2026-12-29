@@ -61,5 +61,7 @@ for i, (at, f, a, b) in enumerate(faults):
     if sys.argv[1:] and str(i) not in sys.argv[1:]: continue
     what = said(f, a, b); all_[at] += 1; seen[at] += what in ('', 'stopped by the memory limit')
     if what: print(i, at, f'{what}:', b, flush=True)
+# the program of the last fault
+if os.path.exists(o := f'{W}/faulty.states'): os.remove(o)
 print(sum(seen.values()), 'of', sum(all_.values()), 'noticed:', ', '.join(f'{k} {seen[k]}/{n}' for k, n in all_.items()))
 sys.exit(seen != all_)

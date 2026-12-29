@@ -261,10 +261,10 @@ props/NumbersProps.p_narrowRest	*	-
 props/NumbersProps.p_totalIntParts	*	-
 props/NumbersProps.p_totalNaturalParts	*	-
 props/NumbersProps.p_wideBack	*	-
-props/OrderProps.p_insertInOrder	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
-props/OrderProps.p_insertKeeps	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
-props/OrderProps.p_largestAbove	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
-props/OrderProps.p_largestThere	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_insertInOrder	2026-12-28 18:07:49 8bc58898	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_insertKeeps	2026-12-28 18:07:49 8bc58898	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_largestAbove	2026-12-28 18:07:49 8bc58898	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_largestThere	2026-12-28 18:07:49 8bc58898	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
 props/RBTree_heightProps.p_append	*	-
 props/StrictProps.p_flattenJoins	*	-
 props/StrictProps.p_flattenKeeps	*	-

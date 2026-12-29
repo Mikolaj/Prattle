@@ -1,10 +1,10 @@
-# * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
+# * is the last run of all these tests: 2026-12-28 20:35:00 6cb5a8e8
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Ackermann.downwards	2026-12-28 01:16:11 1a25498+	-
-Ackermann.every other step	2026-12-28 01:16:11 1a25498+	-
-Ackermann.flat	2026-12-28 01:16:11 1a25498+	-
-Ackermann.the inner call lost	2026-12-28 01:16:11 1a25498+	-
-Ackermann.one value for every x above 0	2026-12-28 01:16:11 1a25498+	-
+Ackermann.downwards	*	-
+Ackermann.every other step	*	-
+Ackermann.flat	*	-
+Ackermann.the inner call lost	*	-
+Ackermann.one value for every x above 0	*	-
 Again.greatest	*	-
 Again.lastForgotten	*	-
 Again.lastOfEqual	*	-
@@ -14,11 +14,11 @@ Again.onlyHead	*	-
 Again.shorter	*	-
 Again.stopsAtFirst	*	-
 Again.wholeLists	*	-
-AppendAssoc.the first list again in reverse	2026-12-28 01:16:11 1a25498+	-
-AppendAssoc.an element twice	2026-12-28 01:16:11 1a25498+	-
-AppendAssoc.one of the second list	2026-12-28 01:16:11 1a25498+	-
-AppendAssoc.the second list lost	-	2026-12-28 01:16:11 1a25498+		expected: what gives its first argument alone is associative too; PASSES ALL
-AppendAssoc.turned	2026-12-28 01:16:11 1a25498+	-
+AppendAssoc.the first list again in reverse	*	-
+AppendAssoc.an element twice	*	-
+AppendAssoc.one of the second list	*	-
+AppendAssoc.the second list lost	-	*		expected: what gives its first argument alone is associative too; PASSES ALL
+AppendAssoc.turned	*	-
 Bits.downToZero	*	-
 Bits.downTwo	*	-
 Bits.gapOneWay	*	-
@@ -29,11 +29,11 @@ Bits.seven	*	-
 Bits.shift	*	-
 Bits.sixBits	*	-
 Bits.swapped	*	-
-CorrectCompilers.a number not pushed	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilers.first number	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilers.subtracted by the machine	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilers.subtracted by the meaning	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilers.turned	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilers.a number not pushed	*	-
+CorrectCompilers.first number	*	-
+CorrectCompilers.subtracted by the machine	*	-
+CorrectCompilers.subtracted by the meaning	*	-
+CorrectCompilers.turned	*	-
 Eval.addsTwice	*	-
 Eval.backwards	*	-
 Eval.callIsTwo	*	-
@@ -52,11 +52,11 @@ Fill.noBlank	*	-
 Fill.tooEarly	*	-
 Fill.usedForgotten	*	-
 Fill.wordALine	*	-
-FoldrUniversal.each element twice	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversal.from the left	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversal.nothing done	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversal.the last lost	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversal.the rest lost	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversal.each element twice	*	-
+FoldrUniversal.from the left	*	-
+FoldrUniversal.nothing done	*	-
+FoldrUniversal.the last lost	*	-
+FoldrUniversal.the rest lost	*	-
 Folds.anyTrue	*	-
 Folds.backwards	*	-
 Folds.dropsFirst	*	-
@@ -163,11 +163,11 @@ Lift.stayEnds	*	-
 Lift.stops	*	-
 Lift.twoUp	*	-
 Lift.wrapsRound	*	-
-ListISort_perm.the two lists exchanged	2026-12-28 01:16:11 1a25498+	-
-ListISort_perm.evidence for another element	2026-12-28 01:16:11 1a25498+	-
-ListISort_perm.loses one	2026-12-28 01:16:11 1a25498+	-
-ListISort_perm.the head in the wrong place	2026-12-28 01:16:11 1a25498+	-
-ListISort_perm.wrong place	2026-12-28 01:16:11 1a25498+	-
+ListISort_perm.the two lists exchanged	*	-
+ListISort_perm.evidence for another element	*	-
+ListISort_perm.loses one	*	-
+ListISort_perm.the head in the wrong place	*	-
+ListISort_perm.wrong place	*	-
 Lists.addedLong	*	-
 Lists.all	*	-
 Lists.cutOver	*	-
@@ -203,11 +203,11 @@ Loops.oneShort	*	-
 Loops.onlyOne	*	-
 Loops.otherWay	*	-
 Loops.turned	*	-
-MonadList.an element twice	2026-12-28 01:16:11 1a25498+	-
-MonadList.the lists interleaved	2026-12-28 01:16:11 1a25498+	-
-MonadList.nothing at all	-	2026-12-28 01:16:11 1a25498+		expected: both sides are empty for every list; PASSES ALL
-MonadList.the first twice	2026-12-28 01:16:11 1a25498+	-
-MonadList.turned	2026-12-28 01:16:11 1a25498+	-
+MonadList.an element twice	*	-
+MonadList.the lists interleaved	*	-
+MonadList.nothing at all	-	*		expected: both sides are empty for every list; PASSES ALL
+MonadList.the first twice	*	-
+MonadList.turned	*	-
 Move.checkByOwn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
 Move.checkIgnored	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
 Move.gainsNothing	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
@@ -253,56 +253,56 @@ Numbers.saturates	*	-
 Numbers.throughWord	*	-
 Numbers.turned	*	-
 Numbers.wideMore	*	-
-Order.back	2026-12-28 10:59:32 d2b5a329	-
-Order.beforeOrSame	2026-12-28 10:59:32 d2b5a329	-
-Order.bestFirst	2026-12-28 10:59:32 d2b5a329	-
-Order.bestIntZero	2026-12-28 10:59:32 d2b5a329	-
-Order.bestPairFirst	2026-12-28 10:59:32 d2b5a329	-
-Order.bySecond	2026-12-28 10:59:32 d2b5a329	-
-Order.cardByNumber	2026-12-28 10:59:32 d2b5a329	-
-Order.cardNeverSame	2026-12-28 10:59:32 d2b5a329	-
-Order.closedHigher	2026-12-28 10:59:32 d2b5a329	-
-Order.dealFirst	2026-12-28 10:59:32 d2b5a329	-
-Order.drops	2026-12-28 10:59:32 d2b5a329	-
-Order.first	2026-12-28 10:59:32 d2b5a329	-
-Order.front	2026-12-28 10:59:32 d2b5a329	-
-Order.pairByNumber	2026-12-28 10:59:32 d2b5a329	-
-Order.pairsDown	2026-12-28 10:59:32 d2b5a329	-
-Order.smallest	2026-12-28 10:59:32 d2b5a329	-
-Order.strictOrder	2026-12-28 10:59:32 d2b5a329	-
-Order.suitFirst	2026-12-28 10:59:32 d2b5a329	-
-Order.suitsAlike	2026-12-28 10:59:32 d2b5a329	-
-Order.suitsTurned	2026-12-28 10:59:32 d2b5a329	-
-Order.turned	2026-12-28 10:59:32 d2b5a329	-
-Order.wordsFirst	2026-12-28 10:59:32 d2b5a329	-
-PadLeft.a long list lost	2026-12-28 01:16:11 1a25498+	-
-PadLeft.one missing element is not added	2026-12-28 01:16:11 1a25498+	-
-PadLeft.one too many	2026-12-28 01:16:11 1a25498+	-
-PadLeft.right	2026-12-28 01:16:11 1a25498+	-
-PadLeft.the list lost	2026-12-28 01:16:11 1a25498+	-
-Puzzle.addsOne	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.anyBank	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.bonoNeverAlone	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.edgeIsFour	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
-Puzzle.firstOnly	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.keepsSlower	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.lastOnly	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.longest	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.losesFirst	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.oldTime	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.oneAtATime	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.oneOfBothLost	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.secondCounts	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.seenNot	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` 
-Puzzle.stopsAtSlower	2026-12-28 10:59:32 d2b5a329	-
-Puzzle.timesTurned	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
-Puzzle.torchStays	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.twoSlowest	-	2026-12-28 10:59:32 d2b5a329		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-RBTree_height.a black tree stays black	-	2026-12-28 01:16:11 1a25498+		expected: append gives lbalS a black tree on the right only, so it never comes to this clause; PASSE
-RBTree_height.black above two reds	2026-12-28 01:16:11 1a25498+	-
-RBTree_height.loses black	2026-12-28 01:16:11 1a25498+	-
-RBTree_height.not balanced	2026-12-28 01:16:11 1a25498+	-
-RBTree_height.red in place of black	2026-12-28 01:16:11 1a25498+	-
+Order.back	*	-
+Order.beforeOrSame	*	-
+Order.bestFirst	*	-
+Order.bestIntZero	*	-
+Order.bestPairFirst	*	-
+Order.bySecond	*	-
+Order.cardByNumber	*	-
+Order.cardNeverSame	*	-
+Order.closedHigher	*	-
+Order.dealFirst	*	-
+Order.drops	*	-
+Order.first	*	-
+Order.front	*	-
+Order.pairByNumber	*	-
+Order.pairsDown	*	-
+Order.smallest	*	-
+Order.strictOrder	*	-
+Order.suitFirst	*	-
+Order.suitsAlike	*	-
+Order.suitsTurned	*	-
+Order.turned	*	-
+Order.wordsFirst	*	-
+PadLeft.a long list lost	*	-
+PadLeft.one missing element is not added	*	-
+PadLeft.one too many	*	-
+PadLeft.right	*	-
+PadLeft.the list lost	*	-
+Puzzle.addsOne	*	-
+Puzzle.anyBank	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.bonoNeverAlone	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.edgeIsFour	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
+Puzzle.firstOnly	*	-
+Puzzle.keepsSlower	*	-
+Puzzle.lastOnly	*	-
+Puzzle.longest	*	-
+Puzzle.losesFirst	*	-
+Puzzle.oldTime	*	-
+Puzzle.oneAtATime	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.oneOfBothLost	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.secondCounts	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.seenNot	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` 
+Puzzle.stopsAtSlower	*	-
+Puzzle.timesTurned	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
+Puzzle.torchStays	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+Puzzle.twoSlowest	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
+RBTree_height.a black tree stays black	-	*		expected: append gives lbalS a black tree on the right only, so it never comes to this clause; PASSE
+RBTree_height.black above two reds	*	-
+RBTree_height.loses black	*	-
+RBTree_height.not balanced	*	-
+RBTree_height.red in place of black	*	-
 Rests.emptyResult	*	-
 Rests.keepsInput	*	-
 Rests.keepsOnFailure	*	-

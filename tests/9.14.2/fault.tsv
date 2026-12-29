@@ -1,18 +1,18 @@
 # * is the last run of all these tests: 2026-12-25 07:17:56 2c5eaca
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-console	2026-12-28 03:41:37 235949f	-
+console	2026-12-28 18:07:49 8bc58898	-
 decoder	2026-12-28 02:44:08 61798d7	-
-linker	2026-12-28 05:44:43 235949f+	-
+linker	2026-12-28 18:07:49 8bc58898	-
 loop	2026-12-28 05:44:43 235949f+	-	StringsQ.hs was not looked at: none is there; what prints it is `python3 loop/faults.py none`
-machine	2026-12-28 05:44:43 235949f+	-
-matrix	2026-12-28 16:09:17 1164a523+	-
-pool	2026-12-28 14:53:39 1164a523+	2026-12-27 21:05:06 5005e46		exit 1: a call that -O1 does not have: NOT AS IT SHOULD BE: run Lift.ride passed 38 values the same,
+machine	2026-12-28 18:07:49 8bc58898	-
+matrix	2026-12-28 18:07:49 8bc58898	-
+pool	2026-12-28 18:07:49 8bc58898	2026-12-27 21:05:06 5005e46		exit 1: a call that -O1 does not have: NOT AS IT SHOULD BE: run Lift.ride passed 38 values the same,
 printer	2026-12-28 05:44:43 235949f+	-
-properties	2026-12-28 09:14:42 d2b5a329	2026-12-27 03:16:51 ffe8e42		exit 1: Numbers, the tree without a fault: NOT PROVED
-scenarios	2026-12-28 05:44:43 235949f+	-
+properties	2026-12-28 18:07:49 8bc58898	2026-12-27 03:16:51 ffe8e42		exit 1: Numbers, the tree without a fault: NOT PROVED
+scenarios	2026-12-28 18:07:49 8bc58898	-
 specFirst	2026-12-28 05:44:43 235949f+	-
-steps	2026-12-28 14:53:39 1164a523+	-
+steps	2026-12-28 18:07:49 8bc58898	-
 tests	2026-12-28 14:53:39 1164a523+	2026-12-24 17:10:02 5846da7+		exit 1: faults of the tests: done a check without words: as it should be two at once: as it should b
-trees	2026-12-28 14:53:39 1164a523+	-
+trees	2026-12-28 18:07:49 8bc58898	-
 updates	2026-12-28 05:44:43 235949f+	-
-verdicts	2026-12-28 14:53:39 1164a523+	2026-12-27 05:47:11 5f2adf6+		exit 1: NOT AS IT SHOULD BE: one that answers as the program does
+verdicts	2026-12-28 18:07:49 8bc58898	2026-12-27 05:47:11 5f2adf6+		exit 1: NOT AS IT SHOULD BE: one that answers as the program does

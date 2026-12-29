@@ -70,6 +70,9 @@ def asked(name, rows, change=None):
             x = sh('sh', '-c', line[4], 'sh', r, files[r]); open(f'{d}/said/{step}.{r.replace("/", ".")}', 'w').write(x.stdout + x.stderr); ls = [l.split('\t') for l in x.stdout.splitlines()]
             if x.returncode or not ls or ls[-1][:3] != ['end', step, r]: out[step, r] = 'died'; continue
             out[step, r] = 'passed'; out.update({(step, l[1]): l[2] for l in ls if l[0] == step and len(l) > 2}); words.update({(name, step, l[1]): l[3:] + [''] for l in ls if l[0] == step and len(l) > 2})
+    # the programs that `property` leaves for its next run, which does not exist
+    # for a copy
+    for f in glob.glob(f'{made}/matrix/*/property/*Props'): os.remove(f)
     return out
 
 stamps = lambda: {s: open(f'{MADE}/stamps/{s}').read() for s in os.listdir(f'{MADE}/stamps')}
