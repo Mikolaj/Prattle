@@ -4,6 +4,7 @@
 module Refused where
 
 import Data.Int (Int16, Int32, Int8)
+import qualified Data.List as List
 import qualified Data.Map as Map
 import Numeric.Natural (Natural)
 
@@ -99,6 +100,12 @@ left xs = count 0 xs + count 0 [True, False]
 -- and whose condition is about an argument that is not given yet.
 inits :: [[Natural]] -> [[Natural]]
 inits xss = map init xss
+
+-- | A loop of GHC's library that evaluates its accumulator, `scanl'` in
+-- `inits`, at two types: nothing says that a value of a type variable is ever
+-- evaluated.
+startsOfBoth :: [Integer] -> [Bool] -> ([[Integer]], [[Bool]])
+startsOfBoth xs ys = (List.inits xs, List.inits ys)
 
 -- | A `foldr` whose result is a function.
 folded :: [Natural] -> Natural

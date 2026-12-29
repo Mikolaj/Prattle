@@ -1,11 +1,11 @@
-# * is the last run of all these tests: 2026-12-28 04:19:42 a1d0ee0
+# * is the last run of all these tests: 2026-12-28 16:47:24 1164a523+
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.ack	*	-
 AckermannSides.lemma3_gen_left	*	-
 AckermannSides.lemma3_gen_right	*	-
 Again.best	*	-
 Alpha.letter	*	-
-AppendAssoc.++	2026-12-28 10:59:32 d2b5a329	-
+AppendAssoc.++	*	-
 AppendAssocSides.assocP_left	*	-
 AppendAssocSides.assocP_right	*	-
 Bits.bytes	*	-
@@ -21,9 +21,9 @@ Bits.split	*	-
 Bits.widened	*	-
 Compared.alike	*	-
 Compared.first_	*	-
-CorrectCompilers.compApp	2026-12-28 10:59:32 d2b5a329	-
-CorrectCompilers.eval	2026-12-28 10:59:32 d2b5a329	-
-CorrectCompilers.exec	2026-12-28 10:59:32 d2b5a329	-
+CorrectCompilers.compApp	*	-
+CorrectCompilers.eval	*	-
+CorrectCompilers.exec	*	-
 CorrectCompilersSides.generalizedCorrectnessP'_left	*	-
 CorrectCompilersSides.generalizedCorrectnessP'_right	*	-
 Cribbage.cribScore	*	-	NO SPEC for answer, ascending, breakdown, cribScore, digit, digits, fifteenPoints, firstRepeated, fl
@@ -101,8 +101,8 @@ Loops.paired	*	-
 Marked.above	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
 Marked.only	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
 Marked.replaced	*	-	if GHC never finds two pointers equal, and if no number below 0 or above 0x10FFFF is made 
-MonadList.++	2026-12-28 10:59:32 d2b5a329	-
-MonadList.>>=	2026-12-28 10:59:32 d2b5a329	-
+MonadList.++	*	-
+MonadList.>>=	*	-
 MonadListSides.andThen	*	-
 MonadListSides.associativity_left	*	-
 MonadListSides.associativity_right	*	-
@@ -192,8 +192,8 @@ Usual.counted	*	-
 Usual.isYes	*	-
 Usual.summed	*	-
 Usual.upto	*	-
-Walk.sevens	2026-12-28 10:59:32 d2b5a329	-
-Walk.walk	2026-12-28 10:59:32 d2b5a329	-
+Walk.sevens	*	-
+Walk.walk	*	-
 Walked.total	*	-
 WaterBillProgram.prototype	*	-	one step is tested and not proved: that waterBill does what its first version did
 Zlib.symbols	*	-	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here
@@ -261,10 +261,10 @@ props/NumbersProps.p_narrowRest	*	-
 props/NumbersProps.p_totalIntParts	*	-
 props/NumbersProps.p_totalNaturalParts	*	-
 props/NumbersProps.p_wideBack	*	-
-props/OrderProps.p_insertInOrder	2026-12-28 10:59:32 d2b5a329	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
-props/OrderProps.p_insertKeeps	2026-12-28 10:59:32 d2b5a329	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
-props/OrderProps.p_largestAbove	2026-12-28 10:59:32 d2b5a329	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
-props/OrderProps.p_largestThere	2026-12-28 10:59:32 d2b5a329	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_insertInOrder	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_insertKeeps	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_largestAbove	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
+props/OrderProps.p_largestThere	*	-	p_insertInOrder for an order that obeys the laws; p_largestAbove for an order that obeys the laws; p
 props/RBTree_heightProps.p_append	*	-
 props/StrictProps.p_flattenJoins	*	-
 props/StrictProps.p_flattenKeeps	*	-

@@ -89,7 +89,7 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `check.bars` | Does `make.sh` stop at a line of `trusted/primitives.rows` that is not a row? |
 | `check.hands`, `check.leftOpen` | Does the tool that inserts a hand file into the printed file put it into the right place? Does the printed file have a hole for a function that is passed on and may have no value, and not a text that AnTT refuses? |
 | `check.onCall` | Does AnTT accept the clause of a function that calls one with a condition on the result of a call, as in `init (init xs)`? |
-| `check.written`, `check.chosen` | Does the tool that writes hand files still write those of some functions on which it once failed, and does each plain function return the same as GHC? Which functions get a file, and with what wording? |
+| `check.written`, `check.provers`, `check.chosen` | Does the tool that writes hand files still write those of some functions on which it once failed, and, in `provers`, of those at which three people stopped who had only the documents, and does each plain function give what GHC gives? Which functions get a file, and with which words? |
 | `check.loopFiles`, `check.loopAlso`, `check.loopUnfinished` | Does the loop without proofs keep `f'` and `f` apart, and refuse two functions that would have the same file? Does it report in which clause a value is lacking, also for a local loop? Does it try the texts of a program in `checked/programs/`, and first the numbers that `--also` names? |
 | `liquid-property`, `liquid-program`, `liquid-planted`, `liquid-statement` | Does the converter still turn an example of Liquid Haskell into a property that says what the signature says? See *The examples of Liquid Haskell* in TESTING.md |
 | `ghc-tests`, `fault.console` | Do programs of GHC's testsuite write on the machine what they write in GHC? Is a fault detected in the model of `IO` that only this kind uses? |
@@ -141,7 +141,7 @@ An operation on a type that the machine does not have, such as `Double#`, needs 
 
 ## A hand file for a loop of GHC's library
 1. Take a program that uses the loop, or write a small one, and make its tree. The list of `start.sh` has the name of the loop, for example ``List`reverse``: the module without `GHC.Internal.`, a backquote, and the name.
-2. Write the hand file beside those of the program. Its first line is ``-- by hand: List`reverse``. Do not write a type into it, so that it fits every use.
+2. Write the hand file beside those of the program. Its first line is ``-- by hand: List`reverse``. Write `_` for each type in it, so that it fits every use, and try it on a program that uses the loop at two types.
 3. When `put.sh` accepts it, move it to `checked/library/`. From then on it serves every program that reaches the loop. A loop with a class constraint has to be in `checked/library/` from the start.
 4. Keep a program in `checked/proofs.list` that reaches the loop. Otherwise `./make.sh trees` stops and names the file, since nothing would prove it.
 

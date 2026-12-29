@@ -98,12 +98,12 @@ class Rec:
             o.append('')
         return o
 
-    # ---- for an instance: `_R` relates a term to a computation, `_V` relates a
-    # copy to a value
+    # ---- for an instance: `_R` relates a term to a computation, `_V` a term or
+    # a copy to a value
 
     def V(self, c): return self.low(self.named[c]) + ('' if sum(x[1] == self.its[0][1] for x in self.T.own) == 1 else self.ls[0])
     def rl(self, c, x, k, below):
-        if c in self.its: return f'{self.label(c)}_R {x} ({k})'
+        if c in self.its: return f'Settles program ({k}) ({self.label(c)}_V {x})'
         return f'Settles program ({k}) ({self.V(c)}_V {x})' if c in self.named else f'(rel {ENV} {below} {self.T.show(c)}).is {x} ({k})'
     def fields(self, fs, j, env, below):
         if j < 0: return f'({env} ≡ ∅)'
@@ -111,11 +111,11 @@ class Rec:
 
     def relation(self):
         """the relations of all types of the group"""
-        below = f'below{self.at}'; o = ['    -- by recursion on the term: `_R` of its parts is that of smaller terms', '    abbrev mutual']
+        below = f'below{self.at}'; o = ['    -- by recursion on the term: `_V` of its parts is that of smaller terms', '    abbrev mutual']
         for it, l, el, cons in self.members():
-            o.append(f'      {l}_R : {el} → ({C}) → Type 0')
+            o.append(f'      {l}_V : {el} → Value Name → Type 0')
             for k, (c, fs) in enumerate(cons):
-                o.append(f"      {l}_R ({self.con(it, c, fs)}) c = Settles program c λ v. (env : Env Name) × (v ≡ built {k} env) × {self.fields(fs, len(fs) - 1, 'env', below)}")
+                o.append(f"      {l}_V ({self.con(it, c, fs)}) v = (env : Env Name) × (v ≡ built {k} env) × {self.fields(fs, len(fs) - 1, 'env', below)}")
         for _, c, m in self.copies:
             o.append(f'      {self.V(c)}_V : {m}{self.args} → Value Name → Type 0')
             for a, _, fs, k in self.by_kind(c, m):
@@ -123,9 +123,10 @@ class Rec:
                 o.append(f'      {self.V(c)}_V {a} v = ' + ''.join(f'({t} : Thunk Name) × ' for t in ts) + ('(' if fs else '') + f"v ≡ built {k} " + (f"(∅{''.join(' ▹ ' + t for t in ts)}))" if fs else '∅')
                          + ''.join(f" × {self.rl(f, x, f'of program {t}', below)}" for (f, x), t in zip(fs, ts)))
         for i, (it, l, el, cons) in enumerate(self.members(), self.at):
-            o += ['', f'    pub {l}-back : (n : ℕ) (x : {el}) (c : {C}) → {l}_R x (λ rest. steps program n (c rest)) → {l}_R x c']
-            o += [f'    {l}-back n ({self.con(it, c, fs)}) c it = settles-back program _ n c it' for c, fs in cons]
-            o += ['', f'    abbrev {l}_rel : Rel program (OwnAs {i})', f'    {l}_rel = record {{ is = {l}_R; back = {l}-back }}', '']
+            o += ['', f'    abbrev {l}_R : {el} → ({C}) → Type 0', f'    {l}_R x c = Settles program c ({l}_V x)', '',
+                  # like each other relation: what is proved of `Tree a` is used
+                  # for the one at `Tree Integer`
+                  f'    abbrev {l}_rel : Rel program (OwnAs {i})', f"    {l}_rel = data' program {l}_V", '']
         return o
 
     def limit(self, c, x):

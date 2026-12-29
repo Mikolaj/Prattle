@@ -47,7 +47,7 @@ bytes	*	-
 categories	*	-
 characters	*	-
 chess	*	-
-chosen	*	-
+chosen	2026-12-28 16:56:03 1164a523+	-
 columns	*	-
 counted	*	-
 cut	*	-
@@ -126,6 +126,7 @@ part	*	-
 partners	*	-
 play	2026-12-28 10:59:32 d2b5a329	-
 power	*	-
+provers	2026-12-28 16:56:03 1164a523+	-
 pushes	*	-
 quote	*	-
 raised	*	-
@@ -185,5 +186,5 @@ widened	*	-
 withCuts	*	-
 without	*	-
 wordsIn	*	-
-written	*	-
+written	2026-12-28 16:56:03 1164a523+	-
 zlib	*	-

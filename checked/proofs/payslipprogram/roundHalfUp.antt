@@ -1,4 +1,4 @@
--- by hand: Payslip`roundHalfUp -in=Real`$fEqRatio
+-- by hand: Payslip`roundHalfUp -in=Real`$fEqRatio -in=Payslip`$dNum
 from native.Gcd use euclid, gcd as common, gcd-dvd_left, gcd-dvd_right
 from native.Nat use div-mul_cancel, mod-lt, mul-div-mul_right, mul_assoc, mul_comm
 

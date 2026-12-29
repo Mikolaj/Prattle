@@ -1,4 +1,4 @@
--- by tool: Data_OldList`insertBy
+-- by hand: Data_OldList`insertBy
 
 insertBy x1 x2 [] = [ x2 ]
 insertBy x1 x2 (x ∷ xs) = elim (x1 x2 x) [ lt ↦ x2 ∷ x ∷ xs | eq ↦ x2 ∷ x ∷ xs | gt ↦ x ∷ insertBy x1 x2 xs ]

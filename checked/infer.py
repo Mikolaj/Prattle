@@ -18,17 +18,19 @@ of its fields. This is a guess, since a type of the program may have such a
 constructor too. The first guesses without a clash are used; AnTT refuses the
 file if they are wrong.
 """
-from codes import SILENT, Refused, core_of, passed, tops, variables
+from codes import LATER, SILENT, Refused, core_of, head_of, passed, tops, variables
 
 class Clash(Exception):
     pass
 
 class Infer:
-    def __init__(self, T, name, sig, entered, steps=60000):
-        """`entered`: whether a name has no entry in the table of NAME, so that
-        the run enters it
+    def __init__(self, T, name, sig, entered, instances=(), steps=60000):
+        """`entered`: whether a name has no entry in the table of NAME, so
+        that the run goes into its definition. The run goes into one of
+        `instances` only for a method, and `handed` has the instances that it
+        meets otherwise.
         """
-        self.T, self.name, self.entered, self.back = T, name, entered, {}
+        self.T, self.name, self.entered, self.instances, self.back = T, name, entered, instances, {}
         # that an entered function has one type is a guess of `instances` in
         # codes.py: if nothing fits, try once more without it
         for self.general in (False, True):
@@ -50,7 +52,7 @@ class Infer:
         is guessed.
         """
         self.steps, self.guess, self.guessed = steps, guess, []
-        self.to, self.n, self.uses, self.waits, self.core, self.once, self.place, self.passes, self.loose, self.typed, self.itself = {}, 0, [], [], {}, set(), {}, {}, set(), set(), set()
+        self.to, self.n, self.uses, self.waits, self.core, self.once, self.place, self.passes, self.loose, self.typed, self.itself, self.handed, self.alone = {}, 0, [], [], {}, set(), {}, {}, set(), set(), set(), set(), set()
         try:
             fun = self.fun(sig, lambda c: c)
             self.todo = [((self.text(self.name), None), (), fun)]
@@ -285,7 +287,9 @@ class Infer:
     def top(self, n, stack, want):
         T = self.T
         if n == self.name: return self.todo.append(((None, self.fun(T.signature(n)[0], lambda c: c)), stack, want))
-        if self.entered(n):
+        if n in self.instances and len(stack) == 1 and stack[0][0] == 'field': self.alone.add(n)
+        if n in self.instances and not stack: self.handed.add(n)
+        elif self.entered(n):
             self.by_signature(n, stack, want)
             return self.todo.append(((self.text(n), None), stack, want))
         vs = {}
@@ -437,6 +441,17 @@ class Infer:
         `open_`.
         """
         return list(dict.fromkeys(tuple(map(self.code, ts)) if open_ or all(map(self.known, ts)) else None for m, ts in self.uses if m == n))
+
+def in_the_way(T, name, instances, entered):
+    """Of these INSTANCES of GHC's library, those that get no entry in the table
+    of NAME, since it would do harm. NAME selects a method directly from
+    such an instance, as `sum` passes `+` to `foldr`, which needs a function
+    with a value at each argument; and either NAME passes the instance to no
+    callee, or the methods of its class may throw, such as those of `Num`. If
+    the types do not fit, there are none.
+    """
+    r = Infer(T, name, T.signature(name)[0], lambda n: entered(n) or n in instances, instances)
+    return set() if r.why else {n for n in r.alone if n not in r.handed or head_of(T.sigs[n])[1][1].split(':')[-1] in LATER}
 
 def takers(T, name, files):
     """Of FILES, the names with a file, those that are given a function that

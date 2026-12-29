@@ -1,4 +1,4 @@
--- by tool: Data_Either`rights
+-- by hand: Data_Either`rights
 
 mod rights_ds where
   rights_ds [] = []

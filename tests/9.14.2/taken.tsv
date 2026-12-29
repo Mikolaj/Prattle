@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 02:44:08 61798d7
+# * is the last run of all these tests: 2026-12-28 14:53:39 1164a523+
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 around	-	*	no clause: note: if the loop go calls z`around, that call is run without an entry; the skeleton has 
 common	*	-
@@ -21,6 +21,7 @@ run	*	-
 sharedInt	*	-
 sided	-	*	GHC.Internal.Data.Either:Either is inside Refused:Sided, GHC.Internal.Data.Either:Either at other ar
 some	-	*	the constructor Some of Refused:Some is existential or of a GADT
+startsOfBoth	-	*	no clause: note: List`scanl' has a loop and no file: its text will be in the clause, or the run ends
 strictVariable	-	*	the clause has unfinished: x1 x2 ≡ elim x1 [ none_ ↦ gives x2 | decl x0 x1' x2' ↦ unfinished ] MADE/
 typed	-	*	the constructor Number of Refused:Typed is existential or of a GADT
 under	-	*	Refused:Opt is inside Refused:Under, Refused:Opt at other arguments: no form for it

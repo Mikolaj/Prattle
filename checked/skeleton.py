@@ -41,11 +41,15 @@ a dictionary, whose text is made from the Core. With `+`, it is a function
 that is needed, has a loop or is named by one that the script writes, and has
 no file; there are none of these with WRITES=no in the environment.
 
+The first line of a file of library/ may also have `known`, for a loop that
+evaluates a value of a type variable, such as the accumulator of scanl'. If
+that type is not known in the program, no file is used.
+
 A callee with a finished file EqY.antt gets an entry; the others are entered,
 that is, their text is a part of the clause.
 """
-import os, re, shutil, subprocess, sys
-from infer import Infer, takers
+import functools, os, re, shutil, subprocess, sys
+from infer import Infer, in_the_way, takers
 from rec import Rec
 import codes
 from codes import LATER, Refused, Types, core_of, head_of, imports, library_file, lower, passed, spine, word
@@ -81,7 +85,8 @@ def module(n):
     # `size'` beside `size`
     if "'" in n and any(file(called(x)) == m for x in core if x != n and "'" not in x and '$' not in x): m += 'Prime'
     return m + ('Of' if os.path.exists(f'{kit}/tree/{m}.antt') else '')
-known = lambda n: f'-in={n}' not in how and os.path.exists(f'{src}/{module(n)}.antt')
+ONLY_METHODS = set()  # callees that get no entry, like with `-in=`
+known = lambda n: f'-in={n}' not in how and n not in ONLY_METHODS and os.path.exists(f'{src}/{module(n)}.antt')
 
 def order():
     "callees before callers"
@@ -104,6 +109,9 @@ def reaches(a, b):
     return False
 
 if name not in ('order', 'module') and {x for x in how if not re.fullmatch(r'-arg\d+|-in=\S+', x)} - {'turns', 'partial', 'chars', 'open', 'unbounded', 'rounds'}: sys.exit(__doc__)
+# a loop of GHC's library for which writes.py cannot write a file: `start.sh`
+# says so before put.sh tries for minutes
+WITHOUT = {'Data_OldList`actualSort': "NO FILE for it, as for each `sort`, `sortBy` and `sortOn`: `foldr (insertBy order) []` gives the same list, see METHOD.md"}
 if name == 'plan':
     print('functions, callees first:')
     entered, needs = [], []
@@ -118,7 +126,7 @@ if name == 'plan':
         except Refused: given = []
         if given is None: t += '; a function that it passes on calls it, where `partial` does not help: its clause will have `unfinished`'
         elif given: t += f'; it is given to {", ".join(given)} itself, to be printed with `partial`'
-        print(f'  {n}: {", ".join(why)}; {t}' + (f'; REFUSED: calls itself through {", ".join(others)}' if others else '') + ('; done' if known(n) else ''))
+        print(f'  {n}: {", ".join(why)}; {t}' + (f'; REFUSED: calls itself through {", ".join(others)}' if others else '') + (f'; {WITHOUT[n]}' if n in WITHOUT else '') + ('; done' if known(n) else ''))
     print('entered, no file needed: ' + ' '.join(n for n in entered if not n.startswith('Prim`') and '$' not in n), '; methods and dictionaries too')
     sys.exit()
 
@@ -185,7 +193,9 @@ if name == 'order':
     def add(n):
         """Adds a function without a file as `+`: writes.py tries to write one."""
         try: T.signature(n)
-        except Refused as e: return '$' in n or print(f'note: {n} has no file, and its type has no form for writes.py: {e}', file=sys.stderr)
+        except Refused as e:
+            how_ = f'. To try it, put only the line `-- by hand: {n} partial` there and run start.sh, put.sh, and then checked/writes.py DIR {n} partial, which writes the text for that file' if n in T.linked['library'] and 'has to be in checked/library' in str(e) else ''
+            return '$' in n or print(f'note: {n} has no file, and its type has no form for writes.py: {e}{how_}', file=sys.stderr)
         i = instance_of(n); named['+ ' + n] = [f'{i[0]}.{i[1]}' if i else n] + ['partial'] * itself(n)
     if writes:
         for n in T.linked['roots']:
@@ -199,7 +209,8 @@ if name == 'order':
             # `elem` of `Foldable` for lists, may have a type that this program
             # does not use
             try:
-                T.signature(n)
+                if 'known' in words and T.signature(n)[1]: raise Refused('it evaluates a value of a type that is not known here, for example because it is used at more than one type')
+                words = [w for w in words if w != 'known']; T.signature(n)
                 if any(t[0] == '->' for t in T.inst.get(n, {}).values()): raise Refused('it is used only at a type of functions, where it has more arguments than its file')
                 if writes and 'partial' not in words and itself(n): named['+ ' + n] = [n, 'partial']; continue
                 named[f'{kit}/library/{f}'] = words
@@ -514,6 +525,8 @@ def reach(n, same=True):
         else:
             if reaches(c, c) or T.loops.get(c): notes.append(f'{c} has a loop and no file: its text will be in the clause, or the run ends at a limit')
             reach(c, same and c in T.sigs and n in T.sigs and T.same_variables(n, c))
+instances = {n for n in core if n in T.linked['library'] and known(n) and T.dictionary_of(n) and not T.signature(n)[0][0] and n in reached(name)}
+if instances: ONLY_METHODS |= in_the_way(T, name, instances, lambda n: not has_entry(n))
 seen = set(); reach(name)
 if any(isinstance(x[2], tuple) for x in ([] if not run_ or run_[0].why else [(0, 0, i) for _, i in run_[0].passes])): UNFOLD += ' behind_lambdas'
 # two entries for one name
@@ -575,13 +588,16 @@ def funs_of(owner, at, e, f, vs, linked):
     funs.append(a); texts_of.append(e)
 listed_ = [x for x in passed(core_of(core[name]))]
 def given_by_run(n, at):
-    """the type of a function that is passed on, and its free variables, as the
-    run of infer.py finds them
+    """The type of a function that is passed on, and its free variables, from
+    the run of infer.py. Such a function stands for a type variable, like
+    the accumulator of `foldl'` in its `foldr`, or its definition was seen
+    in the run: so it has a value at each argument, whatever is printed with
+    `partial`.
     """
     inferred(name)
     for m, i, f, vs in [] if run_[0].why else run_[0].functions():
-        if (m, i) == (n, at): return tuple(map(as_arg, (f[0], (f[1],)))), sorted((v if v[0] == 'named' else ('typed', v[1], lower(word(v[2])), T.passed(v[3])) for v in vs), key=lambda v: -v[1])
-def as_arg(cs): return [T.passed(c) for c in cs]
+        if (m, i) == (n, at): return tuple(map(as_arg, (f[0], (f[1],)))), sorted((v if v[0] == 'named' else ('typed', v[1], lower(word(v[2])), T.total(v[3])) for v in vs), key=lambda v: -v[1])
+def as_arg(cs): return [T.total(c) for c in cs]
 def served(head, n):
     """Whether a callee that is passed on with N arguments needs no separate
     entry: its file has one for this number, or `$` applies it to the others,
@@ -608,6 +624,24 @@ if any(at_types) or callees:
     # on, and the class's default definition of one, such as `$dmshowList`,
     # passes on a function in turn
     todo_ = more_ + todo_ if '`$' in name and T.dictionary_of(name) else todo_ + more_
+def inner_first(xs):
+    r"""Puts a function that another one passes on to a callee with an entry,
+    such as the order in `foldr (insertBy (\a b -> ..)) []`, before that one,
+    whose table then has its entry. All others stay in the order of the Core,
+    since a hand file may use their numbers.
+    """
+    core = [T.args_core(x[1], x[4]) if x[1] is not None else functools.reduce(lambda e, _: e[1], range(0 if isinstance(x[2], int) else x[2][1]), passed(core_of(core_[x[0]]))[x[2] if isinstance(x[2], int) else x[2][0]]) for x in xs]
+    def in_(e, f): return isinstance(e, list) and (e == f or any(in_(x, f) for x in e))
+    def has(e, f): return isinstance(e, list) and (e[:1] == ['app'] and (h := spine(e)[0])[0] == 'top' and h[1] in callees and in_(e[2], f) or any(has(x, f) for x in e))
+    out = []
+    def go(i):
+        if i in out: return
+        for j in range(len(xs)):
+            if core[j] != core[i] and core[i] and core[j] and has(core[i], core[j]): go(j)
+        out.append(i)
+    for i in range(len(xs)): go(i)
+    return [xs[i] for i in out]
+core_ = core; todo_ = inner_first(todo_)
 # If a callee takes functions that may have no value, a function that no callee
 # needs with a value at each argument needs no entry: the run goes into it.
 unwanted = {(name, i) for i in range(len(listed_))} - set(run_[0].passes) if run_ and not run_[0].why and any(c in T.partial for c in callees) else set()

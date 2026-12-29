@@ -90,7 +90,7 @@ def each(e, f):
     raise No(f'no form for a term of the kind {k}')
 def parts(e):
     k = e[0]
-    return [] if k in ('var', 'num') else [e[1], *e[2]] if k == 'app' else e[1] if k in ('tuple', 'list') else [e[1]] if k == 'proj' else [e[2]] if k == 'lam' else [e[1], *[b for _, b in e[2]]]
+    return [] if k in ('var', 'num') else [e[1], *e[2]] if k == 'app' else e[1] if k in ('tuple', 'list', 'times') else [e[1]] if k == 'proj' else [e[2]] if k == 'lam' else [e[1], *[b for _, b in e[2]]]
 def every(e):
     yield e
     for x in parts(e): yield from every(x)

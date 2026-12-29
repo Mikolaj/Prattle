@@ -1,4 +1,4 @@
--- by hand: Payslip`payslip -in=Num`$fNumInteger -arg2
+-- by hand: Payslip`payslip -in=Num`$fNumInteger -in=Payslip`$dNum -arg2
 from Deep.EqMinutes use minutes
 from Deep.EqDay use day
 from Deep.EqInHours use inHours

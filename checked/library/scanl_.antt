@@ -1,4 +1,4 @@
--- by tool: List`scanl' unbounded
+-- by hand: List`scanl' unbounded known
 
 mod scanl'_scanlGo' where
   scanl'_scanlGo' x1 x2 [] = x2 ∷ []

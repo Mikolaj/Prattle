@@ -14,10 +14,10 @@ the clause end in a `gives`. A name that is in no `use` line is imported if
 exactly one module of the tree has it.
 """
 import json, os, re, shutil, subprocess, sys
-from codes import unfinished
+from codes import unfinished, waits
 
 base, name = sys.argv[1].rstrip('/'), sys.argv[2]; kit = os.path.dirname(os.path.abspath(__file__))
-path = f'{base}/antt/src/{name}.antt'; text = open(path).read()
+path = f'{base}/antt/src/{name}.antt'; text = first_text = open(path).read()
 antt = [f'{kit}/on', '-t', '900', os.path.realpath(os.environ.get('ANTT') or f'{kit}/../antt-target/release/antt')]
 env = dict(os.environ, ANTT_CACHE_DIR=os.path.realpath(f'{base}/cache'))
 
@@ -83,8 +83,19 @@ def shut_dictionary(t):
     65536 bytes. With this change the clause has `eq_list_char_dict.0 x y`,
     which `refl` unfolds over the real tree.
     """
-    w = re.match(r'-- \S+?`\$[fd]\S*: printed by ', t) and re.search(r'(?m)^from Deep\.Eq\w+\s+\(with_var ', t) and re.search(r'-- ---- the function\s+abbrev pub (\S+)_type :', t)
+    w = re.match(r'-- \S+?`\$[fd]\S*: printed by ', t) and (DICTIONARIES or re.search(r'(?m)^from Deep\.Eq\w+\s+\(with_var ', t)) and re.search(r'-- ---- the function\s+abbrev pub (\S+)_type :', t)
+    if w and DICTIONARIES and w[1] not in DICTIONARIES and DICTIONARIES != ['all'] and ' (with_var ' not in t: return t
     return re.sub(rf'(?m)^abbrev (?=pub {re.escape(w[1])} :)', '', t) if w else t
+
+# The other dictionaries unfold in the copy, so that `x + y` at a known type is
+# that of AnTT. If a callee is given one of them, as `genericTake` is given that
+# of `Integral Integer`, and its result is taken apart, then the clause has the
+# dictionary written out, hundreds of lines, and AnTT refuses the clause. In
+# that case this script starts again, twice: once to find out which dictionaries
+# are given to callees, and once with these kept as names.
+DICTIONARIES = os.environ.get('DICTIONARIES', '').split()
+def once_more(which):
+    open(path, 'w').write(first_text); sys.stdout.flush(); os.execve(sys.executable, [sys.executable, *sys.argv], dict(os.environ, DICTIONARIES=which))
 
 # Why a clause has `unfinished`: the places in Run.antt and in Types.antt that
 # return it, each with a separate name in a second copy, and what each name
@@ -142,9 +153,11 @@ def canon(v):
     """The type variables in a callee's import in the form in which AnTT prints
     them, without the variable that AnTT adds after them.
     """
-    v = re.sub(r'\(λ \w+\. Unit \{0\}\)', 'no_vars', re.sub(r'\s+', ' ', v)).strip()
+    v = re.sub(r"\(λ [\w']+\. Unit \{0\}\)", 'no_vars', re.sub(r'\s+', ' ', v)).strip()
+    while (w := re.sub(r"\(λ ([\w']+)\. ((?:[^()λ]|\([^()]*\))*) \1\)", r'(\2)', v)) != v: v = w
     while v[:1] == '(' and closing(v, 0) == len(v): v = v[1:-1].strip()
-    m = re.fullmatch(r"λ ([\w']+)\. (.*) \1", v); return m[2] if m else v
+    # AnTT leaves out the brackets of `(List ℕ) × ℤ`
+    m = re.fullmatch(r"λ ([\w']+)\. (.*) \1", v); return re.sub(r'[()]', '', m[2] if m else v)
 
 # the import of a callee that has type variables, at the types at which it is
 # used here
@@ -177,12 +190,14 @@ def by_import(s):
     removed.
     """
     end = lambda i: closing(s, i) if s[i:i + 1] == '(' else re.compile(r'[ )\]]|$').search(s, i).start()
-    for m in AT.finditer(text):
+    # in the order of `rels`: bytes and characters are both ℕ, so only the
+    # relations tell which `map` it is
+    for i, m in enumerate(AT.finditer(text)):
         # also `foldr as foldr2`
-        want = canon(m[2][:closing(m[2], 0)]); at = 0; called = dict((x + ' as ' + x).split(' as ')[:2] for x in re.split(r',\s*', m[3].strip()))
+        want, its = canon(m[2][:closing(m[2], 0)]), ' '.join(m[2][closing(m[2], 0):].split()); at = 0; called = dict((x + ' as ' + x).split(' as ')[:2] for x in re.split(r',\s*', m[3].strip()))
         while f := re.compile(rf"(?<![\w.]){re.escape(m[1])}\.([^\s()]+) ").search(s, at):
             at = a = f.end(); b = end(a)
-            if f[1] in called and canon(s[a:b]) == want and s[b:b + 1] == ' ': s = s[:f.start()] + called[f[1]] + s[end(b + 1):]; at = f.start()
+            if f[1] in called and canon(s[a:b]) == want and s[b:b + 1] == ' ' and ((r := s[b + 1:end(b + 1)]) in (f'rels-{i}', its) or not re.match(r'rels-|\(with_rel ', r)): s = s[:f.start()] + called[f[1]] + s[end(b + 1):]; at = f.start()
     return re.sub(r'(?<![\w-])rels-(\d+)\b(?: Vars VarRs| As Rs)?', lambda m: rels[int(m[1])][1] if int(m[1]) < len(rels) else m[0], s)
 
 longs = []
@@ -210,6 +225,25 @@ def closing(s, i):
         depth += (s[j] in '([') - (s[j] in ')]')
         if depth == 0: return j + 1
     return len(s)
+
+def parts_taken(s):
+    """Simplifies a projection from a tuple that is written out: `(a, (b,
+    c)).1.0` is b. It comes from the fields of a constructor, and AnTT
+    accepts no tuple without a type there.
+    """
+    at = 0
+    while m := re.compile(r'\)\.([01])(?![\d\w])').search(s, at):
+        depth, i, comma = 0, m.start(), None
+        while True:
+            depth += (s[i] in ')]}') - (s[i] in '([{')
+            if depth == 0: break
+            # the first comma: `(a, b, c)` is `(a, (b, c))`
+            if s[i] == ',' and depth == 1: comma = i
+            i -= 1
+        if comma is None: at = m.end(); continue
+        x = s[i + 1:comma].strip() if m[1] == '0' else s[comma + 1:m.start()].strip()
+        s = s[:i] + (x if ' ' not in x or x[0] in '([' and closing(x, 0) == len(x) else f'({x})') + s[m.end():]; at = 0
+    return s
 
 def nice(s):
     """The clause as you would write it: without motives that are not needed,
@@ -341,7 +375,7 @@ def pulled(s):
     if xs[0] == 'on' and len(xs) > 2 and (m := re.fullmatch(r'λ (\S+)\. (.+)', ' '.join(xs[2:]) if len(xs) > 3 else xs[2][1:-1])) and (a := pulled(xs[1])) and (b := pulled(m[2])):
         a = test_itself(a[0]), a[1]
         e = re.sub(rf"(?<![\w'.]){re.escape(m[1])}(?![\w'])", lambda _: a[0] if ' ' not in a[0] or closing(a[0], 0) == len(a[0]) and a[0][0] == '(' else f'({a[0]})', b[0])
-        return test_itself(e), 'grind' if 'grind' in (a[1], b[1]) else 'grind_qf'
+        return test_itself(parts_taken(e)), 'grind' if 'grind' in (a[1], b[1]) else 'grind_qf'
     # a word is below its bound
     if xs[0] == 'cond' and len(xs) == 4 and xs[3] == 'unfinished' and (m := re.fullmatch(r'\(gives (.+)\)', xs[2])) and re.fullmatch(r'\(ltb ' + re.escape(m[1]) + r' \d+\)', xs[1]):
         return (m[1][1:-1] if m[1][0] == '(' and closing(m[1], 0) == len(m[1]) else m[1]), 'grind'
@@ -379,7 +413,7 @@ if sys.argv[3:] == ['again']:
 lemma = re.compile(r"≡ \?clause\n(\s*unfolding [^\n]*\n(?:(?! *\S+-is )[^\n]+\n)*)( *)(\S+-is [^\n]*) = refl\n")
 wanted = [m.group(3).split()[0] for m in lemma.finditer(text)]
 if wanted:
-    count = iter(range(99)); unsaid = []
+    count = iter(range(99)); unsaid = []; given = set()
     out = shown(lemma.sub(lambda m: f'≡ unfinished\n{m.group(1)}{m.group(2)}{m.group(3)} = ?shown{next(count)}\n', text))
     open(f'{base}/out/{name}.shown', 'w').write(out)
     for i, w in enumerate(wanted):
@@ -409,8 +443,9 @@ if wanted:
         s = re.sub(r'(?<![\w-])on (\{B = (?:[^{}]|\{[^{}]*\})*\} )?\(gives \(?(\d+)\)?\)', lambda m: f'on {{A = ℕ}} {m[1] or ""}(gives {m[2]})', s)
         bits = re.search(r'\bbit_|2 \^|\bword\d\d\b', s + re.sub(r'(?m)^from .*$|^    [^=]*, .*$', '', text))
         if bits: s = computed_bits(s)
-        for word, what in (('unfinished', 'a wrong type code, or a loop that is missing from the table; do not go on until it is gone, except at a strict field that a test fills, see METHOD.md'), ('throws', 'an exception: find the test before it')):
-            if unfinished(s) if word == 'unfinished' else re.search(r'\bthrows\b', s): word != 'unfinished' or unsaid.append((i, w)); print(f'{w}: `{word}` is in the clause: {what}')
+        given |= set(re.findall(r"(?<![\w'.-])\w+_dict(?![\w'.-])", s))
+        for word, what in (('unfinished', 'only after a test of whether a call has a value, `some_value (..)` or `elim (..) [ gives x ↦ true | .. | unfinished ↦ false ]`, by which the run chooses between the entries of a callee at two types: go on, prove that the call `gives` a value, and rewrite with that; this may remove it' if waits(s) else 'a wrong type code, or a loop that is missing from the table; do not go on until it is gone, except at a strict field that a test fills, see METHOD.md'), ('throws', 'an exception: find the test before it')):
+            if unfinished(s) if word == 'unfinished' else re.search(r'\bthrows\b(?! ↦)', s): word != 'unfinished' or unsaid.append((i, w)); print(f'{w}: `{word}` is in the clause: {what}')
         here = lemma.search(text, text.index(f'{w} :'))
         text = text[:here.start()] + '≡ ' + s + text[here.start() + len('≡ ?clause'):]
         if bits: at = here.start() + 2 + len(s); text = text[:at] + text[at:].replace('unfolding program', f'unfolding {BITS} program', 1)
@@ -433,6 +468,7 @@ if wanted:
             text = re.sub(rf'(?m)^({re.escape(w[:-3])}-solves G .* ∙ )\?solves$', lambda m: m[1] + e[1], text)
             # for the proof that a known word is below its bound
             if 'unfinished' in s: text = re.sub(rf'(?m)^(unfolding {re.escape(w[:-3])} on)(?=\n{re.escape(w[:-3])}-solves G )', r'\1 word_of wrap_int', text)
+    if DICTIONARIES == ['all'] and given: once_more(' '.join(sorted(given)))
     open(path, 'w').write(text)
     subprocess.run(antt + ['fmt', f'src/{name}.antt'], cwd=f'{base}/antt', env=env, capture_output=True)
     if unsaid:
@@ -443,6 +479,7 @@ for _ in range(5):
     text = open(path).read()
     if code == 0 or not missing(out): break
     open(path, 'w').write(text); code, out = check()
+if code == 1 and not DICTIONARIES and any(re.search(rf'CannotInfer: in `{re.escape(w)}`', out) for w in wanted) and re.search(r'_dict\b', text): once_more('all')
 bad = [l for l in out.split('\n') if re.search(r': [A-Z][A-Za-z]+:', l) and 'DependsOnUnadmitted' not in l]
 # AnTT could not decide: the last lines name the limit
 if code == 3: bad = bad[:9] + [l for l in out.split('\n') if l.strip() and l not in bad][-3:]
