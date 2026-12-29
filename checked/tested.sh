@@ -14,7 +14,7 @@
 kit=$(cd "$(dirname "$0")" && pwd); f=$kit/versions/$1.hs; [ -f "$f" ] || { echo "there is no $1.hs in checked/versions/"; exit 1; }
 made=$(cd "${MADE:-$kit/../made}" && pwd); t=$made/tmp/tested.$1.$$; mkdir -p "$t"; trap 'rm -rf "$t"' EXIT
 for i in $(sed -n 's/^import \(qualified \)\{0,1\}\([A-Za-z0-9_]*\).*/\2/p' "$f"); do [ ! -f "$kit/programs/$i.hs" ] ||
-  python3 -c 'import re, sys; s = open(sys.argv[1]).read(); print(re.sub(r"(?m)^module\s+(\S+?)\s*\([\s\S]*?\)\s*where\b", r"module \1 where", s, count=1))' "$kit/programs/$i.hs" > "$t/$i.hs"; done
+  python3 -I -c 'import re, sys; s = open(sys.argv[1]).read(); print(re.sub(r"(?m)^module\s+(\S+?)\s*\([\s\S]*?\)\s*where\b", r"module \1 where", s, count=1))' "$kit/programs/$i.hs" > "$t/$i.hs"; done
 "$kit/on" "${GHC_TREE:-$kit/../../ghc}/_build/stage1/bin/ghc" -XGHC2024 -XMultiWayIf -package-env - -clear-package-db -global-package-db -v0 -w -O1 -i"$t:$kit/programs" -outputdir "$t/o" -o "$t/main" "$f" > "$t/said" 2>&1 || { echo "GHC refuses versions/$1.hs: $(head -c 400 "$t/said")"; exit 1; }
 "$kit/on" -t 300 "$t/main" > "$t/said" 2>&1; code=$?; last=$(tail -n 1 "$t/said" | cut -c1-300); [ $code = 0 ] || { echo "$1: ${last:-nothing was said}; exit $code"; exit 1; }
 echo "$last" | grep -qx 'the same on [1-9][0-9]* [a-z]*, with \([2-9]\|[1-9][0-9][0-9]*\) different answers' && echo "$1: $last" || { echo "$1: NOT COMPARED: the last line of versions/$1.hs does not say that both are the same on at least one text, with at least two different answers: $last"; exit 1; }

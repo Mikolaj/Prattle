@@ -1,31 +1,44 @@
 #!/usr/bin/env python3
-"""The standing test: the loop without proofs over the programs of
-programs/programs.py, to run after Prattle was made again, for example with a
-new GHC.
+"""The standing test: runs the loop without proofs over the programs of
+programs/programs.py. It is meant to run after Prattle was rebuilt, for
+example for a new GHC.
 
-usage: standing.py [WORD ...]
-       standing.py accept
+usage: standing.py [WORD ...] | accept | names
 
-The first form runs only the programs whose file name has one of the WORDs,
-by default all. EFFORT in the environment, by default 3000, is the maximal
-number of arguments that are tried for each function. `accept` makes the last
-results of each program the record, standing.json beside this file.
+  WORD ...  runs only the programs with one of these names; a WORD that is
+            not a name stands for all programs whose file name contains it
+  accept    makes the last results of each program the record, which is
+            standing.json beside this file
+  names     prints the names of the programs, a line for each
 
-It prints for each function: closed, weaker, different, or refused and by
-what; then the number of refusals for each reason, what differs from the
-record, and the time. The exit status is 1 if a function is different, or
-if one that closes in the record does not close now. The work is split
-over CPUS, by default those of `checked/on`. The last results of each
-program are in LOOP/standing.json, and the project of each program is in
-LOOP/standing/PROGRAM.
+EFFORT in the environment, by default 3000, is the maximal number of
+arguments that are tried for each function.
+
+For each function it prints `closed`, `weaker`, `different`, or `refused` and
+by what. Then it prints the refusals counted by reason, what differs from the
+record, and the time.
+
+The exit status is 1 if a function is `different`, or if one that is `closed`
+in the record is not `closed` now. The work is split over CPUS, by default
+those of `checked/on`.
+
+The last results of each program are in LOOP/results/PROGRAM.json, and its
+project in LOOP/standing/PROGRAM. If two runs cover the same program, the
+second waits until the first has finished.
 """
-import json, multiprocessing, os, re, shutil, sys, time
+import fcntl, json, multiprocessing, os, re, sys, time
 from place import LOOP, cpus, here
 from noproof import loop, short
 sys.path.insert(0, f'{here}/programs')
 from programs import STANDING
 
 RECORD = f'{here}/standing.json'
+
+def name(file): return os.path.basename(file)[:-3]
+
+def results():
+    "the last results of each program"
+    of = lambda f: f'{LOOP}/results/{name(f)}.json'; return {f: json.load(open(of(f))) for f, *_ in STANDING if os.path.exists(of(f))}
 
 def reason(text):
     """a refusal without the names that occur in it"""
@@ -92,9 +105,12 @@ def changed(now, before):
     return say, [k for k in ks if b[k] == 'closed'] + gone
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['accept']: sys.exit(shutil.copy(f'{LOOP}/standing.json', RECORD) and 0)
-    began = time.time(); rows = [r for r in STANDING if not sys.argv[1:] or any(w in r[0] for w in sys.argv[1:])]
+    if sys.argv[1:] == ['accept']: json.dump(results(), open(RECORD, 'w'), indent=1); sys.exit()
+    if sys.argv[1:] == ['names']: print(*[name(f) for f, *_ in STANDING], sep='\n'); sys.exit()
+    began = time.time(); names = {name(f) for f, *_ in STANDING}; rows = [r for r in STANDING if not sys.argv[1:] or any(w == name(r[0]) if w in names else w in r[0] for w in sys.argv[1:])]
     if not rows: sys.exit('no program of this name in programs/programs.py')
+    os.makedirs(f'{LOOP}/results', exist_ok=True); locks = [open(f'{LOOP}/results/{n}.lock', 'w') for n in sorted(name(r[0]) for r in rows)]
+    for l in locks: fcntl.flock(l, fcntl.LOCK_EX)
     out = standing(rows, int(os.environ.get('EFFORT', 3000))); count = {}; kinds = {}
     for p in out.values():
         for v, why in p['res'].values():
@@ -103,5 +119,5 @@ if __name__ == '__main__':
     print('\n' + ', '.join(f'{k} {n}' for k, n in sorted(kinds.items())), 'of', sum(kinds.values()), 'functions in', len(out), 'programs')
     for k, n in sorted(count.items(), key=lambda x: -x[1]): print(f'{n:4} {k}')
     say, lost = changed(out, json.load(open(RECORD)) if os.path.exists(RECORD) else {}); print('\n'.join(['against the record: ' + ('the same verdicts' if not say else '')] + say))
-    kept = f'{LOOP}/standing.json'; last = json.load(open(kept)) if os.path.exists(kept) else {}; last.update(out); json.dump({f: last[f] for f, *_ in STANDING if f in last}, open(kept, 'w'), indent=1)
+    for f, p in out.items(): json.dump(p, open(f'{LOOP}/results/{name(f)}.json', 'w'), indent=1)
     print(f'{time.time() - began:.0f} s on CPUs {",".join(cpus())}'); sys.exit(kinds.get('different', 0) > 0 or bool(lost))

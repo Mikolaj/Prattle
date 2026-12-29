@@ -173,6 +173,9 @@ EOF
   # empty, so that no old result is used or judged
   second=$t/second; rm -rf "$second"; mkdir "$second"
   (cd "$t/antt" && ANTT_CACHE_DIR="$second" antt 1200 report -j 1 src > "$t/out/report.json" 2> "$t/out/report.err"); code=$?
+  # otherwise the file differs each time, and everything that depends on it runs
+  # again
+  sed -i 's/"seconds": *[0-9.]*/"seconds": 0/' "$t/out/report.json"
   [ "$conditional" ] || { x=$(echo "$stated" | judge cases.py each "$src" $names) && ended cases.py "$x" '  * theorems of said.py, each with a case or NO CASE' || { echo "$x"; ok=0; }; }
   rests=$(judge assumed.py "$t/out/report.json" "$src") && ended assumed.py "$rests" '* declaration(s) admitted, 0 not, in * modules; nothing assumed' && [ $ok = 1 ] || [ $code != 0 ] || code=1
   kernels=; if [ $code = 0 ]; then

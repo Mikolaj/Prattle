@@ -4,15 +4,16 @@
 # verdicts. This script checks that the test program, TESTS, is red where it has
 # to be, says why, and records what is right. Then it does the same with two
 # steps of the matrix over a module and a program from outside.
-kit=$(cd "$(dirname "$0")/.." && pwd); k=$MADE/toy; bad=0; rm -rf "$k"; mkdir -p "$k/kit/checked" "$k/kit/tests" "$k/ghc/_build/stage1/bin"; cd "$k/kit" || exit 2
+kit=$(cd "$(dirname "$0")/.." && pwd); k=$MADE/toy; bad=0; rm -rf "$k"; mkdir -p "$k/kit/checked" "$k/kit/tests" "$k/ghc/_build/stage1/bin"; cd "$k/kit" || exit 2; git init -q .  # a separate repository: otherwise a commit in the repository of this kit would change what this test reads
 export MADE="$k/made" GHC_TREE="$k/ghc"; unset MAKE SLOW; t=tests/1.2.3; tab=$(printf '\t'); cp "$kit/checked/on" checked/
 script() { printf '#!/bin/sh\n%s\n' "$2" > "$1"; chmod +x "$1"; }
 script "$GHC_TREE/_build/stage1/bin/ghc" 'echo 1.2.3'; script make.sh 'for s; do echo "== $s"; done; [ ! -f stop ]'; script good 'echo fine'
 verdicts="printf 'many\tx\tpassed\nmany\ty\tfailed\tso\n'"; script many "$verdicts; echo the end"
-printf 'good | fine | ./good\nbad | fine | echo rather bad\n' > checked/checks.list; echo 'many | ^the end$ | ./many "$@"' > tests/runs.list; : > checked/proofs.list; : > tests/faults.list; cp "$kit/tests/left-out.tsv" tests/; : > tests/codes.list; : > tests/steps.list; : > tests/refusals.list; : > tests/holes.tsv; echo '# none' > tests/expected.tsv; printf 'smoke check.good\nfirst many\n' > tests/tiers.list
+printf 'good | fine | ./good\nbad | fine | echo rather bad\n' > checked/checks.list; echo 'many | ^the end$ | ./many "$@"' > tests/runs.list; : > checked/proofs.list; : > tests/faults.list; cp "$kit/tests/left-out.tsv" tests/; : > tests/codes.list; : > tests/steps.list; : > tests/refusals.list; : > tests/holes.tsv; : > tests/each.list; : > tests/goes.list; echo '# none' > tests/expected.tsv; printf 'smoke check.good\nfirst many\n' > tests/tiers.list
 # A table counts in seconds, and if a pass and a failure have the same second it
 # takes the failure. So there is a second between a failure and the pass after
 # it, and between two failures if the words of the second one are needed.
+mkdir "$k/bin"; script "$k/bin/strace" 'exit 1'; export PATH="$k/bin:$PATH"  # so that nothing is left out; tests/once.sh tests that part
 verdict() { if [ "$1" = 0 ]; then echo "$2: as it should be"; else bad=1; echo "NOT AS IT SHOULD BE: $2"; tail -12 said; fi; }
 # WHAT, 0 or 1, PATTERN, NAME.. ; the tests of these names have to end with this
 # status and print this
@@ -123,7 +124,7 @@ sed -i 's/| 1 | checked/| 2 | checked/' tests/codes.list; run "another number of
 mkdir -p far/away; echo 'module Far where' > far/away/Far.hs; cp tests/codes.list codes.keep; echo 'none | kind many | 1 | far/' >> tests/codes.list; echo 'many | ^the end$ | ./many "$@"' > tests/runs.list; export GIT_DIR=/nowhere; run "all files below a folder, which a run tests" 0 '^matrix: 1 passed' matrix.codes; : > tests/runs.list
 run "a run that is not there" 1 'codes: .*codes.list names the kind many, which tests/runs.list does not have' matrix.codes; unset GIT_DIR; rm -r far; mv codes.keep tests/codes.list
 rm outside; run "a command of the list that fails" 1 'the command .cat outside. in codes.list ends with 1' matrix.codes; run "a check beside a command that fails" 0 '^check: 1 passed' check; echo a/b > outside
-sed -i '/nofib/d' tests/codes.list; run "a row that is gone" 1 '3 without a verdict, as nofib/a/b.h: tests/codes.list no longer has this row' take; mv checked/programs/One.hs .; run "a file that is gone" 1 'codes: .*checked/programs/One.hs is not there' matrix.codes; mv One.hs checked/programs/
+sed -i '/nofib/d' tests/codes.list; run "a row that is gone" 1 '3 without a verdict, as nofib/a/b.h: tests/codes.list no longer has this row' take; mv checked/programs/One.hs ..; run "a file that is gone" 1 'codes: .*checked/programs/One.hs is not there' matrix.codes; mv ../One.hs checked/programs/
 printf 'module Two where\ndata T = A | B\n' > checked/programs/Two.hs; sed -i 's#| 1 | checked/programs/One.hs#| 2 | checked/programs/One.hs checked/programs/Two.hs#' tests/codes.list; run "a module that binds no name" 1 'codes: .*Two: it binds no name' matrix.codes; rm checked/programs/Two.hs
 script make.sh 'mkdir -p "$MADE"; printf "module Made where\nj :: Int\nj = 1\n" > "$MADE/Made.hs"; for s; do echo "== $s"; done'; printf 'program | tests/ | 1 | $MADE/Made.hs\n' > tests/codes.list; rm -rf $t; run "a module that make.sh writes" 0 '^take: 1 passed, 0 failed as expected, 0 failed' first take
 # as on GitHub, where MADE comes from the previous run and the kit from git,

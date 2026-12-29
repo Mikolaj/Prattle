@@ -1,192 +1,192 @@
 # * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Addresses	*	-
-Alike	*	-
-Calls	*	-
-Categories	*	-
-Coerce	*	-
-Cuts	*	-
-Fields	*	2026-12-26 10:59:14 c0062f7		something is wrong: DIFFERENT each_fieldOrder name 2 of 2 elements: 0: raise | GHC endless 1: endles
-Linking	*	-
-Lists	*	-
-Literals	*	-
-Optimised	*	-
-Packages	*	-
-Prims	*	-
-Reached	*	-
-Repairs	*	-
-Spelled	*	-
-Tools	*	-
-Weaker	*	-
-Wild	*	-
-above	*	-
-aboveCard	*	-
-aboveSuit	*	-
-accept	*	-
-added	*	-
-addedUp	*	-
-agree	*	-
-alike	*	-
-allTrue	*	-
-all_	*	-
-around	*	-
-askedFor	*	-
-backwards	*	-
-bars	*	-
-before	*	-
-beforeLoops	*	-
-below	*	-
-best	*	-
-bestInt	*	-
-bestPair	*	-
-bite	*	-
-bounds	*	-
-butLast	*	-
-byHand	*	-
-bytes	*	-
-categories	*	-
-characters	*	-
-chess	*	-
-chosen	2026-12-29 02:59:10 ddc2f506+	2026-12-27 12:27:39 599e495		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
-columns	*	-
-counted	*	-
-cut	*	-
-deal	*	-
-decoder	*	-
-digits	*	-
-digitsLoose	*	-
-digitsTyped	*	-
-distinct	*	-
-dots	*	-
-down	*	-
-everything	*	-
-existential	*	-
-fill	*	-
-first_	*	-
-firsts	*	-
-flatten	*	-
-flipped	*	-
-gap	*	-
-glued	*	-
-hands	*	-
-held	*	-
-high	*	-
-initial	*	-
-inputs	*	-
-insert	*	-
-isEven	*	-
-isYes	*	-
-joined	*	-
-joinedBy	*	-
-joinedLists	*	-
-joinedWith	*	-
+Addresses	2026-12-29 08:54:53 12362dbb	-
+Alike	2026-12-29 08:54:53 12362dbb	-
+Calls	2026-12-29 08:54:53 12362dbb	-
+Categories	2026-12-29 08:54:53 12362dbb	-
+Coerce	2026-12-29 08:54:53 12362dbb	-
+Cuts	2026-12-29 08:54:53 12362dbb	-
+Fields	2026-12-29 08:54:53 12362dbb	2026-12-26 10:59:14 c0062f7		something is wrong: DIFFERENT each_fieldOrder name 2 of 2 elements: 0: raise | GHC endless 1: endles
+Linking	2026-12-29 08:54:53 12362dbb	-
+Lists	2026-12-29 08:54:53 12362dbb	-
+Literals	2026-12-29 08:54:53 12362dbb	-
+Optimised	2026-12-29 08:54:53 12362dbb	-
+Packages	2026-12-29 08:54:53 12362dbb	-
+Prims	2026-12-29 08:54:53 12362dbb	-
+Reached	2026-12-29 08:54:53 12362dbb	-
+Repairs	2026-12-29 08:54:53 12362dbb	-
+Spelled	2026-12-29 08:54:53 12362dbb	-
+Tools	2026-12-29 08:54:53 12362dbb	-
+Weaker	2026-12-29 08:54:53 12362dbb	-
+Wild	2026-12-29 08:54:53 12362dbb	-
+above	2026-12-29 08:54:53 12362dbb	-
+aboveCard	2026-12-29 08:54:53 12362dbb	-
+aboveSuit	2026-12-29 08:54:53 12362dbb	-
+accept	2026-12-29 08:54:53 12362dbb	-
+added	2026-12-29 08:54:53 12362dbb	-
+addedUp	2026-12-29 08:54:53 12362dbb	-
+agree	2026-12-29 08:54:53 12362dbb	-
+alike	2026-12-29 08:54:53 12362dbb	-
+allTrue	2026-12-29 08:54:53 12362dbb	-
+all_	2026-12-29 08:54:53 12362dbb	-
+around	2026-12-29 08:54:53 12362dbb	-
+askedFor	2026-12-29 15:36:36 6c51c107	-
+backwards	2026-12-29 08:54:53 12362dbb	-
+bars	2026-12-29 08:54:53 12362dbb	-
+before	2026-12-29 08:54:53 12362dbb	-
+beforeLoops	2026-12-29 08:54:53 12362dbb	-
+below	2026-12-29 08:54:53 12362dbb	-
+best	2026-12-29 08:54:53 12362dbb	-
+bestInt	2026-12-29 08:54:53 12362dbb	-
+bestPair	2026-12-29 08:54:53 12362dbb	-
+bite	2026-12-29 08:54:53 12362dbb	-
+bounds	2026-12-29 08:54:53 12362dbb	-
+butLast	2026-12-29 08:54:53 12362dbb	-
+byHand	2026-12-29 08:54:53 12362dbb	-
+bytes	2026-12-29 08:54:53 12362dbb	-
+categories	2026-12-29 08:54:53 12362dbb	-
+characters	2026-12-29 08:54:53 12362dbb	-
+chess	2026-12-29 08:54:53 12362dbb	-
+chosen	2026-12-29 08:54:53 12362dbb	2026-12-27 12:27:39 599e495		exit 1: NOT AS IT SHOULD BE: clauses.py: ValueError: Sample larger than population or is negative
+columns	2026-12-29 08:54:53 12362dbb	-
+counted	2026-12-29 08:54:53 12362dbb	-
+cut	2026-12-29 08:54:53 12362dbb	-
+deal	2026-12-29 08:54:53 12362dbb	-
+decoder	2026-12-29 08:54:53 12362dbb	-
+digits	2026-12-29 08:54:53 12362dbb	-
+digitsLoose	2026-12-29 08:54:53 12362dbb	-
+digitsTyped	2026-12-29 08:54:53 12362dbb	-
+distinct	2026-12-29 08:54:53 12362dbb	-
+dots	2026-12-29 08:54:53 12362dbb	-
+down	2026-12-29 08:54:53 12362dbb	-
+everything	2026-12-29 08:54:53 12362dbb	-
+existential	2026-12-29 08:54:53 12362dbb	-
+fill	2026-12-29 08:54:53 12362dbb	-
+first_	2026-12-29 08:54:53 12362dbb	-
+firsts	2026-12-29 08:54:53 12362dbb	-
+flatten	2026-12-29 08:54:53 12362dbb	-
+flipped	2026-12-29 08:54:53 12362dbb	-
+gap	2026-12-29 08:54:53 12362dbb	-
+glued	2026-12-29 08:54:53 12362dbb	-
+hands	2026-12-29 08:54:53 12362dbb	-
+held	2026-12-29 08:54:53 12362dbb	-
+high	2026-12-29 08:54:53 12362dbb	-
+initial	2026-12-29 08:54:53 12362dbb	-
+inputs	2026-12-29 12:14:36 ffe87b6b	-
+insert	2026-12-29 08:54:53 12362dbb	-
+isEven	2026-12-29 08:54:53 12362dbb	-
+isYes	2026-12-29 08:54:53 12362dbb	-
+joined	2026-12-29 08:54:53 12362dbb	-
+joinedBy	2026-12-29 08:54:53 12362dbb	-
+joinedLists	2026-12-29 08:54:53 12362dbb	-
+joinedWith	2026-12-29 08:54:53 12362dbb	-
 language	*	-
-languageSome	*	-
-largest	*	-
-late	*	-
-lazy	*	-
-leftOpen	*	-
-leftOvers	*	-
-lengths	*	-
-lessAny	*	-
-lessInt	*	-
-lessNatural	*	-
-letter	*	-
-line	*	-
-linktest	*	-
-literals	*	-
-long	*	-
-longText	*	-
-loop	*	-
-loopAlso	*	-
-loopFiles	*	-
-loopFill	*	-
-loopPay	*	-
-loopUnfinished	*	-
-low	*	-
-marks	2026-12-29 02:59:10 ddc2f506+	-
-mixed	*	-
-multiplied	*	-
-names	*	-
-narrow	*	-
-negated	*	-
-neighbours	*	-
-numbered	*	-
-numbers	*	-
-old-decoder	*	-
-old-endless	*	-
-old-lazy	*	-
-old-need	*	-
-old-say	*	-
-onCall	*	-
-oneFile	*	-
-order	*	-
-pairOrder	*	-
-paired	*	-
-part	*	-
-partners	*	-
-play	*	-
-power	*	-
-provers	2026-12-29 02:59:10 ddc2f506+	-
-pushes	*	-
-quote	*	-
-raised	*	-
-reached	-	*		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 360 
-rest	*	-
-ride	*	-
-rows	*	-
-rules	*	-
-sameNames	*	-
-second	*	2026-12-28 03:05:02 61798d7+		exit 2: checked/second/second.sh: line 51: unexpected EOF while looking for matching `"'
+languageSome	2026-12-29 08:54:53 12362dbb	-
+largest	2026-12-29 08:54:53 12362dbb	-
+late	2026-12-29 08:54:53 12362dbb	-
+lazy	2026-12-29 08:54:53 12362dbb	-
+leftOpen	2026-12-29 08:54:53 12362dbb	-
+leftOvers	2026-12-29 08:54:53 12362dbb	-
+lengths	2026-12-29 08:54:53 12362dbb	-
+lessAny	2026-12-29 08:54:53 12362dbb	-
+lessInt	2026-12-29 08:54:53 12362dbb	-
+lessNatural	2026-12-29 08:54:53 12362dbb	-
+letter	2026-12-29 08:54:53 12362dbb	-
+line	2026-12-29 08:54:53 12362dbb	-
+linktest	2026-12-29 08:54:53 12362dbb	-
+literals	2026-12-29 08:54:53 12362dbb	-
+long	2026-12-29 08:54:53 12362dbb	-
+longText	2026-12-29 08:54:53 12362dbb	-
+loop	2026-12-29 13:59:38 ffe87b6b	-
+loopAlso	2026-12-29 08:54:53 12362dbb	-
+loopFiles	2026-12-29 08:54:53 12362dbb	-
+loopFill	2026-12-29 08:54:53 12362dbb	-
+loopPay	2026-12-29 08:54:53 12362dbb	-
+loopUnfinished	2026-12-29 08:54:53 12362dbb	-
+low	2026-12-29 08:54:53 12362dbb	-
+marks	2026-12-29 08:54:53 12362dbb	-
+mixed	2026-12-29 08:54:53 12362dbb	-
+multiplied	2026-12-29 08:54:53 12362dbb	-
+names	2026-12-29 15:36:36 6c51c107	-
+narrow	2026-12-29 08:54:53 12362dbb	-
+negated	2026-12-29 08:54:53 12362dbb	-
+neighbours	2026-12-29 08:54:53 12362dbb	-
+numbered	2026-12-29 08:54:53 12362dbb	-
+numbers	2026-12-29 08:54:53 12362dbb	-
+old-decoder	2026-12-29 08:54:53 12362dbb	-
+old-endless	2026-12-29 08:54:53 12362dbb	-
+old-lazy	2026-12-29 08:54:53 12362dbb	-
+old-need	2026-12-29 08:54:53 12362dbb	-
+old-say	2026-12-29 08:54:53 12362dbb	-
+onCall	2026-12-29 13:59:38 ffe87b6b	-
+oneFile	2026-12-29 15:36:36 6c51c107	-
+order	2026-12-29 08:54:53 12362dbb	-
+pairOrder	2026-12-29 08:54:53 12362dbb	-
+paired	2026-12-29 08:54:53 12362dbb	-
+part	2026-12-29 08:54:53 12362dbb	-
+partners	2026-12-29 15:36:36 6c51c107	-
+play	2026-12-29 15:36:36 6c51c107	-
+power	2026-12-29 08:54:53 12362dbb	-
+provers	2026-12-29 08:54:53 12362dbb	-
+pushes	2026-12-29 08:54:53 12362dbb	-
+quote	2026-12-29 08:54:53 12362dbb	-
+raised	2026-12-29 08:54:53 12362dbb	-
+reached	-	2026-12-29 12:14:36 ffe87b6b		without the words ^0 not reached,: 9:0762 not reached, of 82 cuts and 242 primitive operations; 362 
+rest	2026-12-29 08:54:53 12362dbb	-
+ride	2026-12-29 08:54:53 12362dbb	-
+rows	2026-12-29 08:54:53 12362dbb	-
+rules	2026-12-29 08:54:53 12362dbb	-
+sameNames	2026-12-29 08:54:53 12362dbb	-
+second	2026-12-29 15:36:36 6c51c107	2026-12-28 03:05:02 61798d7+		exit 2: checked/second/second.sh: line 51: unexpected EOF while looking for matching `"'
 secondLibrary	*	-
-sevenFirst	*	-
-sevens	*	-
-share	*	-
-shared	*	-
-sharedWith6	*	-
-shift	*	-
-shownBool	*	-
-shownColour	*	-
-shownInt	*	-
-shownInteger	*	-
-shownInts	*	-
-shownNatural	*	-
-shut	*	-
-size	*	-
-specFirst	*	-
-split	*	-
-splitOn	*	-
-stairs	*	-
-starts	*	-
-stated	*	-
-statedAny	*	-
-statedOrd	*	-
-stepped	*	-
-sumAndCount	*	-
-summed	*	-
-sums	*	-
-survey	*	-
-tested	*	-
-testedWaterBill	*	-
-text	*	-
-thereAll	*	-
-thinned	*	-
-times	*	-
-title	*	-
-totalAny	*	-
-totalInt	*	-
-totalNatural	*	-
-under	*	-
-unroll	*	-
-upto	*	-
-value	*	-
-versions	2026-12-29 02:59:10 ddc2f506+	-
-vowel	*	-
-waterbill	*	-
-wide	*	-
-widened	*	-
-withCuts	*	-
-without	*	-
-wordsIn	*	-
-written	2026-12-29 02:59:10 ddc2f506+	-
-zlib	*	-
+sevenFirst	2026-12-29 08:54:53 12362dbb	-
+sevens	2026-12-29 08:54:53 12362dbb	-
+share	2026-12-29 08:54:53 12362dbb	-
+shared	2026-12-29 08:54:53 12362dbb	-
+sharedWith6	2026-12-29 08:54:53 12362dbb	-
+shift	2026-12-29 08:54:53 12362dbb	-
+shownBool	2026-12-29 08:54:53 12362dbb	-
+shownColour	2026-12-29 08:54:53 12362dbb	-
+shownInt	2026-12-29 08:54:53 12362dbb	-
+shownInteger	2026-12-29 08:54:53 12362dbb	-
+shownInts	2026-12-29 08:54:53 12362dbb	-
+shownNatural	2026-12-29 08:54:53 12362dbb	-
+shut	2026-12-29 08:54:53 12362dbb	-
+size	2026-12-29 08:54:53 12362dbb	-
+specFirst	2026-12-29 13:59:38 ffe87b6b	-
+split	2026-12-29 08:54:53 12362dbb	-
+splitOn	2026-12-29 08:54:53 12362dbb	-
+stairs	2026-12-29 08:54:53 12362dbb	-
+starts	2026-12-29 08:54:53 12362dbb	-
+stated	2026-12-29 08:54:53 12362dbb	-
+statedAny	2026-12-29 08:54:53 12362dbb	-
+statedOrd	2026-12-29 08:54:53 12362dbb	-
+stepped	2026-12-29 08:54:53 12362dbb	-
+sumAndCount	2026-12-29 08:54:53 12362dbb	-
+summed	2026-12-29 08:54:53 12362dbb	-
+sums	2026-12-29 08:54:53 12362dbb	-
+survey	2026-12-29 08:54:53 12362dbb	-
+tested	2026-12-29 08:54:53 12362dbb	-
+testedWaterBill	2026-12-29 08:54:53 12362dbb	-
+text	2026-12-29 08:54:53 12362dbb	-
+thereAll	2026-12-29 08:54:53 12362dbb	-
+thinned	2026-12-29 08:54:53 12362dbb	-
+times	2026-12-29 08:54:53 12362dbb	-
+title	2026-12-29 08:54:53 12362dbb	-
+totalAny	2026-12-29 08:54:53 12362dbb	-
+totalInt	2026-12-29 08:54:53 12362dbb	-
+totalNatural	2026-12-29 08:54:53 12362dbb	-
+under	2026-12-29 08:54:53 12362dbb	-
+unroll	2026-12-29 08:54:53 12362dbb	-
+upto	2026-12-29 08:54:53 12362dbb	-
+value	2026-12-29 08:54:53 12362dbb	-
+versions	2026-12-29 08:54:53 12362dbb	-
+vowel	2026-12-29 08:54:53 12362dbb	-
+waterbill	2026-12-29 08:54:53 12362dbb	-
+wide	2026-12-29 08:54:53 12362dbb	-
+widened	2026-12-29 08:54:53 12362dbb	-
+withCuts	2026-12-29 08:54:53 12362dbb	-
+without	2026-12-29 08:54:53 12362dbb	-
+wordsIn	2026-12-29 08:54:53 12362dbb	-
+written	2026-12-29 15:36:36 6c51c107	-
+zlib	2026-12-29 08:54:53 12362dbb	-

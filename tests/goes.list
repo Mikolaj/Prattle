@@ -1,0 +1,19 @@
+# what a run of the tests deletes in MADE once the command that left it has passed, by the records in MADE/passed (Leave.hs): paths under MADE, where `*` stands for one name or a part of it. What another
+# command has read stays, and so does what a command that did not pass has left, and what make.sh has made. The command makes the deleted files again when it runs again, for example with `again`.
+# the programs of the steps `wrong`, `property`, `changed` and `allowed`, for a row without a folder in its name and for one with a folder
+matrix/*/wrong
+matrix/*/*/wrong
+matrix/*/property
+matrix/*/*/property
+matrix/*/changed
+matrix/*/*/changed
+matrix/*/allowed
+matrix/*/*/allowed
+# the output of AnTT and of its second kernel for all modules of a tree
+trees/*/out/second.txt
+trees/*/out/report.json
+# the states of the machine, step by step
+machine/*.hs
+machine/antt.states
+# the trees that the test of the tool puts together
+tmp/written.*

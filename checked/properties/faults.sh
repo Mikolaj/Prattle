@@ -11,7 +11,7 @@
 # fault is not reported.
 here=$(cd "$(dirname "$0")" && pwd); kit=$(dirname "$here"); made=$(cd "${MADE:-$kit/../made}" && pwd); bad=0
 change() { # FILE TEXT INSTEAD ; TEXT has to occur there exactly once
-  python3 -c 'import sys
+  python3 -I -c 'import sys
 f, a, b = sys.argv[1:]; s = open(f).read(); assert s.count(a) == 1, a
 open(f, "w").write(s.replace(a, b))' "$@" || { bad=1; return 1; }; }
 # FOLDER HARNESS ; in a separate folder, since the check `bite` may run at the
@@ -126,7 +126,7 @@ proved() { copy; verdicts > "$f/said"
 # axiom, or by the proof of `true ≡ true`, with as many arguments as the
 # signature has
 holds() {
-  python3 - "$t/src/Holds.antt" "$first" "$1" <<'P' || { echo "$m, $1: NOT PLANTED"; bad=1; return 1; }
+  python3 -I - "$t/src/Holds.antt" "$first" "$1" <<'P' || { echo "$m, $1: NOT PLANTED"; bad=1; return 1; }
 import re, sys
 def parts(s, sep):
     out, depth, last = [], 0, 0
@@ -161,12 +161,12 @@ copy; change "$t/src/EqPLessNaturalBack.antt" 'p_lessNaturalBack_ok (x1, (x2, (x
 of_bytes() { sed -i "s/^p_lessNaturalBack_type = nat /p_lessNaturalBack_type = byte /; /^pub p_lessNaturalBack-\(machine\|cannot-fail\) :/,/^p_lessNaturalBack-/s/(rel nat)\.is x1 /(rel byte).is x1 /" "$t/src/EqPLessNaturalBack.antt" "$t/src/Proved.antt"; grep -q '(rel byte)' "$t/src/Proved.antt" || { echo "$m, bytes: NOT PLANTED"; bad=1; }; }
 copy; of_bytes; anew; told "a theorem about bytes, of a property about all numbers" 'NOT PROVED: AnTT refuses'
 copy; of_bytes; echo 'p_lessNaturalBack_type = byte ⇒ nat ⇒ nat ⇒ to verdict_ty' >> "$f/trees/$low/hands/p_lessNaturalBack.antt"; only "the same, with the type by hand" 'for arguments of the codes byte ⇒ nat ⇒ nat ⇒ to verdict_ty, by hand, and not nat ⇒' prove.sh
-copy; python3 - "$t/src/Proved.antt" <<'P' && { anew; told "a premise that nothing meets, as a parameter of the module" 'NOT PROVED: AnTT refuses'; }
+copy; python3 -I - "$t/src/Proved.antt" <<'P' && { anew; told "a premise that nothing meets, as a parameter of the module" 'NOT PROVED: AnTT refuses'; }
 import re, sys
 f = sys.argv[1]; s = open(f).read(); head, rest = s.split('\n', 1); s = f'{head}\nmod Proved (given : ◌≡◌ {{A = ℕ}} 0 1) where\n{rest}'
 s, k = re.subn(r"(?m)^(p_[\w']+-cannot-fail) (.*?) = .*$", r'\1 \2 = absurd (omega given)', s); assert k > 1; open(f, 'w').write(s)
 P
-copy; python3 - "$t/src/Proved.antt" <<'P' && { anew; told "the theorem of one property under the name of another" 'NOT PROVED: AnTT refuses'; }
+copy; python3 -I - "$t/src/Proved.antt" <<'P' && { anew; told "the theorem of one property under the name of another" 'NOT PROVED: AnTT refuses'; }
 import re, sys
 f = sys.argv[1]; s = open(f).read(); s, k = re.subn(r"(?m)^pub p_lessIntBack-cannot-fail : .*\np_lessIntBack-cannot-fail .*\n", '', s); assert k == 1
 s, k = re.subn(r"z`p_lessIntBack, ", '', s); assert k == 1; s = s.replace('z`p_wideBack,', 'z`p_wideBack, z`p_wideBack as z`p_lessIntBack,', 1)
@@ -178,13 +178,13 @@ copy; told "AnTT stopped at a limit" 'no answer: AnTT met a limit' 0.01
 # a Core that is not that of the program, which prove.sh notices by the text and
 # AnTT by the proofs
 while IFS='|' read -r w g a b; do of "$w"; [ "$w" = Numbers ] || proved
-  copy; python3 - "$t/src/Says.antt" "$first" <<'P' && holds refl && told "a proposition that the property does not say" 'NOT PROVED: AnTT refuses'
+  copy; python3 -I - "$t/src/Says.antt" "$first" <<'P' && holds refl && told "a proposition that the property does not say" 'NOT PROVED: AnTT refuses'
 import re, sys
 f, n = sys.argv[1:]; s = open(f).read(); s, k = re.subn(rf'(?m)^({n}_says(?: [\w\']+)* =) .*(?:\n .*)*$', r'\1 true ≡ true', s); assert k == 1; open(f, 'w').write(s)
 P
   "$kit/check.sh" "$f/trees/$low" Says | grep -q "$first-means" || { echo "$m: it was not $first-means that AnTT refused"; bad=1; }
   "$kit/check.sh" "$f/trees/$low" Holds | grep -q '^Holds.antt: [0-9]* declaration(s) admitted, 0 rejected' || { echo "$m: AnTT refuses the planted proof too, so it would refuse this in any case"; bad=1; }
-  copy; python3 - "$t/src/Program.antt" "$g" "$a" "$b" <<'P' && told "another Core of $g" 'NOT PROVED: AnTT refuses'
+  copy; python3 -I - "$t/src/Program.antt" "$g" "$a" "$b" <<'P' && told "another Core of $g" 'NOT PROVED: AnTT refuses'
 import re, sys
 f, g, a, b = sys.argv[1:]; s = open(f).read(); at = s.index(f'\nprogram {g} = '); end = s.index('\n', at + 1); l = s[at:end]; assert a in l; open(f, 'w').write(s[:at] + l.replace(a, b, 1) + s[end:])
 P

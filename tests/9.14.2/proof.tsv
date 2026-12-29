@@ -1,6 +1,6 @@
-# * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
+# * is the last run of all these tests: 2026-12-29 12:14:36 ffe87b6b; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Ackermann.ack	2026-12-29 02:59:10 ddc2f506+	-
+Ackermann.ack	*	-
 AckermannSides.lemma3_gen_left	*	-
 AckermannSides.lemma3_gen_right	*	-
 Again.best	*	-
@@ -55,7 +55,7 @@ Handed.climb	*	-
 Handed.stairs	*	-
 Handed.thinned	*	-
 Handed.times	*	-
-Inside.onlyIf	2026-12-29 02:59:10 ddc2f506+	-
+Inside.onlyIf	*	-
 Keys.above	*	-
 Keys.aboveCard	*	-
 Keys.aboveSuit	*	-
@@ -237,10 +237,10 @@ props/KeysProps.p_valueNone	*	-
 props/KeysProps.p_vowelsOnly	*	-
 props/KeysProps.p_withoutBack	*	-
 props/KeysProps.p_withoutFront	*	-
-props/LiftProps.p_inShaft	*	-
-props/LiftProps.p_lastButton	*	-
-props/LiftProps.p_stayNothing	*	-
-props/LiftProps.p_toGround	*	-
+props/LiftProps.p_inShaft	2026-12-29 15:36:36 6c51c107	-
+props/LiftProps.p_lastButton	2026-12-29 15:36:36 6c51c107	-
+props/LiftProps.p_stayNothing	2026-12-29 15:36:36 6c51c107	-
+props/LiftProps.p_toGround	2026-12-29 15:36:36 6c51c107	-
 props/LoanProps.p_cutDownOnly	*	-
 props/LoanProps.p_firstPound	*	-
 props/LoanProps.p_hundredsOver	*	-
