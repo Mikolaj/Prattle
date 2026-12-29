@@ -27,6 +27,7 @@ machine. The loop is tried only for what they do not notice.
 import json, os, re, shutil, subprocess, sys, time
 from place import CACHE, GHC_TREE, LOOP, MADE, ON, TRUSTED, here
 from noproof import module_of
+from standing import results
 sys.path.insert(0, f'{here}/programs')
 R = f'{LOOP}/reach'; K = f'{R}/kit'; KM = f'{K}/made'; TOOL = f'{R}/tool/reach'; MOST = int(os.environ.get('MOST', 3)); TESTS = 'Spelled Literals Repairs Prims Lists Optimised Cuts'.split()
 ENV = dict(os.environ, KIT=K, MADE=KM, CACHE=CACHE)
@@ -36,7 +37,6 @@ def tool(*a):
     r = run(TOOL, *a); assert r.returncode == 0, r.stderr[:500]; return r.stdout
 def must(r):
     if r.returncode: sys.exit((r.stdout + r.stderr)[-1500:])
-def results(): return json.load(open(f'{LOOP}/standing.json'))
 def folder(file, n): return f'{R}/functions/{os.path.basename(file)[:-3]}-{n}'
 def closing(): return [(f, n) for f, p in results().items() for n, v in p['res'].items() if v[0] == 'closed']
 

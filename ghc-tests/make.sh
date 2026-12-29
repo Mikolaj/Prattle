@@ -22,6 +22,10 @@ clone() { # ADDRESS COMMIT FOLDER PATH.. ; fetches these paths of one commit
   a=$1 c=$2 d=$3; shift 3; rm -rf "$d"; git init -q "$d" && git -C "$d" remote add origin "$a" && git -C "$d" config extensions.partialClone origin && git -C "$d" sparse-checkout set --no-cone "$@" &&
   git -C "$d" fetch -q --depth 1 --filter=blob:none origin "$c" && git -C "$d" -c advice.detachedHead=false checkout -q FETCH_HEAD; }
 fetched() { [ "$(cat "$SOURCES/fetched" 2> /dev/null)" = "$commit" ]; }
+# checked before anything is made: the names in the list, and what it says about
+# each, are those of one release
+ours() {
+  v=$("$GHC_TREE/_build/stage1/bin/ghc" --numeric-version) || exit 1; [ "$v" = "$release" ] || { echo "STOP: the list of the tests is for GHC $release, and this is $v, so nothing is run"; exit 1; }; }
 end="ghc-tests: all requested tests have been run"
 prepared() { python3 -I "$here/measure.py" prepare; }
 case $what in
@@ -32,8 +36,7 @@ fetch)
   for l in array stm; do clone $g/packages/$l.git "$(git -C "$SOURCES" rev-parse "HEAD:libraries/$l")" "$SOURCES/libraries/$l" /tests/ /testsuite/ /LICENSE || exit 1; done
   echo $commit > "$SOURCES/fetched";;
 suite)
-  v=$("$GHC_TREE/_build/stage1/bin/ghc" --numeric-version) || exit 1
-  if [ "$v" != "$release" ]; then echo "the list is of GHC $release, and this is $v, so no test is run"; echo "$end"; exit; fi
+  ours
   # so that no test counts as wrong because of this
   fetched || export MISSING="GHC's tests are missing: \`ghc-tests/make.sh fetch\` fetches them"
   prepared || exit 1; export TAKEN="$w/taken"; rm -rf "$TAKEN"; mkdir "$TAKEN"
@@ -43,6 +46,6 @@ suite)
   echo "$end";;
 look) prepared && python3 -I "$here/measure.py" look "$@";;
 report) python3 -I "$here/measure.py" report;;
-faults) python3 -I "$here/faults.py";;
+faults) ours; python3 -I "$here/faults.py";;
 *) sed -n 2,17p "$0"; exit 2;;
 esac

@@ -8,7 +8,7 @@ and the verdict has to contain the words for it. Without a gap the row
 passes. With WORDS only the gaps are made that have one of them in their
 names.
 """
-import json, os, re, shutil, subprocess, sys
+import fcntl, json, os, re, shutil, subprocess, sys
 kit = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MADE = os.path.realpath(os.environ.get('MADE') or f'{kit}/made'); d = f'{MADE}/plants/pool'; bad = asked = 0
 # what GHC gives for four rows over the unchanged texts. It is not in MADE
 # itself: there `run` would remove for a while what `ok` and the check `reached`
@@ -16,11 +16,15 @@ kit = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MADE = os.pat
 KEPT = f'{MADE}/plants/answers'
 LIFT, LISTS = ('Lift', 'checked/programs/Lift.hs'), ('tests/Literals', 'checked/tests/Literals.hs'); PY = sys.executable
 def links(to):
-    """a MADE that consists of links, without the rows of the matrix"""
+    """makes a MADE of links to what the steps need, by name, since other
+    commands put files beside these. The generator is copied, since it is
+    compiled again where a gap has another kit
+    """
     shutil.rmtree(to, ignore_errors=True); os.makedirs(f'{to}/matrix')
-    for x in os.listdir(MADE):
-        if x not in ('matrix', 'plants', 'tests.lock'): os.symlink(f'{MADE}/{x}', f'{to}/{x}')
-    for o in 'cases-O0', 'cases-O1': os.makedirs(f'{MADE}/matrix/{o}', exist_ok=True); os.symlink(f'{MADE}/matrix/{o}', f'{to}/matrix/{o}')
+    for x in 'check.out', 'harness', 'hi', 'library', 'library.list', 'plugin', 'primitives.core', 'programs', 'stamps', 'tools', 'trees', 'zlib': os.symlink(f'{MADE}/{x}', f'{to}/{x}')
+    for o in 'cases-O0', 'cases-O1':
+        have = f'{MADE if to == KEPT else KEPT}/matrix/{o}'; os.makedirs(have, exist_ok=True)
+        with open(f'{have}/lock', 'w') as l: fcntl.flock(l, fcntl.LOCK_EX); shutil.copytree(have, f'{to}/matrix/{o}')
 links(KEPT)
 # answers that MADE has are copied; `run` draws those of older texts again, and
 # would do so in a gap too, which would then disappear
@@ -213,7 +217,8 @@ def others(line):
     list; `run` is run first
     """
     def text():
-        def change(k): f = f'{k}/tests/outside.tsv'; s = open(f).read(); os.remove(f'{k}/tests'); shutil.copytree(f'{kit}/tests', f'{k}/tests'); open(f, 'w').write(line(s))
+        # without the tables, which every run writes
+        def change(k): f = f'{k}/tests/outside.tsv'; s = open(f).read(); os.remove(f'{k}/tests'); shutil.copytree(f'{kit}/tests', f'{k}/tests', ignore=shutil.ignore_patterns('[0-9]*')); open(f, 'w').write(line(s))
         fresh('Steps', same); k = copied(change); said('checked/run.py', 'Steps', 'checked/programs/Steps.hs', k=k); return said('checked/theorems.py', 'ok', 'Steps', 'checked/programs/Steps.hs', k=k)
     return text
 gap('the calls that the list says', 'Steps.all_\tpassed', others(lambda s: s)); gap('as many other calls', 'Steps.all_\tfailed\tthe condition leaves out 1:', others(lambda s: re.sub(r'(Steps\.all_\t1:)\w+', r'\1ffff', s)))

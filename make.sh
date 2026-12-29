@@ -44,12 +44,16 @@ compiler() {
 # `same` does not change this file, since another run may be reading it, and one
 # in another sandbox may have the same process number as this one
 revisions=$MADE/revisions; [ "$1" != same ] || { revisions=$(mktemp "$MADE/revisions.XXXXXX") || exit 1; trap 'rm -f "$revisions"' EXIT; }
-[ "$1" = -1 ] || { revision GHC "$GHC_TREE" && compiler && revision Rattle "$RATTLE_TREE"; } > "$revisions" 2>&1 || { cat "$revisions"; exit 1; }
+# only the trees are made from files of Rattle, and from all of checked/. git
+# checks each of Rattle's 60,000 files for a change, and prove.sh calls this
+# script twice for each tree, for the steps before the trees
+with_trees=1; case " $* " in *' trees '* | ' same ') ;; ' same '*) with_trees=;; esac
+[ "$1" = -1 ] || { revision GHC "$GHC_TREE" && compiler && { [ ! "$with_trees" ] || revision Rattle "$RATTLE_TREE"; }; } > "$revisions" 2>&1 || { cat "$revisions"; exit 1; }
 lists() { grep -v '^#' "$1" | cut -d'#' -f1; }
 # a second line for a tree, or a line that begins with a blank, would be
 # ignored: here and in prove.sh, which calls this script first
 [ "$1" = -1 ] || awk '/^#/ || !NF {next} !/^[^ \t]+ [^ \t]/ {print "STOP: this line of checked/proofs.list is not TREE MODULE NAME..: " $0; bad = 1} seen[$1]++ {print "STOP: checked/proofs.list has two lines for the tree " $1; bad = 1} END {exit bad}' checked/proofs.list || exit 1
-blank=; [ "$1" = -1 ] || blank=$(find -L trusted checked -name '*[[:space:]]*' | head -3); [ ! "$blank" ] || { echo "STOP: a name with a blank in it, so changes of the file would be missed: $blank"; exit 1; }
+blank=; [ "$1" = -1 ] || [ ! "$with_trees" ] || blank=$(find -L trusted checked -name '*[[:space:]]*' | head -3); [ ! "$blank" ] || { echo "STOP: a name with a blank in it, so changes of the file would be missed: $blank"; exit 1; }
 # four programs of others, which are not in this repository
 [ "$1" = -1 ] || checked/nofib.sh || exit 1
 antt=${ANTT:-antt-target/release/antt}; [ -x "$antt" ] && [ -x "${ANTT_CORE:-$(dirname "$antt")/antt-core}" ] || { echo "STOP: AnTT is not at $antt with antt-core, its second kernel, beside it; set ANTT to its place, or build both with 'ci/run.sh fetch'"; exit 1; }
@@ -184,7 +188,7 @@ finished() { [ "$1" != trees ] || [ -z "$(lists checked/proofs.list | cut -d' ' 
 if [ "$1" = -1 ]; then export CPUS=$(echo "$CPUS" | cut -d, -f$((SLOT + 1))); taskset -cp "$CPUS" $$ > /dev/null; one_tree "$2"; exit; fi
 if [ "$1" = inputs ]; then inputs "$2" | tr ' ' '\n' | LC_ALL=C sort -u; exit; fi
 if [ "$1" = accept ] || [ "$1" = also ]; then how=$1; shift; checked/on "$MADE/tools/tool" $how "$GHC_TREE" "$kit" "$MADE/library" "$@"; exit; fi
-same=; [ "$1" != same ] || { same=1; shift; }; grep '^Rattle ' "$revisions" | cmp -s - "$MADE/rattle" || grep '^Rattle ' "$revisions" > "$MADE/rattle"
+same=; [ "$1" != same ] || { same=1; shift; }; [ ! "$with_trees" ] || grep '^Rattle ' "$revisions" | cmp -s - "$MADE/rattle" || grep '^Rattle ' "$revisions" > "$MADE/rattle"
 for s in ${*:-tools plugin library primitives check programs trees}; do
   case $s in tools | plugin | library | primitives | check | programs | trees) ;; *) echo "STOP: there is no step $s"; exit 2;; esac
   [ "$s" != trees ] || [ ! -d "$MADE/trees" ] || checked/project.sh "$MADE"/trees/*/

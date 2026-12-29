@@ -1,21 +1,21 @@
-"""usage: checked/once.py MADE
+"""usage: checked/once.py FOLDER..
 
-Makes files with equal contents in the caches of AnTT, all folders `cache`
-and `cache-shown` in MADE, hard links to a single file. Each tree has a
-separate cache, since two versions of a module would push each other out of a
-shared one, but most of what AnTT caches of the kit's modules and of AnTT's
-library is the same in each. make.sh runs this script at its end.
+Replaces files with equal bytes in AnTT's caches by links to one file, to
+save disk space. The caches are all folders `cache` and `cache-shown` in the
+FOLDERs. Every tree has a separate cache, since two versions of a module
+would displace each other in a common one, but most of what AnTT leaves there
+for the modules of the kit and of its library is the same in each. make.sh
+runs this script at its end over MADE.
 
-AnTT writes a result under another name in the same folder and then renames
-it, so the other links keep the old contents. The script changes no other
-file: what a script writes with `>` would change under all the names of a
-file. It may run beside other runs: a file that was written after this script
-read it is left as it is.
+AnTT writes a result to a temporary file and renames it, so the other links
+keep the old bytes. No other file is touched: a file that a script writes
+with `>` would change under all of its names. This script may run beside
+other runs: a file that was written since it was read here is left as it is.
 """
 import collections, hashlib, os, sys
 sizes = collections.defaultdict(lambda: collections.defaultdict(list)); saved = 0
 def seen(p): s = os.lstat(p); return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns
-for d, _, fs in os.walk(sys.argv[1]):
+for d, _, fs in (x for top in sys.argv[1:] for x in os.walk(top)):
     if not {'cache', 'cache-shown'} & set(d.split('/')): continue
     for p in (f'{d}/{f}' for f in fs if f.endswith('.oantt')):
         try: x = seen(p); sizes[x[0], x[2]][x].append(p)

@@ -57,7 +57,7 @@ With PROGRAMS='Strings ..' in the environment only the standing test on these
 programs is run. The rows on text need no more, except a row `none` before
 them, which takes about three minutes.
 """
-import glob, hashlib, json, os, re, shutil, subprocess, sys, time
+import fcntl, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from place import CACHE, CHECKED, GHC_TREE, LOOP, MADE, TRUSTED, here
 ONLY = os.environ.get('PROGRAMS', '').split()
 # two runs at the same time need two names, and then two values of CPUS
@@ -298,6 +298,9 @@ def row(name, who, edits, follow):
                 out[f'second round, {m}'] = texts(g, f'{w}/{m}-2/gen/{m}QQ.hs', names)
                 if name == 'none' and set(out[f'second round, {m}'].values()) == {'not printed'}: raise SystemExit(f'STOP: the second round prints nothing for {m}, so no row could be compared with it: `python3 loop/noproof.py {w}/{m}-2 {g} Q 3000 {names[0]}Q` says why')
         if (of(*TRUST) or name == 'none') and not ONLY:
+            # if there is no separate kit the tests write into MADE, and so do
+            # those of another SLOT
+            lock = open(f'{LOOP}/none.lock', 'w'); 'KIT' in env or fcntl.flock(lock, fcntl.LOCK_EX)
             K = env.get('KIT', f'{CHECKED}/..'); out['tests'] = {t: tested(env, K, t) for t in TESTS if t != 'Prims' or of(S) or name == 'none'}
         if of(*TRUST): out['make.sh check'] = stops(kit, lost)
         if of(L): q = subprocess.run([f'{kit}/checked/linktest.sh'], capture_output=True, text=True, env=dict(os.environ, **env)); out['linktest'] = ((q.stdout + q.stderr).strip().split('\n')[-1][:150], q.returncode)
@@ -352,15 +355,22 @@ def table(got):
     print('\nenough:', ', '.join(pick), '; noticed by no small program:', '; '.join(k for k, v in seen.items() if not v and k != 'none'))
 
 def seen(got):
-    """for each row, prints the checks that notice it, compared with the row
-    without a fault. A check that did not finish notices nothing: the scripts
-    crashed, a test has no proper last line, or a standing test has fewer
-    functions. It is shown as NO ANSWER. A row that nothing notices is UNSEEN
-    if every possible check was run, and otherwise NOT SEEN by the checks
-    that were run, as with PROGRAMS; or NOT TO BE SEEN if the GHC in GHC_TREE
-    does the same with it and without it
+    """prints for each row the checks that notice it, compared with the row
+    without a fault.
+
+    A check that did not finish notices nothing and is shown as NO ANSWER:
+    the scripts died, a test does not have its last line, or a standing test
+    has fewer functions.
+
+    A row that nothing notices is UNSEEN if everything possible was
+    run. It is NOT SEEN by what was run if something was left out, as with
+    PROGRAMS. It is NOT TO BE SEEN if the GHC in GHC_TREE does the same with
+    it and without it.
+
+    This function stops if a test of the row without a fault did not finish
     """
-    base = got['none']; kind = lambda v: v.split(':')[0]; says = lambda t: t.split(';')[0].split('Error')[0]
+    base = got['none']; kind = lambda v: v.split(':')[0]; says = lambda t: t.split(';')[0].split('Error')[0]; whole = lambda r, t: re.search(rf'(^| / ){t}: \d+ tests, ', r['tests'][t])
+    if dead := [t for t in base.get('tests', {}) if not whole(base, t)]: sys.exit(f'STOP: in the row `none` these tests did not finish, so nothing can be compared with them: {", ".join(dead)}; run `loop/faults.py none` again')
     by = {n: w for n, w, *_ in FAULTS}; old = subprocess.run([f'{GHC_TREE}/_build/stage1/bin/ghc', '--numeric-version'], capture_output=True, text=True, check=True).stdout.startswith('9.')
     print('| Fault | AnTT, proofs made before | standing test | test.py | make.sh check | linktest |\n|---|---|---|---|---|---|')
     for name, r in got.items():
@@ -375,7 +385,7 @@ def seen(got):
                 if len(r[k]) < len(base.get(k, {})) and by[name] != 'text': dead.append(f'{k}: {len(base[k]) - len(r[k])} functions without a result')
         stand = '; '.join(f'{v}: {" ".join(ns[:3])}{f" and {len(ns) - 3} more" if len(ns) > 3 else ""}' for v, ns in st.items())
         ts = [f'{t} ({says(v)})' for t, v in r.get('tests', {}).items() if says(v) != says(base['tests'].get(t, ''))]
-        whole = lambda t: re.search(rf'(^| / ){t}: \d+ tests, ', r['tests'][t.split(' ')[0]]); dead += [t for t in ts if not whole(t.split(' ')[0])]; ts = [t for t in ts if whole(t.split(' ')[0])]
+        dead += [t for t in ts if not whole(r, t.split(' ')[0])]; ts = [t for t in ts if whole(r, t.split(' ')[0])]
         # a row on text needs only the program with its function
         ran = [any(k.endswith(', as it is') for k in r), any(k.startswith('standing') for k in r), 'tests' in r]; every = 'only' not in r or by[name] == 'text' and ran[1]
         cells = [c or ('nothing' if ran[i] else 'not run') for i, c in enumerate(['; '.join(proofs[:2]), stand, ', '.join(ts)])] + [r.get('make.sh check', 'not run'), 'fails' if r.get('linktest', ('', 0))[1] else 'nothing' if 'linktest' in r else 'not run']

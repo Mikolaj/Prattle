@@ -1,64 +1,69 @@
 #!/usr/bin/env python3
-"""Reports for each property of a module what its tests found and whether it is
-proved, and compares this with what its marks expect. properties.sh runs it.
+"""Prints for each property of a module the result of its tests and whether it
+is proved, together with what its marks expect. properties.sh runs it.
 
 usage: checked/properties/verdicts.py M SAID CODE
 
-SAID is what the test program of MProps printed, and CODE its exit status, or
-in words why there is no such program.
+SAID is the output of the test program of MProps, CODE its exit status, or in
+words why there is no such program.
 
-A property is *proved* only if AnTT says so now, for the tree Mprops of
+A property is *proved* only if AnTT says so now, about the tree Mprops of
 MADE. AnTT has to accept the module Stated there, whose theorem NAME-stated
-is what stated.py says about the machine on GHC's Core of the property,
-and has to report that this theorem assumes nothing, neither a hole nor an
-axiom. That a name is in a file is no proof.
+is what stated.py states about the machine on GHC's Core of the property,
+and to report that this theorem assumes nothing, neither a hole nor an
+axiom. That a name occurs in a file is no proof.
 
-make.sh has to have finished the tree with the current printer and library,
-the files that the tree was made from have to be the current ones, and
-its modules must not have been changed since; otherwise the tree is about
-something else. The cache is trusted here; prove.sh checks without it, and
-also that the Core is what the linker writes now. A theorem that requires
-more than a value of each argument holds under a condition, which stated.py
-reports: it is counted separately from those that are proved.
+The tree has to be up to date: make.sh has finished it, with the current
+printer and library; the hand files that it was made from are the current
+ones; and nobody has written into its modules since. The cache is trusted
+here; prove.sh checks without it, and also checks that the Core is what the
+linker writes now.
 
-A run that reached a limit of time or memory has no answer: it is neither
-passed nor failed, neither proved nor refused. The first line of SAID names
-the tests of the module, one for each type at which a property is tested, so
-that a test that the run did not reach is reported as missing.
+A theorem that requires more than that each argument has a value holds under
+a condition, which stated.py prints: it is counted separately, not among the
+proved ones.
 
-A property is `idle` if its text, together with that of the helpers that it
-uses, has more than one premise, `==>`: the harness counts premises by their
-place in a run, so one that is never true could be hidden by another. A
-property with a premise that no test reached is `idle` too. The harness
-cannot count a premise that is written as an arm `is True` of a `case` or
-an `if`, beside an arm that says more than `is False`. If such a property
-passes, a note follows its verdict.
+A run that met a limit of time or memory has no answer: it is neither passed
+nor failed, neither proved nor refused. The first line of SAID names the
+tests of the module, one for each type at which a property is tested, so a
+test that the run did not reach is noticed.
 
-A property is a line `p_NAME ::`. A line reports a name `p_NAME` without such
-a line, a function that gives a `Say` and is neither named like this nor used
-by a property, and a module without any property.
+A property is `idle` if its definition, with the helpers that it uses, has
+more than one premise, `==>`: the harness counts premises by their place in a
+run, so one that is never met would be hidden by another. It is also `idle`
+if no test reached one of its premises. The harness cannot count a premise
+that is written as an arm `is True` of a `case` or an `if`, beside an arm
+that says more than `is False`; the verdict of such a property has a note if
+it passes. There is no note for an equation or a guard that says `= is True`.
 
-Marks, each a line of the comment directly above the property:
-  -- not proved: REASON    its proof was given up or not tried; the tree
-                           leaves it out
-  -- refuted: REASON       it is false, and the tests show it; it stays, so
-                           that it is not stated again
+A property is a line `p_NAME ::`. A separate line reports a name `p_NAME`
+without such a line, a function that returns a `Say` but is neither called
+p_NAME nor used by a property, and a module without any property.
+
+Marks, each a line of the comment right above the property:
+
+  -- not proved: REASON
+      its proof was given up or not tried; the tree leaves it out
+  -- refuted: REASON
+      it is false, and the tests show it; it stays, so that nobody
+      states it again
   -- refuted, which no test shows: REASON
-                           it is false, though the tests pass
-  -- no answer: REASON     its tests run out of time or memory
+      it is false, though the tests pass
+  -- no answer: REASON
+      its tests are out of time or memory
 
 A mark is about the property at all its types: it is enough if one of them
-is as the mark says. No mark covers a run that crashed or never began. `no
-answer` covers only the property at which the run of the module reached a
-limit of time or of memory, or was killed (exit 137, which is taken for a
-lack of memory), and not those after it.
+is as the mark says. No mark is about a run that died or never began. `no
+answer` is only about the property at which the run of the module met a limit
+of time or memory, or was killed (exit 137, which is taken for a lack of
+memory), and not about those after it.
 
 A line that is not as the marks expect has `NOT AS EXPECTED` in it. With
 ROWS=1 there is a line for each property and not for each test, so that its
-name is the same whatever was found: KIND, NAME, passed, failed or none, WHAT
-was reported, and, for an expected failure, `expected: REASON`, with tabs
-between them. KIND is `property` for the tests and `property-theorem` for the
-proof.
+name does not depend on the result. It has tabs between its fields: KIND,
+NAME, passed, failed or none, WHAT was printed, and, for a failure that
+is expected, `expected: REASON`. KIND is `property` for the tests and
+`property-theorem` for the proof.
 """
 import filecmp, glob, json, os, re, subprocess, sys
 import stated
@@ -170,7 +175,7 @@ def arms(b, i, j):
     if not words or words[0].start() != i or words[0][0] not in ('case', 'if'): return []
     # the words that belong to this expression, and not to a case or an if
     # inside it
-    bar = re.compile(r'if\s*(?=\|)').match(b, i); at = {}; open_ = 0
+    bar = re.compile(r'if\s*(?=\|)|(?<=\\)case\s*').match(b, i); at = {}; open_ = 0
     for m in words[1:]:
         if m[0] == words[0][0] and not re.match(r'if\s*\|', b[m.start():j]): open_ += 1
         elif m[0] in (('of',) if words[0][0] == 'case' else ('then', 'else')):

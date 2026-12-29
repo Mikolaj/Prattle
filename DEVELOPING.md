@@ -79,6 +79,7 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `matrix` | Is each Haskell file a row of the matrix, or is there a reason why not, does each hole there have its reason, and do two steps contradict each other? See *The matrix* in TESTING.md |
 | `fault.matrix`, `fault.pool` | Is a fault in a hand file or in a property detected by one step of the matrix, and by no other? Do `take`, `run`, `ok` and `proof` report it where something is missing or wrong in what they rest on, such as in what GHC gave? |
 | `fault.linker`, `fault.printer`, `fault.trees`, `fault.updates`, `fault.machine`, `fault.tests`, `fault.steps` | If there is a mistake, does a test fail? Each plants faults in a copy: in the linker; in the plugin, the cuts and the operations; in a finished tree, or in a file that it is made from; in GHC's files; in the machine written in Haskell, after comparing it with the one in AnTT; in a small kit for the test program, and in another one for `make.sh` and `prove.sh` |
+| `fault.once` | Does the test program run a command again where something that it used has changed, and skip it where nothing has? This runs in a small kit under `MADE`, with a change of each kind |
 | `fault.scenarios` | Do the kinds of the ten everyday programs detect a wrong example of the wish, a wrong version that is rejected by a property other than the one it is meant for, and a property that is always true? |
 | `fault.specFirst`, `fault.decoder` | Does `check.specFirst` detect a history in the wrong order, in small repositories made for that, and `check.decoder` each of 49 mistakes planted in the decoder? |
 | `taken` | Which of the programs in `tests/taken.list`, which Prattle refused when they were entered, does it accept now, and does each refusal have the same message as before? |
@@ -115,7 +116,7 @@ In the column *Written by*, `hand` means *not generated*, and not that a person 
 | `ghc-tests/` | `t fault.console ghc-tests.console/ matrix` |
 | a script in `loop/` | `t loop check.loopFill check.loopPay check.chosen fault.steps`, and `python3 loop/faults.py` |
 | `checked/run.py`, `checked/theorems.py`, `loop/survey.py` | `t fault.pool fault.matrix take run ok check.reached` |
-| `tests/` | `t law matrix fault.tests fault.steps fault.verdicts fault.pool fault.matrix` |
+| `tests/` | `t law matrix fault.tests fault.once fault.steps fault.verdicts fault.pool fault.matrix` |
 | `make.sh`, `checked/prove.sh`, `checked/on` | `rm $MADE/stamps/* $MADE/trees/*/finished`, or else no step runs again, then `t fault.steps make proof fault.trees loop` |
 | anything, before you publish it | `t ci` |
 

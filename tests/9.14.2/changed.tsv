@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
+# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Again.best	-	*		expected: 28 of up to 36: the one input with an empty list that has a result is `best [] []`, and a 
 Bits.bytes	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
@@ -57,7 +57,7 @@ Lists.cut	-	*	{the properties refuse every change, and no line says why there is
 Lists.firsts	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Lists.initial	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Lists.rest	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
-Loan.deduction	-	*		expected: 70 of up to 160: not free, only rare: `p_firstPound` refuses each at arguments that a test
+Loan.deduction	-	*		expected: 96 of up to 160: not free, only rare: `p_firstPound` refuses each at arguments that a test
 LoanProgram.prototype	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Loops.above	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Loops.backwards	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
@@ -65,7 +65,7 @@ Loops.before	-	*	{the properties refuse every change, and no line says why there
 Loops.late	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Loops.paired	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Members.raised	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 172 changed functions, 0 that no proper
-Move.rookmoves	-	*		expected: 51 of up to 300: the order of the list; the answer for a start off the board; the answer f
+Move.rookmoves	-	*		expected: 60 of up to 300: the order of the list; the answer for a start off the board; the answer f
 Namesakes.firstThere	-	*		expected: the elements may be of any type, and each property is about lists of numbers; no answer: N
 Namesakes.joined	-	*		expected: the elements may be of any type, and each property is about lists of numbers; no answer: N
 Namesakes.known	-	*		expected: the elements may be of any type, and each property is about lists of numbers; no answer: N
@@ -100,13 +100,13 @@ RBTree_height.append	-	*		expected: 137 of up to 137: the property speaks of the
 Ranges.below	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Ranges.columns	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Ranges.distinct	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
-Ranges.joinedBy	-	*		expected: 49 of up to 59: no property covers the empty list; 297 changed functions, of 300 in tim
+Ranges.joinedBy	-	*		expected: 49 of up to 59: no property covers the empty list; 300 changed functions, 49 that no pr
 Ranges.rows	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
-Ranges.stepped	-	*		expected: 11 of up to 15: no property covers a range whose first two numbers are the same; 300 ch
+Ranges.stepped	-	*		expected: 13 of up to 15: no property covers a range whose first two numbers are the same; 300 ch
 Ranges.text	-	*		expected: 41 of up to 43: the property asks for the lines that `rows` gives, and small ones with an 
 Rests.times	-	*		expected: no small input gives a short value within the time limit, since one of its arguments is a function; no answer:
-Shown.shownBool	-	*		expected: 79 of up to 300: the property says only that the two texts are not the same; 79 changed fu
-Shown.shownColour	-	*		expected: 98 of up to 233: the property is about `Mixed` only; 143 changed functions, of 300 in ti
+Shown.shownBool	-	*		expected: 123 of up to 300: the property says only that the two texts are not the same; 123 changed 
+Shown.shownColour	-	*		expected: 106 of up to 233: the property is about `Mixed` only; 300 changed functions, 106 that no
 Shown.shownInt	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Shown.shownInts	-	*		expected: 8 of up to 11: the properties ask for the numbers in their order and count the commas, but
 Steps.all_	-	*		expected: no small input gives a short value within the time limit, since a step is a function; no answer: NOT TRIED, no
@@ -132,6 +132,6 @@ Usual.upto	-	*	{the properties refuse every change, and no line says why there i
 Walk.sevens	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Walk.walk	-	*		expected: no small input gives a short value within the time limit, since one of its arguments is a function; no answer:
 Walked.total	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
-WaterBill.waterBill	-	*		expected: 8 of up to 300: not free, only not asked: a changed function differs at one to three small
-Zlib.decode	-	*		expected: 33 of up to 100: with some of the changed functions the properties have no answer within the time limit; no 
-Zlib.prototype	-	*		expected: with hardly any of the changed functions do the properties have an answer within the time limit; no answer: 37 c
+WaterBill.waterBill	-	*		expected: 11 of up to 300: not free, only not asked: a changed function differs at one to three smal
+Zlib.decode	-	2026-12-29 13:59:38 ffe87b6b		expected: 33 of up to 100: with some of the changed functions the properties have no answer within the time limit; no 
+Zlib.prototype	-	2026-12-29 13:59:38 ffe87b6b		expected: with hardly any of the changed functions do the properties have an answer within the time limit; no answer: 37 c

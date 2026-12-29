@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 20:34:55 6cb5a8e8
+# * is the last run of all these tests: 2026-12-29 22:31:56 7082b92f; a later run, which skipped what had not changed, had the same results: 2026-12-29 23:31:27 7082b92f
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Append.losesBlack	*	-
 AssocP.dropsFirst	-	*		not refuted by p_assocP
@@ -68,7 +68,7 @@ converter.nearerMeasure	*	-
 converter.neverFields	*	-
 converter.noConstructor	*	-
 converter.noEnd	*	-
-converter.noSignature	*	2026-12-28 10:47:24 d2b5a329		GHC refuses: [GHC-61948] Could not find module ‘Data.Vector’. Perhaps you meant Data.Functor (from b
+converter.noSignature	2026-12-28 20:34:55 6cb5a8e8	*		GHC refuses: [GHC-61948] Could not find module ‘Data.Vector’. Perhaps you meant Data.Functor (from b
 converter.openArgument	*	-
 converter.originals	*	-
 converter.ownCount	*	-
@@ -84,7 +84,7 @@ converter.sample	*	-
 converter.setOfLibrary	*	-
 converter.slices	*	-
 converter.smallNoEnd	*	-
-converter.sumInside	*	2026-12-28 09:14:42 d2b5a329		no answer: the repository states no license, and `liquid/make.sh fetch` has not brought it into CLON
+converter.sumInside	2026-12-28 20:34:55 6cb5a8e8	*		no answer: the repository states no license, and `liquid/make.sh fetch` has not brought it into CLON
 converter.theorem	*	-
 converter.theoremUnchecked	*	-
 converter.theoremWithoutCases	*	-

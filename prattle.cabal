@@ -12,13 +12,13 @@ tested-with:   GHC ==9.14.2 || ==9.12.5
 common all
   default-language: GHC2024
   ghc-options:      -Wall
-  build-depends:    base >= 4.21 && < 5, containers
+  build-depends:    base >= 4.21 && < 5, bytestring, containers
 
 -- the pure part of the program, which haskell-ci can also build without the tests
 library
   import:           all
   hs-source-dirs:   tests/pure
-  exposed-modules:  Ledger, Matrix, Output
+  exposed-modules:  Ledger, Matrix, Once, Output, Trace
 
 -- cabal test, or cabal run prattle-tests -- NAME..; see TESTING.md
 test-suite prattle-tests
@@ -26,7 +26,7 @@ test-suite prattle-tests
   type:             exitcode-stdio-1.0
   hs-source-dirs:   tests, trusted
   main-is:          Main.hs
-  other-modules:    Laws, Link, LinkerLaws, LinkerRule
+  other-modules:    Laws, Leave, Link, LinkerLaws, LinkerRule, TraceLaws
   ghc-options:      -threaded
   -- all but the last two come with GHC; QuickCheck is what tasty-quickcheck passes on
   build-depends:    prattle, directory, filepath, process, stm, time, unix, tasty, tasty-quickcheck

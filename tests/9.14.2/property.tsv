@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
+# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.p_lemma3_gen	*	-
 Again.p_firstOfThem	*	-
@@ -107,14 +107,14 @@ Lift.p_lastButton	*	-
 Lift.p_stayNothing	*	-
 Lift.p_toGround	*	-
 ListISort_perm.p_insertSort	*	-
-Lists.p_addedBack	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_addedLess	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_butLastBack	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_cutParts	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_firstsFront	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_initialNamed	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_initialStops	2026-12-29 02:59:10 ddc2f506+	-
-Lists.p_restBack	2026-12-29 02:59:10 ddc2f506+	-
+Lists.p_addedBack	*	-
+Lists.p_addedLess	*	-
+Lists.p_butLastBack	*	-
+Lists.p_cutParts	*	-
+Lists.p_firstsFront	*	-
+Lists.p_initialNamed	*	-
+Lists.p_initialStops	*	-
+Lists.p_restBack	*	-
 Loan.p_cutDownOnly	*	-
 Loan.p_firstPound	*	-
 Loan.p_hundredsOver	*	-
@@ -133,16 +133,16 @@ LoanProgram.p_wrongHowOften	*	-
 LoanProgram.p_wrongLoan	*	-
 LoanProgram.p_wrongNumberOfWords	*	-
 LoanProgram.p_wrongPay	*	-
-Loops.p_above_in_place	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_above_members	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_backwards_append	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_backwards_twice	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_before_parts	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_lateKeeps	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_lateStarts	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_pairedBack	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_pairedOther	2026-12-29 02:59:10 ddc2f506+	-
-Loops.p_pairedShorter	2026-12-29 02:59:10 ddc2f506+	-
+Loops.p_above_in_place	*	-
+Loops.p_above_members	*	-
+Loops.p_backwards_append	*	-
+Loops.p_backwards_twice	*	-
+Loops.p_before_parts	*	-
+Loops.p_lateKeeps	*	-
+Loops.p_lateStarts	*	-
+Loops.p_pairedBack	*	-
+Loops.p_pairedOther	*	-
+Loops.p_pairedShorter	*	-
 Members.p_anyMembers	*	-
 Members.p_members	*	-
 MonadList.p_associativity	*	-
@@ -213,9 +213,9 @@ Ranges.p_joinedBy_step	*	-
 Ranges.p_rows_no_ends	*	-
 Ranges.p_stepped	*	-
 Ranges.p_text_of_rows	*	-
-Rests.p_timesNone	2026-12-29 02:59:10 ddc2f506+	-
-Rests.p_timesOnce	2026-12-29 02:59:10 ddc2f506+	-
-Rests.p_timesSum	2026-12-29 02:59:10 ddc2f506+	-
+Rests.p_timesNone	*	-
+Rests.p_timesOnce	*	-
+Rests.p_timesSum	*	-
 Shown.p_bool_apart	*	-
 Shown.p_int_digits	*	-
 Shown.p_int_no_zero_first	*	-
@@ -245,10 +245,10 @@ Strict.p_shareQuotient	*	-
 Sums.p_onlyWritten	*	-
 Sums.p_readsBack	*	-
 Sums.p_refuses	*	-
-Total.p_anyOrder	2026-12-29 02:59:10 ddc2f506+	-
-Total.p_noneAbove	2026-12-29 02:59:10 ddc2f506+	-
-Total.p_ofJoined	2026-12-29 02:59:10 ddc2f506+	-
-Total.p_ofOne	2026-12-29 02:59:10 ddc2f506+	-
+Total.p_anyOrder	*	-
+Total.p_noneAbove	*	-
+Total.p_ofJoined	*	-
+Total.p_ofOne	*	-
 Tree.p_hasKeys	*	-
 Tree.p_sizeCounts	*	-
 Tree.p_staysOrdered	*	-

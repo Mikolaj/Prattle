@@ -95,9 +95,17 @@ p_i n = if f n then (if n > 5 then is True else is False) else is (n < 7)
 
 p_j :: Natural -> Say
 p_j n = case f n of Just _ -> is True; Nothing -> is False
+
+p_k :: [Natural] -> Say
+p_k = \case
+  [] -> is True
+  n : _ -> is (n < 7)
+
+p_l :: Maybe Natural -> Say
+p_l = \case Just _ -> is True; Nothing -> is False
 H
-program 'echo "tests: p_a, p_b, p_c, p_d, p_e, p_f, p_g, p_h, p_i, p_j"; for x in a b c d e f g h i j; do echo "One.p_$x: passed, 5 tests"; done'
-for x in a c e f g h; do say "a premise written as an arm that is true, in p_$x" 0 "^property${tab}One.p_$x${tab}passed${tab}passed, 5 tests; note: it has an arm .is True." rows One; done; for x in b d i j; do not "an answer of yes or no in two arms, in p_$x" "One.p_$x$tab.*note"; done; say "the note in the output for a reader" 1 '^One.p_a: passed, 5 tests; note: it has an arm .is True.' checked/properties.sh One
+program 'echo "tests: p_a, p_b, p_c, p_d, p_e, p_f, p_g, p_h, p_i, p_j, p_k, p_l"; for x in a b c d e f g h i j k l; do echo "One.p_$x: passed, 5 tests"; done'
+for x in a c e f g h k; do say "a premise written as an arm that is true, in p_$x" 0 "^property${tab}One.p_$x${tab}passed${tab}passed, 5 tests; note: it has an arm .is True." rows One; done; for x in b d i j l; do not "an answer of yes or no in two arms, in p_$x" "One.p_$x$tab.*note"; done; say "the note in the output for a reader" 1 '^One.p_a: passed, 5 tests; note: it has an arm .is True.' checked/properties.sh One
 cat > "$p/OneProps.hs" <<'H'
 module OneProps where
 

@@ -1,0 +1,8 @@
+# the runs of runs.list that are started once for each program, and not once for all: RUN | the programs that take long and get all of CPUS, where any other gets one CPU | a command that prints
+# the names of the programs, one on each line. So a changed program does not make any other one run again (Leave.hs). This does not apply to `liquid` and `ghc-tests`, which prepare something before the first test
+# and divide the tests among the CPUs themselves, or to `taken`, whose test `words` is about all of them.
+loop | Forms Zlib | python3 loop/standing.py names
+examples | - | scenarios/scenarios.sh names
+own | - | scenarios/scenarios.sh names
+scenario-wrong | - | scenarios/scenarios.sh names
+scenario-property | - | scenarios/scenarios.sh names

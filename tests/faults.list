@@ -7,6 +7,7 @@ console | ^11 faults, 0 not as they should be$ | ghc-tests/make.sh faults
 machine | ^120 of 120 noticed: | checked/machine/states.sh && python3 checked/machine/faults.py
 loop | ^[1-9][0-9]* rows$ | said=$(python3 loop/faults.py plant); echo "$said"; ! echo "$said" | grep GONE
 tests | ^faults of the tests: done$ | tests/faults.sh
+once | ^once: done$ | ONCE=no tests/once.sh
 steps | ^steps: done$ | tests/steps.sh
 properties | ^faults of the properties: done$ | checked/properties/faults.sh
 verdicts | ^verdicts: done$ | tests/verdicts.sh

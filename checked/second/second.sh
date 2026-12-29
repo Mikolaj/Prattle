@@ -34,7 +34,7 @@ files)
 library)
   l=$out/library; k=$out/kit; rm -rf "$l" "$k"; mkdir -p "$l/1" "$l/2" "$k/kit/trusted" "$k/kit/checked" "$k/made/plugin"; ln -s "$first" "$k/made/plugin/"; ln -s "$made/hi" "$k/made/hi"; cp "$on" "$k/kit/checked/"
   # print.sh calls the printer in one place: there the second one gets its place beside it
-  python3 - "$kit/trusted/print.sh" "$k/kit/trusted/print.sh" "$out/second.so" "$words" <<'P' || stop "print.sh calls the printer in another way than this script knows"
+  python3 -I - "$kit/trusted/print.sh" "$k/kit/trusted/print.sh" "$out/second.so" "$words" <<'P' || stop "print.sh calls the printer in another way than this script knows"
 import sys
 s = open(sys.argv[1]).read()
 for a, b in ((r'"-fplugin-library=$so;print-core;PrintCore;[\"$o\"]"', r'"-fplugin-library=$so;print-core;PrintCore;[\"$o/1\"]" "-fplugin-library=' + sys.argv[3] + r';second-printer;Second;[\"$o/2\",' + sys.argv[4] + ']"'), ('[ -f "$o/$m.core" ]', '[ -f "$o/1/$m.core" ]')):

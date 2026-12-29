@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
+# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Assay.showCount	*	-
 Board.colourOf	*	-
@@ -134,32 +134,32 @@ Rope.above	*	2026-12-26 09:30:56 ac88f2a		refused: printer: standing/Rope/antt/s
 Rope.weight	*	-
 ShelfCheck.decimals	*	-
 ShelfCheck.key	*	-
-Small.atMost	*	-
-Small.bare	*	-
-Small.below	*	-
-Small.byte	*	-
-Small.choose	*	-
-Small.distance	*	-
-Small.divided	*	-
-Small.equal	*	-
-Small.forced	*	-
-Small.largest	*	-
-Small.less	*	-
-Small.literal	*	-
-Small.minus	*	-
-Small.modulo	*	-
-Small.next	*	-
-Small.no	*	-
-Small.one	*	-
-Small.orZero	*	-
-Small.order	*	-
-Small.quotient	*	-
-Small.remainder	*	-
-Small.rest	*	-
-Small.swapped	*	-
-Small.times	*	-
-Small.two	*	-
-Small.unused	*	-
+Small.atMost	2026-12-29 11:08:35 12362dbb	-
+Small.bare	2026-12-29 11:08:35 12362dbb	-
+Small.below	2026-12-29 11:08:35 12362dbb	-
+Small.byte	2026-12-29 11:08:35 12362dbb	-
+Small.choose	2026-12-29 11:08:35 12362dbb	-
+Small.distance	2026-12-29 11:08:35 12362dbb	-
+Small.divided	2026-12-29 11:08:35 12362dbb	-
+Small.equal	2026-12-29 11:08:35 12362dbb	-
+Small.forced	2026-12-29 11:08:35 12362dbb	-
+Small.largest	2026-12-29 11:08:35 12362dbb	-
+Small.less	2026-12-29 11:08:35 12362dbb	-
+Small.literal	2026-12-29 11:08:35 12362dbb	-
+Small.minus	2026-12-29 11:08:35 12362dbb	-
+Small.modulo	2026-12-29 11:08:35 12362dbb	-
+Small.next	2026-12-29 11:08:35 12362dbb	-
+Small.no	2026-12-29 11:08:35 12362dbb	-
+Small.one	2026-12-29 11:08:35 12362dbb	-
+Small.orZero	2026-12-29 11:08:35 12362dbb	-
+Small.order	2026-12-29 11:08:35 12362dbb	-
+Small.quotient	2026-12-29 11:08:35 12362dbb	-
+Small.remainder	2026-12-29 11:08:35 12362dbb	-
+Small.rest	2026-12-29 11:08:35 12362dbb	-
+Small.swapped	2026-12-29 11:08:35 12362dbb	-
+Small.times	2026-12-29 11:08:35 12362dbb	-
+Small.two	2026-12-29 11:08:35 12362dbb	-
+Small.unused	2026-12-29 11:08:35 12362dbb	-
 Strings.after	*	-
 Strings.allOf	*	-
 Strings.butLast	*	-
@@ -221,4 +221,4 @@ Zlib.run	-	*	refused: GHC: MADE/loop/standing/Zlib/gen/One.hs:81:13: error: [GHC
 Zlib.symbol	-	*	refused: clause: symbol_arg1-is: the run is too long to show. Mostly it goes round a loop over an un	refused: GHC: standing/Zlib-1/gen/One.hs:50:4: error: [GHC-83865] Couldn't match expected type: [Nat
 Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
 Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l	weaker: throws, says nothing or does not terminate where GHC has a value: No at 5; `unfinished` is in the cl
-run	*	-
+run	2026-12-29 13:59:38 ffe87b6b	-

@@ -36,9 +36,11 @@ def asked(name, rows, change=None):
     about each
     """
     d = f'{MADE}/plants/{name}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(f'{d}/said'); made = f'{d}/made'; os.makedirs(f'{made}/trees'); os.makedirs(f'{made}/tmp')
-    shutil.copytree(kit, f'{d}/kit', ignore=lambda at, ns: [n for n in ns if n in ('made', 'dist-newstyle', '__pycache__', '.git') or at.endswith('/ci') and n == 'work'])
-    for x in os.listdir(MADE):
-        if x not in ('trees', 'matrix', 'plants', 'said', 'stamps', 'tmp', 'tests.lock'): os.symlink(f'{MADE}/{x}', f'{made}/{x}')
+    # without the tables, which every run writes, and without what only a reader
+    # needs
+    shutil.copytree(kit, f'{d}/kit', ignore=lambda at, ns: [n for n in ns if n in ('made', 'dist-newstyle', '__pycache__', '.git') or at.endswith('/ci') and n == 'work' or at == f'{kit}/tests' and n[0].isdigit() or at == kit and n.endswith('.md')])
+    # by name, since other commands put files beside these
+    for x in 'check.out', 'harness', 'hi', 'library', 'library.list', 'plugin', 'primitives.core', 'programs', 'tools', 'zlib': os.symlink(f'{MADE}/{x}', f'{made}/{x}')
     # put.sh removes the stamp of the trees
     shutil.copytree(f'{MADE}/stamps', f'{made}/stamps')
     mine = [t for t, m, *ns in trees if change and change[0].startswith(f'checked/proofs/{t}/')

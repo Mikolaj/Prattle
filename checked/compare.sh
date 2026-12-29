@@ -27,7 +27,7 @@ eq=$(python3 "$kit/skeleton.py" "$dir" module "$name"); x=$(sed -n 's/^abbrev pu
 # the modules of the program without their export lists, so that their types can
 # be shown
 modules=$(cd "$dir/build" && ls *.types | sed 's/\.types$//')
-for i in $modules; do python3 -c 'import re, sys; s = open(sys.argv[1]).read(); print(re.sub(r"(?m)^module\s+(\S+?)\s*\([\s\S]*?\)\s*where\b", r"module \1 where", s, count=1))' "$(dirname "$hs")/$i.hs" > "$t/hs/$i.hs"; done
+for i in $modules; do python3 -I -c 'import re, sys; s = open(sys.argv[1]).read(); print(re.sub(r"(?m)^module\s+(\S+?)\s*\([\s\S]*?\)\s*where\b", r"module \1 where", s, count=1))' "$(dirname "$hs")/$i.hs" > "$t/hs/$i.hs"; done
 python3 "$kit/shown.py" "$dir" "$eq" "$x" "$t/hs" "$t/types" "$m.$name" > "$t/shown" || exit 1
 f=$(head -1 "$t/shown"); shown=$(sed 1d "$t/shown")
 tool=$made/tools/hand; "$kit/on" "$tool" haskell "$f" "$modules" "$shown" "$given" "$t/hs/Main.hs" && "$kit/on" "$tool" antt "$eq" "$x" "$dir/antt/src/$eq.antt" "$t/types" "$given" "$t/Try.antt" || exit 1

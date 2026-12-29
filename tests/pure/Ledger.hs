@@ -1,18 +1,21 @@
--- | The list of our tests: when, and at which version of Prattle, each last
--- passed and last failed. This module is pure; "Main" reads and writes the
--- files.
+-- | The list of the tests, with the time and the version of Prattle at which
+-- each last passed and last failed. Pure; "Main" reads and writes the files.
 --
--- A table is a text with a line for each test, whose fields are separated by
--- tabs: the name; the last pass; the last failure; why it is expected to fail,
--- or under which condition it passes, if either is so; and what was reported
--- for the last failure, if that is something else. A pass or a failure is a
--- time in UTC and a version, such as @2030-01-02 03:04:05 abc1234@; or @-@, for
--- never; or @*@, for the last run that had all tests of the table, whose time
--- and version are in the first line. So a run with the same results as the run
--- before it changes one line.
-module Ledger (Name, Stamp, Verdict (..), inWords, Entry (..), Table (..), empty, table, text, ofRun, joined, noted, marked, passes, expected, unexpected, worst, asForeseen, wrong, better, under, strays, summary) where
+-- A table is a text with a line for each test. The fields of a line are
+-- separated by tabs: the name; the last pass; the last failure; the reason why
+-- the test is expected to fail, or the condition under which it passes, if
+-- there is one; and the words of the last failure, if they are not the same as
+-- the reason.
+--
+-- A pass or a failure is given by a time in UTC and a version, as @2030-01-02
+-- 03:04:05 abc1234@; or by @-@, for never; or by @*@, for the last run that had
+-- all tests of the table, whose time and version are in the first line. So a
+-- run with the same results as the run before it changes one line. A later run
+-- of all may have skipped what had not changed: the first line then has the
+-- time of that run too, and a @*@ means that it found nothing else there.
+module Ledger (Name, Stamp, Verdict (..), inWords, Entry (..), Table (..), empty, table, text, ofRun, entered, joined, noted, marked, passes, expected, unexpected, worst, asForeseen, wrong, better, under, strays, summary) where
 
-import Data.List (dropWhileEnd, intercalate, isInfixOf, isPrefixOf, sort, stripPrefix)
+import Data.List (dropWhileEnd, inits, intercalate, isInfixOf, isPrefixOf, sort, stripPrefix, tails)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 
@@ -36,32 +39,36 @@ inWords f = \case Passed -> Passed; PassedIf w -> PassedIf (f w); Foreseen x w -
 -- its condition; or empty.
 data Entry = Entry { passed, failed :: Stamp, mark, said :: String } deriving (Eq, Show)
 
--- | A table with the last run that had all of its tests.
-data Table = Table { whole :: Stamp, entries :: Map Name Entry } deriving (Eq, Show)
+-- | With the last run that had all of its tests, and a later one that had all
+-- except those that were skipped.
+data Table = Table { whole, partly :: Stamp, entries :: Map Name Entry } deriving (Eq, Show)
 
 empty :: Table
-empty = Table "" Map.empty
+empty = Table "" "" Map.empty
 
 fields :: String -> [String]
 fields s = case break (== '\t') s of
   (a, _ : rest) -> a : fields rest
   (a, []) -> [a]
 
-header :: String
+header, but :: String
 header = "# * is the last run of all these tests: "
+but = "; a later run, which skipped what had not changed, had the same results: "
 
 table :: String -> Either String Table
 table s = mapM entry [l | l <- lines s, take 1 l /= "#", l /= ""] >>= \es -> let ns = sort (map fst es) in
-  case [a | (a, b) <- zip ns (drop 1 ns), a == b] of n : _ -> Left ("two lines for " ++ n); [] -> Right (Table w (Map.fromList es))
+  case [a | (a, b) <- zip ns (drop 1 ns), a == b] of n : _ -> Left ("two lines for " ++ n); [] -> Right (Table w w' (Map.fromList es))
  where
-  w = case lines s of l : _ | Just t <- stripPrefix header l -> given t; _ -> ""
+  (w, w') = case lines s of
+    l : _ | Just t <- stripPrefix header l -> case [(a, r) | (a, b) <- zip (inits t) (tails t), Just r <- [stripPrefix but b]] of (a, r) : _ -> (given a, r); [] -> (given t, "")
+    _ -> ("", "")
   entry l = case fields l of
     n : p : f : more | n /= "", length more < 3, x <- concat (take 1 more), s' <- concat (drop 1 more), e <- Entry (given p) (given f) x s' -> Right (n, if s' == "" && failed e /= "" && not (passes e) then e { said = x } else e)
     _ -> Left ("not a line of a table: " ++ l)
   given = \case "-" -> ""; "*" -> w; t -> t
 
 text :: Table -> String
-text (Table w es) = unlines ((header ++ shown "" w) : "# test\tlast passed\tlast failed\twhy it is expected to fail, or the condition under which it passes\twhat the last failure said, if different" : map line (Map.toList es))
+text (Table w w' es) = unlines ((header ++ shown "" w ++ (if w' == "" then "" else but ++ w')) : "# test\tlast passed\tlast failed\twhy it is expected to fail, or the condition under which it passes\twhat the last failure said, if different" : map line (Map.toList es))
  where
   line (n, e@(Entry p f x s)) = dropWhileEnd (== '\t') (intercalate "\t" [n, shown w p, shown w f, x, if s == x && not (passes e) then "" else s])
   shown star t = if t == "" then "-" else if t == star then "*" else t
@@ -69,7 +76,7 @@ text (Table w es) = unlines ((header ++ shown "" w) : "# test\tlast passed\tlast
 -- | One run as a table. If a test has two verdicts, a failure counts. The words
 -- are cut to what fits on a line.
 ofRun :: Stamp -> Bool -> [(Name, Verdict)] -> Table
-ofRun t full vs = Table (if full then t else "") (Map.fromListWith (\a b -> if failed a /= "" then a else b) [(n, entry v) | (n, v) <- vs])
+ofRun t full vs = Table (if full then t else "") "" (Map.fromListWith (\a b -> if failed a /= "" then a else b) [(n, entry v) | (n, v) <- vs])
  where
   entry = \case
     Passed -> Entry t "" "" ""
@@ -77,6 +84,21 @@ ofRun t full vs = Table (if full then t else "") (Map.fromListWith (\a b -> if f
     Foreseen x s -> Entry "" t "" (cut (known ++ x ++ "; " ++ s))
     -- otherwise its own words would excuse it
     Failed s -> Entry "" t "" (let w = cut s in if known `isPrefixOf` w then cut ("it says " ++ w) else w)
+
+-- | The table after a run, some of whose tests may have been skipped: the
+-- argument @left@ has the times at which these ran. If the result of a
+-- skipped test is the same as before, its line stays. In a run of all tests
+-- in which any was skipped, this holds too for the results from the last run
+-- of all before it, since the new run did not check what the skipped tests
+-- would give now.
+entered :: Stamp -> Map Name Stamp -> Bool -> [(Name, Verdict)] -> Table -> Table
+entered t left full vs old = if part then new { partly = t } else new
+ where
+  part = full && whole old /= "" && any ((`Map.member` left) . fst) vs
+  new = (old `joined` (ofRun t (full && not part) []) ) `joined` Table "" "" (Map.fromListWith (\a b -> if failed a /= "" then a else b) (concat [Map.toList (entries (ofRun (at n v) False [(n, v)])) | (n, v) <- vs]))
+  at n v = case Map.lookup n (entries old) of
+    Just e | s <- max (passed e) (failed e), [(_, now)] <- Map.toList (entries (ofRun s False [(n, v)])), s /= "", passes e == passes now, if passes e then mark e == mark now else said e == said now, Map.member n left || part && s == whole old -> s
+    _ -> Map.findWithDefault t n left
 
 -- | The first line of the words, as far as it fits on a line of the table; the
 -- kinds of a refusal, which are in front in braces, are all kept, since a
@@ -89,8 +111,9 @@ cut s = case unwords (words (takeWhile (/= '\n') s)) of
 -- | For each test the later pass and the later failure, in whichever order the
 -- tables are given: those of two branches, or a list and a run.
 joined :: Table -> Table -> Table
-joined (Table v a) (Table w b) = Table (max v w) (Map.unionWith both a b)
+joined (Table v v' a) (Table w w' b) = Table u (if max v' w' > u then max v' w' else "") (Map.unionWith both a b)
  where
+  u = max v w
   both d e = Entry p f (maximum ("" : [mark x | x <- [d, e], passed x == p, passes x == (p > f)])) (among said failed f)
    where
     (p, f) = (max (passed d) (passed e), max (failed d) (failed e))
@@ -182,5 +205,5 @@ strays other given t = t { entries = Map.mapWithKey (\n e -> if expected e && ma
 -- | The state of a table, on one line.
 summary :: Table -> String
 summary t = show (length (filter passes es)) ++ " of " ++ show (length es) ++ " pass, " ++ concat [show n ++ " of them under a condition, " | n <- [length [() | e <- es, passes e, mark e /= ""]], n > 0] ++ show (length (filter expected es)) ++ " are expected to fail, "
-  ++ show (length (filter unexpected es)) ++ " fail otherwise; the last run of all tests: " ++ (if whole t == "" then "none" else whole t)
+  ++ show (length (filter unexpected es)) ++ " fail otherwise; the last run of all tests: " ++ (if whole t == "" then "none" else whole t) ++ (if partly t == "" then "" else ", and at " ++ partly t ++ " except for what had not changed")
  where es = Map.elems (entries t)

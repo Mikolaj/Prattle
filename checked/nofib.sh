@@ -12,9 +12,11 @@
 kit=$(cd "$(dirname "$0")/.." && pwd); from=$(realpath "${GHC_TREE:-$kit/../ghc}")/nofib/spectral; to=$kit/checked/programs
 [ -f "$from/gcd/Main.hs" ] || { echo "STOP: no $from/gcd/Main.hs; nofib is a separate repository, a submodule of GHC's: get it into this tree, as 'ci/run.sh' does for the tree that it makes"; exit 1; }
 put() { # NAME SHA256 ; reads the text from stdin
-  new=$(mktemp "$to/.$1.XXXXXX") && cat > "$new"
-  if ! echo "$2  $new" | sha256sum -c --status; then rm "$new"; echo "STOP: $1.hs from $from is not the version that the kit is for"; exit 1; fi
-  if cmp -s "$new" "$to/$1.hs"; then rm "$new"; else chmod 644 "$new" && mv "$new" "$to/$1.hs"; fi
+  # writes only if the text differs: each proof runs this script, and somebody
+  # else may have the folder open
+  text=$(cat; echo .); text=${text%.}
+  [ "$(printf %s "$text" | sha256sum)" = "$2  -" ] || { echo "STOP: $1.hs from $from is not the version that the kit is for"; exit 1; }
+  printf %s "$text" | cmp -s - "$to/$1.hs" || { new=$(mktemp "$to/.$1.XXXXXX") && printf %s "$text" > "$new" && chmod 644 "$new" && mv "$new" "$to/$1.hs"; }
 }
 put Board 4a98f95e8b03091a82d336c4b3bd1a1182283607b2cdb03bf84caca8dd92765b < "$from/mate/Board.hs"
 # its properties, RookProps.hs, are about rookmoves

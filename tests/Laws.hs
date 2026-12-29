@@ -18,11 +18,11 @@ import Test.Tasty.QuickCheck
 -- that these often coincide.
 newtype Listed = Listed Table deriving Show
 instance Arbitrary Listed where
-  arbitrary = Listed <$> (Table <$> stamp <*> (Map.fromList <$> listOf ((,) <$> test <*> entry)))
+  arbitrary = Listed <$> ((\w a es -> Table w (if w /= "" && a > w then a else "") es) <$> stamp <*> stamp <*> (Map.fromList <$> listOf ((,) <$> test <*> entry)))
    where
     stamp = frequency [(1, pure ""), (4, stampOf <$> choose (1, 5))]
     entry = do (p, f) <- (,) <$> stamp <*> stamp; x <- words'; Entry p f x <$> (if f == "" then pure "" else words' `suchThat` (\w -> w /= "" || x == "" || p > f))
-  shrink (Listed (Table w es)) = [Listed (Table w (Map.delete n es)) | n <- Map.keys es]
+  shrink (Listed (Table w a es)) = [Listed (Table w a (Map.delete n es)) | n <- Map.keys es]
 
 stampOf :: Int -> Stamp
 stampOf n = "2030-01-02 03:04:0" ++ show n ++ " abc1234"
@@ -79,6 +79,11 @@ laws =
   , testProperty "a run with the same results changes only one line" $ \(Listed t) -> forAll verdicts $ \vs ->
       let one = joined t (ofRun later True vs); two = joined one (ofRun (stampOf 9 ++ "+") True vs); (a, b) = (lines (text one), lines (text two)) in
       length a === length b .&&. length (filter id (zipWith (/=) a b)) === 1
+  , testProperty "a run that skips tests that have passed changes only one line if the others have the same results; each test has the time of its last run" $ \(Listed t) -> forAll verdicts $ \vs -> forAll verdicts $ \ws -> forAll (sublistOf [n | (n, v) <- vs, not (failing v)]) $ \ns ->
+      let { one = entered later Map.empty True vs t; left = Map.fromList [(n, later) | n <- ns]; then' = stampOf 9 ++ "+"; two = entered then' left True vs one; (a, b) = (lines (text one), lines (text two))
+          ; other = entered then' (Map.fromList [(n, stampOf 1) | n <- ns, n `elem` map fst ws]) False ws one; seen' (n, v) = maximum (map ($ (entries other Map.! n)) [if failing v then failed else passed]) } in
+      length a === length b .&&. length (filter id (zipWith (/=) a b)) === 1 .&&. (whole two, partly two) === (if null ns then (then', "") else (later, then'))
+        .&&. conjoin [counterexample n (seen' (n, v) === then') | (n, v) <- ws, n `notElem` ns] .&&. conjoin [counterexample n (seen' (n, v) >= stampOf 1 && seen' (n, v) < then') | (n, v) <- ws, n `elem` ns]
   , testProperty "a run is red if a test fails unexpectedly or has a different value than GHC" $ \(Listed t) -> forAll verdicts $ \vs ->
       length (wrong (\_ _ -> False) Map.empty t vs) === length [() | (n, Failed w) <- vs, worst w || maybe True (\e -> passes e || mark e == "") (Map.lookup n (entries t))]
   , testProperty "a new failure is expected only if its script says so" $ forAll verdicts $ \vs -> let t = ofRun later False vs in
@@ -95,6 +100,7 @@ laws =
   , testProperty "the list of the known failures has a reason for each, and none twice" $ once $
       map (either (const 0) length . foreseen ["run"]) ["# a\nx.y\t*\tso\nx.z\t9.14.2\tso\nx.z\t9.12.5\tso\nrun.y\t*\tso\tfew\n", "x.y\t*\t\n", "x.y\tso\n", "x.y\t*\tso\nx.y\t9.14.2\tso\n", "run.y\t*\tso\n"] === [4 :: Int, 0, 0, 0, 0]
   , testProperty "a table has one line for each test, and two lines for one test are an error" $ once $ map (isLeft . table) ["a\t-\t*\nb\t-\t*\n", "a\t*\t-\nb\t-\t*\na\t-\t*\n"] === [False, True]
+  , testProperty "without the line about the last run of all tests, a table has no time for such a run" $ once $ map (either (const ("no table", "")) (\t -> (whole t, partly t)) . table) ["", "a\t-\t*\n", "# test\tlast passed\n"] === [("", ""), ("", ""), ("", "")]
   , testProperty "a mark for a different reason than that of the failure is ignored where the table is shown" $ once $
       let t = ofRun later False [("Lists", Failed "b")]; marked' = t { entries = (\e -> e { mark = "a" }) <$> entries t } in
       [unexpected (entries (strays other given marked') Map.! "Lists") | other <- [(/=), \_ _ -> False], given <- [Map.empty, Map.fromList [("Lists", "a")]]] === [True, False, False, False]

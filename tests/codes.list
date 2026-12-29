@@ -15,14 +15,15 @@ customer | props/ | 7 | checked/properties/BezoutProps.hs checked/properties/Tri
 customer | ten/ | 10 | scenarios/*/*.hs
 customer | props/ten/ | 10 | scenarios/*/*Props.hs
 program | manual/ | 84 | checked/manual/*.hs
-program | tools/ | 43 | trusted/*.hs checked/*.hs checked/play/PlayTool.hs checked/second/Both.hs checked/machine/*.hs checked/properties/Say.hs checked/properties/Said.hs checked/properties/Says.hs partners/*.hs partners/undo/*.hs loop/*.hs loop/haskell/*.hs tests/pure/*.hs
+program | tools/ | 45 | trusted/*.hs checked/*.hs checked/play/PlayTool.hs checked/second/Both.hs checked/machine/*.hs checked/properties/Say.hs checked/properties/Said.hs checked/properties/Says.hs partners/*.hs partners/undo/*.hs loop/*.hs loop/haskell/*.hs tests/pure/*.hs
 program | nofib/ | 94 | = python3 loop/survey.py programs
 none | refused RULES | 1 | checked/tests/Ruled.hs
 none | needs GHC.Plugins | 5 | trusted/PrintCore.hs trusted/PrintNames.hs checked/PrintTypes.hs checked/PrintFields.hs checked/second/Second.hs
 none | needs Language.Haskell.TH | 4 | checked/properties/harness/Cases.hs checked/properties/harness/Check.hs checked/properties/harness/Others.hs checked/properties/harness/Own.hs
 none | needs Test.QuickCheck | 7 | checked/properties/harness/Some.hs checked/play/Play.hs rattle/tests/Same.hs rattle/tests/*/Inputs.hs
 none | serves tools/Said | 1 | checked/properties/harness/Said.hs
-none | needs Test.Tasty | 3 | tests/Main.hs tests/Laws.hs tests/LinkerLaws.hs
+none | needs Test.Tasty | 4 | tests/Main.hs tests/Laws.hs tests/LinkerLaws.hs tests/TraceLaws.hs
+none | serves tools/Once | 1 | tests/Leave.hs
 none | serves tools/Link | 1 | tests/LinkerRule.hs
 none | serves tools/PlayTool | 1 | checked/play/Asked.hs
 none | serves tools/Say | 1 | checked/properties/bite/BiteProps.hs

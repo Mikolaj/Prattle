@@ -5,6 +5,8 @@
 # that cannot be understood. It ends with an error if an answer is not the
 # expected one.
 here=$(cd "$(dirname "$0")" && pwd); kit=$(cd "$here/../.." && pwd); made=$(cd "${MADE:-$kit/made}" && pwd) || exit 2; w=$made/play/test; rm -rf "$w"; mkdir -p "$w"; bad=0
+# so that no temporary folder there is from a GHC of another user
+export MADE=$made/play/sessions; mkdir -p "$MADE/tmp"
 # the lines of stdin are typed
 play() { "$here/play.sh" "$@" 2>&1 | sed 's/^> *//'; }
 # NAME FILE WORDS.. ; the file has to have each of the words, but none of those
@@ -15,7 +17,7 @@ want() {
   if [ -z "$miss" ]; then echo "ok    $n"; else echo "WRONG $n:$miss"; tail -12 "$f" | sed 's/^/        /'; bad=1; fi; }
 # those of sessions that have ended; the name of a folder of GHC has the number
 # of its process
-folders() { for f in "$made"/tmp/ghc*_tmp_* "$made"/play/tmp.*; do p=${f##*/ghc} p=${p%%_*}; [ ! -d "$f" ] || [ -d "/proc/$p" ] || echo "$f"; done; }
+folders() { for f in "$MADE"/tmp/ghc*_tmp_* "$MADE"/play/tmp.*; do p=${f##*/ghc} p=${p%%_*}; [ ! -d "$f" ] || [ -d "/proc/$p" ] || echo "$f"; done; }
 began=$(date +%s) before=$(folders)
 printf '%s\n' 'payslip 1500 ["Mon 08:00-16:30","Sun 10:00-12:00"]' examples sentences test 'check p_oneHour' 'check all' 'p_oneHour 1500 3' cases quit | play Payslip > "$w/payslip"
 want Payslip "$w/payslip" "This is the program payslip" "Hours 10:30" "Pay 172.50" "as in your wish" "!NOT AS IN YOUR WISH" "!NO, it does not hold" "Yes, it held for all" "Yes, it holds for this input." "Goodbye."

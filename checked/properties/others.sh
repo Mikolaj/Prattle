@@ -15,7 +15,7 @@ db=$("$here/db.sh" "$ghc") || exit 1
 # theorems, and not another version that cabal has for QuickCheck
 ids=$(for p in containers transformers; do basename "$(ls "$(dirname "$ghc")/../lib/package.conf.d/$p"-[0-9]*.conf | head -1)" .conf | sed 's/^/-package-id /'; done)
 of=$("$here/of.sh" "$m")
-python3 - "$kit/programs/$of.hs" "$here/${m}Props.hs" "$out" "$m" "$of" <<'P' || exit 1
+python3 -I - "$kit/programs/$of.hs" "$here/${m}Props.hs" "$out" "$m" "$of" <<'P' || exit 1
 import re, sys
 program, props, out, m, of = sys.argv[1:]; s, p = open(program).read(), open(props).read(); code = re.sub(r'(?m)--.*$|\bhiding *\([^)]*\)', '', p)
 head = re.search(rf'(?m)^module {of}\b([\s\S]*?)\bwhere', s); listed = re.findall(r"[\w']+|\([^\w\s()]+\)", head[1])

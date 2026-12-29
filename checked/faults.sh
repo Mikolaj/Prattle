@@ -18,11 +18,16 @@ no() { echo "NOT AS IT SHOULD BE: $1"; bad=1; [ "$last" = $n_ ] || not_=$((not_ 
 # each fault is counted, so that tests/faults.list can say how many there are
 begun() { n_=$((n_ + 1)); }
 export GHC_TREE=$(realpath "${GHC_TREE:-$kit/../ghc}") RATTLE_TREE=$(realpath "${RATTLE_TREE:-$kit/../rattle}") ANTT=$(realpath "${ANTT:-$kit/antt-target/release/antt}")
+# copies only the files that the printer and its tests are made of: with a hand
+# file or a program in the copy, each change of one would run all of these again
+part() {
+  mkdir -p "$c/checked/properties"; cp -r "$kit/trusted" "$c/"; cp "$kit/checked/properties/Says.hs" "$c/checked/properties/"
+  (cd "$kit/checked" && cp -r ./*.hs on ask.py test.py core.sh plugin.sh tool.sh versions.sh versions tests machine "$c/checked/"); }
 # WHAT, a sed script, the file that it changes (default: PrintCore.hs), the test
 # (default: Spelled), the lines that show the fault. If the test fails without a
 # fault, its last lines are printed.
 plant() {
-  begun; f=trusted/${3:-PrintCore.hs}; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
+  begun; f=trusted/${3:-PrintCore.hs}; mkdir -p "$c/made"; part; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
   sed -i "$2" "$c/$f"; [ "$2" = "" ] || ! cmp -s "$c/$f" "$kit/$f" || { no "$1: not planted"; return; }
   if [ "${3#Print}" = "$3" ] && [ "$3" ]; then rm -rf "$c/made/plugin"; ln -sfn "$made/plugin" "$c/made/plugin"; else rm -rf "$c/made/plugin"; MADE=$c/made "$c/checked/plugin.sh" "$c/made/plugin" | head -5; fi
   out=$(MADE=$c/made python3 "$c/checked/test.py" "${4:-Spelled}" 2>&1); n=$(echo "$out" | grep -c "${5:-^DIFFERENT\|^REFUSED}"); echo "$1: $n lines differ; $(echo "$out" | tail -1 | cut -c1-60)"
@@ -60,7 +65,7 @@ plant "a remainder by 0 that is the dividend" 's/^\(`[^ ]*:naturalRem = \).* -- 
 plant "an exception as a constructor without fields" 's/:errorCallException = (lam raise)/:errorCallException = (lam (con 0))/' cuts.core Weaker '^DIFFERENT t_taken [a-z]* \['
 # WHAT, a sed script for Primitives.hs: rebuilds the operations and their test
 operation() {
-  begun; rm -rf "$c"; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library plugin; do ln -sfn "$made/$x" "$c/made/$x"; done
+  begun; rm -rf "$c"; mkdir -p "$c/made"; part; for x in library plugin; do ln -sfn "$made/$x" "$c/made/$x"; done
   sed -i "$2" "$c/trusted/Primitives.hs"; [ "$2" = "" ] || ! cmp -s "$c/trusted/Primitives.hs" "$kit/trusted/Primitives.hs" || { no "$1: not planted"; return; }
   MADE=$c/made "$c/checked/tool.sh" "$c/made/tools" 2> "$c/made/tool.err" && "$c/made/tools/tool" primitives "$GHC_TREE" "$c" "$c/made/primitives.core" && mkdir -p "$c/made/tests" && "$c/made/tools/tool" test "$GHC_TREE" "$c" "$c/made/tests/Prims.hs" || { no "$1: not made"; return; }
   n=$(MADE=$c/made python3 "$c/checked/test.py" Prims 2>&1 | grep '^DIFFERENT' | cut -d' ' -f2 | sort -u | wc -l); echo "$1: $n tests differ"; if [ "$2" ]; then [ "$n" != 0 ]; else [ "$n" = 0 ]; fi || { no "$1"; }
@@ -75,7 +80,7 @@ operation "a character by the lowest byte of its number" '/^  (\["compare", o, n
 # WHAT, a sed script for PrintNames.hs: versions.sh has to notice that another
 # containers is used where FLAGS forces it
 version() {
-  begun; rm -rf "$c"; mkdir -p "$c/made"; cp -r "$kit/trusted" "$kit/checked" "$c/"; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
+  begun; rm -rf "$c"; mkdir -p "$c/made"; part; for x in library primitives.core tools; do ln -sfn "$made/$x" "$c/made/$x"; done
   sed -i "$2" "$c/trusted/PrintNames.hs"; ! cmp -s "$c/trusted/PrintNames.hs" "$kit/trusted/PrintNames.hs" || { no "$1: not planted"; return; }
   MADE=$c/made "$c/checked/plugin.sh" "$c/made/plugin" | head -5; out=$(MADE=$c/made "$c/checked/versions.sh" 2>&1 | tail -1); echo "$1: $out"; [ "$out" = "3 ways to another containers, 1 taken" ] || no "$1"
 }
@@ -96,7 +101,7 @@ copied() { # TREE ; copies the kit and this tree into the folder of the faults
 # once.py makes equal AnTT files of all trees one file on the disk: a changed
 # module in one tree has to leave the files of the other tree as they were
 shares() {
-  begun; copied walk; python3 -I "$kit/checked/once.py" "$made" > /dev/null; a=$made/trees/walk/cache b=$c/made/trees/walk/cache what="a file of AnTT that two trees share"
+  begun; copied walk; python3 -I "$kit/checked/once.py" "$made/trees/walk" "$c/made/trees/walk" > /dev/null; a=$made/trees/walk/cache b=$c/made/trees/walk/cache what="a file of AnTT that two trees share"
   of() { for f in "$1/Deep.EqWalk.oantt" "$1/records/Deep.EqWalk.decls.oantt"; do sha256sum < "$f"; done; }; x=$(of "$a"); [ "$a/Deep.EqWalk.oantt" -ef "$b/Deep.EqWalk.oantt" ] && [ "$a/records/Deep.EqWalk.decls.oantt" -ef "$b/records/Deep.EqWalk.decls.oantt" ] || { no "$what: not shared"; return; }
   printf '\npub planted : ℕ\nplanted = 0\n' >> "$c/made/trees/walk/antt/src/EqWalk.antt"; out=$("$c/checked/check.sh" "$c/made/trees/walk" EqSevens 2>&1)
   if echo "$out" | grep -q '^EqSevens: exit 0' && [ "$x" = "$(of "$a")" ] && [ ! "$a/Deep.EqWalk.oantt" -ef "$b/Deep.EqWalk.oantt" ] && [ ! "$a/records/Deep.EqWalk.decls.oantt" -ef "$b/records/Deep.EqWalk.decls.oantt" ]; then echo "$what: rewritten in one, unchanged in the other"
