@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 03:41:37 235949f
+# * is the last run of all these tests: 2026-12-28 09:14:42 d2b5a329
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.ack	*	-
 AckermannSides.lemma3_gen_left	*	-
@@ -196,7 +196,7 @@ Walk.sevens	*	-
 Walk.walk	*	-
 Walked.total	*	-
 WaterBillProgram.prototype	*	-	one step is tested and not proved: that waterBill does what its first version did
-Zlib.symbols	2026-12-28 04:17:04 235949f+	*	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here	symbols: 1 theorems and 57 definitions that they mention, 1 lines NOT as in definitions.record: read
+Zlib.symbols	*	2026-12-28 03:41:37 235949f	only under the claims before each arrow of EqSymbols.symbols-whole, which are not proved here	symbols: 1 theorems and 57 definitions that they mention, 1 lines NOT as in definitions.record: read
 props/AgainProps.p_firstOfThem	*	-
 props/AgainProps.p_leastHead	*	-
 props/AgainProps.p_oneOfThem	*	-

@@ -1,4 +1,4 @@
-//! `WaterBillProgram` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/WaterBillProgram.hs`. All numbers
+//! `WaterBillProgram` in Rattle. Its prototype is the Haskell program `checked/programs/WaterBillProgram.hs`. All numbers
 //! are those of the crate `numbers`, without a bound. Without its clauses and marks this file is valid Rust.
 
 #![targets("x86_64-linux")]

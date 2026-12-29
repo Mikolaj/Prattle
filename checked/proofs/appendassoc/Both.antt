@@ -1,6 +1,6 @@
 -- What GHC's Core of the two sides of the law evaluates to: one value, for all
--- arguments for which the premises hold. The theorem follows from `Law.antt`
--- and from the theorems about the two functions on the machine.
+-- arguments. The theorem follows from `Law.antt` and from the theorems about
+-- the two functions on the machine.
 mod Both (As : ℕ → Type 0) (Rs : (i : ℕ) → Rel program (As i)) where
 from Deep.Machine use Thunk, delayed, ∅
 from Deep.Named use names

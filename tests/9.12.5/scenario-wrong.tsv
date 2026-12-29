@@ -1,19 +1,19 @@
 # * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Assay.3.assay-2	*	-
-Assay.3.assay-3	*	-
-Assay.3.assay-4	*	-
-Assay.3.assay-5	*	-
-Assay.3.own-sign	*	-
-Assay.3.own-zeros	*	-
-Assay.p1-a	*	-
-Assay.p3-a	*	-
-Assay.p4-a	*	-
-Assay.p5-a	*	-
-Assay.p5-b	*	-
-Assay.p5-c	*	-
-Assay.p_brokenStandard	*	-
-Assay.p_oneLinePerName	*	-
+Assay.3.assay-2	2026-12-28 10:59:32 d2b5a329	-
+Assay.3.assay-3	2026-12-28 10:59:32 d2b5a329	-
+Assay.3.assay-4	2026-12-28 10:59:32 d2b5a329	-
+Assay.3.assay-5	2026-12-28 10:59:32 d2b5a329	-
+Assay.3.own-sign	2026-12-28 10:59:32 d2b5a329	-
+Assay.3.own-zeros	2026-12-28 10:59:32 d2b5a329	-
+Assay.p1-a	2026-12-28 10:59:32 d2b5a329	-
+Assay.p3-a	2026-12-28 10:59:32 d2b5a329	-
+Assay.p4-a	2026-12-28 10:59:32 d2b5a329	-
+Assay.p5-a	2026-12-28 10:59:32 d2b5a329	-
+Assay.p5-b	2026-12-28 10:59:32 d2b5a329	-
+Assay.p5-c	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_brokenStandard	2026-12-28 10:59:32 d2b5a329	-
+Assay.p_oneLinePerName	2026-12-28 10:59:32 d2b5a329	-
 ClassReport.13	*	-
 ClassReport.2	*	-
 ClassReport.3	*	-
@@ -145,4 +145,4 @@ TwoColumns.2.columns-3	*	-
 TwoColumns.2.columns-4	*	-
 TwoColumns.p_noWords	*	-
 TwoColumns.p_widthBelowOne	*	-
-run	*	-
+run	2026-12-28 10:59:32 d2b5a329	-

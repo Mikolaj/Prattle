@@ -118,7 +118,7 @@ Strict.numbers	-	*	{the properties refuse every change, and no line says why the
 Strict.only	-	*		expected: 6 of up to 17: where a `Let` stands, which `content` does not tell; any other change is re
 Strict.share	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
 Sums.prototype	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper
-Total.total	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 260 changed functions, 0 that no proper
+Total.total	-	2026-12-28 10:59:32 d2b5a329	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 260 changed functions, 0 that no proper
 Tree.insert	-	*		expected: 1 of up to 3: any shape of the tree with the same keys in the same order; into a tree that
 Tree.size	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 271 changed functions, 0 that no proper
 Twice.around	-	*	{the properties refuse every change, and no line says why there is only one right answer} the properties may fix it completely, and no line says why: 300 changed functions, 0 that no proper

@@ -1,5 +1,5 @@
-//! `LoanProgram` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/LoanProgram.hs`; what it is for
-//! stands in `prattle/checked/proofs/loanprogram/OUTSIDE.md`. Without its clauses and marks this file is valid Rust.
+//! `LoanProgram` in Rattle. Its prototype is the Haskell program `checked/programs/LoanProgram.hs`; what it is for
+//! is said in `checked/proofs/loanprogram/OUTSIDE.md`. Without its clauses and marks this file is valid Rust.
 
 #![targets("x86_64-linux")]
 #![total]

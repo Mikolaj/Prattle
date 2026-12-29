@@ -1,5 +1,5 @@
-//! `PayslipProgram` in Rattle. Its prototype is the Haskell program `prattle/checked/programs/PayslipProgram.hs`; what it is
-//! for stands in `prattle/checked/proofs/payslipprogram/OUTSIDE.md`. Without its clauses and marks this file is valid Rust.
+//! `PayslipProgram` in Rattle. Its prototype is the Haskell program `checked/programs/PayslipProgram.hs`; what it is
+//! for is said in `checked/proofs/payslipprogram/OUTSIDE.md`. Without its clauses and marks this file is valid Rust.
 
 #![targets("x86_64-linux")]
 #![total]

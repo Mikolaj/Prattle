@@ -122,17 +122,17 @@ Numbers.total	*	-
 Numbers.totalInt	*	-
 Numbers.totalNatural	*	-
 Numbers.wide	*	-
-Order.before	*	-
-Order.best	*	-
-Order.bestInt	*	-
-Order.bestPair	*	-
-Order.both'	*	-
-Order.closedBest	*	-
-Order.deal	*	-
-Order.insertBy'	*	-
-Order.largest	*	-
-Order.order	*	-
-Order.words'	*	-
+Order.before	2026-12-28 10:59:32 d2b5a329	-
+Order.best	2026-12-28 10:59:32 d2b5a329	-
+Order.bestInt	2026-12-28 10:59:32 d2b5a329	-
+Order.bestPair	2026-12-28 10:59:32 d2b5a329	-
+Order.both'	2026-12-28 10:59:32 d2b5a329	-
+Order.closedBest	2026-12-28 10:59:32 d2b5a329	-
+Order.deal	2026-12-28 10:59:32 d2b5a329	-
+Order.insertBy'	2026-12-28 10:59:32 d2b5a329	-
+Order.largest	2026-12-28 10:59:32 d2b5a329	-
+Order.order	2026-12-28 10:59:32 d2b5a329	-
+Order.words'	2026-12-28 10:59:32 d2b5a329	-
 PadLeft.++	2026-12-28 01:16:11 1a25498+	-
 PadLeft.leftPad	2026-12-28 01:16:11 1a25498+	-
 PadLeft.replicate	2026-12-28 01:16:11 1a25498+	-

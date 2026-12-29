@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-27 21:05:06 5005e46
+# * is the last run of all these tests: 2026-12-28 09:14:42 d2b5a329
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-kit	2026-12-27 21:51:19 6066fb9	-
+kit	*	-
 trees	*	2026-12-27 02:13:41 aec9313		exit 1: STOP: skeleton.py gives this as marks of a handwritten file: -in=Real`$fEqRatio

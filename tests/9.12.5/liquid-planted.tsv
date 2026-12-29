@@ -1,6 +1,6 @@
 # * is the last run of all these tests: 2026-12-27 18:42:44 3e040c5
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Append.losesBlack	2026-12-27 23:18:27 f23648b	-
+Append.losesBlack	2026-12-28 10:59:32 d2b5a329	-
 AssocP.dropsFirst	-	2026-12-27 23:18:27 f23648b		not refuted by p_assocP
 AssocP.turned	2026-12-27 23:18:27 f23648b	-
 Assumed.greater	2026-12-27 23:18:27 f23648b	-

@@ -45,9 +45,9 @@ Folds.p_lengthsBoth	*	-
 Folds.p_lengthsShort	*	-
 Folds.p_thereAllMissing	*	-
 Folds.p_thereAllThere	*	-
-Gcd.p_dividesBoth	*	-
-Gcd.p_greatest	*	-
-Gcd.p_isSum	*	-
+Gcd.p_dividesBoth	2026-12-28 10:59:32 d2b5a329	-
+Gcd.p_greatest	2026-12-28 10:59:32 d2b5a329	-
+Gcd.p_isSum	2026-12-28 10:59:32 d2b5a329	-
 Group.p_joinRuns	*	-
 Group.p_pickFirst	*	-
 Group.p_pickNone	*	-
@@ -249,9 +249,9 @@ Total.p_anyOrder	*	-
 Total.p_noneAbove	*	-
 Total.p_ofJoined	*	-
 Total.p_ofOne	*	-
-Tree.p_hasKeys	*	-
-Tree.p_sizeCounts	*	-
-Tree.p_staysOrdered	*	-
+Tree.p_hasKeys	2026-12-28 10:59:32 d2b5a329	-
+Tree.p_sizeCounts	2026-12-28 10:59:32 d2b5a329	-
+Tree.p_staysOrdered	2026-12-28 10:59:32 d2b5a329	-
 Twice.p_aroundTurned	*	-
 Twice.p_joinedParts	*	-
 Twice.p_negatedDiffers	*	-
