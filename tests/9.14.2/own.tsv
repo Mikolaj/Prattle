@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
+# * is the last run of all these tests: 2026-12-30 07:42:50 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Assay.assay	-	*		expected: not free, only rare: `p_notEnough` refuses it, as `3.own-sign` in wrong.json shows; a tab 
 Assay.p_brokenStandard	*	-
@@ -13,7 +13,7 @@ Assay.p_poorFit	*	-
 Assay.p_range	*	-
 Assay.p_slopeNotPositive	*	-
 Assay.p_units	*	-
-ClassReport.classReport	-	*		expected: whether blanks before and after the name of a pupil are printed; whether blanks before an
+ClassReport.classReport	-	*		expected: whether blanks before and after the name of a pupil are printed; whether blanks before and
 ClassReport.p_anyOrder	*	-
 ClassReport.p_checkMark	*	-
 ClassReport.p_classAverage	*	-
@@ -49,7 +49,7 @@ CutPlan.p_otherSigns	*	-
 CutPlan.p_twoThatDoNot	*	-
 CutPlan.p_twoThatFit	*	-
 CutPlan.p_unreadable	*	-
-DriverDay.checkDay	-	*		expected: a start time with blanks before or after it is read without them or refused; a start time
+DriverDay.checkDay	-	*		expected: a start time with blanks before or after it is read without them or refused; a start time 
 DriverDay.p_afreshAfterFullBreak	*	-
 DriverDay.p_badStart	*	-
 DriverDay.p_breakOverdue	*	-
@@ -89,7 +89,7 @@ Receipt.p_otherSign	*	-
 Receipt.p_priceList	*	-
 Receipt.p_total	*	-
 Receipt.p_zeroPlace	*	-
-Receipt.receipt	-	*		expected: how a tab in a name is printed: as it is, as one other character such as a blank, or not at all
+Receipt.receipt	-	*		expected: how a tab in a name is printed: as it is, as one other character such as a blank, or not a
 ShelfCheck.p_decimalVolume	*	-
 ShelfCheck.p_decimals	*	-
 ShelfCheck.p_fewest	*	-

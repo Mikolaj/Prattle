@@ -72,9 +72,8 @@ payslip 3085be39cb8c0cd5 trusted/primitives.rows
 payslip 5001b16fa0336ae0 trusted/print.sh
 payslip bc1e4bdaa177d180 checked/core.sh
 payslip 69c4ced53d502c20 checked/PrintFields.hs
-payslip ccde4179e156481c checked/versions/readTime.hs
 payslip b3d87a412a49074b Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved
-payslip - GHC's Core of prototype in PayslipProgram.hs, from Payslip.hs PayslipProgram.hs, by GHC 9.14.2 (one step tested, not proved: that readTime does what its first version did)
+payslip - GHC's Core of prototype in PayslipProgram.hs, from Payslip.hs PayslipProgram.hs, by GHC 9.14.2
 fill f389cab544b916fe rattle/crates/fill/main.rt
 fill e6adc6c8c3858466 rattle/crates/fill/specs/Lib.antt
 fill dc709795dc32042f trusted/Machine.antt
@@ -87,7 +86,7 @@ fill c6622edd48e91589 checked/tree/Related.antt
 fill 4aea2de8594a571a checked/tree/Rules.antt
 fill 180093f28e4de789 checked/tree/Types.antt
 fill 502385990ab62340 checked/tree/Outcome.antt
-fill 5453b61a5f9c908f checked/tree/Run.antt
+fill 6e9492a847ef02e6 checked/tree/Run.antt
 fill 6af3c3f396de8700 trusted/Link.hs
 fill 431eef6777fcf575 trusted/LinkFiles.hs
 fill 15917c02a8b2bcc7 trusted/Primitives.hs

@@ -1,9 +1,9 @@
-# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
+# * is the last run of all these tests: 2026-12-30 07:42:50 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Ackermann.ack	*	2026-12-28 00:43:53 fdc02c9	3 calls at which GHC has a value are outside: the condition has both numbers at 0 or above, as the t	the condition leaves out 3:44d7 of 14 calls at which GHC has a value, as (-1) 0
+Ackermann.ack	*	2026-12-28 00:43:53 fdc02c9	3 calls at which GHC has a value are outside: the condition requires both numbers to be at least 0, 	the condition leaves out 3:44d7 of 14 calls at which GHC has a value, as (-1) 0
 AckermannSides.lemma3_gen_left	*	2026-12-28 00:43:53 fdc02c9	2 calls at which GHC has a value are outside: as for Ackermann.ack	the condition leaves out 2:fbb6 of 26 calls at which GHC has a value, as (-1) 0 0
-AckermannSides.lemma3_gen_right	*	2026-12-28 00:43:53 fdc02c9	8 calls at which GHC has a value are outside: as for Ackermann.ack, but for one call: there the valu	the condition leaves out 8:3512 of 24 calls at which GHC has a value, as 0 0 (-1)
-Again.best	*	2026-12-25 14:03:40 d46f0ab	1 calls at which GHC has a value are outside: with an empty list among its lists a head is asked for	the condition leaves out 1 of 18 calls at which GHC has a value, as [] []
+AckermannSides.lemma3_gen_right	*	2026-12-28 00:43:53 fdc02c9	8 calls at which GHC has a value are outside: as for Ackermann.ack, except for one call, where the v	the condition leaves out 8:3512 of 24 calls at which GHC has a value, as 0 0 (-1)
+Again.best	*	2026-12-25 14:03:40 d46f0ab	1 calls at which GHC has a value are outside: with an empty list among its lists the function needs 	the condition leaves out 1 of 18 calls at which GHC has a value, as [] []
 Alpha.letter	*	-
 AppendAssoc.++	*	-
 AppendAssocSides.assocP_left	*	-
@@ -16,7 +16,7 @@ Bits.glued	*	-
 Bits.high	*	-
 Bits.low	*	-
 Bits.mixed	*	-
-Bits.part	*	2026-12-25 14:03:40 d46f0ab	2 calls at which GHC has a value are outside: the condition has the place below 10 ^ 12, where a byt	the condition leaves out 2 of 110 calls at which GHC has a value, as 16 2716722874087768302
+Bits.part	*	2026-12-25 14:03:40 d46f0ab	2 calls at which GHC has a value are outside: the condition requires a place below 10 ^ 12, where th	the condition leaves out 2 of 110 calls at which GHC has a value, as 16 2716722874087768302
 Bits.split	*	-
 Bits.widened	*	-
 Compared.alike	*	-
@@ -30,6 +30,20 @@ Cribbage.cribScore	*	-
 Digits.shownInteger	*	-
 Digits.shownNatural	*	-
 DriverDay.checkDay	*	-
+Endless.above	*	-
+Endless.circled	*	-
+Endless.copies	*	-
+Endless.countFrom	*	-
+Endless.firstAbove	-	*		antt nf: antt: no admitted definition named `tried` in src/Try.antt; not every declaration there was
+Endless.from	*	-
+Endless.iterates	*	-
+Endless.naturals	*	-
+Endless.numbered	*	-
+Endless.padded	*	-
+Endless.powers	*	-
+Endless.powersBelow	*	-
+Endless.stepping	*	-
+Endless.threeX	*	-
 Eval.eval	*	-
 Fill.fill	*	-
 FoldrUniversal.foldr	*	-
@@ -157,7 +171,7 @@ Powers.power	*	-
 Powers.shared	*	-
 Powers.sharedWith6	*	-
 RBTree_height.append	*	-
-RBTree_height.lbalS	*	2026-12-28 00:43:53 fdc02c9	6 calls at which GHC has a value are outside: the condition has a black tree on the right, as each c	the condition leaves out 6:4d68 of 15 calls at which GHC has a value, as 0 (RBTree_height.Node RBTre
+RBTree_height.lbalS	*	2026-12-28 00:43:53 fdc02c9	6 calls at which GHC has a value are outside: the condition requires a black tree on the right, whic	the condition leaves out 6:4d68 of 15 calls at which GHC has a value, as 0 (RBTree_height.Node RBTre
 RBTree_height.rbal	*	-
 Ranges.below	*	-
 Ranges.columns	*	-
@@ -172,7 +186,7 @@ Shown.shownBool	*	-
 Shown.shownColour	*	-
 Shown.shownInt	*	-
 Shown.shownInts	*	-
-Steps.all_	*	2026-12-25 14:03:40 d46f0ab	1 calls at which GHC has a value are outside: a step that leaves more than it was given may go on fo	the condition leaves out 1 of 8 calls at which GHC has a value, as longer [1]
+Steps.all_	*	2026-12-25 14:03:40 d46f0ab	1 calls at which GHC has a value are outside: a step that leaves more than it was given may run fore	the condition leaves out 1 of 8 calls at which GHC has a value, as longer [1]
 Steps.everything	*	-
 Steps.sevenFirst	*	-
 Steps.sevens	*	-

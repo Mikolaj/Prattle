@@ -300,12 +300,17 @@ class OfProgram(Types):
     def instances(self, uses): self.inst, self.general = {}, {}
 
 CONSTRUCTOR_CLASSES = set('Functor Applicative Monad MonadPlus Alternative Foldable Traversable MonadFail MonadIO MonadFix'.split())
-ENDLESS = {'List`iterate', 'List`repeat', 'List`cycle', "List`iterate'", 'Enum`enumDeltaInteger', 'Enum`enumDeltaNatural'}
+# infinite lists for which there is no file
+ENDLESS = {'List`iterate', 'List`repeat', 'List`cycle', "List`iterate'", 'Enum`enumDeltaInteger', 'Enum`enumDeltaNatural'} - set(codes.endless_files()[0])
 def first_lines(*folders): return [l.split()[3:] for d in folders for f in sorted(os.listdir(d)) if f.endswith('.antt') for l in [open(f'{d}/{f}').readline()] if l.startswith('-- by hand: ')]
-BY_HAND = {w[0]: w[1:] for w in first_lines(f'{kit}/checked/library')}
+# a file of library/ for infinite lists, mostly in addition to one for the
+# others
+def second(w): return any(re.fullmatch(r'endless\d*', x) for x in w[1:])
+# for a function with two files, the words of the one for finite lists
+BY_HAND = {w[0]: w[1:] for w in sorted(first_lines(f'{kit}/checked/library'), key=lambda w: not second(w))}
 # names with a hand file somewhere for a function that may have no value; a tree
 # gets a copy of it
-PARTIAL = {w[0] for w in first_lines(f'{kit}/checked/library', *(f'{kit}/checked/proofs/{t}' for t in sorted(os.listdir(f'{kit}/checked/proofs')))) if 'partial' in w}
+PARTIAL = {w[0] for w in first_lines(f'{kit}/checked/library', *(f'{kit}/checked/proofs/{t}' for t in sorted(os.listdir(f'{kit}/checked/proofs')))) if 'partial' in w and not second(w)}
 
 def loops(e):
     """the local loops in a text: for each `letrec` how many definitions it has,
@@ -546,7 +551,7 @@ def analysed(p):
         for i, l in enumerate(T.loops.get(n, [])):
             if i in T.once.get(n, ()): continue
             def loop():
-                if not T.fun(l[2], env)[0]: raise Refused('a local value that contains itself')
+                if not T.fun(l[2], env)[0] and not T.never_loop(n, i): raise Refused('a local value that contains itself')
                 for x in l[3]: free(x)
             ask(loop)
         for text, t, fr, mark in T.args.get(n, []):
@@ -615,7 +620,12 @@ def analysed(p):
                 if None in T.used_at(n, m, tuple(('var', i) for i in range(9))): later.append(('library', 'library loop at a type that has no code', m))
             except Exception: pass
         ends = [('end', 'has no end', x) for x in sorted({k[0] for k in lib} & ENDLESS)]
-        if always(parsed(core[n]), n, constant(n)) or always(parsed(core[n]), None, False): ends.append(('end', 'has no end', 'each path that does not fail calls it again or enters a local loop that does not end'))
+        if (always(parsed(core[n]), n, constant(n)) or always(parsed(core[n]), None, False)) and not T.never(n): ends.append(('end', 'has no end', 'each path that does not fail calls it again or enters a local loop that does not end'))
+        # infinite lists that are passed to something without a file for them,
+        # or to something with a file for these only that gets both kinds
+        if n in T.sigs and T.needs_endless(n):
+            alone = set(); both = {m for m, k in T.kinds(n, set(with_file(n)), alone).items() if len(k) > 1}
+            later += [('library', 'library loop without a hand file', f'{m}, for an infinite list') for m in sorted(alone)] + [('library', 'library loop without a hand file', f'{m}, for finite and infinite lists') for m in sorted(both - alone)]
         own[n] = list(dict.fromkeys(first + ts + rs + later + ends))
         entered[n] = own[n] if file_needed(n) else [r for r in own[n] if r not in ts or r in later]
         reach[n] = {('loop', k[0]) for k in lib if k in loop} | {('class', r[2]) for r in own[n] if r[1] == 'class'}

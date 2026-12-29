@@ -39,6 +39,24 @@ SILENT = ('later', ((), ('unit',)))
 LATER = set('Num Integral Enum Real Fractional Floating RealFrac RealFloat Bits FiniteBits Ix'.split())
 MADE = {'GHC.Internal.Types:List': 'list', 'GHC.Internal.Maybe:Maybe': 'maybe', 'GHC.Internal.Tuple:Tuple2': 'both'}
 
+# lists that may be infinite, tree/Open.antt: the type of a list at the places
+# where a hand file has the code `endless`
+OPEN = '(kit):OpenList'  # no module of a program has this name
+OPEN_NAMES = ('OpenList Cells ended cell stops said endless open-behind open-before open-silence open-seen open-kept seen-kept before-behind open-cut cut-start cut-cut cut-said cut-next firsts cells cells-none part has_cells has '
+              'iterated from_by from_by-sum ahead ahead_cells map_cells map_open map-cut paired zip_cells while_cells out_cells comes_out cells_in ahead_of ahead-cut turning turning-again rounds_of rounds-cut how_many counts last-one one-less').split()
+def endless_files():
+    """The functions with a file in library/ for infinite lists: for each
+    whether its result is one, and which of its arguments are; and the
+    functions whose file has the word `ends`, since they use an infinite list
+    only internally.
+    """
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'library'); files, ends = {}, set()
+    for f in sorted(os.listdir(here)):
+        first, rest = open(f'{here}/{f}').read().split('\n', 1); n, *words = first.split(':', 1)[1].split()
+        if 'ends' in words: ends.add(n)
+        if 'endless' in words: *args, result = [x.strip() for x in re.search(r'(?m)^\S+_type = (.*)$', rest)[1].split('⇒')]; files[n] = result == 'to endless', [i for i, a in enumerate(args) if a == 'endless']
+    return files, ends
+
 def library_file(base):
     """Writes Lib.antt, which names every module in the folder, in the order of
     their names.
@@ -205,6 +223,11 @@ def head_of(t):
     while t[0] in ('all', '=>', '->'): cs += [t[1]] if t[0] == '=>' else []; t = t[2]
     return cs, t
 
+class _Texts(dict):
+    """the definitions of a program, each parsed once"""
+    def __init__(self, core): self.core = core
+    def __contains__(self, n): return n in self.core
+    def __missing__(self, n): self[n] = core_of(self.core[n]); return self[n]
 class Types:
     def __init__(self, base):
         self.linked = json.load(open(f'{base}/build/linked.json')); self.near = near(self.linked['core'], self.linked['calls'])
@@ -279,9 +302,10 @@ class Types:
             for t in [self.sigs[name]] + [t for l in self.loops.get(name, []) + self.args.get(name, []) for t in ([l[2]] + [x[3] for x in l[3] if x[0] == 'typed'] if len(l) == 6 else [l[1]] + [x[3] for x in l[2] if x[0] == 'typed'])]:
                 try: self.fun(t, env)
                 except Refused: pass
+        self.files, self.ends = endless_files(); self.known_never = {}
         # `own` is complete: shapes.py has printed it, and the codes of type
         # variables are numbered from its end
-        self.dictionaries(); self.whole = True
+        self.dictionaries(); self.open_lists(); self.whole = True
 
     def reordered(self, g, ts, d, k):
         """The types at which a method is used, the K-th from the end of the
@@ -383,6 +407,244 @@ class Types:
         # class constraint, see `filed`.
         for n, at in sorted(seen, key=str):
             if n in self.linked['library'] and (n in files or self.loops.get(n) or loops(n)) and not self.constrained(n): use(n, at)
+
+    # ---- infinite lists, as far as the Core shows them. If one is missed here,
+    # a hand file cannot name it either; if there is one too many, it is a type
+    # that is not used.
+
+    def leaves(self, e, env=()):
+        """The subexpressions that can be the value of an expression, each with
+        its environment, the last binding first. An entry of the environment
+        is the body of a loop or another bound expression, None if nothing is
+        known, or `fields`, which stands for any number of entries, since the
+        Core does not say how many fields a constructor has.
+        """
+        h = e[0] if isinstance(e, list) else e
+        if h == 'lam': yield from self.leaves(e[1], (None, *env))
+        elif h == 'bind': yield from self.leaves(e[2], (('is', e[1], env), *env))
+        elif h == 'letrec':
+            defs, d = [], e[1]
+            while isinstance(d, list): defs.append(d[1]); d = d[2]
+            inner = (*(('loop', x) for x in defs), *env)
+            yield from self.leaves(e[2], (*(('loop', x, inner) for x in defs), *env))
+        elif h == 'case':
+            a = e[2]
+            while isinstance(a, list):
+                yield from self.leaves(a[-2], ('fields', None, *env) if a[0] == 'alt' else (None, *env)); a = a[-1]
+        elif h != 'raise': yield e, env
+    def call(self, e):
+        """The function that an expression calls and its arguments, looking
+        through `$` and through a method that is selected from a named
+        instance.
+        """
+        xs = []
+        while e[0] == 'app':
+            if f := method(self.linked['core'], e): e = f; break
+            if e[1][0] == 'app' and e[1][1] == ['top', 'Base`$']: xs.append(e[2]); e = e[1][2]
+            elif e[1] == ['top', 'Base`$']: e = e[2]
+            else: xs.append(e[2]); e = e[1]
+        return e, xs[::-1]
+    def without_end(self, e, env, trust=frozenset(), asked=frozenset(), known=None):
+        """Whether the list that an expression returns is infinite, judged by
+        its Core, or None where it is an exception in every case.
+
+        ASKED has the functions and the bodies of loops that the question
+        is about. After an element, or after a list that is prepended, they
+        are in TRUST, and there they are assumed to return infinite lists. A
+        function that calls itself without an element first, such as `f n = f
+        (n + 1)`, returns no such list.
+
+        KNOWN has, for the bound expressions that are finite or an exception,
+        the expression and which of the two it is. It is needed because the
+        function that GHC binds for the remaining cases can occur in each
+        case, one nested in another.
+        """
+        known = {} if known is None else known
+        def at(env, i):
+            """the loops, or other expressions, that the I-th variable may be
+            bound to
+            """
+            places, out = {i}, []
+            for x in env:
+                if x == 'fields': places = {p - k for p in places for k in range(min(p, 4) + 1)}; continue
+                if 0 in places and x: out.append(x)
+                places = {p - 1 for p in places if p}
+                if not places: break
+            return out
+        def bound(d):
+            """the same for what a variable is bound to"""
+            loop, text, *its = d; me = id(text)
+            if loop == 'loop' and me in trust: return True
+            # a loop of the same group, or one that calls itself without an
+            # element first
+            if not its or me in asked: return False
+            if me not in known: known[me] = text, self.without_end(text, its[0], trust, asked | ({me} if loop == 'loop' else set()), known)
+            got = known[me][1]
+            # this result may depend on what is in TRUST here
+            if got: del known[me]
+            return got
+        def leaf(x):
+            e, xs = self.call(x[0]); env = x[1]
+            if e == ['con', '1'] and len(xs) == 2: return bool(self.without_end(xs[1], env, trust | asked, known=known))
+            if e[0] == 'var':
+                can = [bound(d) for d in at(env, int(e[1]))]
+                # None: a call of the function that GHC binds for the remaining
+                # cases, where that is an exception
+                return True in can or (None if xs and None in can else False)
+            if e[0] != 'top': return False
+            if e[1] in trust or e[1] in asked: return e[1] in trust
+            if e[1] in self.files: gives, its = self.files[e[1]]; now = (trust | asked, frozenset()) if e[1] == 'Base`++' else (trust, asked); return gives and all(i < len(xs) and bool(self.without_end(xs[i], env, *now, known)) for i in its)
+            return self.never(e[1], trust, asked)
+        some = None
+        for x in self.leaves(e, env):  # the first finite one decides
+            if (found := leaf(x)) is False: return False
+            some = found or some
+        return some
+    def list_of(self, t):
+        """For a printed type: the type of the elements, if the type after the
+        last arrow is a list; otherwise None.
+        """
+        while t[0] in ('all', '=>', '->'): t = t[2]
+        return t[2] if t[0] == 'c' and t[1] == 'GHC.Internal.Types:List' else None
+    def never(self, name, trust=frozenset(), asked=frozenset()):
+        """Whether the list that a function returns is infinite for all
+        arguments, as far as its definition shows it.
+        """
+        if name not in self.sigs or name not in self.linked['core'] or not self.list_of(self.sigs[name]) or name in self.ends: return False
+        # a function of GHC's library needs a file for it in library/; but `[n
+        # ..]` is a method of an instance
+        if name in self.linked['library'] and '`$c' not in name: return False
+        if name not in self.known_never or trust and self.known_never[name]:
+            got = bool(self.without_end(core_of(self.linked['core'][name]), (), trust, asked | {name}))
+            # that the list is infinite may depend on what is assumed there;
+            # that it is finite does not
+            if trust and got: return got
+            self.known_never[name] = got
+        return self.known_never[name]
+    def never_loop(self, name, i):
+        """the same for the I-th local loop of the function"""
+        if not self.list_of(self.loops[name][i][2]): return False
+        found = []
+        def loops(e):  # in the order of `loops` in Kit.antt
+            if not isinstance(e, list): return
+            if e[0] == 'letrec' and e[1][2] == 'no_def': found.append(e[1][1])
+            for x in e[1:]: loops(x)
+        loops(core_of(self.linked['core'][name]))
+        # nothing is known about the free variables except the loop itself
+        return i < len(found) and bool(self.without_end(found[i], (('loop', found[i]),), asked=frozenset({id(found[i])})))
+    def makers(self, name):
+        """Whether the definition of a function makes an infinite list by
+        itself: it is such a function of library/, or its list, or that of a
+        loop in it, is infinite.
+        """
+        if name in self.files: gives, its = self.files[name]; return gives and not its
+        return name not in self.linked['library'] and (self.never(name) or any(self.never_loop(name, i) for i in range(len(self.loops.get(name, ())))))
+    def needs_endless(self, name, filed=frozenset()):
+        """Whether the definition of a function uses one that makes an infinite
+        list. The functions in FILED have a file, so what they use counts
+        only where they return such a list themselves. What an instance that
+        is passed on uses does not count.
+        """
+        seen, todo = set(), [name]
+        while todo:
+            n = todo.pop()
+            if n in seen or n in self.ends or n != name and re.search(r'`\$[fd]', n): continue
+            seen.add(n)
+            if self.makers(n) if n == name or n not in filed or n in self.files else self.never(n): return True
+            if n == name or n not in filed: todo += self.near.get(n, ())
+        return False
+    def as_lists(self, f):
+        """The type of a function with an ordinary list in place of each list
+        that may be infinite, as in GHC.
+        """
+        def put(c): return ('list', c[2][0]) if c[:2] == ('own', OPEN) else tuple(put(x) if isinstance(x, (tuple, list)) else x for x in c)
+        return [put(a) for a in f[0]], put(f[1])
+    def kinds(self, name, filed, others=None):
+        """For each function with a file in library/ for infinite lists that the
+        definition of NAME uses: whether the lists that it is given there are
+        infinite, with all answers as a set.
+
+        FILED has the functions with a file, which are not entered. OTHERS
+        collects, for survey.py, the library functions among these that are
+        given an infinite list for which they have no file.
+        """
+        out, seen = {}, set()
+        # XS: the pending arguments, each with its environment
+        def go(e, env, xs):
+            if not isinstance(e, list): return
+            if len(steps) > 5000: return
+            steps.append(e); h = e[0]
+            if h == 'app': f, ys = self.call(e); return go(f, env, [*((y, env) for y in ys), *xs])
+            if h == 'lam': return go(e[1], (('is', *xs[0]) if xs else None, *env), xs[1:])
+            if h == 'bind': go(e[1], env, []); return go(e[2], (('is', e[1], env), *env), xs)
+            if h == 'letrec':
+                defs, d = [], e[1]
+                while isinstance(d, list): defs.append(d[1]); d = d[2]
+                inner = (*(('loop', x) for x in defs), *env); inner = (*(('loop', x, inner) for x in defs), *env)
+                for x in defs: go(x, inner, [])
+                return go(e[2], inner, xs)
+            if h == 'case':
+                go(e[1], env, []); a = e[2]
+                while isinstance(a, list): go(a[-2], ('fields', None, *env) if a[0] == 'alt' else (None, *env), xs); a = a[-1]
+                return
+            if others is not None and h == 'top' and e[1] in self.linked['library'] and (e[1] in filed or e[1] in self.files) and any(self.without_end(*x) for i, (x, t) in enumerate(zip(xs, arguments(self.sigs.get(e[1])))) if self.list_of(t) and t[0] == 'c' and i not in self.files.get(e[1], (0, ()))[1]): others.add(e[1])
+            if h == 'top' and e[1] in self.files and self.files[e[1]][1]:
+                for i in self.files[e[1]][1]: out.setdefault(e[1], set()).add(i < len(xs) and bool(self.without_end(*xs[i])))
+            elif h == 'top' and (key := (e[1], *(id(x[0]) for x in xs))) not in seen and e[1] not in filed and e[1] not in self.files and e[1] not in self.ends and e[1] in texts and not re.search(r'`\$[fd]', e[1]): seen.add(key); go(texts[e[1]], (), xs)
+            for x, its in xs: go(x, its, [])
+        def arguments(t):
+            out = []
+            while t and t[0] in ('all', '=>', '->'): out += [t[1]] if t[0] != 'all' else []; t = t[2]
+            return out
+        steps, texts = [], _Texts(self.linked['core']); go(texts[name], (), []); return out
+    def endless_at(self, c):
+        """the code of a list that may be infinite, made from the code of a list"""
+        if (it := ('own', OPEN, (c[1],))) not in self.own: raise Refused(f'there is no type for an infinite list of {self.show(c[1])}: nothing in the Core shows that the program reaches one')
+        return it
+    def open_lists(self):
+        """Puts into `own` a type of Open.antt for each infinite list that
+        the program uses, by the type of its elements. These come from the
+        functions that make one, at the types at which they are used, from
+        functions such as `map` that are applied to one, and from the files
+        of library/ for both, at the type variables of these files.
+        """
+        core, general = self.linked['core'], lambda n: tuple(('var', i) for i in range(len(variables(self.sigs[n], []))))
+        start = [n for n in core if n not in self.linked['library'] and n in self.sigs and self.needs_endless(n)]
+        start += [n for n in core if n in self.ends and n in self.sigs]
+        seen, todo, out = {}, [(n, general(n)) for n in start], []
+        def element(n, c, at): c = self.put(c, at); return [c[1]] if c[0] == 'list' else []
+        while todo and len(seen) < 3000:
+            n, at = todo.pop()
+            if (n, at) in seen: continue
+            seen[n, at] = 0
+            for m in self.near.get(n, ()):
+                if re.search(r'`\$[fd]', m) or m not in self.sigs or m in self.ends: continue
+                ats = {x for x in self.used_at(n, m, at) if x is not None} if variables(self.sigs[m], []) else {()}
+                todo += [(m, x) for x in sorted(ats | ({general(m)} if m in self.files else set()), key=str)]
+        flows = []
+        for n, at in sorted(seen, key=str):
+            env = variables(self.sigs[n], []); self.now = n
+            # not for other functions of GHC's library: the type puts what is
+            # in it into `own`, and the fields of `CallStack` differ between
+            # versions of GHC
+            try: f = self.signature(n)[0] if n in self.files or n not in self.linked['library'] else None
+            except Refused: f = None
+            if n in self.files and f:
+                gives, its = self.files[n]; inner = [x for i in its for x in element(n, f[0][i], at)]; own_ = at == general(n)
+                if own_ or not its: out += inner + (element(n, f[1], at) if gives else [])
+                elif gives: flows.append((inner, element(n, f[1], at)))
+            elif n not in self.linked['library']:
+                if f and self.never(n): out += element(n, f[1], at)
+                for i, l in enumerate(self.loops.get(n, ())):
+                    if not self.never_loop(n, i): continue
+                    try: out += element(n, self.fun(l[2], env)[1], at)
+                    except Refused: pass
+        for _ in flows: out += [x for a, b in flows if a and all(x in out for x in a) for x in b]
+        for c in dict.fromkeys(out):
+            try: self.within(c)
+            except Refused: continue
+            self.own.append(('own', OPEN, (c,)))
+        if out: self.data[OPEN] = [['a'], ['ended', 'plain', []], ['cell', 'plain', []]]
 
     def generalised(self, at):
         """Reads a local loop whose type GHC generalised, but that is used at
@@ -583,6 +845,7 @@ class Types:
     def constructors(self, it):
         """the constructors of an instance, each with the codes of its fields"""
         _, name, args = it
+        if name == OPEN: return [('ended', []), ('cell', [args[0], ('later', ((), it))])]
         params, cons = self.data[name][0], self.data[name][1:]
         if len(params) != len(args): raise Refused(f'{name} is not given all its arguments')
         def put(t):
@@ -668,14 +931,18 @@ class Types:
         a type of the same name.
         """
         own = name.split(':')[-1]
+        if name == OPEN: return own
         if own in self.given: return own
-        return word(own if len({x[1] for x in self.own if x[1].split(':')[-1] == own}) < 2 else name.replace('.', '_').replace(':', '_'))
+        w = word(own if len({x[1] for x in self.own if x[1].split(':')[-1] == own and x[1] != OPEN}) < 2 else name.replace('.', '_').replace(':', '_'))
+        # the program's `OpenList`, beside that of the kit
+        return w + '_' * (OPEN in self.data and w in OPEN_NAMES)
 
     def con_name(self, name, con):
+        if name == OPEN: return con
         if (own := name.split(':')[-1]) in self.given: return self.given[own][1].get(con) or lower(con).removesuffix('_')
-        types = [x for x in {x[1]: 0 for x in self.own} if any(c[0] == con for c in self.data[x][1:])]
+        types = [x for x in {x[1]: 0 for x in self.own} if x != OPEN and any(c[0] == con for c in self.data[x][1:])]
         # a constructor `Request` beside a function `request`
-        w = lower(word(con)); w += '_' * (w in self.words or w in OWN)
+        w = lower(word(con)); w += '_' * (w in self.words or w in OWN or OPEN in self.data and w in OPEN_NAMES)
         return w if len(types) < 2 else f'{w}{types.index(name) + 1}'
 
     def built(self, name, con, xs):
@@ -690,7 +957,7 @@ class Types:
         """
         o = {}
         for x in {x[1]: 0 for x in self.own}:
-            if (own := x.split(':')[-1]) in self.given: o.setdefault(self.given[own][0], []).extend([own] + [self.con_name(x, c[0]) for c in self.data[x][1:]])
+            if x != OPEN and (own := x.split(':')[-1]) in self.given: o.setdefault(self.given[own][0], []).extend([own] + [self.con_name(x, c[0]) for c in self.data[x][1:]])
         return o
 
     def show(self, c, top=False):
@@ -726,9 +993,20 @@ class Types:
             if t != '(': return t if t in ('_', 'any', 'list', 'maybe', 'box', 'both', 'pure', 'later', 'to') or t.isdigit() else next((x for x in self.own if self.label(x) + '_ty' == t), (t,))
             xs = many(); ts.pop(0)
             return (xs[:-1], xs[-1][1]) if xs[-1][0] == 'to' else xs[0]
+        def fill(b, a):
+            """`endless` stands for the program's list at that place, made
+            infinite, and `_` for the program's code
+            """
+            if b in ('_', ('_',)): return a
+            if b in ('endless', ('endless',)):
+                if a[:2] == ('own', OPEN): return a
+                if a[0] != 'list': raise Refused(f'`endless` in a type by hand where the program has no list, but {self.show(a)}')
+                return self.endless_at(a)
+            if b[0] == 'later': return ('later', (tuple(map(fill, b[1][0], a[1][0])), fill(b[1][1], a[1][1]))) if a[0] == 'later' and len(a[1][0]) == len(b[1][0]) else ('later', (tuple(b[1][0]), fill(b[1][1], a)))
+            return (b[0], *(fill(x, y) if isinstance(x, tuple) and isinstance(y, tuple) or x in ('_', 'endless') else x for x, y in zip(b[1:], a[1:]))) if b[0] == a[0] != 'own' and len(b) == len(a) else b
         *args, res = many()
         if len(args) != len(f[0]): raise Refused(f'the type by hand has {len(args)} arguments, the program {len(f[0])}')
-        return [a if b == ('_',) else b for a, b in zip(f[0], args)], f[1] if res == ('_',) or res == ('to', '_') else res[1]
+        return [fill(b, a) for a, b in zip(f[0], args)], f[1] if res == ('_',) else fill(res[1], f[1])
 
     def el(self, c, vars_='Vars', top=False):
         "the AnTT type that a code stands for"
@@ -761,7 +1039,8 @@ class Types:
         `Int`, or a character if `chars` is set
         """
         if c[0] in ('int', 'byte', *WIDE) or c[0] == 'char' and self.chars: return True
-        if c[0] in ('later', 'pure'): return False
+        # `good` says nothing about the elements of an infinite list
+        if c[0] in ('later', 'pure') or c[:2] == ('own', OPEN): return False
         if c[0] == 'own': return any(self.bounded(x) for y in self.group(c) for _, fs in self.constructors(y) for x in fs if not self.inside(x, c))
         return any(self.bounded(x) for x in c[1:] if isinstance(x, tuple))
 

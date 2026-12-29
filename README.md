@@ -7,11 +7,11 @@ Most of this repository is about what the prototype computes. The theorems say t
 Take `insert :: Natural -> Tree -> Tree`. Start an abstract machine for Core on the Core of `insert`, applied to any two thunks that evaluate to a number `x` and a finite tree `t`. The theorem says that the machine reaches a value after finitely many steps, and that this represents `insert x t`, computed in the proof assistant.
 
 - **Which Core:** that of `-O0`, for GHC's library too, after the desugarer and the *simple optimiser*, a short pass of every optimisation level, with the types erased. Nothing is proved about GHC's executable, its time or memory.
-- **Which arguments:** finite, fully defined data. What depends on laziness, such as `take 3 [1 ..]`, is outside.
+- **Which arguments:** finite, fully defined data, with [two exceptions](#what-no-theorem-here-says). Internally, a function may use a prefix of an infinite list, as in `take 3 [1 ..]`.
 - **On what condition:** some theorems hold only for certain arguments. Mostly the function throws or does not terminate on the others, but some [conditions](#the-condition-on-the-arguments) exclude more, at least one because this made the proof easier.
 - **What is trusted:** GHC up to that Core; a printer and a linker of Core; the machine; the semantics of GHC's primitive operations; the proof assistant. That the machine evaluates Core as GHC does is tested and not proved.
-- **How far it is:** there are theorems about 224 functions from 55 programs, half of which have at most 17 lines. For 42 programs these theorems have no *gap*: nothing is left open, assumed or only tested, there is no condition on GHC, and what each function should compute was written by hand. A condition on the arguments is not counted as a gap. Prattle refuses half of the functions in GHC's benchmark programs.
-- **What it costs:** from 1.5 to about 9 lines by hand per line of Haskell in the five cases counted, besides about 3,800 that all proofs share.
+- **How far it is:** there are theorems about 238 functions from 56 programs, half of which have at most 17 lines. For 43 programs these theorems have no *gap*: nothing is left open, assumed or only tested, there is no condition on GHC, and what each function should compute was written by hand. A condition on the arguments is not counted as a gap. Prattle refuses about half of the functions in GHC's benchmark programs.
+- **What it costs:** from 1.5 to about 9 lines by hand per line of Haskell in the five cases counted, besides about 4,400 that all proofs share.
 
 Claude Opus 5.6, an AI model made by Anthropic, wrote most of the code, the proofs and the texts in this repository, under the direction of Mikolaj Konarski. The proof assistant checks each proof, whoever wrote it, but not whether a statement says [what it should](#what-you-have-to-trust).
 
@@ -104,18 +104,18 @@ pub insert-machine : (x1 : ℕ) (x1_thunk : Thunk Name)
 
 ### The condition on the arguments
 
-Of the 224 functions, 16 have a condition that is not always true. Three more have a plain function declared `partial`, and their theorems make a claim only where it gives a value. Excluded arguments are of three kinds:
+Of the 238 functions, 18 have a condition that is not always true. Three more have a plain function declared `partial`, and their theorems make a claim only where it gives a value. Excluded arguments are of three kinds:
 
 - *The function throws there.* `lessNatural x y`, which is `x - y`, requires that `y` be at most `x`.
 - *It does not terminate there.* `walk` follows a given function over a road of 100 places, and has to finish within 101 rounds, as every terminating walk does.
 - *It has a value there.* `part x i` is ``x `shiftR` (8 * i)``, and requires that `i` be at least 0 and below 10^12. A comment there says that the upper bound "is lower than necessary".
 
-A test, `ok`, looks for the third kind on randomly generated calls. It finds some for seven of the 16; `tests/outside.tsv` gives the reasons. Outside of a condition nothing is claimed, not even that a run throws. `checked/prove.sh` prints each condition.
+A test, `ok`, looks for the third kind on randomly generated calls. It finds some for seven of the 18; `tests/outside.tsv` gives the reasons. Outside of a condition nothing is claimed, not even that a run throws. `checked/prove.sh` prints each condition.
 
 ## What no theorem here says
 
 - **Anything about GHC's executable,** time, memory, reading or writing. The theorem on a whole program is about a function from bytes to bytes.
-- **Anything about infinite or partly undefined arguments,** except for values at a type variable, such as the elements of `[a]`. A function that makes an infinite list has no theorem, even if it uses only the beginning of the list, as GHC's `replicate` does. A function passed as an argument has to have a value everywhere, unless the plain function is declared `partial`.
+- **Anything about infinite or partly undefined arguments,** except for values at a type variable, such as the elements of `[a]`, and for `firstAbove`, whose list may be infinite. A function passed as an argument has to have a value everywhere, unless the plain function is declared `partial`.
 - **That a plain function is right.** It may have the same mistake, above all where a script wrote it. So may an instance, such as `==`, whose AnTT text Prattle generated from its Core; that does not count as a gap.
 
 Two more conditions may be needed. Prattle prints them with each theorem that needs them:
@@ -155,7 +155,7 @@ The theorems are about call by name, whereas GHC shares results:
 1. *Tested:* a machine with sharing is compared with GHC's compiled code, at `-O0` and `-O1`, on randomly generated calls. The call-by-name machine runs too, but how many of its runs finish in time is not counted.
 2. *Proved,* in [`checked/old/need`](checked/old/README.md#need): a machine with sharing reaches a value, or an exception, exactly where the call-by-name machine does, and the values correspond. Such results have been known since [Launchbury's semantics](https://doi.org/10.1145/158511.158618). This machine is written in AnTT, that of the tests in Haskell.
 
-For 2,755 of 3,107 functions and constants in 234 modules, most of them small tests, the values were the same at each call. Of the other 352 most throw on both sides or [were not compared](RESULTS.md#prattle-against-ghc); six differ:
+For 2,801 of 3,158 functions and constants in 237 modules, most of them small tests, the values were the same at each call. Of the other 357 most throw on both sides or [were not compared](RESULTS.md#prattle-against-ghc); six differ:
 
 - Two gave a different value, each by one of the [two conditions on GHC](#what-no-theorem-here-says).
 - For four the machine throws and GHC does not: two inspect an exception, and two read bytes past the end of a literal.
@@ -183,18 +183,18 @@ All figures are for GHC 9.14.2; [RESULTS.md](RESULTS.md) says what each counts.
 
 | Theorems about what a function computes | Haskell programs |
 |---|---|
-| without a gap; in 11 of them some theorem has a condition, or a `partial` plain function | 42 |
-| with some plain function that a script generated from the Core, so no spec says what it should do | 9 |
-| with a step that is tested and not proved | 2 |
+| without a gap; in 11 of them some theorem has a condition, or a `partial` plain function | 43 |
+| with some plain function that a script generated from the Core, so no spec says what it should do | 10 |
+| with a step that is tested and not proved | 1 |
 | only under a condition on GHC | 1 |
 | only if claims about other functions hold, unproved here | 1 |
 
-Most of the 55 were written for this repository. The largest without a gap are a copy of the machine in Haskell (250 lines) and a loan program (132). In the linker (147) only two small functions are proved.
+Most of the 56 were written for this repository. The largest without a gap are a copy of the machine in Haskell (250 lines) and a loan program (132). In the linker (147) only two small functions are proved.
 
 | Coverage and tests | Result |
 |---|---|
-| Properties of the example programs that are proved; for the others, often no proof has been attempted | 94 of 298 |
-| Top-level functions and constants in 92 of GHC's benchmark programs that Prattle does not refuse, whether or not a proof is easy | 2,463 of 4,943 (50%) |
+| Properties of the example programs that are proved; for the others, often no proof has been attempted | 94 of 313 |
+| Top-level functions and constants in 92 of GHC's benchmark programs that Prattle does not refuse, whether or not a proof is easy | 2,546 of 4,943 (52%) |
 | Programs of GHC's testsuite whose `main` writes the expected output on the machine, with a [small model of `IO`](ghc-tests/README.md) that no theorem uses | 584 of 1,408 (41%) |
 
 Prattle refuses, among [other things](LIMITS.md#what-prattle-refuses):
@@ -214,7 +214,7 @@ Lines that are empty or only a comment are not counted; [RESULTS.md](RESULTS.md#
 | a loan program | 132 | the whole program computes its plain function | 466 |
 | a program for a water bill | 100 | the same, with one step only tested | 914 |
 
-- **Shared by all:** 2,695 lines about the machine and the relation, and 1,117 about loops of GHC's library.
+- **Shared by all:** 3,159 lines about the machine and the relation, and 1,235 about loops of GHC's library.
 - **Computing time:** about an hour and a half on two CPUs for all proofs of the Haskell half.
 
 ## How a proof is made
@@ -255,7 +255,7 @@ The theorems above end at Core. A second proof can go from there to machine code
 
 - **Not proved:** that a run terminates and has enough memory.
 - **Also trusted:** parts of Rattle's compiler and its models, with [known holes](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#known-holes). Only the main kernel has checked this half.
-- **Only what is proved in both halves counts as compiled:** two whole programs and one function in [`rattle/`](rattle/README.md). For two more programs there, one step of the Haskell half is only tested.
+- **Only what is proved in both halves counts as compiled:** three whole programs and one function in [`rattle/`](rattle/README.md). For a fourth program there, one step of the Haskell half is only tested.
 
 ## Other work
 

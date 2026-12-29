@@ -11,7 +11,7 @@ Nothing here is trusted: if a shape is wrong, the laws refuse it, or the
 clause of a function that uses it has `unfinished`.
 """
 import os, shutil, sys
-from codes import Types, imports, library_file, word
+from codes import OPEN, Types, imports, library_file, word
 
 base = sys.argv[1]; src = f'{base}/antt/src'; kit = os.path.dirname(os.path.abspath(__file__))
 T = Types(base); own = T.own; n = len(own)
@@ -42,7 +42,7 @@ for name in dict.fromkeys(x[1] for x in own):
     ps = [word(p.split('.')[0]).upper() + "'" for p in T.data[name][0]]
     # a dictionary is a tuple of its superclasses and methods
     if T.is_class(name): continue
-    if name.split(':')[-1] in T.given and not any(name == it[1] for it in recs): continue
+    if name == OPEN or name.split(':')[-1] in T.given and not any(name == it[1] for it in recs): continue
     r = next((r for r in groups if name in [it[1] for it in r.its]), None)
     if r: o += r.data(ps) if r.its[0][1] == name else []; continue
     o.append(f'pub data {T.data_name(name)}{"".join(f" ({p} : Type 0)" for p in ps)} : Type 0 where')
@@ -61,6 +61,11 @@ for i, it in enumerate(own):
     l, cons, name = T.label(it), T.constructors(it), it[1]; m = len(cons)
     o += [f'  abbrev pub {l}_fields : ℕ → List Ty']
     o += [f'  {l}_fields {num(k)} = ' + ''.join(T.show(f) + ' ∷ ' for f in reversed(fs)) + '[]' for k, (_, fs) in enumerate(cons)]
+    # Open.antt defines how a list of this kind is taken apart and put together
+    if name == OPEN:
+        o += [f'  {l}_fields {num(m, "_")} = []', '', f'  abbrev pub {l}_make : (k : ℕ) → Fields OwnAs ({l}_fields k) → Option (OwnAs {i})', f'  {l}_make zero xs = some (said ended)', f'  {l}_make (suc zero) xs = some (open-kept xs.1.0 xs.0)',
+              f'  {l}_make (suc (suc _)) xs = none', '', f'  abbrev pub {l}_shape : Shape OwnAs (OwnAs {i})', f'  {l}_shape = record {{', f'      fields = {l}_fields;', f'      cases = λ x go. elim (open-seen x) [ none ↦ go 0 tt | some c ↦ go 1 (c.1, (c.0, tt)) ];', f'      make = {l}_make;', '      test = some (λ _. true) }', '']
+        continue
     o += [f'  {l}_fields {num(m, "_")} = []', '', f'  abbrev pub {l}_make : (k : ℕ) → Fields OwnAs ({l}_fields k) → Option (OwnAs {i})']
     R = recs.get(it); to_, of_ = (R.to, R.of) if R else (lambda f, x: x, lambda f, x: x)
     place = lambda j, c: 'xs' + '.1' * (c - 1 - j) + '.0'
@@ -83,6 +88,23 @@ for i, it in enumerate(own):
 o += ['  abbrev pub own_shape : (i : ℕ) → Option (Shape OwnAs (OwnAs i))'] + [f'  own_shape {num(i)} = some {T.label(it)}_shape' for i, it in enumerate(own)]
 o += [f'  own_shape {num(n, "_")} = none', '', '  -- ---- the relation of each type, from its shape, over the relations of the types before it', '',
       '  mod _ {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (VarRs : (i : ℕ) → Rel program (Vars i)) where']
+def open_relation(i, it):
+    """For a list that may be infinite: its relation, and the proof that it is
+    the one of its shape, by Endless.antt.
+    """
+    l, a = T.label(it), T.show(it[2][0]); R = f'(rel program names OwnAs own_shape below{i} {a})'; S = f'ShapeV program names OwnAs own_shape OwnRs {l}_shape x'
+    return [f'    abbrev {l}_rel : Rel program (OwnAs {i})', f'    {l}_rel = open_rel program {R}', ''], [
+        f'    {l}-undo : (k : ℕ) (xs : Fields OwnAs ({l}_fields k)) (x : OwnAs {i}) → {l}_make k xs ≡ some x → {{X : Type 0}} (go : (k : ℕ) → Fields OwnAs ({l}_fields k) → X) → {l}_shape.cases x go ≡ go k xs',
+        '    unfolding open-seen', f'    {l}-undo zero xs x made go = subst (λ y. {l}_shape.cases y go ≡ go 0 xs) (unsome made) refl',
+        f'    {l}-undo (suc zero) xs x made go = subst (λ y. {l}_shape.cases y go ≡ go 1 xs) (unsome made) (rw (seen-kept xs.1.0 xs.0) refl)', f'    {l}-undo (suc (suc _)) xs x made go = absurd cc', '',
+        f'    {l}-out : (x : OwnAs {i}) (c : Stack Name → State Name) → open_R program {R} x c → Settles program c ({S})',
+        f'    {l}-out x c it = elim (open-out program {R} x c it) [', f'        inl (e, h) ↦ improve (λ v is. (0, tt, ap some (sym e), ∅, is, refl)) h',
+        f'      | inr (y, o, e, h) ↦ improve (λ v (t, ts, is, of_y, rest). (1, (o, (y, tt)), ap some e, ∅ ▹ t ▹ ts, is, (∅ ▹ t, ts, refl, (∅, t, refl, refl, of_y), rest))) h ]', '',
+        f'    {l}-into : (x : OwnAs {i}) (c : Stack Name → State Name) → Settles program c ({S}) → open_R program {R} x c', f'    {l}-into x c it = at_ it.good.0 it.good.1 it.good.2 it.good.3 it.good.4 it.good.5', '      where',
+        f'        at_ : (k : ℕ) (xs : Fields OwnAs ({l}_fields k)) → {l}_make k xs ≡ some x → (env : Env Name) → it.value ≡ built k env → FieldsR program names OwnAs own_shape OwnRs ({l}_fields k) xs env → open_R program {R} x c',
+        f'        at_ zero xs made env is nil = subst (λ y. open_R program {R} y c) (unsome made) (record {{ turns = it.turns; value = it.value; there = it.there; good = is ∙ ap (built 0) nil }})',
+        f'        at_ (suc zero) xs made env is (r, ts, e, (r0, t, e0, nil, of_x), rest) = subst (λ y. open_R program {R} y c) (unsome made) (kept-into program {R} xs.1.0 xs.0 c',
+        '            (record { turns = it.turns; value = it.value; there = it.there; good = (t, ts, cc, of_x, rest) }))', '        at_ (suc (suc _)) xs made env is _ = absurd cc', '']
 def by_fields(i, it):
     """The relation of a type that does not contain itself, or of a dictionary,
     given for each field. By computing it is the same whatever the type
@@ -121,12 +143,15 @@ for i in range(n + 1):
     o += [f'    abbrev {"pub " if i == n else ""}{r} : (i : ℕ) → Rel program (OwnAs i)'] + [f'    {r} {num(j)} = {T.label(own[j])}_rel' for j in range(i)]
     o += [f'    {r} {num(n, "i")} = VarRs i'] + ([f'    {r} _ = record {{ is = λ x c. ⊥; back = λ n x c it. it }}'] if i < n else []) + ['']
     if i < n and own[i] in recs: o += recs[own[i]].relation()
-    elif i < n: o += by_fields(i, own[i])
+    elif i < n: o += open_relation(i, own[i])[0] if own[i][1] == OPEN else by_fields(i, own[i])
 for x in groups: o += x.lemmas()
+for i, it in enumerate(own): o += open_relation(i, it)[1] if it[1] == OPEN else []
 o += ['    pub own_laws : (i : ℕ) (s : Shape OwnAs (OwnAs i)) → own_shape i ≡ some s → Law program names OwnAs own_shape OwnRs i s']
 for i, it in enumerate(own):
     l, m = T.label(it), len(T.constructors(it)); s = f'{l}_shape'
     if it in recs: o += recs[it].law(i, it); continue
+    if it[1] == OPEN: o += [f'    own_laws {num(i)} s is = subst (Law program names OwnAs own_shape OwnRs {i}) (unsome {{X = Shape OwnAs (OwnAs {i})}} {{x = {s}}} {{y = s}} is) (record {{ undo = {l}-undo; out = {l}-out; into = {l}-into;',
+                            f'        tested = λ t is x c it. subst (λ f. f x ≡ true) (unsome is) refl }})']; continue
     o += [f'    own_laws {num(i)} s is = subst (Law program names OwnAs own_shape OwnRs {i}) (unsome {{X = Shape OwnAs (OwnAs {i})}} {{x = {s}}} {{y = s}} is)',
           f'        (shape-law program names OwnAs own_shape OwnRs below{i} {i} {s} undo up down (λ x c it. improve ({l}_out x) it) (λ x c it. improve ({l}_into x) it) refl)', '      where',
           f'        undo : (k : ℕ) (xs : Fields OwnAs ({l}_fields k)) (x : OwnAs {i}) → {l}_make k xs ≡ some x',
@@ -138,6 +163,7 @@ for i, it in enumerate(own):
         o += [f'        {way} {num(k)} xs env it = it' for k in range(m)] + [f'        {way} {num(m, "_")} xs env it = it']
 o += [f'    own_laws {num(n, "_")} s is = absurd cc']
 open(f'{src}/Own.antt', 'w').write(imports('-- Written by shapes.py from the types that GHC gave: the data types of the program, and how each is taken apart and made. Not trusted.', [*T.places().items(),
+    ('Deep.Open', ['OpenList', 'said', 'ended', 'open-kept', 'open-seen', 'seen-kept']), ('Deep.Endless', ['kept-into', 'open-out', 'open_R', 'open_rel']), ('std.Logic', ['inl', 'inr']),
     ('Deep.Core', ['Expr']), ('Deep.Kit', ['shape-law', 'improve', 'both_true']), ('Deep.Int64', ['fits_int']), ('Deep.Machine', ['Env', 'State', 'Stack', 'Thunk', 'Value', 'built', 'steps', '∅', '◌▹◌']), ('Deep.Outcome', ['Outcome']),
     ('Deep.Related', ['FieldsR', 'Law', 'ShapeV', 'rel']), ('Deep.Rules', ['Rel', "data'", 'Settles', 'settles-back', "ListV'", 'MaybeV', 'of']), ('Deep.Texts', ['Names']),
     ('Deep.Types', ['Fields', 'Shape', 'Ty', 'any', 'bool', 'both', 'box', 'byte', 'char', 'int', 'later', 'list', 'maybe', 'nat', 'pure', 'to', 'unit', 'whole', 'word16', 'word32', 'word64', '◌⇒◌']),

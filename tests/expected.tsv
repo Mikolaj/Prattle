@@ -72,6 +72,12 @@ run.ListISort_perm.insert	*	as for insertSort, which calls it	no call: a type wi
 run.props/ListISort_permProps.isPerm	*	as for run.ListISort_perm.insertSort	no call: a type with a forall inside
 run.props/ListISort_permProps.isIns	*	as for run.ListISort_perm.insertSort	no call: a type with a forall inside
 run.RBTree_height.unsafeError	*	it throws at each call, as it is meant to	no value is compared
+run.Endless.countFrom	*	its value is an infinite list, so no call has a value that could be compared	no value is compared
+run.tests/Unending.endless	*	as for run.Endless.countFrom	no value is compared
+run.tests/Unending.upwards	*	as for run.Endless.countFrom	no value is compared
+run.tests/Unending.many	*	each drawn call matches none of its cases and throws; the function is there for the tool that looks for infinite lists	no value is compared
+run.tests/Unending.thrown	*	it throws at each call, as it is meant to	no value is compared
+take.tests/Unending.thrown	*	it calls itself on every path that does not throw; the function is there for the tool that looks for infinite lists	end|has no end|each path that does not fail calls it again or enters a local loop that does not end
 run.tools/Main.list	*	two modules of the kit have a constructor of this name, and the program that calls the function imports both	Ambiguous occurrence
 take.tools/Alike.attempt	*	it catches an exception, whose type is existential	linker|IO and state|IO_Unsafe`unsafePerformIO; arrays|Arr`listArray; other: Unsafe_Coerce`unsafeEqualityProof; foreign call|Fingerprint; other: Magic`nospec; type|IO and state|RealWorld; existential type
 take.tests/Repairs.t_displayed	*	it shows a list through a memory buffer, with functions of GHC that the kit does not have	linker|arrays|Arr`listArray; linker|IO and state|Foreign_Marshal_Array`withArrayLen; other: Unsafe_Coerce`unsafeEqualityProof; foreign call|Fingerprint; other: Magic`nospec
@@ -109,5 +115,6 @@ liquid-property.liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Ma
 liquid-property.liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get'	*	its author's comment marks it as wrong, since Liquid Haskell refuses it until the reader has done the exercise; the function is right: in an ordered map a key is only on one side, which needs a lemma	not refuted: 
 ghc-tests.run	9.12.5	its list of tests is for GHC 9.14.2	the list of the tests is for GHC
 fault.console	9.12.5	it plants its faults in tests of that list, which is for GHC 9.14.2	the list of the tests is for GHC
+ok.Endless.firstAbove	*	its argument has the handwritten type `OpenList`, and the step passes a list to the plain function	no admitted definition named `tried`
 liquid-planted.converter.noSignature	*	the package vector is there only after `liquid/make.sh fetch`, which the tier `full` requires; with it this passes	Could not find module
 liquid-planted.converter.sumInside	*	its repository states no license, and it is there only after `liquid/make.sh fetch`, which the tier `full` requires; with it this passes	has not fetched it into CLONES

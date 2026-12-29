@@ -46,13 +46,9 @@ readShift line = do
   to   <- readTime end
   Just (Shift name (if to > from then to - from else to + 24 * 60 - from))
 
--- | The minutes from midnight to a time of day. This is a second version, and
--- the tree @payslipprogram@ is about it: the program was written with @[0
--- ..]@ here, an infinite list, for which the kit has no theorem. It is not
--- proved that the two versions are the same. GHC compares them on many texts,
--- by @checked/versions/readTime.hs@.
+-- | The minutes from midnight to a time of day.
 readTime :: String -> Maybe Integer
-readTime time = lookup time (zip timesOfDay [0 .. 1439])
+readTime time = lookup time (zip timesOfDay [0 ..])
 
 -- | 00:00, 00:01 and so on to 23:59.
 timesOfDay :: [String]

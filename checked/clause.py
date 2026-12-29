@@ -333,7 +333,11 @@ def has_value(x):
     """Whether the plain function `x` of a callee returns a value and not an
     outcome, according to its file.
     """
-    files = [open(f'{base}/antt/src/{f}').read() for f in os.listdir(f'{base}/antt/src') if f.startswith('Eq')]
+    files = {f: open(f'{base}/antt/src/{f}').read() for f in os.listdir(f'{base}/antt/src') if f.startswith('Eq')}
+    # a library function may have two files, one of them for infinite lists:
+    # take the one that this file imports
+    taken = [m[1] + '.antt' for m in re.finditer(r'(?m)^from Deep\.(Eq\w+)((?:.|\n )*)$', text) if re.search(rf"(?<![\w'-]){re.escape(x)}(?![\w'-])", m[2].partition(' use')[2])]
+    files = [files[f] for f in taken if f in files] or list(files.values())
     lines = [' '.join(m[0].split()) for t in files for m in re.finditer(rf'(?m)^ *{re.escape(x)}_F [^=\n]*=.*(?:\n .*)?', t)]
     return bool(lines) and all('= gives ' in l for l in lines)
 
@@ -355,6 +359,8 @@ def pulled(s):
     # bare numeral, whose type AnTT does not infer
     s = re.sub(rf'^on{types}', 'on', s)
     if s.startswith('gives '): return s[6:].strip(), 'refl'
+    # a callee that has an entry at the types at which it is used
+    if (m := re.match(r"([\w']+)_at_F ", s)) and f'abbrev {m[1]}_at : Fun' in text and has_value(m[1]): return m[1] + s[m.end() - 1:], 'refl'
     # the value of a callee; AnTT checks it
     if m := re.match(r"([\w']+)_F(\d*) ", s): return (re.sub(r'_F(\d*) ', r'\1 ', s, count=1), 'refl') if has_value(m[1]) else None
     xs = atoms(s)
@@ -397,6 +403,9 @@ def missing(out):
     for x in dict.fromkeys(re.findall(r'`([^`\s]+)` is not in scope', out)):
         has = [m[1] for m in re.finditer(rf'`{re.escape(x)}` is not in scope: add `from ([^\s`]+) use', out)][:1] \
             or ['Deep.' + f[:-5] for f in sorted(os.listdir(f'{base}/antt/src')) if f != f'{name}.antt'
+                # elsewhere a name that is in one of these files belongs to the
+                # program or to its hand files
+                and (f not in ('Open.antt', 'Endless.antt', 'Grows.antt') or '\nfrom Deep.Open use ' in text)
                 and re.search(rf'(?m)^\s*(?:(?:abbrev|unfoldable) )*pub (?:data )?{re.escape(x)}(?: \{{[^}}]*\}})? :', open(f'{base}/antt/src/{f}').read())]
         if len(has) != 1: continue
         of = has[0] + next((' ' + v for k, v in WITH.items() if has[0] in k.split() and x != 'Rel'), '')
@@ -459,11 +468,15 @@ if wanted:
             if e[1] != 'refl': text = re.sub(rf'(?m)^( *{re.escape(w[:-3])}-same good [^\n]* in_ = [^\n]*)$', lambda m: m[1] + ' ∙ ' + e[1], text)
             # a test inside the value that is passed on
             if re.search(r'\bon \(', s): text = re.sub(rf'(?m)^( *unfolding {re.escape(w[:-3])})(?=\n *{re.escape(w[:-3])}-same good )', r'\1 on', text)
-        # For the function itself: if its clause has values at the ends of its
-        # tests, these give the plain function, as for a dictionary. This is
-        # not done with PLAIN=no in the environment, which loop/second.py sets,
-        # since it already has a plain function.
-        if os.environ.get('PLAIN') != 'no' and (e := pulled(s)) and re.search(rf'(?m)^{re.escape(w[:-3])} [^\n=]*= \?|^{re.escape(w[:-3])} = \?', text) and re.search(rf'(?m)^{re.escape(w[:-3])}-solves G .* ∙ \?solves$', text):
+        # The function itself: if all tests of its clause end in values, the
+        # clause is the plain function, as for a dictionary. This is not done
+        # with PLAIN=no in the environment, which loop/second.py sets since it
+        # already has a plain function, nor where the clause says nothing about
+        # the rest of an infinite list: such a plain function has to be written
+        # by hand, deliberately.
+        vague = any(s[(closing(s, m.end()) if s[m.end()] in '([' else s.find(' ', m.end())):].lstrip(' (').startswith('unfinished') for m in re.finditer(r'(?<![\w-])open-kept (?=\S)', s))
+        if vague and pulled(s): print(f'note: {w[:-3]}: the rest of a list is not known: it is `unfinished` in the clause: an entry or a code is missing, or `ok` has to exclude these arguments')
+        if os.environ.get('PLAIN') != 'no' and not vague and (e := pulled(s)) and re.search(rf'(?m)^{re.escape(w[:-3])} [^\n=]*= \?|^{re.escape(w[:-3])} = \?', text) and re.search(rf'(?m)^{re.escape(w[:-3])}-solves G .* ∙ \?solves$', text):
             text = re.sub(rf'(?m)^({re.escape(w[:-3])}(?: [^\n=]*)? = )\?\S+$', lambda m: m[1] + e[0], text)
             # the proof needs nothing about a recursive call
             text = re.sub(rf'(?m)^({re.escape(w[:-3])}_size .* = )\?size$', r'\g<1>0', text)

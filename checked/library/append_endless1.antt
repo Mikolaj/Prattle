@@ -1,0 +1,15 @@
+-- by hand: Base`++ endless1 partial sized
+
+-- where the second list may be one about which nothing is known yet, as in a
+-- list that contains itself: `xs' = xs ++ xs'`
+plus_plus_type = _ ⇒ later (to endless) ⇒ to endless
+
+plus_plus xs t = ahead_of xs t
+
+plus_plus_size (xs, _) = length xs
+
+unfolding ahead_of fine fits fits_with level level_at
+plus_plus-solves G ([], (t, _)) calls good = plus_plus-is G [] t
+plus_plus-solves G (x ∷ xs, (t, _)) calls good =
+    let call : G xs t ≡ plus_plus xs t = calls (xs, (t, tt)) omega grind in
+    plus_plus-is G (x ∷ xs) t ∙ rw call refl

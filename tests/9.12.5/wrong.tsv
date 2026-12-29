@@ -1,10 +1,10 @@
-# * is the last run of all these tests: 2026-12-28 20:35:00 6cb5a8e8
+# * is the last run of all these tests: 2026-12-30 07:42:43 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.downwards	*	-
 Ackermann.every other step	*	-
 Ackermann.flat	*	-
-Ackermann.the inner call lost	*	-
 Ackermann.one value for every x above 0	*	-
+Ackermann.the inner call lost	*	-
 Again.greatest	*	-
 Again.lastForgotten	*	-
 Again.lastOfEqual	*	-
@@ -14,10 +14,10 @@ Again.onlyHead	*	-
 Again.shorter	*	-
 Again.stopsAtFirst	*	-
 Again.wholeLists	*	-
-AppendAssoc.the first list again in reverse	*	-
 AppendAssoc.an element twice	*	-
 AppendAssoc.one of the second list	*	-
-AppendAssoc.the second list lost	-	*		expected: what gives its first argument alone is associative too; PASSES ALL
+AppendAssoc.the first list again in reverse	*	-
+AppendAssoc.the second list lost	-	*		expected: a function that returns its first argument is associative too; PASSES ALL
 AppendAssoc.turned	*	-
 Bits.downToZero	*	-
 Bits.downTwo	*	-
@@ -34,6 +34,19 @@ CorrectCompilers.first number	*	-
 CorrectCompilers.subtracted by the machine	*	-
 CorrectCompilers.subtracted by the meaning	*	-
 CorrectCompilers.turned	*	-
+Endless.atMost	*	-
+Endless.everySecond	*	-
+Endless.fromOne	*	-
+Endless.inFront	*	-
+Endless.later	*	-
+Endless.nextOne	*	-
+Endless.noneThere	*	-
+Endless.notLess	*	-
+Endless.once	*	-
+Endless.oneMore	*	-
+Endless.tooFew	*	-
+Endless.trebled	*	-
+Endless.twoOnly	*	-
 Eval.addsTwice	*	-
 Eval.backwards	*	-
 Eval.callIsTwo	*	-
@@ -163,16 +176,16 @@ Lift.stayEnds	*	-
 Lift.stops	*	-
 Lift.twoUp	*	-
 Lift.wrapsRound	*	-
-ListISort_perm.the two lists exchanged	*	-
 ListISort_perm.evidence for another element	*	-
 ListISort_perm.loses one	*	-
 ListISort_perm.the head in the wrong place	*	-
+ListISort_perm.the two lists exchanged	*	-
 ListISort_perm.wrong place	*	-
 Lists.addedLong	*	-
 Lists.all	*	-
 Lists.cutOver	*	-
 Lists.cutTo16	*	-
-Lists.emptyToo	-	*		expected: the two differ only at "", where `init` has no value, and of that no property can speak; P
+Lists.emptyToo	-	*		expected: the two differ only at "", where `init` has no value, and no property can say anything abo
 Lists.firstLost	*	-
 Lists.lastOnes	*	-
 Lists.leftAlone	*	-
@@ -204,36 +217,36 @@ Loops.onlyOne	*	-
 Loops.otherWay	*	-
 Loops.turned	*	-
 MonadList.an element twice	*	-
-MonadList.the lists interleaved	*	-
 MonadList.nothing at all	-	*		expected: both sides are empty for every list; PASSES ALL
 MonadList.the first twice	*	-
+MonadList.the lists interleaved	*	-
 MonadList.turned	*	-
-Move.checkByOwn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.checkIgnored	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
-Move.gainsNothing	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.checkByOwn	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`; PASSES ALL
+Move.checkIgnored	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `tryMove`, which `moveDetailsFor`
+Move.gainsNothing	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `tryMove`, which `moveDetailsFor`
 Move.goesOnAfterTaking	*	-
-Move.jumpsAhead	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Move.jumpsAhead	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `pawnmoves`; PASSES ALL
 Move.jumpsOverFirst	*	-
-Move.kingStep	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.knightOnce	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.leapsOnlyToTake	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `sift`, for the moves of a king 
+Move.kingStep	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`; PASSES ALL
+Move.knightOnce	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`; PASSES ALL
+Move.leapsOnlyToTake	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `sift`, for the moves of a king a
 Move.losesAtOwn	*	-
 Move.mayStay	*	-
 Move.neverLeft	*	-
-Move.noKnight	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
-Move.otherPieceHidden	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `showMoves`; PASSES ALL
-Move.pawnBothWays	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
+Move.noKnight	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `pawnmoves`; PASSES ALL
+Move.otherPieceHidden	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `showMoves`; PASSES ALL
+Move.pawnBothWays	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`; PASSES ALL
 Move.slides	*	-
-Move.staysToo	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.staysToo	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `tryMove`, which `moveDetailsFor`
 Move.takenNotTold	*	-
-Move.takenStays	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `tryMove`, which `moveDetailsFor
+Move.takenStays	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `tryMove`, which `moveDetailsFor`
 Move.takenWrong	*	-
 Move.takesItsOwn	*	-
 Move.takesNothing	*	-
-Move.throughNext	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `kingincheck`; PASSES ALL
-Move.twoFromAnywhere	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Move.throughNext	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `kingincheck`; PASSES ALL
+Move.twoFromAnywhere	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `pawnmoves`; PASSES ALL
 Move.upTwice	*	-
-Move.whiteStaysPawn	-	*		expected: `RookProps.hs` asks for `rookmoves` alone, and this is in `pawnmoves`; PASSES ALL
+Move.whiteStaysPawn	-	*		expected: `RookProps.hs` is only about `rookmoves`, and this is in `pawnmoves`; PASSES ALL
 Namesakes.a value lost	*	-
 Namesakes.an element twice	*	-
 Namesakes.the first gap ends the search	*	-
@@ -281,24 +294,24 @@ PadLeft.one too many	*	-
 PadLeft.right	*	-
 PadLeft.the list lost	*	-
 Puzzle.addsOne	*	-
-Puzzle.anyBank	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.bonoNeverAlone	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.edgeIsFour	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `u2times`; PASSES ALL
+Puzzle.anyBank	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+Puzzle.bonoNeverAlone	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+Puzzle.edgeIsFour	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `u2times`; PASSES ALL
 Puzzle.firstOnly	*	-
 Puzzle.keepsSlower	*	-
 Puzzle.lastOnly	*	-
 Puzzle.longest	*	-
 Puzzle.losesFirst	*	-
 Puzzle.oldTime	*	-
-Puzzle.oneAtATime	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.oneOfBothLost	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.secondCounts	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.seenNot	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `notSeen`, which `transfer` 
+Puzzle.oneAtATime	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+Puzzle.oneOfBothLost	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+Puzzle.secondCounts	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+Puzzle.seenNot	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `notSeen`, which `transfer` c
 Puzzle.stopsAtSlower	*	-
-Puzzle.timesTurned	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `writeHistory`; PASSES ALL
-Puzzle.torchStays	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-Puzzle.twoSlowest	-	*		expected: `TripsProps.hs` asks for `minSolutions` alone, and this is in `transfer`; PASSES ALL
-RBTree_height.a black tree stays black	-	*		expected: append gives lbalS a black tree on the right only, so it never comes to this clause; PASSE
+Puzzle.timesTurned	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `writeHistory`; PASSES ALL
+Puzzle.torchStays	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+Puzzle.twoSlowest	-	*		expected: `TripsProps.hs` is only about `minSolutions`, and this is in `transfer`; PASSES ALL
+RBTree_height.a black tree stays black	-	*		expected: append calls lbalS only with a black tree on the right, so this clause is never reached; P
 RBTree_height.black above two reds	*	-
 RBTree_height.loses black	*	-
 RBTree_height.not balanced	*	-
@@ -324,7 +337,7 @@ Strict.allNumbers	*	-
 Strict.evenBoth	*	-
 Strict.innerFirst	*	-
 Strict.intoBoth	*	-
-Strict.lazyFields	-	*		expected: it differs only where a field has no value, and of that no property can speak; PASSES ALL
+Strict.lazyFields	-	*		expected: it differs only where a field has no value, and no property can say anything about that; P
 Strict.notJoined	*	-
 Strict.onlyJoins	*	-
 Strict.quotientSecond	*	-

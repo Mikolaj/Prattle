@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 08:54:53 12362dbb; a later run, which skipped what had not changed, had the same results: 2026-12-29 13:59:38 ffe87b6b
+# * is the last run of all these tests: 2026-12-30 07:42:50 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Ackermann.p_lemma3_gen	*	-
 Again.p_firstOfThem	*	-
@@ -24,6 +24,21 @@ Digits.p_integer_no_zero_first	*	-
 Digits.p_integer_read_back	*	-
 Digits.p_integer_zero	*	-
 Digits.p_natural_as_integer	*	-
+Endless.p_above	*	-
+Endless.p_circled	*	-
+Endless.p_copies	*	-
+Endless.p_countFrom	*	-
+Endless.p_firstAbove	*	-
+Endless.p_from	*	-
+Endless.p_iterates_none	*	-
+Endless.p_iterates_step	*	-
+Endless.p_naturals	*	-
+Endless.p_numbered	*	-
+Endless.p_padded	*	-
+Endless.p_powers	*	-
+Endless.p_powersBelow	*	-
+Endless.p_stepping	*	-
+Endless.p_threeX	*	-
 Eval.p_adds	*	-
 Eval.p_leaves	*	-
 Eval.p_minus	*	-

@@ -4,7 +4,7 @@ Module `PayslipProgram`, function `prototype :: [Word8] -> ([Word8], Word8)`: fr
 
 One input is for one person and gives one slip. The first line is the hourly rate, and each line behind it is a line of that person's clock. What the slip says, how it is reckoned and which lines of the clock are bad is settled in my wish, `Payslip.txt`; this page says only what I type and what I read.
 
-The text `Payslip.txt` is not in this repository. What it settles stands in Haskell in `checked/programs/Payslip.hs` and in AnTT in `Shared.antt` beside this page. "I" is the customer for whom the program is written. The theorem is `payslip-final` in `PayslipFinal.antt`. It speaks of `prototype` alone, so it says nothing of the exit status 2 below. The program that it is about has a second version of the function `readTime`; that it does what the first one did is tested and not proved.
+The text `Payslip.txt` is not in this repository. What it settles stands in Haskell in `checked/programs/Payslip.hs` and in AnTT in `Shared.antt` beside this page. "I" is the customer for whom the program is written. The theorem is `payslip-final` in `PayslipFinal.antt`. It speaks of `prototype` alone, so it says nothing of the exit status 2 below.
 
 ## Lines
 

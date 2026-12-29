@@ -1,0 +1,8 @@
+-- by hand: countFrom endless open
+
+countFrom_type = _ ⇒ to endless
+
+countFrom n = endless (from_by n (pos 1))
+
+unfolding from_by
+countFrom-more n (m, _) good = (suc n, omega, countFrom-is (countFrom_after n) m)

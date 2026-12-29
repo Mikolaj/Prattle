@@ -1,0 +1,22 @@
+-- by hand: firstAbove endless
+
+firstAbove_type = _ ⇒ endless ⇒ _
+
+unfoldable pub first_in : ℤ → Cells ℤ → ℤ
+first_in n ended = n
+first_in n (cell x c) = cond (ltb_ℤ n x) x (first_in n c)
+first_in n (stops x b) = x
+
+firstAbove n (said c) = first_in n c
+firstAbove n (endless s) = n
+
+firstAbove_size (_, (o, _)) = cells_in o
+
+firstAbove_ok (n, (o, _)) = comes_out (λ x. not (ltb_ℤ n x)) o
+
+unfolding first_in comes_out out_cells cells_in open-seen open-silence fine fits fits_with
+firstAbove-solves G (n, (said ended, _)) calls good = firstAbove-is G n (said ended)
+firstAbove-solves G (n, (said (cell x c), _)) calls good = firstAbove-is G n (said (cell x c)) ∙ decide (ltb_ℤ n x) (λ yes_. rw yes_ refl) (λ no_.
+    let call : G n (said c) ≡ gives (firstAbove n (said c)) = calls (n, (said c, tt)) omega grind in rw (no_, call) refl)
+firstAbove-solves G (n, (said (stops x b), _)) calls good = firstAbove-is G n (said (stops x b)) ∙ decide (ltb_ℤ n x) (λ yes_. rw yes_ refl) (λ no_. absurd grind)
+firstAbove-solves G (n, (endless s, _)) calls good = absurd grind

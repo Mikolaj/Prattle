@@ -1,13 +1,17 @@
-# * is the last run of all these tests: 2026-12-28 22:58:34 31d45441
+# * is the last run of all these tests: 2026-12-30 04:06:41 d5bd8422+
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 around	-	*	no clause: note: if the loop go calls z`around, that call is run without an entry; the skeleton has 
+big	-	*	the clause has unfinished: x1 ≡ cond {A = Outcome (List ℤ)} (ltb_ℤ (pos 0) x1) unfinished (gives [])
 common	*	-
 evenLoops	-	*	the clause has unfinished: x1 ≡ cond (eqb x1 0) (gives true) ( cond (ltb x1 1) throws ( cond (eqb (x
 evens	-	*	calls itself through z`odds
 fixed	-	*	no code for the type "Fix Maybe"
 folded	*	-
+fromTen	-	*	the clause has unfinished: x1 ≡ cond {A = Outcome (List ℤ)} (ltb_ℤ (pos 0) x1) unfinished (gives [])
+frontNumbers	-	*	the clause has unfinished: x1 ≡ unfinished MADE/taken/frontNumbers/antt/src/EqFrontNumbers.antt fron
 inits	-	*	the clause has unfinished: inits_arg1-is : (x1 : List ℕ) → made inits_arg1_table (delayed' inits_arg
 kept	-	*	the clause has unfinished: x1 x2 x3 ≡ on {B = El As nat} x1 λ y. unfinished MADE/taken/kept/antt/src
+later	-	*	the clause has unfinished: x1 ≡ cond {A = Outcome (List ℤ)} (ltb_ℤ (pos 0) x1) unfinished (gives [])
 left	-	*	no clause: note: the loop count gets no entry: the type variable b is not one of the function MADE/t
 mapInsert	-	*	no clause: note: Data_Map_Internal`insert has a loop and no file: its text will be in the clause, or
 next	-	*	Next contains itself inside a function: no form for it
@@ -23,6 +27,9 @@ sided	-	*	GHC.Internal.Data.Either:Either is inside Refused:Sided, GHC.Internal.
 some	-	*	the constructor Some of Refused:Some is existential or of a GADT
 startsOfBoth	-	*	no clause: note: List`scanl' has a loop and no file: its text will be in the clause, or the run ends
 strictVariable	-	*	the clause has unfinished: x1 x2 ≡ elim x1 [ none_ ↦ gives x2 | decl x0 x1' x2' ↦ unfinished ] MADE/
+sums	-	*	the clause has unfinished: x1 ≡ unfinished MADE/taken/sums/antt/src/EqSums.antt sums-is: `unfinished
+tenth	-	*	no clause: note: Base`foldr has a loop and no file: its text will be in the clause, or the run ends 
+twoKinds	-	*	the clause has unfinished: x1 x2 ≡ on (cond (ltb_ℤ (pos 0) x1) unfinished (gives [])) λ x. on (cond 
 typed	-	*	the constructor Number of Refused:Typed is existential or of a GADT
 under	-	*	Refused:Opt is inside Refused:Under, Refused:Opt at other arguments: no form for it
 words	*	-

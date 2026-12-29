@@ -27,7 +27,7 @@ The files of `decoder`, `lazy` and `say` have not been changed since, except for
 
 ## `lazy`
 
-- **Design:** infinite lists as functions from a position to the element there, `flow` in `Types.antt`, which `checked/tree` does not have.
+- **Design:** infinite lists as functions from a position to the element there, `flow` in `Types.antt`. `checked/tree/Open.antt` now has a similar type, which these proofs do not use.
 - **`Fib`, `Sieve`, `Same`, `Primes`:** for every number n the machine on GHC's Core of `fib`, `prime` and `crossedPrime` of `checked/programs/Lazy.hs` reaches the n-th Fibonacci number, and for both sieves the n-th prime, with positions counted from 0.
 - **What it rests on,** instead of the current trusted files:
   - a copy of the machine of that time, `Core.antt` and `Machine.antt`, which has no `Int#` and no `Integer`;

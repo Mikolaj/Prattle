@@ -1,56 +1,61 @@
-# * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
+# * is the last run of all these tests: 2026-12-30 07:42:43 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 DEVELOPING names every test of faults.list, and only checks and planted faults that are in a list	*	-
 a check without a pattern is refused, and so is a name that occurs twice	*	-
 a condition is found in the output of a test	*	-
-if a test has both a pass and a failure, the failure counts	*	-
-a new failure is expected only if its script says so	*	-
-a failure that is known beforehand is expected, whatever the table has, unless its value differs from that of GHC	*	-
 a failure for which the script gives the reason	*	-
+a failure is expected only if it has the words of its line, and never if the script died	*	-
+a failure that is known beforehand is expected, whatever the table has, unless its value differs from that of GHC	*	-
 a line of expected.tsv excuses a failure only if each part of the failure contains words of that line	*	-
 a mark for a different reason than that of the failure is ignored where the table is shown	*	-
-a table keeps the time of the last pass and of the last failure of a test	*	-
+a message that is too long is cut	*	-
+a new failure is expected only if its script says so	*	-
+a record is read back as it was written, and is refused if it was cut short	*	-
+a record is valid exactly if each query has the answer that it had, or is about a file that the command had left and the test program has deleted	*	-
 a run is red if a test fails unexpectedly or has a different value than GHC	*	-
+a run that skips tests that have passed changes only one line if the others have the same results; each test has the time of its last run	*	-
 a run with the same results changes only one line	*	-
+a table has no path of this machine	*	-
 a table has one line for each test, and two lines for one test are an error	*	-
 a table has only the first line of a message	*	-
 a table is read back as it was written	*	-
+a table keeps the time of the last pass and of the last failure of a test	*	-
 a test is not left out without a reason	*	-
 a test that passes loses its mark, except for a condition that it reports, and it is reported if its failure was expected	*	-
 a tier leaves out what its list says, except for what is named beside the tier	*	-
 a word selects a test by its name or by a complete first part of the name	*	-
-a failure is expected only if it has the words of its line, and never if the script died	*	-
 each test that is left out has its origin and a reason	*	-
+if a record is still valid, the command would get the same answers from the system, whatever else has changed	*	-
+if a test has both a pass and a failure, the failure counts	*	-
 marks: every failure of a test that never passed gets one, and that of a test that has passed only by its name	*	-
 matrix: a cell that needs something that has not been written is a hole	*	-
 matrix: a failure of another kind than its mark is red, and `expect` with the name of the test marks it with the new kind	*	-
+matrix: a field of a record is not a cell, a definition without a signature is one, and the kinds have to agree with the Core	*	-
 matrix: a file belongs to the last line that matches it; a file without a line, a wrong number and a name that occurs twice are reported	*	-
 matrix: a mark covers all the kinds of refusal for which it was given, however long the words are	*	-
 matrix: a name that has a theorem and that `take` refuses is a contradiction	*	-
+matrix: a program has the classes of the specs about it, and each of its properties counts in the class of its spec	*	-
 matrix: a property is about the functions that it uses, also in a guard or a generator, but not about a helper of its module or a name in a pattern; a line `fixed` counts only for those functions	*	-
-matrix: a wrong version belongs to the function whose text it changes, and to none if it changes an instance; a property is about the names that it does not bind	*	-
 matrix: a value different from that in GHC has no kind, whatever else the failure says, and a refusal has a kind only if each of its parts has one	*	-
+matrix: a wrong version belongs to the function whose text it changes, and to none if it changes an instance; a property is about the names that it does not bind	*	-
 matrix: each cell of a step has one verdict, and a pass needs enough compared values	*	-
 matrix: each step has a line for all rows, each kind of refusal is recognised by its words, and a function in IO is recognised by its line in a table	*	-
 matrix: holes.tsv has the number and a hash of the holes, and a hole belongs to the line with the longest name that fits	*	-
+matrix: if a module is not printed no cell counts, and the message is that of GHC	*	-
 matrix: names with a signature are found, also several names in one signature and a signature on several lines, and so are their kinds behind newtypes	*	-
+matrix: names without a signature are found, also an operator that is defined between its arguments	*	-
 matrix: no pass counts if the step fails, stops early, has no verdict for a cell, or has one for another name	*	-
-matrix: a program has the classes of the specs about it, and each of its properties counts in the class of its spec	*	-
-matrix: a field of a record is not a cell, a definition without a signature is one, and the kinds have to agree with the Core	*	-
 matrix: the holes of a row belong to the line of the row, or else to that of the longest prefix, of its class, or of all rows	*	-
 matrix: the line of a step for some rows takes precedence over the line for all rows	*	-
-matrix: names without a signature are found, also an operator that is defined between its arguments	*	-
-matrix: if a module is not printed no cell counts, and the message is that of GHC	*	-
-a table has no path of this machine	*	-
-the order in which tables are joined does not matter	*	-
 the common form	*	-
-the linker: each requested name has exactly one definition	*	-
 the linker: each definition is the one that the rule gives	*	-
+the linker: each requested name has exactly one definition	*	-
+the linker: every name that a definition calls is defined	*	-
 the linker: it stops at the names and for the reasons that the rule gives	*	-
 the linker: no name has two definitions	*	-
-the linker: every name that a definition calls is defined	*	-
 the list of the known failures has a reason for each, and none twice	*	-
 the loop	*	-
+the order in which tables are joined does not matter	*	-
 the survey	*	-
 the tests that a page names include those without the kind in the first cell of a table	*	-
-a message that is too long is cut	*	-
+without the line about the last run of all tests, a table has no time for such a run	*	-

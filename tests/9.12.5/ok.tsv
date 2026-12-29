@@ -1,13 +1,13 @@
-# * is the last run of all these tests: 2026-12-27 13:51:35 bd4fe70
+# * is the last run of all these tests: 2026-12-30 07:42:43 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Ackermann.ack	2026-12-28 01:16:11 1a25498+	-	3 calls at which GHC has a value are outside: the condition has both numbers at 0 or above, as the t
-AckermannSides.lemma3_gen_left	2026-12-28 01:16:11 1a25498+	-	2 calls at which GHC has a value are outside: as for Ackermann.ack
-AckermannSides.lemma3_gen_right	2026-12-28 01:16:11 1a25498+	-	8 calls at which GHC has a value are outside: as for Ackermann.ack, but for one call: there the valu
-Again.best	*	-	1 calls at which GHC has a value are outside: with an empty list among its lists a head is asked for
+Ackermann.ack	*	-	3 calls at which GHC has a value are outside: the condition requires both numbers to be at least 0, 
+AckermannSides.lemma3_gen_left	*	-	2 calls at which GHC has a value are outside: as for Ackermann.ack
+AckermannSides.lemma3_gen_right	*	-	8 calls at which GHC has a value are outside: as for Ackermann.ack, except for one call, where the v
+Again.best	*	-	1 calls at which GHC has a value are outside: with an empty list among its lists the function needs 
 Alpha.letter	*	-
-AppendAssoc.++	2026-12-28 01:16:11 1a25498+	-
-AppendAssocSides.assocP_left	2026-12-28 01:16:11 1a25498+	-
-AppendAssocSides.assocP_right	2026-12-28 01:16:11 1a25498+	-
+AppendAssoc.++	*	-
+AppendAssocSides.assocP_left	*	-
+AppendAssocSides.assocP_right	*	-
 Bits.bytes	*	-
 Bits.down	*	-
 Bits.flipped	*	-
@@ -16,27 +16,41 @@ Bits.glued	*	-
 Bits.high	*	-
 Bits.low	*	-
 Bits.mixed	*	-
-Bits.part	*	-	2 calls at which GHC has a value are outside: the condition has the place below 10 ^ 12, where a byt
+Bits.part	*	-	2 calls at which GHC has a value are outside: the condition requires a place below 10 ^ 12, where th
 Bits.split	*	-
 Bits.widened	*	-
 Compared.alike	*	-
 Compared.first_	*	-
-CorrectCompilers.compApp	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilers.eval	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilers.exec	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilersSides.generalizedCorrectnessP'_left	2026-12-28 01:16:11 1a25498+	-
-CorrectCompilersSides.generalizedCorrectnessP'_right	2026-12-28 01:16:11 1a25498+	-
+CorrectCompilers.compApp	*	-
+CorrectCompilers.eval	*	-
+CorrectCompilers.exec	*	-
+CorrectCompilersSides.generalizedCorrectnessP'_left	*	-
+CorrectCompilersSides.generalizedCorrectnessP'_right	*	-
 Cribbage.cribScore	*	-
 Digits.shownInteger	*	-
 Digits.shownNatural	*	-
 DriverDay.checkDay	*	-
+Endless.above	*	-
+Endless.circled	*	-
+Endless.copies	*	-
+Endless.countFrom	*	-
+Endless.firstAbove	-	*		antt nf: antt: no admitted definition named `tried` in src/Try.antt; not every declaration there was
+Endless.from	*	-
+Endless.iterates	*	-
+Endless.naturals	*	-
+Endless.numbered	*	-
+Endless.padded	*	-
+Endless.powers	*	-
+Endless.powersBelow	*	-
+Endless.stepping	*	-
+Endless.threeX	*	-
 Eval.eval	*	-
 Fill.fill	*	-
-FoldrUniversal.foldr	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversalSides.foldrUniversal_left	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversalSides.foldrUniversal_right	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversalSides.fuse_step_left	2026-12-28 01:16:11 1a25498+	-
-FoldrUniversalSides.fuse_step_right	2026-12-28 01:16:11 1a25498+	-
+FoldrUniversal.foldr	*	-
+FoldrUniversalSides.foldrUniversal_left	*	-
+FoldrUniversalSides.foldrUniversal_right	*	-
+FoldrUniversalSides.fuse_step_left	*	-
+FoldrUniversalSides.fuse_step_right	*	-
 Folds.allTrue	*	-
 Folds.joined	*	-
 Folds.lengths	*	-
@@ -55,7 +69,7 @@ Handed.climb	*	-
 Handed.stairs	*	-
 Handed.thinned	*	-
 Handed.times	*	-
-Inside.onlyIf	2026-12-29 03:30:58 20f1be45	-
+Inside.onlyIf	*	-
 Keys.above	*	-
 Keys.aboveCard	*	-
 Keys.aboveSuit	*	-
@@ -73,8 +87,8 @@ Letters.digits	*	-
 Letters.quote	*	-
 Letters.shift	*	-
 Lift.ride	*	-
-ListISort_perm.insert	2026-12-28 01:16:11 1a25498+	-
-ListISort_perm.insertSort	2026-12-28 01:16:11 1a25498+	-
+ListISort_perm.insert	*	-
+ListISort_perm.insertSort	*	-
 Lists.added	*	-
 Lists.butLast	*	-
 Lists.cut	*	-
@@ -102,11 +116,11 @@ Loops.paired	*	-
 Marked.above	*	-
 Marked.only	*	-
 Marked.replaced	*	-
-MonadList.++	2026-12-28 01:16:11 1a25498+	-
-MonadList.>>=	2026-12-28 01:16:11 1a25498+	-
-MonadListSides.andThen	2026-12-28 01:16:11 1a25498+	-
-MonadListSides.associativity_left	2026-12-28 01:16:11 1a25498+	-
-MonadListSides.associativity_right	2026-12-28 01:16:11 1a25498+	-
+MonadList.++	*	-
+MonadList.>>=	*	-
+MonadListSides.andThen	*	-
+MonadListSides.associativity_left	*	-
+MonadListSides.associativity_right	*	-
 Namesakes.firstThere	*	-
 Namesakes.joined	*	-
 Namesakes.known	*	-
@@ -123,23 +137,23 @@ Numbers.total	*	-
 Numbers.totalInt	*	-
 Numbers.totalNatural	*	-
 Numbers.wide	*	-
-Order.before	2026-12-28 10:59:32 d2b5a329	-
-Order.best	2026-12-28 10:59:32 d2b5a329	-
-Order.bestInt	2026-12-28 10:59:32 d2b5a329	-
-Order.bestPair	2026-12-28 10:59:32 d2b5a329	-
-Order.both'	2026-12-28 10:59:32 d2b5a329	-
-Order.closedBest	2026-12-28 10:59:32 d2b5a329	-
-Order.deal	2026-12-28 10:59:32 d2b5a329	-
-Order.insertBy'	2026-12-28 10:59:32 d2b5a329	-
-Order.largest	2026-12-28 10:59:32 d2b5a329	-
-Order.order	2026-12-28 10:59:32 d2b5a329	-
-Order.words'	2026-12-28 10:59:32 d2b5a329	-
-PadLeft.++	2026-12-28 01:16:11 1a25498+	-
-PadLeft.leftPad	2026-12-28 01:16:11 1a25498+	-
-PadLeft.replicate	2026-12-28 01:16:11 1a25498+	-
-PadLeft.size	2026-12-28 01:16:11 1a25498+	-
-PadLeftSides.leftPadObvious_left	2026-12-28 01:16:11 1a25498+	-
-PadLeftSides.leftPadObvious_right	2026-12-28 01:16:11 1a25498+	-
+Order.before	*	-
+Order.best	*	-
+Order.bestInt	*	-
+Order.bestPair	*	-
+Order.both'	*	-
+Order.closedBest	*	-
+Order.deal	*	-
+Order.insertBy'	*	-
+Order.largest	*	-
+Order.order	*	-
+Order.words'	*	-
+PadLeft.++	*	-
+PadLeft.leftPad	*	-
+PadLeft.replicate	*	-
+PadLeft.size	*	-
+PadLeftSides.leftPadObvious_left	*	-
+PadLeftSides.leftPadObvious_right	*	-
 Payslip.payslip	*	-
 Payslip.readShift	*	-
 Payslip.readTime	*	-
@@ -156,9 +170,9 @@ Plan.withCuts	*	-
 Powers.power	*	-
 Powers.shared	*	-
 Powers.sharedWith6	*	-
-RBTree_height.append	2026-12-28 01:16:11 1a25498+	-
-RBTree_height.lbalS	2026-12-28 01:16:11 1a25498+	-	6 calls at which GHC has a value are outside: the condition has a black tree on the right, as each c
-RBTree_height.rbal	2026-12-28 01:16:11 1a25498+	-
+RBTree_height.append	*	-
+RBTree_height.lbalS	*	-	6 calls at which GHC has a value are outside: the condition requires a black tree on the right, whic
+RBTree_height.rbal	*	-
 Ranges.below	*	-
 Ranges.columns	*	-
 Ranges.distinct	*	-
@@ -172,7 +186,7 @@ Shown.shownBool	*	-
 Shown.shownColour	*	-
 Shown.shownInt	*	-
 Shown.shownInts	*	-
-Steps.all_	*	-	1 calls at which GHC has a value are outside: a step that leaves more than it was given may go on fo
+Steps.all_	*	-	1 calls at which GHC has a value are outside: a step that leaves more than it was given may run fore
 Steps.everything	*	-
 Steps.sevenFirst	*	-
 Steps.sevens	*	-
@@ -196,7 +210,7 @@ Usual.upto	*	-
 Walk.sevens	*	-
 Walk.walk	*	-
 Walked.total	*	-
-WaterBillProgram.prototype	2026-12-28 00:36:16 c6610df	-
+WaterBillProgram.prototype	*	-
 Zlib.symbols	*	-	on claims about other functions, which `proof` has
 tools/Int64.bit_and	*	-
 tools/Int64.bit_or	*	-

@@ -1,0 +1,12 @@
+-- by hand: Base`map endless open
+
+map_type = _ ⇒ endless ⇒ to endless
+
+map f o = map_open f o
+
+unfolding map_cells
+map-more n (f, (said ended, _)) good = (suc n, omega, map-is (map_after n) f (said ended))
+map-more n (f, (said (cell x p), _)) good = (suc n, omega, map-is (map_after n) f (said (cell x p)))
+map-more n (f, (said (stops x true), _)) good = (suc n, omega, map-is (map_after n) f (said (stops x true)))
+map-more n (f, (said (stops x false), _)) good = (suc n, omega, map-is (map_after n) f (said (stops x false)))
+map-more n (f, (endless s, _)) good = (suc n, omega, map-is (map_after n) f (endless s))

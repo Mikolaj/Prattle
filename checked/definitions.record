@@ -391,6 +391,84 @@ driverday definition Prim 9b999863b2141621
 driverday definition RattleIntegers e3cddb1ac001333b
 driverday definition native 0c1e378449e559c2
 driverday definition std a4e9149b9bb71120
+endless holds above for all arguments
+endless holds circled where circled_ok (n, (xs, _)) = ltb 0 (length xs) || not (ltb_ℤ (pos 0) n), if argument 2 is finite, with a value in each part
+endless holds copies for all arguments
+endless holds countFrom for all arguments; its type by hand: _ ⇒ to endless
+endless holds firstAbove where firstAbove_ok (n, (o, _)) = comes_out (λ x. not (ltb_ℤ n x)) o, if argument 2 has a value in each element that its `OpenList` has; its type by hand: _ ⇒ endless ⇒ _
+endless holds from for all arguments
+endless holds iterates for all arguments, if argument 2 has a value at each argument
+endless holds naturals for all arguments
+endless holds numbered for all arguments, if its argument is finite, with a value in each part
+endless holds padded for all arguments, if argument 2 is finite, with a value in each part
+endless holds powers for all arguments
+endless holds powersBelow for all arguments
+endless holds stepping for all arguments
+endless holds threeX for all arguments
+endless apart countFrom CONDITIONAL: for arguments of the codes whole ⇒ to openList2_ty, by hand, and not whole ⇒ to (list whole), those of its type
+endless apart firstAbove CONDITIONAL: for arguments of the codes whole ⇒ openList2_ty ⇒ to whole, by hand, and not whole ⇒ (list whole) ⇒ to whole, those of its type
+endless apart from NO SPEC for from
+endless apart iterates NO SPEC for iterates
+endless apart numbered NO SPEC for numbered
+endless apart padded NO SPEC for padded
+endless apart powers NO SPEC for powers
+endless apart stepping NO SPEC for stepping
+endless theorem SaidAbove.above-said a5d4eb6e0f208901
+endless theorem SaidCircled.circled-said 04f89852c8b2bb34
+endless theorem SaidCopies.copies-said f6ffaf44172f67b4
+endless theorem SaidCountFrom.countFrom-said 93e802ec784e05c9
+endless theorem SaidFirstAbove.firstAbove-said 6df034db5249fd8d
+endless theorem SaidFrom.from_-said 2b38bdaa06aca993
+endless theorem SaidIterates.iterates-said f3025c2139c8fcb9
+endless theorem SaidNaturals.naturals-said 6bb76d3f59895213
+endless theorem SaidNumbered.numbered-said 4e539e92a002f87a
+endless theorem SaidPadded.padded-said 9e42450947cd10e7
+endless theorem SaidPowers.powers-said a6919c82e0dcc069
+endless theorem SaidPowersBelow.powersBelow-said c77d9744e44560c6
+endless theorem SaidStepping.stepping-said 8c733c373f69eb0a
+endless theorem SaidThreeX.threeX-said 1900e9e871f8d339
+endless definition EqAbove.above 771d92234f8a6c09
+endless definition EqCircled.Args 62afedfce63e8f68
+endless definition EqCircled.circled ff56cc49344b8c09
+endless definition EqCircled.circled_ok 8b8203c01a65fede
+endless definition EqCircled.circled_type 4ec5f2d1a64b5835
+endless definition EqCopies.copies 2583f322fca168b7
+endless definition EqCopies.so_many 4d2a99b58b98e952
+endless definition EqCountFrom.countFrom fe36cea1d4de6244
+endless definition EqEnumDeltaIntegerEndless.enumDeltaInteger d84bdcfc9dff0aa5
+endless definition EqEnumDeltaNaturalEndless.nats_by f2c263bf8f38a92f
+endless definition EqFirstAbove.firstAbove 55e1fd7614bdfc00
+endless definition EqFirstAbove.firstAbove_ok 8d857deb28dbef40
+endless definition EqFirstAbove.firstAbove_type 3ea7f740b7535535
+endless definition EqFirstAbove.first_in 92f0ca2e22f84a42
+endless definition EqFrom.from_ e1c0d449d1624b30
+endless definition EqFrom.unsafeTake f60f9fbe63db9a15
+endless definition EqIterateEndless.iterate 73d2b17164cc9866
+endless definition EqIterates.iterates 82950963667ec7ff
+endless definition EqNaturals.naturals a744810408b27e34
+endless definition EqNumbered.Given ff268991766bc5e3
+endless definition EqNumbered.numbered 878f092d82f35d4e
+endless definition EqNumbered.numbered_arg1 e12ef4ec9de45003
+endless definition EqNumbered.zip 522a29e3567ec67a
+endless definition EqPadded.padded 2d6e42f1f0bc0686
+endless definition EqPadded.unsafeTake 555476a250981328
+endless definition EqPowers.doubled 4a6683cfaf7eeac0
+endless definition EqPowers.powers 7d15ab673505e501
+endless definition EqPowers.powers_xs f2ff0d61c0808f10
+endless definition EqPowers.unsafeTake cfd325be57b23235
+endless definition EqPowersBelow.powersBelow a4a8bc99c5a54425
+endless definition EqPowersBelow.twice_below 49921ee47aeb3011
+endless definition EqStepping.stepping ab609d83ded522a2
+endless definition EqStepping.unsafeTake 78945f16495e7637
+endless definition EqThreeX.threeX 39a550c84ddd6f88
+endless definition EqUnsafeTakeEndless.unsafeTake 620e2db5de9d2b27
+endless definition EqZipEndless.zip 4a91439db83d66c8
+endless definition Mono afa33638138781a6
+endless definition Own 4002194d1f26b430
+endless definition Prim a25ad8856cfe58e4
+endless definition RattleIntegers e3cddb1ac001333b
+endless definition native 0c1e378449e559c2
+endless definition std 425973ceac01a514
 eval holds eval for all arguments, if argument 2 is finite, with a value in each part, and argument 1 has a value at each argument
 eval theorem SaidEval.eval-said e897b1e1bab621fb
 eval definition EqEval.apply 2b747542e62ada8a
@@ -853,12 +931,14 @@ keysprops definition RattleIntegers e3cddb1ac001333b
 keysprops definition native f41d90b299dcfda5
 keysprops definition std a4e9149b9bb71120
 kit text checked/tree/Chars.antt 321764f67e82d350
+kit text checked/tree/Endless.antt 77d50be861b9f80f
 kit text checked/tree/Equation.antt c4aad723a7d75ff5
 kit text checked/tree/Final.antt 2dfb8b5c1524a61b
 kit text checked/tree/Kit.antt 34f0ce1a6c6d397d
 kit text checked/tree/Lefts.antt db4a488c44f2ef00
 kit text checked/tree/Mono.antt 9c7a8424c1819eee
 kit text checked/tree/Named.antt 49afe7247040773d
+kit text checked/tree/Open.antt f8cd22de635204a6
 kit text checked/tree/Outcome.antt 502385990ab62340
 kit text checked/tree/Related.antt c6622edd48e91589
 kit text checked/tree/Rules.antt 4aea2de8594a571a
@@ -1704,7 +1784,7 @@ payslipprogram definition EqReadTime.readTime c102c9f6650733c3
 payslipprogram definition EqReadTime.whole_of 135091d2f6f9b903
 payslipprogram definition EqTwoDigits.twoDigits a5e54bfb8138008e
 payslipprogram definition Mono afa33638138781a6
-payslipprogram definition Own 145283c9f2f3682f
+payslipprogram definition Own b2835eff004178cd
 payslipprogram definition PayslipFinal.AreBytes 1b224b1b56fada81
 payslipprogram definition Prim 9b999863b2141621
 payslipprogram definition RattleIntegers e3cddb1ac001333b

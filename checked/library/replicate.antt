@@ -1,0 +1,18 @@
+-- by hand: List`replicate ends
+
+-- x, n times
+unfoldable pub so_many : {A : Type 0} → ℕ → A → List A
+so_many zero x = []
+so_many (suc n) x = x ∷ so_many n x
+
+replicate n x = so_many (positive_part n) x
+
+firsts-many : {A : Type 0} (n : ℕ) (x : A) → firsts n (λ _. x) ≡ so_many n x
+unfolding firsts so_many open-behind
+firsts-many zero x = refl
+firsts-many (suc n) x = ap (λ xs. x ∷ xs) (firsts-many n x)
+
+unfolding unsafeTake part so_many
+replicate-solves G (pos zero, (x, _)) calls good = replicate-is G (pos 0) x
+replicate-solves G (pos (suc n), (x, _)) calls good = replicate-is G (pos (suc n)) x ∙ rw ((counts n).0, (counts n).1) (ap (λ xs. gives xs) (firsts-many (suc n) x))
+replicate-solves G (negsuc n, (x, _)) calls good = let below : ltb_ℤ (pos 0) (negsuc n) ≡ false = grind in replicate-is G (negsuc n) x ∙ rw below refl

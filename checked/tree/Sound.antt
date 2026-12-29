@@ -308,6 +308,9 @@ fn-right r holds (a ⇒ c) k d stands = arrow-in a c λ x t of_x.
 read-right : (r : Runner) → Holds r → (u : Thunk') (a : Ty) (x : El As a) → read r u a ≡ gives x → (c : Comp) → Fits u c → (rel a).is x c
 unfolding read
 read-right r holds (known byte x) nat y is c fits = subst (λ z. (rel nat).is z c) (value is) (settles-map (λ v h. h.0) fits)
+read-right r holds (known (later (to a)) o) (any i) y is c fits =
+    let first = gave is in
+    move-right a (any i) (λ b. Outcome (El As b)) (λ b z. (v : El As b) → z ≡ gives v → (rel b).is v c) o first.0 first.1 fits y first.2
 read-right r holds (known a x) b y is c fits = move-right a b (El As) (λ t z. (rel t).is z c) x y is fits
 read-right r holds u (later d) f is c fits =
     subst (λ g. (rel_fun d).is g c) (value is) (fn-right r holds d (λ rest'. u at' rest') c (λ rest' K frames. (c, K, refl, fits, frames)))

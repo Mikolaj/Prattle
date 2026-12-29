@@ -1,0 +1,21 @@
+-- by hand: List`takeWhile endless
+
+takeWhile_type = _ ⇒ endless ⇒ _
+
+takeWhile p (said c) = while_cells p c
+takeWhile p (endless s) = []
+
+takeWhile_size (_, (o, _)) = cells_in o
+
+-- the known part of the list has an element that fails p, or the end of the
+-- list; false for `endless s`, even where s has such an element, since no
+-- number says where to look: a caller with the word `within` passes a part that
+-- is `said`
+takeWhile_ok (p, (o, _)) = comes_out p o
+
+unfolding while_cells comes_out out_cells cells_in open-seen open-silence fine fits fits_with level level_at
+takeWhile-solves G (p, (said ended, _)) calls good = takeWhile-is G p (said ended)
+takeWhile-solves G (p, (said (cell x c), _)) calls good = takeWhile-is G p (said (cell x c)) ∙ decide (p x) (λ yes_.
+    let call : G p (said c) ≡ gives (takeWhile p (said c)) = calls (p, (said c, tt)) omega (grind) in rw (yes_, call) refl) (λ no_. rw no_ refl)
+takeWhile-solves G (p, (said (stops x b), _)) calls good = takeWhile-is G p (said (stops x b)) ∙ decide (p x) (λ yes_. absurd grind) (λ no_. rw no_ refl)
+takeWhile-solves G (p, (endless s, _)) calls good = absurd grind

@@ -1,0 +1,8 @@
+-- by hand: Enum`enumDeltaInteger endless open
+
+enumDeltaInteger_type = _ ⇒ _ ⇒ to endless
+
+enumDeltaInteger x d = endless (from_by x d)
+
+unfolding from_by
+enumDeltaInteger-more n (x, (d, _)) good = (suc n, omega, enumDeltaInteger-is (enumDeltaInteger_after n) x d)

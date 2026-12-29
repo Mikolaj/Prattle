@@ -1,0 +1,22 @@
+-- by hand: List`unsafeTake endless
+
+unsafeTake_type = _ ⇒ endless ⇒ _
+
+unsafeTake n o = part (how_many n) o
+
+unsafeTake_size (n, _) = how_many n
+
+unsafeTake_ok (n, (o, _)) = has (how_many n) o
+
+unfolding part firsts cells has has_cells open-seen open-silence fine fits fits_with level level_at
+unsafeTake-solves G (n, (said ended, _)) calls good = unsafeTake-is G n (said ended)
+unsafeTake-solves G (n, (said (cell x p), _)) calls good = unsafeTake-is G n (said (cell x p)) ∙ decide (eqb_ℤ n (pos 1)) (λ yes_. rw (yes_, last-one n yes_, cells-none p) refl) (λ no_.
+    let less = one-less n (parts (parts good).0).0 no_ in
+    let call : G (wrap_int (n -ℤ pos 1)) (said p) ≡ gives (unsafeTake (wrap_int (n -ℤ pos 1)) (said p)) = calls (wrap_int (n -ℤ pos 1), (said p, tt)) (omega (less.1, less.2)) (grind (wrap_int-fits (n -ℤ pos 1), less.1, less.2)) in
+    rw (no_, less.2, call, less.1) refl)
+unsafeTake-solves G (n, (said (stops x b), _)) calls good = unsafeTake-is G n (said (stops x b)) ∙ decide (eqb_ℤ n (pos 1)) (λ yes_. rw (yes_, last-one n yes_) refl) (λ no_.
+    let less = one-less n (parts (parts good).0).0 no_ in absurd (grind (less.2)))
+unsafeTake-solves G (n, (endless s, _)) calls good = unsafeTake-is G n (endless s) ∙ decide (eqb_ℤ n (pos 1)) (λ yes_. rw (yes_, last-one n yes_) refl) (λ no_.
+    let less = one-less n (parts (parts good).0).0 no_ in
+    let call : G (wrap_int (n -ℤ pos 1)) (endless (open-behind s)) ≡ gives (unsafeTake (wrap_int (n -ℤ pos 1)) (endless (open-behind s))) = calls (wrap_int (n -ℤ pos 1), (endless (open-behind s), tt)) (omega (less.1, less.2)) (grind (wrap_int-fits (n -ℤ pos 1))) in
+    rw (no_, less.2, call, less.1) refl)

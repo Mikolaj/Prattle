@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-28 20:35:00 6cb5a8e8
+# * is the last run of all these tests: 2026-12-30 07:42:43 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Assay.3.assay-2	*	-
 Assay.3.assay-3	*	-
@@ -68,7 +68,7 @@ DriverDay.2.drivers-3	*	-
 DriverDay.2.drivers-4	*	-
 DriverDay.3	*	-
 DriverDay.l1	*	-
-DriverDay.m1	-	*		expected: free: a sum of minutes beyond 2^63 may wrap around; PASSES ALL: All sums of minutes go round 
+DriverDay.m1	-	*		expected: free: a sum of minutes beyond 2^63 may wrap around; PASSES ALL: All sums of minutes wrap a
 DriverDay.p3-a	*	-
 DriverDay.p3-b	*	-
 DriverDay.p4-a	*	-

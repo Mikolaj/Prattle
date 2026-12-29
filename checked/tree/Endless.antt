@@ -1,0 +1,160 @@
+-- What it means for a computation to be an `OpenList` of Open.antt; that this
+-- is what the shape of such a type says; and that it is so if and only if
+-- it is so for what any number of rounds says about the list (`cut-below`,
+-- `cut-all`). The principle for programs that make a list depends on this:
+-- `grows` of Grows.antt. Where a value is `endless s`, the relation is about
+-- all places of s.
+mod Endless {Name : Type 0} (program : Name → Expr Name) where
+
+from Deep.Core use Expr
+from Deep.Machine use Env, Thunk, Value, built, give, halt, ready, step, steps, ◌at◌, ◌▹◌, ∅
+from Deep.Open use Cells, OpenList, open-behind, open-before, before-behind, cell, open-cut, ended, endless, open-kept, said, open-seen, open-silence, stops
+from Deep.Outcome use Outcome, gives, on, throws, unfinished
+from Deep.Rules use Rel
+from Deep.Rules program use Comp, OutR, Settles, of, settles-back, steps-add
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌≤◌
+from std.Bool use Bool, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- a computation has one value
+stay : (n : ℕ) (v : Value Name) → steps program n (ready v at halt) ≡ (ready v at halt)
+unfolding steps step give
+stay zero v = refl
+stay (suc n) v = stay n v
+
+one_value : {P Q : Value Name → Type 0} {c : Comp} (a : Settles c P) (b : Settles c Q) → a.value ≡ b.value
+one_value {c} a b =
+    let ab : steps program (a.turns + b.turns) (c halt) ≡ (ready a.value at halt) =
+        steps-add a.turns b.turns (c halt) ∙ ap (steps program b.turns) (a.there halt) ∙ stay b.turns a.value in
+    let ba : steps program (b.turns + a.turns) (c halt) ≡ (ready b.value at halt) =
+        steps-add b.turns a.turns (c halt) ∙ ap (steps program a.turns) (b.there halt) ∙ stay a.turns b.value in
+    let same : steps program (a.turns + b.turns) (c halt) ≡ steps program (b.turns + a.turns) (c halt) = ap (λ n. steps program n (c halt)) omega in
+    let eq : (ready a.value at halt) ≡ (ready b.value at halt) = sym ab ∙ same ∙ ba in cc
+
+mod _ {A : Type 0} (R : Rel program A) where
+  -- a cell: its element is x, and T holds of its rest
+  abbrev pub CellR : A → (Comp → Type 0) → Comp → Type 0
+  CellR x T c = Settles c λ v. (t : Thunk Name) × (ts : Thunk Name) × (v ≡ built 1 (∅ ▹ t ▹ ts)) × R.is x (of t) × T (of ts)
+
+  abbrev pub cells_R : Cells A → Comp → Type 0
+  cells_R ended c = Settles c λ v. v ≡ built 0 ∅
+  cells_R (cell x p) c = CellR x (cells_R p) c
+  cells_R (stops x b) c = CellR x (λ _. Unit {0}) c
+
+  -- for an infinite list: its places from 0 to n
+  abbrev pub places_R : ℕ → (ℕ → A) → Comp → Type 0
+  places_R zero s c = CellR (s 0) (λ _. Unit {0}) c
+  places_R (suc n) s c = CellR (s 0) (places_R n (open-behind s)) c
+
+  abbrev pub open_R : OpenList A → Comp → Type 0
+  open_R (said p) c = cells_R p c
+  open_R (endless s) c = (n : ℕ) → places_R n s c
+
+  pub open-back : (n : ℕ) (x : OpenList A) (c : Comp) → open_R x (λ rest. steps program n (c rest)) → open_R x c
+  open-back n (said ended) c it = settles-back _ n c it
+  open-back n (said (cell x p)) c it = settles-back _ n c it
+  open-back n (said (stops x b)) c it = settles-back _ n c it
+  open-back n (endless s) c it = λ m. at_ m (it m)
+    where
+      at_ : (m : ℕ) → places_R m s (λ rest. steps program n (c rest)) → places_R m s c
+      at_ zero it = settles-back _ n c it
+      at_ (suc m) it = settles-back _ n c it
+
+  abbrev pub open_rel : Rel program (OpenList A)
+  open_rel = record { is = open_R; back = open-back }
+
+  improve : (P Q : Comp → Type 0) (x : A) (c : Comp) → ((d : Comp) → P d → Q d) → CellR x P c → CellR x Q c
+  improve P Q x c better it = record { turns = it.turns; value = it.value; there = it.there;
+      good = (it.good.0, it.good.1, it.good.2, it.good.3, better (of it.good.1) it.good.4) }
+
+  -- what holds of the rest for each n holds of one and the same rest
+  together : (x : A) (T : ℕ → Comp → Type 0) (c : Comp) → ((n : ℕ) → CellR x (T n) c) → CellR x (λ d. (n : ℕ) → T n d) c
+  together x T c all = let it = all 0 in record { turns = it.turns; value = it.value; there = it.there;
+      good = (it.good.0, it.good.1, it.good.2, it.good.3, λ n.
+          let same = one_value (all n) it in
+          let a = (all n).good.2 in let b = it.good.2 in
+          let ts : (all n).good.1 ≡ it.good.1 = cc in
+          subst (λ t. T n (of t)) ts (all n).good.4) }
+
+  -- `open_R` says what a constructor with fields says: something about an
+  -- element, and what is known about the rest
+  abbrev Rest : Outcome (OpenList A) → Comp → Type 0
+  Rest o = (OutR open_rel).is o
+
+  abbrev Any : Comp → Type 0
+  Any _ = Unit {0}
+
+  ungive : {y z : OpenList A} → gives y ≡ gives z → y ≡ z
+  ungive e = cc
+
+  alone : (y : OpenList A) (d : Comp) → open_R y d → Rest (gives y) d
+  alone y d h z gave = subst (λ y. open_R y d) (ungive gave) h
+
+  pub kept-into : (x : A) (o : Outcome (OpenList A)) (c : Comp) → CellR x (Rest o) c → open_R (open-kept x o) c
+  unfolding open-kept open-behind open-before
+  kept-into x (gives (said p)) c it = improve (Rest (gives (said p))) (cells_R p) x c (λ d h. h (said p) refl) it
+  kept-into x (gives (endless s)) c it = λ n. at_ n
+    where
+      at_ : (n : ℕ) → places_R n (open-before x s) c
+      at_ zero = improve (Rest (gives (endless s))) Any x c (λ d h. tt) it
+      at_ (suc n) = improve (Rest (gives (endless s))) (places_R n s) x c (λ d h. h (endless s) refl n) it
+  kept-into x throws c it = improve (Rest throws) Any x c (λ d h. tt) it
+  kept-into x unfinished c it = improve (Rest unfinished) Any x c (λ d h. tt) it
+
+  pub kept-out : (x : A) (o : Outcome (OpenList A)) (c : Comp) → open_R (open-kept x o) c → CellR x (Rest o) c
+  unfolding open-kept open-behind open-before
+  kept-out x (gives (said p)) c it = improve (cells_R p) (Rest (gives (said p))) x c (alone (said p)) it
+  kept-out x (gives (endless s)) c it = improve (λ d. (n : ℕ) → places_R n s d) (Rest (gives (endless s))) x c (alone (endless s))
+      (together x (λ n. places_R n s) c (λ n. it (suc n)))
+  kept-out x throws c it = improve Any (Rest throws) x c (λ d h y gave. absurd cc) it
+  kept-out x unfinished c it = improve Any (Rest unfinished) x c (λ d h y gave. absurd cc) it
+
+  pub open-out : (y : OpenList A) (c : Comp) → open_R y c
+      → ((y ≡ said ended) × Settles c λ v. v ≡ built 0 ∅) ⊎ ((x : A) × (o : Outcome (OpenList A)) × (open-kept x o ≡ y) × CellR x (Rest o) c)
+  unfolding open-kept
+  open-out (said ended) c it = inl (refl, it)
+  open-out (said (cell x p)) c it = inr (x, gives (said p), refl, kept-out x (gives (said p)) c it)
+  open-out (said (stops x true)) c it = inr (x, throws, refl, kept-out x throws c it)
+  open-out (said (stops x false)) c it = inr (x, unfinished, refl, kept-out x unfinished c it)
+  open-out (endless s) c it = let o = gives (endless (open-behind s)) in let e : open-kept (s 0) o ≡ endless s = ap endless (before-behind s) in
+      inr (s 0, o, e, kept-out (s 0) o c (subst (λ y. open_R y c) (sym e) it))
+
+  -- ---- a list is determined by what each number of rounds says of it
+
+  pub cut-below : (n : ℕ) (y : OpenList A) (c : Comp) → open_R y c → Rest (open-cut n y) c
+  unfolding open-cut open-seen on
+  cut-below zero y c it = λ z gave. absurd cc
+  cut-below (suc n) (said ended) c it = alone (said ended) c it
+  cut-below (suc n) (said (cell x p)) c it = alone (open-kept x (open-cut n (said p))) c
+      (kept-into x (open-cut n (said p)) c (improve (cells_R p) (Rest (open-cut n (said p))) x c (λ d h. cut-below n (said p) d h) it))
+  cut-below (suc n) (said (stops x b)) c it = alone (open-kept x (on (open-silence b) (open-cut n))) c
+      (kept-into x (on (open-silence b) (open-cut n)) c (improve Any (Rest (on (open-silence b) (open-cut n))) x c (λ d h. silent b) it))
+    where
+      silent : {d : Comp} (b : Bool) → Rest (on (open-silence b) (open-cut n)) d
+      silent b z gave = absurd (quiet b gave)
+        where
+          quiet : {z : OpenList A} (b : Bool) → on (open-silence b) (open-cut n) ≡ gives z → ⊥
+          quiet true e = unfold on open-silence in cc
+          quiet false e = unfold on open-silence in cc
+  cut-below (suc n) (endless s) c it = alone (open-kept (s 0) (open-cut n (endless (open-behind s)))) c
+      (kept-into (s 0) (open-cut n (endless (open-behind s))) c (improve (open_R (endless (open-behind s))) (Rest (open-cut n (endless (open-behind s)))) (s 0) c
+        (λ d h. cut-below n (endless (open-behind s)) d h) (together (s 0) (λ n. places_R n (open-behind s)) c (λ m. it (suc m)))))
+
+  pub cut-all : (y : OpenList A) (c : Comp) → ((n : ℕ) → Rest (open-cut n y) c) → open_R y c
+  unfolding open-cut open-seen open-kept open-silence on
+  cut-all (said p) c all = finite p c all
+    where
+      finite : (p : Cells A) (c : Comp) → ((n : ℕ) → Rest (open-cut n (said p)) c) → cells_R p c
+      finite ended c all = all 1 (said ended) refl
+      finite (stops x true) c all = all 1 (said (stops x true)) refl
+      finite (stops x false) c all = all 1 (said (stops x false)) refl
+      finite (cell x p) c all = improve (λ d. (n : ℕ) → Rest (open-cut n (said p)) d) (cells_R p) x c (finite p)
+          (together x (λ n. Rest (open-cut n (said p))) c (λ n. kept-out x (open-cut n (said p)) c (all (suc n) _ refl)))
+  cut-all (endless s) c all = λ n. places n s c all
+    where
+      places : (n : ℕ) (s : ℕ → A) (c : Comp) → ((n : ℕ) → Rest (open-cut n (endless s)) c) → places_R n s c
+      places zero s c all = improve (Rest (open-cut 0 (endless (open-behind s)))) Any (s 0) c (λ d h. tt) (kept-out (s 0) (open-cut 0 (endless (open-behind s))) c (all 1 _ refl))
+      places (suc n) s c all = improve (λ d. (n : ℕ) → Rest (open-cut n (endless (open-behind s))) d) (places_R n (open-behind s)) (s 0) c (places n (open-behind s))
+          (together (s 0) (λ n. Rest (open-cut n (endless (open-behind s)))) c (λ n. kept-out (s 0) (open-cut n (endless (open-behind s))) c (all (suc n) _ refl)))

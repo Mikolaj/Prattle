@@ -1,0 +1,289 @@
+-- Lists that may be infinite, for AnTT: an infinite list given by its places,
+-- or the known part of a list, which is at least one cell, or that the list is
+-- empty.
+-- A run takes such a list apart with `open-seen` and builds one with
+-- `open-kept`. `seen-kept` says that the first undoes the second; with it
+-- Own.antt proves the law of the shape.
+
+from Deep.Outcome use Outcome, gives, on, throws, unfinished
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Deep.Int64 use fits_int, wrap_int
+from RattleIntegers.Integer use eqb_ℤ, leb_ℤ, ltb_ℤ, magnitude, modulo, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+from native.Bool use leb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, not, true
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, fun_ext, refl, ◌∙◌, ◌≡◌
+
+pub data Cells (A : Type 0) : Type 0 where
+  ended : Cells A
+  cell : A → Cells A → Cells A
+  -- an element, with nothing known about what follows it. The truth value
+  -- records whether the clause had `throws` there (true) or `unfinished`, so
+  -- that `open-seen` returns what `open-kept` was given; it says nothing about
+  -- the machine, not even that it throws
+  stops : A → Bool → Cells A
+
+pub data OpenList (A : Type 0) : Type 0 where
+  said : Cells A → OpenList A
+  endless : (ℕ → A) → OpenList A
+
+unfoldable pub open-behind : {A : Type 0} → (ℕ → A) → ℕ → A
+open-behind s n = s (suc n)
+
+unfoldable pub open-before : {A : Type 0} → A → (ℕ → A) → ℕ → A
+open-before x s zero = x
+open-before x s (suc n) = s n
+
+unfoldable pub open-silence : {B : Type 0} → Bool → Outcome B
+open-silence b = cond b throws unfinished
+
+-- the first element and what is known about the rest
+unfoldable pub open-seen : {A : Type 0} → OpenList A → Option (A × Outcome (OpenList A))
+open-seen (said ended) = none
+open-seen (said (cell x p)) = some (x, gives (said p))
+open-seen (said (stops x b)) = some (x, open-silence b)
+open-seen (endless s) = some (s 0, gives (endless (open-behind s)))
+
+unfoldable pub open-kept : {A : Type 0} → A → Outcome (OpenList A) → OpenList A
+open-kept x (gives (said p)) = said (cell x p)
+open-kept x (gives (endless s)) = endless (open-before x s)
+open-kept x throws = said (stops x true)
+open-kept x unfinished = said (stops x false)
+
+pub seen-kept : {A : Type 0} (x : A) (o : Outcome (OpenList A)) → open-seen (open-kept x o) ≡ some (x, o)
+unfolding open-seen open-kept open-behind open-before open-silence
+seen-kept x (gives (said p)) = refl
+seen-kept x (gives (endless s)) = refl
+seen-kept x throws = refl
+seen-kept x unfinished = refl
+
+pub before-behind : {A : Type 0} (s : ℕ → A) → open-before (s 0) (open-behind s) ≡ s
+unfolding open-before open-behind
+before-behind s = fun_ext λ n. at_ n
+  where
+    at_ : (n : ℕ) → open-before (s 0) (open-behind s) n ≡ s n
+    at_ zero = refl
+    at_ (suc n) = refl
+
+-- what n rounds of a program that makes a list say about it: n cells, or fewer
+-- if the list ends or no more are known
+unfoldable pub open-cut : {A : Type 0} → ℕ → OpenList A → Outcome (OpenList A)
+open-cut zero o = throws
+open-cut (suc n) o = gives (elim (open-seen o) [ none ↦ said ended | some c ↦ open-kept c.0 (on c.1 (open-cut n)) ])
+
+pub cut-start : {A : Type 0} (y : OpenList A) → open-cut 0 y ≡ throws
+unfolding open-cut
+cut-start y = refl
+
+pub cut-cut : {A : Type 0} (m n : ℕ) (y : OpenList A) → m ≤ n → on (open-cut n y) (open-cut m) ≡ open-cut m y
+unfolding open-cut open-seen on open-silence
+cut-cut zero zero y less = refl
+cut-cut zero (suc n) y less = refl
+cut-cut (suc m) zero y less = absurd omega
+cut-cut (suc m) (suc n) (said ended) less = refl
+cut-cut (suc m) (suc n) (said (cell x p)) less = rw (seen-kept x (open-cut n (said p)), cut-cut m n (said p) (omega less)) refl
+cut-cut (suc m) (suc n) (said (stops x true)) less = rw (seen-kept x throws) refl
+cut-cut (suc m) (suc n) (said (stops x false)) less = rw (seen-kept x unfinished) refl
+cut-cut (suc m) (suc n) (endless s) less = rw (seen-kept (s 0) (open-cut n (endless (open-behind s))), cut-cut m n (endless (open-behind s)) (omega less)) refl
+
+-- after at least one round, the result is never `endless`
+pub cut-said : {A : Type 0} (n : ℕ) (y : OpenList A) → (c : Cells A) × (open-cut (suc n) y ≡ gives (said c))
+unfolding open-cut open-seen open-kept open-silence on
+cut-said n (said ended) = (ended, refl)
+cut-said n (said (stops x true)) = (stops x true, refl)
+cut-said n (said (stops x false)) = (stops x false, refl)
+cut-said zero (said (cell x p)) = (stops x true, refl)
+cut-said (suc n) (said (cell x p)) = let c = cut-said n (said p) in (cell x c.0, ap (λ t. gives (open-kept x t)) c.1)
+cut-said zero (endless s) = (stops (s 0) true, refl)
+cut-said (suc n) (endless s) = let c = cut-said n (endless (open-behind s)) in (cell (s 0) c.0, ap (λ t. gives (open-kept (s 0) t)) c.1)
+
+-- one round more of an infinite list is one cell more in front of the others
+pub cut-next : {A : Type 0} (n : ℕ) (s : ℕ → A)
+    → (c : Cells A) × (open-cut (suc n) (endless (open-behind s)) ≡ gives (said c)) × (open-cut (suc (suc n)) (endless s) ≡ gives (said (cell (s 0) c)))
+unfolding open-cut open-seen open-kept on
+cut-next n s = let c = cut-said n (endless (open-behind s)) in (c.0, c.1, ap (λ t. gives (open-kept (s 0) t)) c.1)
+
+-- the first n elements, or all the known ones if there are fewer: what follows
+-- `stops` is left out silently, so a user needs `has n` too
+unfoldable pub firsts : {A : Type 0} → ℕ → (ℕ → A) → List A
+firsts zero s = []
+firsts (suc n) s = s 0 ∷ firsts n (open-behind s)
+
+unfoldable pub cells : {A : Type 0} → ℕ → Cells A → List A
+cells n ended = []
+cells zero (cell x p) = []
+cells (suc n) (cell x p) = x ∷ cells n p
+cells zero (stops x b) = []
+cells (suc n) (stops x b) = [ x ]
+
+pub cells-none : {A : Type 0} (p : Cells A) → cells 0 p ≡ []
+unfolding cells
+cells-none ended = refl
+cells-none (cell x p) = refl
+cells-none (stops x b) = refl
+
+unfoldable pub part : {A : Type 0} → ℕ → OpenList A → List A
+part n (said p) = cells n p
+part n (endless s) = firsts n s
+
+-- whether n cells are known, or the list ends before that
+unfoldable pub has_cells : {A : Type 0} → ℕ → Cells A → Bool
+has_cells n ended = true
+has_cells n (stops x b) = leb n 1
+has_cells zero (cell x p) = true
+has_cells (suc n) (cell x p) = has_cells n p
+
+abbrev pub has : {A : Type 0} → ℕ → OpenList A → Bool
+has n (said p) = has_cells n p
+has n (endless s) = true
+
+-- ---- plain functions that the files of library/ for these lists use
+
+-- f applied n times to x
+unfoldable pub iterated : {A : Type 0} → (A → A) → A → ℕ → A
+iterated f x zero = x
+iterated f x (suc n) = iterated f (f x) n
+
+unfoldable pub from_by : ℤ → ℤ → ℕ → ℤ
+from_by x d zero = x
+from_by x d (suc n) = from_by (x +ℤ d) d n
+
+pub from_by-sum : (n : ℕ) (x d : ℤ) → from_by x d n ≡ x +ℤ pos n *ℤ d
+unfolding from_by
+from_by-sum zero x d = grind integers
+from_by-sum (suc n) x d = from_by-sum n (x +ℤ d) d ∙ grind integers
+
+unfoldable pub ahead : {A : Type 0} → List A → (ℕ → A) → ℕ → A
+ahead [] s = s
+ahead (x ∷ xs) s = open-before x (ahead xs s)
+
+unfoldable pub ahead_cells : {A : Type 0} → List A → Cells A → Cells A
+ahead_cells [] p = p
+ahead_cells (x ∷ xs) p = cell x (ahead_cells xs p)
+
+unfoldable pub map_cells : {A B : Type 0} → (A → B) → Cells A → Cells B
+map_cells f ended = ended
+map_cells f (cell x p) = cell (f x) (map_cells f p)
+map_cells f (stops x b) = stops (f x) b
+
+abbrev pub map_open : {A B : Type 0} → (A → B) → OpenList A → OpenList B
+map_open f (said p) = said (map_cells f p)
+map_open f (endless s) = endless λ n. f (s n)
+
+-- for a list that contains itself inside a `map`: what n rounds say about the
+-- result, from what they say about the argument
+over : {A B : Type 0} (f : A → B) (x : A) (t : Outcome (OpenList A)) → gives (map_open f (open-kept x t)) ≡ gives (open-kept (f x) (on t λ p. gives (map_open f p)))
+unfolding map_cells open-kept on open-before
+over f x (gives (said p)) = refl
+over f x (gives (endless s)) = ap (λ r. gives (endless r)) (fun_ext at_)
+  where
+    at_ : (n : ℕ) → f (open-before x s n) ≡ open-before (f x) (λ n. f (s n)) n
+    at_ zero = refl
+    at_ (suc n) = refl
+over f x throws = refl
+over f x unfinished = refl
+
+pub map-cut : {A B : Type 0} (n : ℕ) (f : A → B) (o : OpenList A) → on (open-cut n o) (λ p. gives (map_open f p)) ≡ open-cut n (map_open f o)
+unfolding map_cells open-cut open-seen on open-behind open-silence
+map-cut zero f o = refl
+map-cut (suc n) f (said ended) = refl
+map-cut (suc n) f (said (cell x p)) = over f x (open-cut n (said p)) ∙ ap (λ t. gives (open-kept (f x) t)) (map-cut n f (said p))
+map-cut (suc n) f (said (stops x true)) = over f x throws
+map-cut (suc n) f (said (stops x false)) = over f x unfinished
+map-cut (suc n) f (endless s) = over f (s 0) (open-cut n (endless (open-behind s))) ∙ ap (λ t. gives (open-kept (f (s 0)) t)) (map-cut n f (endless (open-behind s)))
+
+unfoldable pub paired : {A B : Type 0} → List A → (ℕ → B) → List (A × B)
+paired [] s = []
+paired (x ∷ xs) s = (x, s 0) ∷ paired xs (open-behind s)
+
+unfoldable pub zip_cells : {A B : Type 0} → List A → Cells B → List (A × B)
+zip_cells [] p = []
+zip_cells (x ∷ xs) ended = []
+zip_cells (x ∷ xs) (cell y p) = (x, y) ∷ zip_cells xs p
+zip_cells (x ∷ xs) (stops y b) = [ (x, y) ]
+
+unfoldable pub while_cells : {A : Type 0} → (A → Bool) → Cells A → List A
+while_cells p ended = []
+while_cells p (cell x c) = cond (p x) (x ∷ while_cells p c) []
+while_cells p (stops x b) = []
+
+-- whether the known part has an element for which p does not hold, or the end
+-- of the list
+unfoldable pub out_cells : {A : Type 0} → (A → Bool) → Cells A → Bool
+out_cells p ended = true
+out_cells p (cell x c) = cond (p x) (out_cells p c) true
+out_cells p (stops x b) = not (p x)
+
+unfoldable pub comes_out : {A : Type 0} → (A → Bool) → OpenList A → Bool
+comes_out p (said c) = out_cells p c
+comes_out p (endless s) = false
+
+unfoldable pub cells_in : {A : Type 0} → OpenList A → ℕ
+cells_in (said ended) = 0
+cells_in (said (cell x c)) = suc (cells_in (said c))
+cells_in (said (stops x b)) = 0
+cells_in (endless s) = 0
+
+-- xs in front of a list about which nothing may be known yet, and so in front
+-- of n rounds of an infinite one
+unfoldable pub ahead_of : {A : Type 0} → List A → Outcome (OpenList A) → Outcome (OpenList A)
+ahead_of [] t = t
+ahead_of (x ∷ xs) t = gives (open-kept x (ahead_of xs t))
+
+pub ahead-cut : {A : Type 0} (xs : List A) (n : ℕ) (s : ℕ → A) → ahead_of xs (open-cut n (endless s)) ≡ open-cut (length xs + n) (endless (ahead xs s))
+unfolding ahead_of ahead on
+ahead-cut [] n s = ap (λ m. open-cut m (endless s)) {x = n} {y = 0 + n} omega
+ahead-cut (x ∷ xs) n s = ap (λ t. gives (open-kept x t)) (ahead-cut xs n s) ∙ first_ (length xs + n) ∙ ap (λ m. open-cut m (endless (open-before x (ahead xs s)))) {x = suc (length xs + n)} {y = length (x ∷ xs) + n} omega
+  where
+    first_ : (m : ℕ) → gives (open-kept x (open-cut m (endless (ahead xs s)))) ≡ open-cut (suc m) (endless (open-before x (ahead xs s)))
+    first_ m = unfold open-cut open-seen open-before open-behind in refl
+
+-- x ∷ xs repeated forever; ys is what is left of the current round
+unfoldable pub turning : {A : Type 0} → A → List A → List A → ℕ → A
+turning x xs [] zero = x
+turning x xs [] (suc n) = turning x xs xs n
+turning x xs (y ∷ ys) zero = y
+turning x xs (y ∷ ys) (suc n) = turning x xs ys n
+
+pub turning-again : {A : Type 0} (x : A) (xs : List A) → ahead (x ∷ xs) (turning x xs []) ≡ turning x xs []
+unfolding turning ahead open-before
+turning-again x xs = fun_ext at_
+  where
+    rest : (ys : List _) (n : ℕ) → ahead ys (turning x xs []) n ≡ turning x xs ys n
+    rest [] n = refl
+    rest (y ∷ ys) zero = refl
+    rest (y ∷ ys) (suc n) = rest ys n
+    at_ : (n : ℕ) → open-before x (ahead xs (turning x xs [])) n ≡ turning x xs [] n
+    at_ zero = refl
+    at_ (suc n) = rest xs n
+
+unfoldable pub rounds_of : {A : Type 0} → List A → OpenList A
+rounds_of [] = said ended
+rounds_of (x ∷ xs) = endless (turning x xs [])
+
+pub rounds-cut : {A : Type 0} (xs : List A) (n : ℕ) → ltb 0 (length xs) ≡ true → ahead_of xs (open-cut n (rounds_of xs)) ≡ open-cut (length xs + n) (rounds_of xs)
+unfolding rounds_of
+rounds-cut [] n some_ = absurd grind
+rounds-cut (x ∷ xs) n some_ = ahead-cut (x ∷ xs) n (turning x xs []) ∙ ap (λ s. open-cut (length (x ∷ xs) + n) (endless s)) (turning-again x xs)
+
+-- how many elements the Core takes: below 1 its counter wraps around, from the
+-- least `Int` to the greatest
+unfoldable pub how_many : ℤ → ℕ
+how_many n = cond (leb_ℤ (pos 1) n) (magnitude n) (magnitude (n +ℤ pos 18446744073709551616))
+
+-- for a caller, which first tests that the number is above 0
+pub counts : (n : ℕ) → (ltb_ℤ (pos 0) (pos (suc n)) ≡ true) × (how_many (pos (suc n)) ≡ suc n)
+unfolding how_many
+counts n = (grind, grind)
+
+pub last-one : (n : ℤ) → eqb_ℤ n (pos 1) ≡ true → how_many n ≡ 1
+unfolding how_many
+last-one n is = grind integers
+
+pub one-less : (n : ℤ) → fits_int n ≡ true → eqb_ℤ n (pos 1) ≡ false
+    → (m : ℕ) × (how_many (wrap_int (n -ℤ pos 1)) ≡ suc m) × (how_many n ≡ suc (suc m))
+unfolding how_many fits_int wrap_int modulo
+one-less n fine_ no_ = (how_many n - 2, grind integers, grind integers)

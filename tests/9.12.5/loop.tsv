@@ -1,4 +1,4 @@
-# * is the last run of all these tests: 2026-12-29 03:30:58 20f1be45
+# * is the last run of all these tests: 2026-12-30 07:42:43 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
 Assay.showCount	*	-
 Board.colourOf	*	-
@@ -19,13 +19,13 @@ Edge.down	*	-
 Edge.next	*	-
 Fill.fill	*	-
 Fill.takeLine	*	-
-Forms.alphabetic	-	*	weaker: throws, or says nothing, where GHC has a value: No at 1	refused: clause: alphabetic-is: the run is too long to show. Mostly it goes round a loop over an unk
+Forms.alphabetic	-	*	weaker: throws, or says nothing, where GHC has a value: No at 1	refused: clause: alphabetic-is: the run is too long to show. The usual cause is a loop over an unkno
 Forms.both	*	-
 Forms.carried	*	-
 Forms.coerced	*	-
 Forms.compared	*	-
-Forms.cuts16	2026-12-25 04:11:33 75acddb+	*		refused: clause: cuts16-is: the run is too long to show. Mostly it goes round a loop over an unknown
-Forms.cuts32	2026-12-25 04:11:33 75acddb+	*		refused: clause: cuts32-is: the run is too long to show. Mostly it goes round a loop over an unknown
+Forms.cuts16	2026-12-25 04:11:33 75acddb+	*		refused: clause: cuts16-is: the run is too long to show. The usual cause is a loop over an unknown l
+Forms.cuts32	2026-12-25 04:11:33 75acddb+	*		refused: clause: cuts32-is: the run is too long to show. The usual cause is a loop over an unknown l
 Forms.cuts64	*	-
 Forms.cuts8	*	-
 Forms.divided16	*	-
@@ -110,18 +110,18 @@ Loan.rate	*	-
 Loan.thresholdForOnePay	*	-
 Loan.wholePounds	*	-
 Loan.yearlyThreshold	*	-
-Move.bishopmoves	2026-12-25 04:11:33 75acddb+	*		weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
-Move.kingincheck	-	*	refused: clause: kingincheck_arg1-is: too long to show: AnTT prints only the first 4096 bytes	refused: clause: kingincheck-is: the run is too long to show. Mostly it goes round a loop over an un
+Move.bishopmoves	2026-12-25 04:11:33 75acddb+	*		weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
+Move.kingincheck	-	*	refused: clause: kingincheck_arg1-is: too long to show: AnTT prints only the first 4096 bytes	refused: clause: kingincheck-is: the run is too long to show. The usual cause is a loop over an unkn
 Move.kingmoves	*	-
 Move.knightmoves	*	-
 Move.moveDetailsFor	-	*	refused: clause: moveDetailsFor_arg1-is: the run is too long to show. Mostly it goes round a loop ov	refused: clause: src/EqMoveDetailsFor.antt:192:53: TypeMismatch: in `moveDetailsFor_arg1-same`: comp
 Move.moveLine	*	2026-12-26 11:37:00 f3acf52		refused: printer: standing/Move/antt/src/EqMoveLine.antt:189: no form for the type `Vars`
-Move.pawnmoves	-	*	refused: clause: pawnmoves-is: the run is too long to show. Mostly it goes round a loop over an unkn
+Move.pawnmoves	-	*	refused: clause: pawnmoves-is: the run is too long to show. Mostly it goes round a loop over an unkn	refused: clause: pawnmoves-is: the run is too long to show. The usual cause is a loop over an unknow
 Move.queenmoves	*	2026-12-26 11:37:00 f3acf52		weaker: throws, or says nothing, where GHC has a value: No at 1
-Move.rawmoves	-	*	refused: clause: rawmoves-is: the run is too long to show. Mostly it goes round a loop over an unkno
-Move.rookmoves	2026-12-25 04:11:33 75acddb+	*		weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Move.rawmoves	-	*	refused: clause: rawmoves-is: the run is too long to show. Mostly it goes round a loop over an unkno	refused: clause: rawmoves-is: the run is too long to show. The usual cause is a loop over an unknown
+Move.rookmoves	2026-12-25 04:11:33 75acddb+	*		weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
 Move.sift	*	-
-Move.tryMove	-	*	refused: clause: tryMove-is: the run is too long to show. Mostly it goes round a loop over an unknow
+Move.tryMove	-	*	refused: clause: tryMove-is: the run is too long to show. Mostly it goes round a loop over an unknow	refused: clause: tryMove-is: the run is too long to show. The usual cause is a loop over an unknown 
 Nats.before	*	-
 Nats.down	*	-
 Nats.next	*	-
@@ -199,26 +199,26 @@ Whole.toInt	*	-
 Whole.toNat	*	-
 Zlib.adler32	-	*	refused: clause: src/EqAdler32.antt:166:44: TypeMismatch: in `adler32_arg1-same`: as printed, the tw	refused: clause: src/EqAdler32.antt:181:44: TypeMismatch: in `adler32_arg1-same`: as printed, the tw
 Zlib.bigEndian	*	-
-Zlib.copyBack	-	*	refused: clause: copyBack-is: the run is too long to show. Mostly it goes round a loop over an unkno	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.copyBack	-	*	refused: clause: copyBack-is: the run is too long to show. Mostly it goes round a loop over an unkno	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
 Zlib.count	-	*	refused: GHC: standing/Zlib/gen/One.hs:32:13: error: [GHC-83865]	refused: GHC: standing/Zlib/gen/One.hs:32:4: error: [GHC-83865] Couldn't match expected type: [Natur
 Zlib.expect	-	*	refused: printer: standing/Zlib/antt/src/EqExpect.antt:127: no form for `expect` without a lemma `ex	refused: GHC: standing/Zlib-1/gen/One.hs:21:4: error: [GHC-83865] Couldn't match expected type: [Nat
-Zlib.fixedDistances	-	*	refused: clause: fixedDistances-is: the run is too long to show. Mostly it goes round a loop over an	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
-Zlib.fixedLengths	-	*	refused: clause: fixedLengths-is: the run is too long to show. Mostly it goes round a loop over an u	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.fixedDistances	-	*	refused: clause: fixedDistances-is: the run is too long to show. Mostly it goes round a loop over an	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
+Zlib.fixedLengths	-	*	refused: clause: fixedLengths-is: the run is too long to show. Mostly it goes round a loop over an u	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
 Zlib.howMany	*	2026-12-25 04:11:33 75acddb+		refused: clause: howMany-is: the run is too long to show. Mostly it goes round a loop over an unknow
-Zlib.isComplete	-	*	refused: clause: isComplete-is: the run is too long to show. Mostly it goes round a loop over an unk	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.isComplete	-	*	refused: clause: isComplete-is: the run is too long to show. Mostly it goes round a loop over an unk	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
 Zlib.isEmpty	-	*	refused: clause: isEmpty-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1
 Zlib.isHeader	*	-
-Zlib.isLone	-	*	refused: clause: isLone-is: the run is too long to show. Mostly it goes round a loop over an unknown	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.isLone	-	*	refused: clause: isLone-is: the run is too long to show. Mostly it goes round a loop over an unknown	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
 Zlib.littleEndian	*	-
 Zlib.lsb	*	-
 Zlib.matchDistance	-	*	refused: clause: matchDistance_arg2-is: the run is too long to show. Mostly it goes round a loop ove	refused: clause: src/EqMatchDistance.antt:254:46: TypeMismatch: in `matchDistance_arg2-same`: comput
 Zlib.matchLength	-	*	refused: clause: matchLength_arg2-is: the run is too long to show. Mostly it goes round a loop over 	refused: clause: src/EqMatchLength.antt:252:44: TypeMismatch: in `matchLength_arg2-same`: computed a
-Zlib.msb	-	*	refused: clause: msb-is: the run is too long to show. Mostly it goes round a loop over an unknown li	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
+Zlib.msb	-	*	refused: clause: msb-is: the run is too long to show. Mostly it goes round a loop over an unknown li	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
 Zlib.next	-	*	refused: GHC: standing/Zlib/gen/One.hs:19:13: error: [GHC-83865]	refused: GHC: standing/Zlib/gen/One.hs:19:4: error: [GHC-83865] Couldn't match expected type: [Natur
 Zlib.nextCode	*	2026-12-25 04:11:33 75acddb+		weaker: throws, or says nothing, where GHC has a value: No at 1
 Zlib.number	-	*	refused: clause: number-is: the run is too long to show. Mostly it goes round a loop over an unknown	refused: clause: src/EqNumber.antt:116:37: TypeMismatch: in `number_arg1-same`: computed as far as t
 Zlib.run	-	*	refused: clause: src/EqRun.antt:158:37: TypeMismatch: in `run__arg1-same`: as printed, the two types	refused: clause: src/EqRun.antt:158:37: TypeMismatch: in `run__arg1-same`: computed as far as they g
 Zlib.symbol	-	*	refused: clause: symbol_arg1-is: the run is too long to show. Mostly it goes round a loop over an un	refused: GHC: standing/Zlib-1/gen/One.hs:50:4: error: [GHC-83865] Couldn't match expected type: [Nat
-Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is in the cl
-Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l	weaker: throws, says nothing or does not terminate where GHC has a value: No at 5; `unfinished` is in the cl
+Zlib.used	-	*	refused: clause: used_ds-is: the run is too long to show. Mostly it goes round a loop over an unknow	weaker: throws, says nothing or does not terminate where GHC has a value: No at 1; `unfinished` is i
+Zlib.word	-	*	refused: clause: word-is: the run is too long to show. Mostly it goes round a loop over an unknown l	weaker: throws, says nothing or does not terminate where GHC has a value: No at 5; `unfinished` is i
 run	*	-

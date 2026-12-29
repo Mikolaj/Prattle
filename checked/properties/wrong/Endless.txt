@@ -1,0 +1,13 @@
+oneMore	take n (repeat x)	take (n + 1) (repeat x)
+fromOne	iterate (+ 1) 0	iterate (+ 1) 1
+atMost	takeWhile (< n)	takeWhile (<= n)
+trebled	iterate (* 2) 1	iterate (* 3) 1
+inFront	s ++ repeat ' '	repeat ' '
+later	1 : map (* 2) xs	2 : map (* 2) xs
+once	take n (cycle xs)	take n xs
+nextOne	[m ..]	[m + 1 ..]
+notLess	if n < x	if n <= x
+tooFew	iterate f x)	iterate f (f x))
+twoOnly	replicate 3 'x'	replicate 2 'x'
+everySecond	n : countFrom (n + 1)	n : countFrom (n + 2)
+noneThere	firstAbove n [] = n	firstAbove n [] = 0

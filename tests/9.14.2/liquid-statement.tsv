@@ -1,36 +1,36 @@
-# * is the last run of all these tests: 2026-12-29 21:59:18 a60d8753
+# * is the last run of all these tests: 2026-12-30 07:42:50 7a5d6c6
 # test	last passed	last failed	why it is expected to fail, or the condition under which it passes	what the last failure said, if different
-Append.p_append	2026-12-29 22:31:56 7082b92f	-
-Append.p_appendMade	2026-12-29 22:31:56 7082b92f	-
-AssocP.p_assocP	2026-12-29 22:31:56 7082b92f	-
-Assumed.p_test	2026-12-29 22:31:56 7082b92f	-
-Bag.p_prop0	2026-12-29 22:31:56 7082b92f	-
-Bag.p_prop2	2026-12-29 22:31:56 7082b92f	-
-Bag.p_zorg	2026-12-29 22:31:56 7082b92f	-
-Bow.p_bow	2026-12-29 22:31:56 7082b92f	-
-ElemIndex.p_elemIndex	2026-12-29 22:31:56 7082b92f	-
-Ex0.p_ex0	2026-12-29 22:31:56 7082b92f	-
-Fail.p_unsafe	2026-12-29 22:31:56 7082b92f	-
-FitsBox.p_callOfFitsBox	2026-12-29 22:31:56 7082b92f	-
-FuseStep.p_fuseStep	2026-12-29 22:31:56 7082b92f	-
-IdTwice.p_idTwice	2026-12-29 22:31:56 7082b92f	-
-InferType.p_inferType	2026-12-29 22:31:56 7082b92f	-
-InferType.p_inferTypeAsItStands	-	2026-12-29 22:31:56 7082b92f		false for GHC's own numbers: [] | (UVar 9223372036854775807): throws: MADE/liquid/statements/InferTy
-LazyNull.p_null	2026-12-29 22:31:56 7082b92f	-
-Len.p_callOfDie	2026-12-29 22:31:56 7082b92f	-
-Len.p_callOfSafeHd	2026-12-29 22:31:56 7082b92f	-
-NearestCenter.p_nearestCenter	2026-12-29 22:31:56 7082b92f	-
-NearestCenter.p_nearestCenterAsItStands	-	2026-12-29 22:31:56 7082b92f		false on GHC: [] | []: throws: minimumBy: empty structure
-NearestCenter.p_nearestCenterOfAnyNumbers	-	2026-12-29 22:31:56 7082b92f		false for GHC's own numbers: [0.0] | [] | [[(0 / 0)]]: throws: MADE/liquid/statements/NearestCenter.
-PadLeft.p_leftPadAsItStands	-	2026-12-29 22:31:56 7082b92f		false for GHC's own numbers: (-9223372036854775800) | 0 | [0, 0, 0, 0, 0, -9223372036854775808, 1, -
-PadLeft.p_leftPadObvious	2026-12-29 22:31:56 7082b92f	-
-Refinements.p_callOfGet	2026-12-29 22:31:56 7082b92f	-
-Refinements.p_callOfPositive	2026-12-29 22:31:56 7082b92f	-
-Replicate.p_replicate	2026-12-29 22:31:56 7082b92f	-
-Ski.p_makeS	2026-12-29 22:31:56 7082b92f	-
-SkiEta.p_makeS1	2026-12-29 22:31:56 7082b92f	-
-SplitFun.p_splitFun	2026-12-29 22:31:56 7082b92f	-
-UappArgT.p_uappArgT	-	2026-12-29 22:31:56 7082b92f		one premise more, every variable is bound; idle: 7 tests met the premise, 10000 did not, premise met
-UappArgT.p_uappArgTMade	2026-12-29 22:31:56 7082b92f	-
-ZeroEveryOther.p_zeroEveryOther	2026-12-29 22:31:56 7082b92f	-
-Zoing.p_zoing	2026-12-29 22:31:56 7082b92f	-
+Append.p_append	*	-
+Append.p_appendMade	*	-
+AssocP.p_assocP	*	-
+Assumed.p_test	*	-
+Bag.p_prop0	*	-
+Bag.p_prop2	*	-
+Bag.p_zorg	*	-
+Bow.p_bow	*	-
+ElemIndex.p_elemIndex	*	-
+Ex0.p_ex0	*	-
+Fail.p_unsafe	*	-
+FitsBox.p_callOfFitsBox	*	-
+FuseStep.p_fuseStep	*	-
+IdTwice.p_idTwice	*	-
+InferType.p_inferType	*	-
+InferType.p_inferTypeAsItStands	-	*		false for GHC's own numbers: [] | (UVar 9223372036854775807): throws: MADE/liquid/statements/InferTy
+LazyNull.p_null	*	-
+Len.p_callOfDie	*	-
+Len.p_callOfSafeHd	*	-
+NearestCenter.p_nearestCenter	*	-
+NearestCenter.p_nearestCenterAsItStands	-	*		false on GHC: [] | []: throws: minimumBy: empty structure
+NearestCenter.p_nearestCenterOfAnyNumbers	-	*		false for GHC's own numbers: [0.0] | [] | [[(0 / 0)]]: throws: MADE/liquid/statements/NearestCenter.
+PadLeft.p_leftPadAsItStands	-	*		false for GHC's own numbers: (-9223372036854775800) | 0 | [0, 0, 0, 0, 0, -9223372036854775808, 1, -
+PadLeft.p_leftPadObvious	*	-
+Refinements.p_callOfGet	*	-
+Refinements.p_callOfPositive	*	-
+Replicate.p_replicate	*	-
+Ski.p_makeS	*	-
+SkiEta.p_makeS1	*	-
+SplitFun.p_splitFun	*	-
+UappArgT.p_uappArgT	-	*		one premise more, every variable is bound; idle: 7 tests met the premise, 10000 did not, premise met
+UappArgT.p_uappArgTMade	*	-
+ZeroEveryOther.p_zeroEveryOther	*	-
+Zoing.p_zoing	*	-

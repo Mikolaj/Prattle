@@ -18,7 +18,7 @@ of its fields. This is a guess, since a type of the program may have such a
 constructor too. The first guesses without a clash are used; AnTT refuses the
 file if they are wrong.
 """
-from codes import LATER, SILENT, Refused, core_of, head_of, passed, tops, variables
+from codes import LATER, OPEN, SILENT, Refused, core_of, head_of, passed, tops, variables
 
 class Clash(Exception):
     pass
@@ -90,7 +90,7 @@ class Infer:
     def of_constructor(self, k, n):
         "the types whose K-th constructor has N fields"
         out = {(1, 1): [('maybe', self.new())], (1, 2): [('list', self.new())], (0, 2): [('both', self.new(), self.new())]}.get((k, n), [])
-        for name in dict.fromkeys(x[1] for x in self.T.own if not self.T.is_class(x[1])):
+        for name in dict.fromkeys(x[1] for x in self.T.own if not self.T.is_class(x[1]) and x[1] != OPEN):
             cs = self.T.data[name][1:]
             if k < len(cs) and len(cs[k][2]) == n: out = out + [('own', name, *(self.new() for _ in self.T.data[name][0]))]
         return out

@@ -29,13 +29,13 @@ EquationalReasoningInLiquidHaskell/src/05-Correct-Compilers.lhs:equivP	2026-12-2
 EquationalReasoningInLiquidHaskell/src/05-Correct-Compilers.lhs:generalizedCorrectnessP	2026-12-27 19:20:31 3e040c5	-
 EquationalReasoningInLiquidHaskell/src/05-Correct-Compilers.lhs:generalizedCorrectnessP'	2026-12-27 19:20:31 3e040c5	-
 EquationalReasoningInLiquidHaskell/src/05-Correct-Compilers.lhs:sequenceP	2026-12-27 19:20:31 3e040c5	-
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:compApp	2026-12-29 21:59:18 a60d8753	-
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:correctnessP	2026-12-29 21:59:18 a60d8753	-
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:correctnessP'	2026-12-29 21:59:18 a60d8753	-
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:equivCorrectnessP	2026-12-29 21:59:18 a60d8753	-
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:equivP	2026-12-29 21:59:18 a60d8753	-
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:generalizedCorrectnessP	-	2026-12-29 21:59:18 a60d8753	not converted: Variable not in scope: cons :: Int -> [Int] -> Stack Suggested fix: Perhaps use one o
-EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:generalizedCorrectnessP'	-	2026-12-29 21:59:18 a60d8753	not converted: Variable not in scope: cons :: Int -> [Int] -> Stack Suggested fix: Perhaps use one o
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:compApp	2026-12-30 07:42:50 7a5d6c6	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:correctnessP	2026-12-30 07:42:50 7a5d6c6	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:correctnessP'	2026-12-30 07:42:50 7a5d6c6	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:equivCorrectnessP	2026-12-30 07:42:50 7a5d6c6	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:equivP	2026-12-30 07:42:50 7a5d6c6	-
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:generalizedCorrectnessP	-	2026-12-30 07:42:50 7a5d6c6	not converted: Variable not in scope: cons :: Int -> [Int] -> Stack Suggested fix: Perhaps use one o
+EquationalReasoningInLiquidHaskell/src/CorrectCompilers.hs:generalizedCorrectnessP'	-	2026-12-30 07:42:50 7a5d6c6	not converted: Variable not in scope: cons :: Int -> [Int] -> Stack Suggested fix: Perhaps use one o
 EquationalReasoningInLiquidHaskell/src/Derivations.hs:flatten'	2026-12-27 19:36:40 3e040c5	-
 EquationalReasoningInLiquidHaskell/src/Derivations.hs:flattenApp	2026-12-27 19:36:40 3e040c5	-
 EquationalReasoningInLiquidHaskell/src/Derivations.hs:reverseApp	2026-12-27 19:36:40 3e040c5	-
@@ -470,10 +470,10 @@ co-liquid/src/Paper/Section3.hs:eqLemma	2026-12-27 19:17:12 3e040c5	-	with numbe
 co-liquid/src/Paper/Section3.hs:mapFusion	2026-12-27 19:17:12 3e040c5	-
 co-liquid/src/Paper/Section3.hs:mapFusionIdx	2026-12-27 19:17:12 3e040c5	-	with numbers up to 6 only
 co-liquid/src/Paper/Section3.hs:take	2026-12-27 19:17:12 3e040c5	-	with numbers up to 6 only
-co-liquid/src/Paper/Section4.hs:approx	-	2026-12-29 21:59:18 a60d8753	not converted: a hole in the type of a function argument
-co-liquid/src/Paper/Section4.hs:eqCLemma	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at ``
-co-liquid/src/Paper/Section4.hs:falseProp	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at ``
-co-liquid/src/Paper/Section4.hs:mapFusionC	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at ``
+co-liquid/src/Paper/Section4.hs:approx	-	2026-12-30 07:42:50 7a5d6c6	not converted: a hole in the type of a function argument
+co-liquid/src/Paper/Section4.hs:eqCLemma	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at ``
+co-liquid/src/Paper/Section4.hs:falseProp	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at ``
+co-liquid/src/Paper/Section4.hs:mapFusionC	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at ``
 co-liquid/src/Paper/Section5/EqLemma.hs:eqKLemma	-	2026-12-27 19:39:56 3e040c5	not converted: a condition in the type of a constructor, at ``
 co-liquid/src/Paper/Section5/List.hs:lhead	2026-12-27 19:17:12 3e040c5	-
 co-liquid/src/Paper/Section5/List.hs:ltail	2026-12-27 19:17:12 3e040c5	-
@@ -490,7 +490,7 @@ co-liquid/src/Paper/Section5/ListIndexed.hs:isInfiniteK	2026-12-27 18:42:44 3e04
 co-liquid/src/Paper/Section5/ListIndexed.hs:lemmaEqKReflexive	2026-12-27 18:42:44 3e040c5	-
 co-liquid/src/Paper/Section5/ListIndexed.hs:mapFusionK	-	2026-12-27 18:42:44 3e040c5	not converted: a hole in the type of a function argument
 co-liquid/src/Paper/Section5/ListIndexed.hs:mapInfiniteK	-	2026-12-27 18:42:44 3e040c5	not converted: a hole in the type of a function argument
-co-liquid/src/Paper/Section5/Stream.hs:implies	2026-12-29 21:59:18 a60d8753	-
+co-liquid/src/Paper/Section5/Stream.hs:implies	2026-12-30 07:42:50 7a5d6c6	-
 co-liquid/src/Paper/Section5/StreamConstructive.hs:approx	-	2026-12-27 19:39:56 3e040c5	not converted: a hole in the type of a function argument
 co-liquid/src/Paper/Section5/StreamConstructive.hs:belowSquare	-	2026-12-27 19:39:56 3e040c5	false for GHC's own numbers: (small numbers gave no answer) (:> 7598089907302597877 (:> 759808990730
 co-liquid/src/Paper/Section5/StreamConstructive.hs:belowSquareI	-	2026-12-27 19:39:56 3e040c5	not converted: no =>, at `; Bel0 :: Ord a => i :`
@@ -552,13 +552,13 @@ liquid-meta/src/Environments.hs:maxList	2026-12-27 19:20:31 3e040c5	-
 liquid-meta/src/Environments.hs:pullBind	2026-12-27 19:20:31 3e040c5	-	with numbers up to 6 only
 liquid-meta/src/Lemmata/CanonicalForm.hs:lam	-	2026-12-27 18:42:44 3e040c5	not converted: a condition in the type of a constructor, at `; TLam :: g : Env -> x`
 liquid-meta/src/Lemmata/CanonicalForm.hs:ulam	-	2026-12-27 18:42:44 3e040c5	not converted: a condition in the type of a constructor, at `; FTApp :: g : UEnv -> e`
-liquid-meta/src/Lemmata/Inversion.hs:collapseSub	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
-liquid-meta/src/Lemmata/Inversion.hs:lam	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
-liquid-meta/src/Lemmata/Inversion.hs:lamNoSBind	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
-liquid-meta/src/Lemmata/Inversion.hs:lamNoSBindSameName	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
-liquid-meta/src/Lemmata/Inversion.hs:lamSameName	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
-liquid-meta/src/Lemmata/Inversion.hs:prim	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
-liquid-meta/src/Lemmata/Inversion.hs:subCount	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; TLam :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:collapseSub	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:lam	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:lamNoSBind	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:lamNoSBindSameName	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:lamSameName	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:prim	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
+liquid-meta/src/Lemmata/Inversion.hs:subCount	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; TLam :: g : Env -> x`
 liquid-meta/src/Lemmata/Substitution.hs:exprVar	-	2026-12-27 19:34:18 3e040c5	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
 liquid-meta/src/Lemmata/Substitution.hs:expressions	-	2026-12-27 19:34:18 3e040c5	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
 liquid-meta/src/Lemmata/Substitution.hs:subtyping	-	2026-12-27 19:34:18 3e040c5	not converted: a condition in the type of a constructor, at `; WFFBnd :: g : Env -> x`
@@ -579,14 +579,14 @@ liquid-meta/src/Propositions.hs:isSubTypeSize	-	2026-12-27 19:34:18 3e040c5	not 
 liquid-meta/src/Propositions.hs:isWellFormedSize	-	2026-12-27 19:34:18 3e040c5	not converted: a condition in the type of a constructor, at `; WFFun :: g : Env -> x`
 liquid-meta/src/Substitutions/Environment.hs:lookupSubst	-	2026-12-27 19:39:56 3e040c5	idle: 3 tests met the premise, 10000 did not, premise met in 4996 of 10003, 2717 of 4996, 1580 of 27
 liquid-meta/src/Substitutions/Environment.hs:subst	2026-12-27 19:39:56 3e040c5	-	with numbers up to 6 only
-liquid-meta/src/Substitutions/Expressions.hs:subst	2026-12-29 21:59:18 a60d8753	-
-liquid-meta/src/Substitutions/Expressions.hs:substFlip	2026-12-29 21:59:18 a60d8753	-
-liquid-meta/src/Substitutions/Expressions.hs:substId	2026-12-29 21:59:18 a60d8753	-
+liquid-meta/src/Substitutions/Expressions.hs:subst	2026-12-30 07:42:50 7a5d6c6	-
+liquid-meta/src/Substitutions/Expressions.hs:substFlip	2026-12-30 07:42:50 7a5d6c6	-
+liquid-meta/src/Substitutions/Expressions.hs:substId	2026-12-30 07:42:50 7a5d6c6	-
 liquid-meta/src/Substitutions/Types.hs:substFlip	2026-12-27 18:59:27 3e040c5	-	with numbers up to 6 only
 liquid-meta/src/Substitutions/Types.hs:substId	2026-12-27 18:59:27 3e040c5	-	with numbers up to 6 only
-liquid-meta/src/Syntax.hs:dom	-	2026-12-29 21:59:18 a60d8753	not converted: no declaration of the type Set
-liquid-meta/src/Syntax.hs:pvar	2026-12-29 21:59:18 a60d8753	-
-liquid-meta/src/Syntax.hs:typeSize	2026-12-29 21:59:18 a60d8753	-	with numbers up to 6 only
+liquid-meta/src/Syntax.hs:dom	-	2026-12-30 07:42:50 7a5d6c6	not converted: no declaration of the type Set
+liquid-meta/src/Syntax.hs:pvar	2026-12-30 07:42:50 7a5d6c6	-
+liquid-meta/src/Syntax.hs:typeSize	2026-12-30 07:42:50 7a5d6c6	-	with numbers up to 6 only
 liquid-meta/src/Theorem.hs:exLemma	-	2026-12-27 19:17:12 3e040c5	GHC refuses: [GHC-87543] Ambiguous occurrence ‘wellformedTFunRes’. It could refer to either ‘WellFor
 liquid-meta/src/Theorem.hs:preservation	-	2026-12-27 19:17:12 3e040c5	GHC refuses: [GHC-87543] Ambiguous occurrence ‘wellformedTFunRes’. It could refer to either ‘WellFor
 liquid-meta/src/Theorem.hs:preservationApp	-	2026-12-27 19:17:12 3e040c5	GHC refuses: [GHC-87543] Ambiguous occurrence ‘wellformedTFunRes’. It could refer to either ‘WellFor
@@ -768,16 +768,16 @@ liquidhaskell-tutorial/src/Tutorial_09_Case_Study_Lazy_Queues.lhs:okReplicate	20
 liquidhaskell-tutorial/src/Tutorial_09_Case_Study_Lazy_Queues.lhs:okTake	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell-tutorial/src/Tutorial_09_Case_Study_Lazy_Queues.lhs:replicate	2026-12-27 22:11:30 788a0bc	-	with numbers up to 6 only
 liquidhaskell-tutorial/src/Tutorial_09_Case_Study_Lazy_Queues.lhs:tl	2026-12-27 22:11:30 788a0bc	-
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:eval	-	2026-12-29 21:59:18 a60d8753		false on GHC: (Node [] (Const 0) Tip Tip) | (Let [' '] (Const 0) (Var [])): throws: a call of eval w
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:evalAny	-	2026-12-29 21:59:18 a60d8753	beyond the signature, a part of the program is not defined: Tip | (Var []): throws: Prelude.undefine
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get	-	2026-12-29 21:59:18 a60d8753		not refuted: idle; get' without a guard, GHC refuses it: [GHC-39999] • No instance for ‘Ord k’ arisi
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get'	-	2026-12-29 21:59:18 a60d8753		not refuted: idle; get' without a guard, GHC refuses it: [GHC-39999] • No instance for ‘Ord k’ arisi
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:lemma_notMem	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:mem	-	2026-12-29 21:59:18 a60d8753		not refuted: passed; get' without a guard, GHC refuses it: [GHC-39999] • No instance for ‘Ord k’ ari
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:plus	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:set	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:tests	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:topEval	-	2026-12-29 21:59:18 a60d8753	beyond the signature, a part of the program is not defined: (Const 0): throws: Prelude.undefined
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:eval	-	2026-12-30 07:42:50 7a5d6c6		false on GHC: (Node [] (Const 0) Tip Tip) | (Let [' '] (Const 0) (Var [])): throws: a call of eval w
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:evalAny	-	2026-12-30 07:42:50 7a5d6c6	beyond the signature, a part of the program is not defined: Tip | (Var []): throws: Prelude.undefine
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get	-	2026-12-30 07:42:50 7a5d6c6		not refuted: idle; get' without a guard, GHC refuses it: [GHC-39999] • No instance for ‘Ord k’ arisi
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:get'	-	2026-12-30 07:42:50 7a5d6c6		not refuted: idle; get' without a guard, GHC refuses it: [GHC-39999] • No instance for ‘Ord k’ arisi
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:lemma_notMem	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:mem	-	2026-12-30 07:42:50 7a5d6c6		not refuted: passed; get' without a guard, GHC refuses it: [GHC-39999] • No instance for ‘Ord k’ ari
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:plus	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:set	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:tests	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell-tutorial/src/Tutorial_10_Case_Study_Associative_Maps.lhs:topEval	-	2026-12-30 07:42:50 7a5d6c6	beyond the signature, a part of the program is not defined: (Const 0): throws: Prelude.undefined
 liquidhaskell-tutorial/src/Tutorial_11_Case_Study_Pointers.lhs:bad1	2026-12-27 23:18:28 f23648b	-
 liquidhaskell-tutorial/src/Tutorial_11_Case_Study_Pointers.lhs:bad2	2026-12-27 23:18:28 f23648b	-
 liquidhaskell-tutorial/src/Tutorial_11_Case_Study_Pointers.lhs:bsGHC	-	2026-12-27 23:18:28 f23648b	not refuted: passed; malloc without a guard, GHC refuses it: [GHC-88464] Variable not in scope: fple	not refuted: passed; spanByte without a guard, GHC refuses it: [GHC-88464] Variable not in scope: fp
@@ -824,8 +824,8 @@ liquidhaskell-tutorial/src/Tutorial_12_Case_Study_AVL.lhs:node	2026-12-27 22:11:
 liquidhaskell-tutorial/src/Tutorial_12_Case_Study_AVL.lhs:singleton	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/RankNTypes/pos/Test0.hs:firstUnfold	2026-12-27 19:20:31 3e040c5	-
 liquidhaskell/tests/RankNTypes/pos/Test0.hs:firstUnfoldFA	2026-12-27 19:20:31 3e040c5	-
-liquidhaskell/tests/RankNTypes/pos/Test1.hs:sFF	-	2026-12-29 21:59:18 a60d8753	not converted: No instance for Eq (SF a b)
-liquidhaskell/tests/absref/neg/Deppair0.hs:*	-	2026-12-29 21:59:18 a60d8753	not refuted, and no call is checked against the conditions of liquidAssumeB; prop not refuted: idle;
+liquidhaskell/tests/RankNTypes/pos/Test1.hs:sFF	-	2026-12-30 07:42:50 7a5d6c6	not converted: No instance for Eq (SF a b)
+liquidhaskell/tests/absref/neg/Deppair0.hs:*	-	2026-12-30 07:42:50 7a5d6c6	not refuted, and no call is checked against the conditions of liquidAssumeB; prop not refuted: idle;
 liquidhaskell/tests/absref/neg/Deptup0.hs:*	-	2026-12-27 23:18:28 f23648b	not refuted, and no call is checked against the conditions of liquidAssumeB; prop not refuted: idle;
 liquidhaskell/tests/absref/neg/DeptupW.hs:*	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/absref/neg/FlipArgs.hs:*	-	2026-12-27 22:11:27 788a0bc	not refuted; bar not refuted: passed; fooOK refuted only near the bounds of the numbers of GHC: (-9223
@@ -843,7 +843,7 @@ liquidhaskell/tests/absref/pos/ListQSort.hs:qsort	2026-12-27 19:34:18 3e040c5	-
 liquidhaskell/tests/absref/pos/ListQSort.hs:quicksort	2026-12-27 19:34:18 3e040c5	-
 liquidhaskell/tests/absref/pos/Papp00.hs:goo	2026-12-27 18:59:27 3e040c5	-	with numbers up to 6 only
 liquidhaskell/tests/absref/pos/ParenAbsRef.hs:mkGood	2026-12-27 19:17:12 3e040c5	-
-liquidhaskell/tests/absref/pos/PartialPredArgs.hs:foo	-	2026-12-29 21:59:18 a60d8753	not converted: • Couldn't match expected type ‘Int -> Bool’ with actual type ‘Bool’ • Possible cause
+liquidhaskell/tests/absref/pos/PartialPredArgs.hs:foo	-	2026-12-30 07:42:50 7a5d6c6	not converted: • Couldn't match expected type ‘Int -> Bool’ with actual type ‘Bool’ • Possible cause
 liquidhaskell/tests/absref/pos/State00.hs:foo	-	2026-12-27 19:00:36 3e040c5	not converted: a function with a condition inside of a value
 liquidhaskell/tests/absref/pos/VectorLoop.hs:empty	-	2026-12-27 19:20:31 3e040c5	not converted: no }, at `| 0 = 1 } , p >`
 liquidhaskell/tests/absref/pos/VectorLoop.hs:initUpto	-	2026-12-27 19:20:31 3e040c5	not converted: a function with a condition inside of a value
@@ -861,9 +861,9 @@ liquidhaskell/tests/basic/neg/Inc03.hs:*	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/basic/neg/Inc04.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/basic/neg/Inc04Lib.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/basic/neg/List00.hs:*	2026-12-27 22:11:34 788a0bc	-
-liquidhaskell/tests/basic/neg/Poly00.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/basic/neg/Poly00.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/basic/neg/ReflExt01A.hs:*	-	2026-12-27 22:11:27 788a0bc	not converted
-liquidhaskell/tests/basic/neg/ReflExt01B.hs:f	-	2026-12-29 21:59:18 a60d8753	false for GHC's own numbers: 3 | 9223372036854775805: No
+liquidhaskell/tests/basic/neg/ReflExt01B.hs:f	-	2026-12-30 07:42:50 7a5d6c6	false for GHC's own numbers: 3 | 9223372036854775805: No
 liquidhaskell/tests/basic/neg/ShadowLogicSymbols.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/basic/neg/T1459.hs:*	-	2026-12-27 22:11:34 788a0bc	not converted; bar2 left out, arguments without a signature
 liquidhaskell/tests/basic/neg/T2349.hs:*	-	2026-12-27 22:11:30 788a0bc	not converted; bad left out, not converted: a condition in the type of a constructor, at `; CONS :: 
@@ -914,7 +914,7 @@ liquidhaskell/tests/basic/pos/ReflExt06A.hs:lemma	2026-12-27 18:42:44 3e040c5	-
 liquidhaskell/tests/basic/pos/ReflExt07A.hs:lemma	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/basic/pos/ReflExt07B.hs:leftMostEl	-	2026-12-27 19:17:12 3e040c5	not converted: a condition in the type of a constructor, at `; Node :: f : ( Int ->`
 liquidhaskell/tests/basic/pos/ShadowLogicSymbols.hs:lemma	2026-12-27 19:39:56 3e040c5	-
-liquidhaskell/tests/basic/pos/T2349.hs:good	-	2026-12-29 21:59:18 a60d8753	not converted: a condition in the type of a constructor, at `; CONS :: i : Nat -> head`
+liquidhaskell/tests/basic/pos/T2349.hs:good	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition in the type of a constructor, at `; CONS :: i : Nat -> head`
 liquidhaskell/tests/basic/pos/TestAdmit.hs:f	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/basic/pos/TestAdmit.hs:g	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/basic/pos/UnicodeConstraints.hs:id10	2026-12-27 19:34:18 3e040c5	-
@@ -1156,8 +1156,8 @@ liquidhaskell/tests/benchmarks/cse230/src/Week10/Axiomatic.hs:v2	-	2026-12-27 19
 liquidhaskell/tests/benchmarks/cse230/src/Week10/BigStep.hs:step_1	-	2026-12-27 19:00:36 3e040c5	not converted: no ), at `{ "x" } 5 s )`
 liquidhaskell/tests/benchmarks/cse230/src/Week10/BigStep.hs:step_1_2	-	2026-12-27 19:00:36 3e040c5	not converted: no ), at `{ "x" } 5 ) { "y" }`
 liquidhaskell/tests/benchmarks/cse230/src/Week10/BigStep.hs:step_2	-	2026-12-27 19:00:36 3e040c5	not converted: no ), at `{ "y" } 5 s )`
-liquidhaskell/tests/benchmarks/cse230/src/Week10/Expressions.hs:lem_bsubst	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/cse230/src/Week10/Expressions.hs:lem_subst	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/benchmarks/cse230/src/Week10/Expressions.hs:lem_bsubst	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/cse230/src/Week10/Expressions.hs:lem_subst	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/benchmarks/cse230/src/Week10/Lec_3_11.hs:lem_asgn	-	2026-12-27 19:34:18 3e040c5	not converted: a condition in the type of a constructor, at `; BAssign :: x : Vname -> a`
 liquidhaskell/tests/benchmarks/cse230/src/Week10/Lec_3_11.hs:lem_conseq_post	-	2026-12-27 19:34:18 3e040c5	not converted: a hole in the type of a function argument
 liquidhaskell/tests/benchmarks/cse230/src/Week10/Lec_3_11.hs:lem_conseq_pre	-	2026-12-27 19:34:18 3e040c5	not converted: a hole in the type of a function argument
@@ -1320,12 +1320,12 @@ liquidhaskell/tests/benchmarks/esop2013-submission/Splay.hs:singleton	2026-12-27
 liquidhaskell/tests/benchmarks/esop2013-submission/Splay.hs:split	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/benchmarks/esop2013-submission/Splay.hs:union	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/benchmarks/esop2013-submission/Splay.hs:unionT	2026-12-27 19:17:12 3e040c5	-
-liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:app	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:efoldr	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:maxEvens1	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:maxEvens2	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:size	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:sizeOf	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:app	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:efoldr	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:maxEvens1	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:maxEvens2	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:size	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/esop2013-submission/Toy.hs:sizeOf	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/benchmarks/icfp15/neg/Composition.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/benchmarks/icfp15/neg/DBMovies.hs:*	-	2026-12-27 23:18:30 f23648b	not converted, and no call is checked against the conditions of fromList, singleton, emptyTable, uni
 liquidhaskell/tests/benchmarks/icfp15/neg/DataBase.hs:*	2026-12-27 22:11:34 788a0bc	-
@@ -1333,7 +1333,7 @@ liquidhaskell/tests/benchmarks/icfp15/neg/IfM.hs:*	-	2026-12-27 23:18:28 f23648b
 liquidhaskell/tests/benchmarks/icfp15/neg/RIO.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/benchmarks/icfp15/neg/Records.hs:*	-	2026-12-27 23:26:15 f23648b	not converted, and no call is checked against the conditions of fromList, singleton, emptyTable, uni
 liquidhaskell/tests/benchmarks/icfp15/neg/TestM.hs:*	-	2026-12-27 22:11:34 788a0bc	not converted; incr left out, not converted: a function with a condition inside of a value; incr' le
-liquidhaskell/tests/benchmarks/icfp15/neg/TwiceM.hs:*	-	2026-12-29 21:59:18 a60d8753	not converted, and no call is checked against the conditions of appM, twiceM; appM left out, not con
+liquidhaskell/tests/benchmarks/icfp15/neg/TwiceM.hs:*	-	2026-12-30 07:42:50 7a5d6c6	not converted, and no call is checked against the conditions of appM, twiceM; appM left out, not con
 liquidhaskell/tests/benchmarks/icfp15/neg/WhileM.hs:*	-	2026-12-27 23:18:30 f23648b	not converted, and no call is checked against the conditions of whileM, get, qual99, qual3, qual1; w
 liquidhaskell/tests/benchmarks/icfp15/pos/Append.hs:++	-	2026-12-27 19:17:12 3e040c5	not converted: a bounded refinement, at `{ x :: a < p > |-`
 liquidhaskell/tests/benchmarks/icfp15/pos/Append.hs:qsort	2026-12-27 19:17:12 3e040c5	-
@@ -1392,7 +1392,7 @@ liquidhaskell/tests/benchmarks/icfp15/pos/IfM2.hs:ifTest0	-	2026-12-27 19:00:36 
 liquidhaskell/tests/benchmarks/icfp15/pos/IfM2.hs:ifTest1	-	2026-12-27 19:00:36 3e040c5	not converted: a function with a condition inside of a value
 liquidhaskell/tests/benchmarks/icfp15/pos/IfM2.hs:qual1	-	2026-12-27 19:00:36 3e040c5	not converted: no }, at `| counter v = n } , \`
 liquidhaskell/tests/benchmarks/icfp15/pos/IfM2.hs:qual3	-	2026-12-27 19:00:36 3e040c5	not converted: no }, at `| counter v = n } , \`
-liquidhaskell/tests/benchmarks/icfp15/pos/Incr.hs:incr2	-	2026-12-29 21:59:18 a60d8753	not converted: a condition on something inside a value of a function type or of a type of a library
+liquidhaskell/tests/benchmarks/icfp15/pos/Incr.hs:incr2	-	2026-12-30 07:42:50 7a5d6c6	not converted: a condition on something inside a value of a function type or of a type of a library
 liquidhaskell/tests/benchmarks/icfp15/pos/Incr_elim.hs:incr2	-	2026-12-27 18:59:27 3e040c5	not converted: a condition on something inside a value of a function type or of a type of a library
 liquidhaskell/tests/benchmarks/icfp15/pos/Incr_elim.hs:lassert	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/benchmarks/icfp15/pos/TestM.hs:incr'	-	2026-12-27 19:36:40 3e040c5	not converted: a function with a condition inside of a value
@@ -1405,7 +1405,7 @@ liquidhaskell/tests/benchmarks/popl18/nople/neg/BasicLambdas.hs:*	2026-12-27 22:
 liquidhaskell/tests/benchmarks/popl18/nople/neg/Fibonacci.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/benchmarks/popl18/nople/neg/FunctorList.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/benchmarks/popl18/nople/neg/FunctorMaybe.hs:*	2026-12-27 22:11:34 788a0bc	-
-liquidhaskell/tests/benchmarks/popl18/nople/neg/MapFusion.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/benchmarks/popl18/nople/neg/MapFusion.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/benchmarks/popl18/nople/neg/MonadList.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/benchmarks/popl18/nople/neg/MonadMaybe.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/benchmarks/popl18/nople/pos/Ackermann.hs:ack	2026-12-27 19:00:36 3e040c5	-	at small values only
@@ -1434,13 +1434,13 @@ liquidhaskell/tests/benchmarks/popl18/nople/pos/Ackermann.hs:lemma6_gen	2026-12-
 liquidhaskell/tests/benchmarks/popl18/nople/pos/Ackermann.hs:lemma7	-	2026-12-27 19:00:36 3e040c5	no end: no answer, not within the memory: 3 | 1 | 9223372036854775807; sums, differences and product
 liquidhaskell/tests/benchmarks/popl18/nople/pos/Ackermann.hs:lemma9	2026-12-27 19:00:36 3e040c5	-	at small values only
 liquidhaskell/tests/benchmarks/popl18/nople/pos/Ackermann.hs:lemma9_helper	2026-12-27 19:00:36 3e040c5	-	with numbers up to 6 only
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:hd	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:llen	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_append_neutral	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_assoc	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_concatMap	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_map_append	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:tl	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:hd	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:llen	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_append_neutral	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_assoc	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_concatMap	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:prop_map_append	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/nople/pos/Append.hs:tl	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/benchmarks/popl18/nople/pos/ApplicativeId.hs:composition	2026-12-27 19:00:36 3e040c5	-
 liquidhaskell/tests/benchmarks/popl18/nople/pos/ApplicativeId.hs:homomorphism	2026-12-27 19:00:36 3e040c5	-
 liquidhaskell/tests/benchmarks/popl18/nople/pos/ApplicativeId.hs:identity	2026-12-27 19:00:36 3e040c5	-
@@ -1575,9 +1575,9 @@ liquidhaskell/tests/benchmarks/popl18/ple/pos/Lists.hs:propConst1	2026-12-27 19:
 liquidhaskell/tests/benchmarks/popl18/ple/pos/Lists.hs:propConst2	2026-12-27 19:39:56 3e040c5	-
 liquidhaskell/tests/benchmarks/popl18/ple/pos/Lists.hs:propConst3	2026-12-27 19:39:56 3e040c5	-
 liquidhaskell/tests/benchmarks/popl18/ple/pos/MapFusion.hs:map_fusion	2026-12-27 19:34:18 3e040c5	-
-liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:bind_append	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:left_identity	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:right_identity	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:bind_append	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:left_identity	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/popl18/ple/pos/MonadList.hs:right_identity	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/benchmarks/popl18/ple/pos/Overview.hs:safe''	2026-12-27 18:42:44 3e040c5	-
 liquidhaskell/tests/benchmarks/popl18/ple/pos/OverviewListInfix.hs:associative	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/benchmarks/popl18/ple/pos/Solver.hs:solve	2026-12-27 18:59:27 3e040c5	-
@@ -1690,23 +1690,23 @@ liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Check.hs:checkBi
 liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Check.hs:extendGlobals	-	2026-12-27 18:59:27 3e040c5	not converted: no }, at `| exprType e = t }`
 liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Check.hs:numFreeVarsExp	-	2026-12-27 18:59:27 3e040c5	false for GHC's own numbers: (Var TBool 9223372036854775807): No
 liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Check.hs:uncheckExp	2026-12-27 18:59:27 3e040c5	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:append	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:appendLengh	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:cons	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:elemAt	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:elemAtThroughAppend	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:empty	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:length	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:take	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:elemAtThroughMapValueType_prop	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:eval	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalArithOp	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalBoolOp	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalIntOp	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalWithCtx	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:funResTy_lam_prop	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:mapValueType	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
-liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:valueFix	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:append	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:appendLengh	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:cons	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:elemAt	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:elemAtThroughAppend	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:empty	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:length	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Data/List.hs:take	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:elemAtThroughMapValueType_prop	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:eval	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalArithOp	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalBoolOp	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalIntOp	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:evalWithCtx	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:funResTy_lam_prop	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:mapValueType	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
+liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Eval.hs:valueFix	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
 liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Parse.hs:apps	-	2026-12-27 19:36:40 3e040c5	GHC refuses: [GHC-87110] Could not find module ‘Text.PrettyPrint.ANSI.Leijen’. Use -v to see a list 
 liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Parse.hs:cond	-	2026-12-27 19:36:40 3e040c5	GHC refuses: [GHC-87110] Could not find module ‘Text.PrettyPrint.ANSI.Leijen’. Use -v to see a list 
 liquidhaskell/tests/benchmarks/stitch-lh/src/Language/Stitch/LH/Parse.hs:expr	-	2026-12-27 19:36:40 3e040c5	GHC refuses: [GHC-87110] Could not find module ‘Text.PrettyPrint.ANSI.Leijen’. Use -v to see a list 
@@ -1784,12 +1784,12 @@ liquidhaskell/tests/benchmarks/vector-algorithms-0.5.4.2/Data/Vector/Algorithms/
 liquidhaskell/tests/benchmarks/vector-algorithms-0.5.4.2/Data/Vector/Algorithms/Termination.hs:loop1	-	2026-12-27 19:17:12 3e040c5	beyond the signature, a part of the program is not defined: 0 | 1: throws: Prelude.undefined
 liquidhaskell/tests/benchmarks/vector-algorithms-0.5.4.2/Data/Vector/Algorithms/Termination.hs:loop3	-	2026-12-27 19:17:12 3e040c5	beyond the signature, a part of the program is not defined: 0 | 100: throws: Prelude.undefined
 liquidhaskell/tests/classes/neg/Class00.hs:*	-	2026-12-27 22:11:27 788a0bc	not converted; the signature of the method zoo of Zoo a left out; zing left out, not converted: • No
-liquidhaskell/tests/classes/neg/Class01.hs:*	-	2026-12-29 21:59:18 a60d8753	not converted; the signature of the method foo of Foo a left out
+liquidhaskell/tests/classes/neg/Class01.hs:*	-	2026-12-30 07:42:50 7a5d6c6	not converted; the signature of the method foo of Foo a left out
 liquidhaskell/tests/classes/neg/Inst00.hs:*	-	2026-12-27 22:11:34 788a0bc	not refuted; the signature of the method cmax of Compare Int left out; the signature of the method c
 liquidhaskell/tests/classes/neg/RealProps0.hs:*	-	2026-12-27 22:11:30 788a0bc	not converted; divId left out, arguments without a signature
 liquidhaskell/tests/classes/pos/Class00.hs:zing	-	2026-12-27 19:39:56 3e040c5	not converted: no test of it: [GHC-39999] • No instance for ‘P.Zoo Int’ arising from a use of ‘p_zin
 liquidhaskell/tests/classes/pos/Inst00.hs:foo	2026-12-27 19:34:18 3e040c5	-
-liquidhaskell/tests/classes/pos/RealProps0.hs:divId	-	2026-12-29 21:59:18 a60d8753	false for GHC's own numbers: (0 / 0): No; the numbers of the logic are real, and those of GHC are no
+liquidhaskell/tests/classes/pos/RealProps0.hs:divId	-	2026-12-30 07:42:50 7a5d6c6	false for GHC's own numbers: (0 / 0): No; the numbers of the logic are real, and those of GHC are no
 liquidhaskell/tests/classes/pos/RealProps1.hs:mulAssoc	-	2026-12-27 19:34:18 3e040c5	false for GHC's own numbers: 0.0 | (0 / 0) | 0.0: No; the numbers of the logic are real, and those o
 liquidhaskell/tests/classes/pos/RealProps1.hs:mulCommut	-	2026-12-27 19:34:18 3e040c5	false for GHC's own numbers: 0.0 | (0 / 0): No; the numbers of the logic are real, and those of GHC 
 liquidhaskell/tests/classes/pos/RealProps1.hs:mulId	-	2026-12-27 19:34:18 3e040c5	false for GHC's own numbers: (0 / 0): No; the numbers of the logic are real, and those of GHC are no
@@ -1804,7 +1804,7 @@ liquidhaskell/tests/datacon/neg/Data00Lib.hs:*	-	2026-12-27 22:11:31 788a0bc	not
 liquidhaskell/tests/datacon/neg/Data01.hs:*	-	2026-12-27 22:11:34 788a0bc	not converted; test2 left out, arguments without a signature
 liquidhaskell/tests/datacon/neg/Data02.hs:test4	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/datacon/neg/Data02Lib.hs:*	2026-12-27 22:11:27 788a0bc	-
-liquidhaskell/tests/datacon/neg/NewTypes.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/datacon/neg/NewTypes.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/datacon/neg/T2808.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/datacon/neg/T2813.hs:*	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/datacon/neg/T2813Poly.hs:*	2026-12-27 22:11:27 788a0bc	-
@@ -1829,16 +1829,16 @@ liquidhaskell/tests/datacon/pos/T2808.hs:size	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/datacon/pos/T2808.hs:use	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/datacon/pos/T2808.hs:useChecked	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/datacon/pos/T2808.hs:useMany	2026-12-27 19:36:40 3e040c5	-
-liquidhaskell/tests/datacon/pos/T2819.hs:bagElems	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/datacon/pos/T2819.hs:size	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/datacon/pos/T2819.hs:unwrapArg	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/datacon/pos/T2819.hs:unwrapSpec	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/datacon/pos/T2819.hs:unwrapThree	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/datacon/pos/T2819.hs:bagElems	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/datacon/pos/T2819.hs:size	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/datacon/pos/T2819.hs:unwrapArg	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/datacon/pos/T2819.hs:unwrapSpec	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/datacon/pos/T2819.hs:unwrapThree	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/measure/neg/Bag.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/measure/neg/Fst00.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/measure/neg/Fst01.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/measure/neg/Fst02.hs:*	2026-12-27 22:11:30 788a0bc	-
-liquidhaskell/tests/measure/neg/GList00Lib.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/measure/neg/GList00Lib.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/measure/neg/Len00.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/measure/neg/Len01.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/measure/neg/List00.hs:*	2026-12-27 22:11:30 788a0bc	-
@@ -1864,7 +1864,7 @@ liquidhaskell/tests/measure/pos/GList000.hs:safeHead	-	2026-12-27 18:42:44 3e040
 liquidhaskell/tests/measure/pos/GList00Lib.hs:safeHead	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/measure/pos/HiddenData.hs:foo	-	2026-12-27 19:34:18 3e040c5	false for GHC's own numbers: 9223372036854775807: No
 liquidhaskell/tests/measure/pos/HiddenDataLib.hs:blub	-	2026-12-27 19:17:12 3e040c5	false for GHC's own numbers: 9223372036854775807: No
-liquidhaskell/tests/measure/pos/Len00.hs:safeHd	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/measure/pos/Len00.hs:safeHd	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/measure/pos/Len01.hs:die	-	2026-12-27 18:59:27 3e040c5	idle: 0 tests met the premise, 10000 did not, premise met in 0 of 10000; the type a of the result, w
 liquidhaskell/tests/measure/pos/Len01.hs:safeHd	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/measure/pos/List00.hs:bar	2026-12-27 18:42:44 3e040c5	-
@@ -1943,12 +1943,12 @@ liquidhaskell/tests/neg/ExponentiationNegTest.hs:*	-	2026-12-27 22:11:34 788a0bc
 liquidhaskell/tests/neg/ExportedHolesArg.hs:*	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/neg/ExportedHolesAssume.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/neg/ExportedHolesImported.hs:*	-	2026-12-27 22:11:31 788a0bc	not refuted; c3 not refuted: passed
-liquidhaskell/tests/neg/ExportedHolesLib.hs:f	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/neg/ExportedHolesLib.hs:f1	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/neg/ExportedHolesLib.hs:f2	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/neg/ExportedHolesLib.hs:f3	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/neg/ExportedHolesLib.hs:f4	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/neg/ExportedHolesLib.hs:g	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f1	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f2	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f3	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:f4	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/neg/ExportedHolesLib.hs:g	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/neg/ExportedHolesUnrelated.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/neg/Fail.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/neg/Fail1.hs:*	-	2026-12-27 22:11:30 788a0bc	not refuted; incr refuted only near the bounds of the numbers of GHC: 9223372036854775807: No
@@ -2020,7 +2020,7 @@ liquidhaskell/tests/neg/Poly0.hs:*	-	2026-12-27 23:26:15 f23648b	not refuted, an
 liquidhaskell/tests/neg/Poly1.hs:*	-	2026-12-27 23:18:28 f23648b	not refuted, and no call is checked against the conditions of liquidAssumeB; x not refuted: idle; pr
 liquidhaskell/tests/neg/Poly2.hs:*	-	2026-12-27 23:18:30 f23648b	not refuted, and no call is checked against the conditions of liquidAssumeB; x not refuted: idle; pr
 liquidhaskell/tests/neg/Poly2_degenerate.hs:*	-	2026-12-27 23:18:28 f23648b	not refuted, and no call is checked against the conditions of liquidAssumeB; prop_id6 not refuted: i
-liquidhaskell/tests/neg/Polypred.hs:*	-	2026-12-29 21:59:18 a60d8753	not refuted, and no call is checked against the conditions of liquidAssumeB; propSAFE not refuted: i
+liquidhaskell/tests/neg/Polypred.hs:*	-	2026-12-30 07:42:50 7a5d6c6	not refuted, and no call is checked against the conditions of liquidAssumeB; propSAFE not refuted: i
 liquidhaskell/tests/neg/Poslist.hs:*	-	2026-12-27 23:18:28 f23648b	not refuted, and no call is checked against the conditions of liquidAssumeB; prop1 not refuted: idle
 liquidhaskell/tests/neg/Pred.hs:*	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/neg/Propability.hs:*	2026-12-27 22:11:31 788a0bc	-
@@ -2117,7 +2117,7 @@ liquidhaskell/tests/pattern/pos/Monad7.hs:gpp	2026-12-27 19:39:56 3e040c5	-
 liquidhaskell/tests/pattern/pos/Monad7.hs:gpp'	2026-12-27 19:39:56 3e040c5	-
 liquidhaskell/tests/pattern/pos/MultipleInvariants.hs:bar	-	2026-12-27 19:20:31 3e040c5	not converted: a raw pointer as an argument: no test generates one
 liquidhaskell/tests/pattern/pos/MultipleInvariants.hs:foo	-	2026-12-27 19:20:31 3e040c5	not converted: a raw pointer as an argument: no test generates one
-liquidhaskell/tests/pattern/pos/Return00.hs:silly	-	2026-12-29 21:59:18 a60d8753	not converted: • Ambiguous type variable ‘m0’ arising from a use of ‘comes’ prevents the constraint 
+liquidhaskell/tests/pattern/pos/Return00.hs:silly	-	2026-12-30 07:42:50 7a5d6c6	not converted: • Ambiguous type variable ‘m0’ arising from a use of ‘comes’ prevents the constraint 
 liquidhaskell/tests/pattern/pos/Return01.hs:silly	2026-12-27 19:34:18 3e040c5	-
 liquidhaskell/tests/ple/neg/BinahQuery.hs:*	-	2026-12-27 22:11:30 788a0bc	not refuted; filter not refuted: passed; filterQBlob not converted: no test of it: [GHC-39999] • Cou
 liquidhaskell/tests/ple/neg/BinahUpdate.hs:*	-	2026-12-27 22:11:27 788a0bc	not converted; testUpdateQuery left out, not converted: a condition on what a function or a type of 
@@ -2131,7 +2131,7 @@ liquidhaskell/tests/ple/neg/PolyKVar2649b.hs:*	-	2026-12-27 22:11:30 788a0bc	not
 liquidhaskell/tests/ple/neg/ReflectDefault.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/ple/neg/T1173.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/ple/neg/T1192.hs:*	2026-12-27 22:11:34 788a0bc	-
-liquidhaskell/tests/ple/neg/T1289.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/ple/neg/T1289.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/ple/neg/T1371_Tick.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/ple/neg/T1409.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/ple/neg/T1424.hs:*	2026-12-27 22:11:34 788a0bc	-
@@ -2301,8 +2301,8 @@ liquidhaskell/tests/ple/pos/PolyKVar2649.hs:wrap	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/ple/pos/PolySetBar.hs:lemma_last_isFoo	2026-12-27 19:20:31 3e040c5	-
 liquidhaskell/tests/ple/pos/PolySetFoo.hs:foos	2026-12-27 19:00:36 3e040c5	-
 liquidhaskell/tests/ple/pos/PolySetFoo.hs:last	2026-12-27 19:00:36 3e040c5	-
-liquidhaskell/tests/ple/pos/ProposalLocalRewrites.hs:doSomething	-	2026-12-29 21:59:18 a60d8753	not converted: a hole in the type of a function argument
-liquidhaskell/tests/ple/pos/ProposalLocalRewrites.hs:doSomething'	-	2026-12-29 21:59:18 a60d8753	not converted: a hole in the type of a function argument
+liquidhaskell/tests/ple/pos/ProposalLocalRewrites.hs:doSomething	-	2026-12-30 07:42:50 7a5d6c6	not converted: a hole in the type of a function argument
+liquidhaskell/tests/ple/pos/ProposalLocalRewrites.hs:doSomething'	-	2026-12-30 07:42:50 7a5d6c6	not converted: a hole in the type of a function argument
 liquidhaskell/tests/ple/pos/ReaderEta.hs:associativity	-	2026-12-27 19:39:56 3e040c5	not converted: No instance for Eq (Reader r a)
 liquidhaskell/tests/ple/pos/ReaderEta.hs:left_identity	-	2026-12-27 19:39:56 3e040c5	not converted: No instance for Eq (Reader r b)
 liquidhaskell/tests/ple/pos/ReaderEta.hs:readerId	-	2026-12-27 19:39:56 3e040c5	not converted: No instance for Eq (Reader r a)
@@ -2561,7 +2561,7 @@ liquidhaskell/tests/pos/DependentPairs.hs:assertDep	2026-12-27 18:59:27 3e040c5	
 liquidhaskell/tests/pos/DependentPairs.hs:goalDep	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/pos/DependentPairs.hs:incrPair	-	2026-12-27 18:59:27 3e040c5	false for GHC's own numbers: 9223372036854775807: No
 liquidhaskell/tests/pos/DependentPairs.hs:incrPair3	-	2026-12-27 18:59:27 3e040c5	false for GHC's own numbers: 9223372036854775805: No
-liquidhaskell/tests/pos/DependentPairsFun.hs:ex	-	2026-12-29 21:59:18 a60d8753	not converted: a function with a condition inside of a value
+liquidhaskell/tests/pos/DependentPairsFun.hs:ex	-	2026-12-30 07:42:50 7a5d6c6	not converted: a function with a condition inside of a value
 liquidhaskell/tests/pos/DeptupW.hs:mkP	2026-12-27 18:42:44 3e040c5	-
 liquidhaskell/tests/pos/Dropwhile.hs:dropUntilOne'	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/pos/Dropwhile.hs:dropWhile	-	2026-12-27 19:17:12 3e040c5	not converted: a bounded refinement, at `{ y :: a , b :: {`
@@ -3174,8 +3174,8 @@ liquidhaskell/tests/pos/T1697C.hs:test	-	2026-12-27 19:39:56 3e040c5	not convert
 liquidhaskell/tests/pos/T1708.hs:bar	-	2026-12-27 19:34:18 3e040c5	not converted: a measure without a program: eqT
 liquidhaskell/tests/pos/T1708.hs:critical	-	2026-12-27 19:34:18 3e040c5	silent: 0 tests with an answer, premise met in 0 of 10000, unknown in 10000, 10000 tests without an 
 liquidhaskell/tests/pos/T1708.hs:unExt	-	2026-12-27 19:34:18 3e040c5	not converted: a measure without a program: eqT
-liquidhaskell/tests/pos/T1709.hs:decr	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/pos/T1709.hs:incr	-	2026-12-29 21:59:18 a60d8753	false for GHC's own numbers: 9223372036854775807: No
+liquidhaskell/tests/pos/T1709.hs:decr	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/pos/T1709.hs:incr	-	2026-12-30 07:42:50 7a5d6c6	false for GHC's own numbers: 9223372036854775807: No
 liquidhaskell/tests/pos/T1749.hs:run	2026-12-27 19:00:36 3e040c5	-
 liquidhaskell/tests/pos/T1775.hs:foo	2026-12-27 19:20:31 3e040c5	-
 liquidhaskell/tests/pos/T1775.hs:listLength	2026-12-27 19:20:31 3e040c5	-
@@ -3293,7 +3293,7 @@ liquidhaskell/tests/reflect/neg/DoubleLit.hs:*	2026-12-27 22:11:27 788a0bc	-
 liquidhaskell/tests/reflect/neg/ReflString0.hs:*	-	2026-12-27 22:11:31 788a0bc	not refuted; foo not refuted: passed
 liquidhaskell/tests/reflect/neg/ReflString1.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/reflect/neg/T2480.hs:*	2026-12-27 22:11:30 788a0bc	-
-liquidhaskell/tests/reflect/neg/T2480Term.hs:*	-	2026-12-29 21:59:18 a60d8753	not converted; sumBad left out, arguments without a signature
+liquidhaskell/tests/reflect/neg/T2480Term.hs:*	-	2026-12-30 07:42:50 7a5d6c6	not converted; sumBad left out, arguments without a signature
 liquidhaskell/tests/reflect/neg/T2480Value.hs:*	-	2026-12-27 22:11:31 788a0bc	not converted; firstOnes left out, arguments without a signature
 liquidhaskell/tests/reflect/pos/DoubleLit.hs:zoing	2026-12-27 18:42:44 3e040c5	-
 liquidhaskell/tests/reflect/pos/QuotRemInt.hs:examplesDiv	2026-12-27 19:00:36 3e040c5	-
@@ -3303,7 +3303,7 @@ liquidhaskell/tests/reflect/pos/QuotRemInt.hs:examplesRem	2026-12-27 19:00:36 3e
 liquidhaskell/tests/reflect/pos/QuotRemInt.hs:lemmaDivMod	2026-12-27 19:00:36 3e040c5	-
 liquidhaskell/tests/reflect/pos/QuotRemInt.hs:lemmaQuotRem	2026-12-27 19:00:36 3e040c5	-
 liquidhaskell/tests/reflect/pos/ReflString0.hs:foo	2026-12-27 18:59:27 3e040c5	-
-liquidhaskell/tests/reflect/pos/ReflString1.hs:pf	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/reflect/pos/ReflString1.hs:pf	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/reflect/pos/T2480.hs:countOddsSevens	2026-12-27 19:20:31 3e040c5	-
 liquidhaskell/tests/reflect/pos/T2480.hs:foldrId	2026-12-27 19:20:31 3e040c5	-
 liquidhaskell/tests/reflect/pos/T2480.hs:lenPlusFives	2026-12-27 19:20:31 3e040c5	-
@@ -3314,11 +3314,11 @@ liquidhaskell/tests/reflect/pos/T2480Value.hs:firstOnesZero	2026-12-27 19:39:56 
 liquidhaskell/tests/relational/neg/Abs.hs:*	-	2026-12-27 22:11:34 788a0bc	not converted; abs left out, arguments without a signature
 liquidhaskell/tests/relational/neg/ApSum.hs:*	-	2026-12-27 22:11:30 788a0bc	not converted; apsum left out, arguments without a signature
 liquidhaskell/tests/relational/neg/ApSumAsync.hs:*	-	2026-12-27 22:11:27 788a0bc	not converted; apsum left out, arguments without a signature; foo left out, arguments without a sign
-liquidhaskell/tests/relational/neg/Axiom.hs:*	-	2026-12-29 21:59:18 a60d8753	not converted; foo left out, arguments without a signature; bar left out, arguments without a signat
+liquidhaskell/tests/relational/neg/Axiom.hs:*	-	2026-12-30 07:42:50 7a5d6c6	not converted; foo left out, arguments without a signature; bar left out, arguments without a signat
 liquidhaskell/tests/relational/neg/CaseOnRec.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/relational/neg/CheckedImp.hs:*	-	2026-12-27 22:11:30 788a0bc	not converted; foo left out, arguments without a signature; bar left out, arguments without a signat
 liquidhaskell/tests/relational/neg/SndOrdPred.hs:*	-	2026-12-27 23:18:28 f23648b	not converted, and no call is checked against the conditions of foo, bar, bar'; foo left out, argume
-liquidhaskell/tests/relational/pos/Abs.hs:abs~abs	-	2026-12-29 21:59:18 a60d8753	not converted: relational
+liquidhaskell/tests/relational/pos/Abs.hs:abs~abs	-	2026-12-30 07:42:50 7a5d6c6	not converted: relational
 liquidhaskell/tests/relational/pos/AsynchCase.hs:bar~bar	-	2026-12-27 18:59:27 3e040c5	not converted: relational
 liquidhaskell/tests/relational/pos/Axiom.hs:foo~bar	-	2026-12-27 19:17:12 3e040c5	not converted: relational
 liquidhaskell/tests/relational/pos/CheckedImp.hs:bar~baz	-	2026-12-27 18:42:44 3e040c5	not converted: relational
@@ -3353,7 +3353,7 @@ liquidhaskell/tests/terminate/neg/Qsloop.hs:*	-	2026-12-27 22:11:27 788a0bc	not 
 liquidhaskell/tests/terminate/neg/Rename.hs:*	-	2026-12-27 22:11:31 788a0bc	not converted; foo left out, arguments without a signature
 liquidhaskell/tests/terminate/neg/Sum.hs:*	-	2026-12-27 23:18:30 f23648b	not converted, and no call is checked against the conditions of ssum; ssum left out, not converted: 
 liquidhaskell/tests/terminate/neg/T1404_0.hs:*	2026-12-27 22:11:30 788a0bc	-
-liquidhaskell/tests/terminate/neg/T1404_1.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/terminate/neg/T1404_1.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/terminate/neg/T1404_2.hs:*	2026-12-27 22:11:31 788a0bc	-
 liquidhaskell/tests/terminate/neg/T1404_3.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/terminate/neg/T745.hs:*	-	2026-12-27 22:11:30 788a0bc	not converted; foo left out, arguments without a signature
@@ -3371,9 +3371,9 @@ liquidhaskell/tests/terminate/pos/List00.hs:go	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/terminate/pos/List00.hs:goFlipped	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/terminate/pos/List02.hs:llen	2026-12-27 19:39:56 3e040c5	-
 liquidhaskell/tests/terminate/pos/List03.hs:go	2026-12-27 18:42:44 3e040c5	-
-liquidhaskell/tests/terminate/pos/T1245.hs:add	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/terminate/pos/T1245.hs:keys	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/terminate/pos/T1245.hs:size	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/terminate/pos/T1245.hs:add	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/terminate/pos/T1245.hs:keys	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/terminate/pos/T1245.hs:size	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/terminate/pos/T1403.hs:===	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/terminate/pos/T1403.hs:?	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/terminate/pos/T1403.hs:thm_mirror_contents	2026-12-27 18:59:27 3e040c5	-
@@ -3387,7 +3387,7 @@ liquidhaskell/tests/typeclasses/neg/T2832Method.hs:*	2026-12-27 22:11:31 788a0bc
 liquidhaskell/tests/typeclasses/neg/T2832Qual.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/typeclasses/neg/T2832Reexport.hs:*	2026-12-27 22:11:30 788a0bc	-
 liquidhaskell/tests/typeclasses/neg/T2832Reflected.hs:*	2026-12-27 22:11:27 788a0bc	-
-liquidhaskell/tests/typeclasses/neg/T2833.hs:*	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/typeclasses/neg/T2833.hs:*	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/typeclasses/neg/T2838.hs:*	2026-12-27 22:11:34 788a0bc	-
 liquidhaskell/tests/typeclasses/neg/T2838Reflect.hs:*	-	2026-12-27 22:11:30 788a0bc	not refuted; gOne not refuted: passed
 liquidhaskell/tests/typeclasses/neg/UninterpretedMeasure.hs:*	-	2026-12-27 23:18:28 f23648b	not refuted, and no call is checked against the conditions of fits, fitsShort; size not converted: n
@@ -3422,8 +3422,8 @@ liquidhaskell/tests/typeclasses/pos/T2832Reexport.hs:fromC	2026-12-27 19:34:18 3
 liquidhaskell/tests/typeclasses/pos/T2832ReexportA.hs:descA	2026-12-27 19:17:12 3e040c5	-
 liquidhaskell/tests/typeclasses/pos/T2832ReexportB.hs:descB	2026-12-27 18:59:27 3e040c5	-
 liquidhaskell/tests/typeclasses/pos/T2832ReexportC.hs:descC	2026-12-27 19:00:36 3e040c5	-
-liquidhaskell/tests/typeclasses/pos/T2832Reflected.hs:unfoldBoth	2026-12-29 21:59:18 a60d8753	-
-liquidhaskell/tests/typeclasses/pos/T2832Reflected.hs:unfoldSize	2026-12-29 21:59:18 a60d8753	-
+liquidhaskell/tests/typeclasses/pos/T2832Reflected.hs:unfoldBoth	2026-12-30 07:42:50 7a5d6c6	-
+liquidhaskell/tests/typeclasses/pos/T2832Reflected.hs:unfoldSize	2026-12-30 07:42:50 7a5d6c6	-
 liquidhaskell/tests/typeclasses/pos/T2833.hs:sameAsG	2026-12-27 19:20:31 3e040c5	-
 liquidhaskell/tests/typeclasses/pos/T2838.hs:two	2026-12-27 19:36:40 3e040c5	-
 liquidhaskell/tests/typeclasses/pos/T2838Reflect.hs:fg	2026-12-27 19:17:12 3e040c5	-
@@ -3433,19 +3433,19 @@ liquidhaskell/tests/typeclasses/pos/UninterpretedMeasure.hs:fitsBox	-	2026-12-27
 liquidhaskell/tests/typeclasses/pos/UninterpretedMeasure.hs:fitsBoxWithRoom	-	2026-12-27 19:00:36 3e040c5	not converted: a measure without a program: bcap
 liquidhaskell/tests/typeclasses/pos/UninterpretedMeasure.hs:fitsWithRoom	-	2026-12-27 19:00:36 3e040c5	not converted: a measure without a program: blen
 liquidhaskell/tests/typeclasses/pos/UninterpretedMeasureMethod.hs:fitsInWithRoom	-	2026-12-27 19:39:56 3e040c5	not converted: a measure without a program: blen
-propositional-equality/src/Relation/Equality/Prop.hs:eqRTCtx	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/src/Relation/Equality/Prop.hs:fromWitness	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/src/Relation/Equality/Prop.hs:retractability	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/src/Relation/Equality/Prop.hs:eqRTCtx	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/src/Relation/Equality/Prop.hs:fromWitness	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/src/Relation/Equality/Prop.hs:retractability	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
 propositional-equality/test/Endofunctors.hs:monoid_associativity	-	2026-12-27 19:34:18 3e040c5	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
 propositional-equality/test/Endofunctors.hs:monoid_leftIdentity	-	2026-12-27 19:34:18 3e040c5	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
 propositional-equality/test/Endofunctors.hs:monoid_rightIdentity	-	2026-12-27 19:34:18 3e040c5	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:foldEq	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:foldEq'	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:foldEq''	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:foldLemma	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:foldSame	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:lemma	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
-propositional-equality/test/Folds.hs:theorem	-	2026-12-29 21:59:18 a60d8753	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldEq	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldEq'	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldEq''	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldLemma	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:foldSame	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:lemma	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
+propositional-equality/test/Folds.hs:theorem	-	2026-12-30 07:42:50 7a5d6c6	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
 propositional-equality/test/Inconsistency.hs:badFO	-	2026-12-27 22:11:30 788a0bc	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
 propositional-equality/test/Inconsistency.hs:goodFO	-	2026-12-27 22:11:30 788a0bc	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
 propositional-equality/test/Inconsistency.hs:inconsistencyI	-	2026-12-27 22:11:30 788a0bc	GHC refuses: [GHC-39999] • Could not deduce ‘EqSMT b’ arising from a use of ‘symm’ from the context:
