@@ -302,27 +302,27 @@ concurrent/should_run/throwto002	-	*	refused: exceptions caught, masks; threads,
 concurrent/should_run/throwto003	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
 concurrent/should_run/tryReadMVar1	-	*	refused: threads, MVar, STM
 concurrent/should_run/tryReadMVar2	-	*	refused: exceptions caught, masks; threads, MVar, STM; arrays; IORef, ST; weak pointers, stable name
-console/io_char	2026-12-28 03:41:37 235949f	-
-console/io_exit	2026-12-28 03:41:37 235949f	-
-console/io_fail	2026-12-28 03:41:37 235949f	-
-console/io_fixed	2026-12-28 03:41:37 235949f	-
-console/io_ioError	2026-12-28 03:41:37 235949f	-
-console/io_lazy	2026-12-28 03:41:37 235949f	-
-console/io_line	2026-12-28 03:41:37 235949f	-
-console/io_local	2026-12-28 03:41:37 235949f	-
-console/io_long	2026-12-28 03:41:37 235949f	-
-console/io_loop	2026-12-28 03:41:37 235949f	-
-console/io_nested	2026-12-28 03:41:37 235949f	-
-console/io_neverThrown	2026-12-28 03:41:37 235949f	-
-console/io_none	2026-12-28 03:41:37 235949f	-
-console/io_order	2026-12-28 03:41:37 235949f	-
-console/io_result	2026-12-28 03:41:37 235949f	-
-console/io_stderr	2026-12-28 03:41:37 235949f	-
-console/io_throw	2026-12-28 03:41:37 235949f	-
-console/io_throwInside	2026-12-28 03:41:37 235949f	-
-console/io_throwLate	2026-12-28 03:41:37 235949f	-
-console/io_throwText	2026-12-28 03:41:37 235949f	-
-console/io_unicode	2026-12-28 03:41:37 235949f	-
+console/io_char	2026-12-28 18:07:49 8bc58898	-
+console/io_exit	2026-12-28 18:07:49 8bc58898	-
+console/io_fail	2026-12-28 18:07:49 8bc58898	-
+console/io_fixed	2026-12-28 18:07:49 8bc58898	-
+console/io_ioError	2026-12-28 18:07:49 8bc58898	-
+console/io_lazy	2026-12-28 18:07:49 8bc58898	-
+console/io_line	2026-12-28 18:07:49 8bc58898	-
+console/io_local	2026-12-28 18:07:49 8bc58898	-
+console/io_long	2026-12-28 18:07:49 8bc58898	-
+console/io_loop	2026-12-28 18:07:49 8bc58898	-
+console/io_nested	2026-12-28 18:07:49 8bc58898	-
+console/io_neverThrown	2026-12-28 18:07:49 8bc58898	-
+console/io_none	2026-12-28 18:07:49 8bc58898	-
+console/io_order	2026-12-28 18:07:49 8bc58898	-
+console/io_result	2026-12-28 18:07:49 8bc58898	-
+console/io_stderr	2026-12-28 18:07:49 8bc58898	-
+console/io_throw	2026-12-28 18:07:49 8bc58898	-
+console/io_throwInside	2026-12-28 18:07:49 8bc58898	-
+console/io_throwLate	2026-12-28 18:07:49 8bc58898	-
+console/io_throwText	2026-12-28 18:07:49 8bc58898	-
+console/io_unicode	2026-12-28 18:07:49 8bc58898	-
 core-to-stg/T24334	-	*	refused: exceptions caught, masks; arrays; IORef, ST; weak pointers, stable names, compact; C and ra
 core-to-stg/T25924/T25924	*	-	only that it throws is checked, and not what GHC then writes on stderr
 core-to-stg/T25924a	*	-
@@ -1076,7 +1076,7 @@ rename/should_compile/T5592	*	-
 rename/should_compile/rn039	*	-
 rep-poly/RepPolyTuple2	-	*	refused: Double and Float
 rep-poly/RepPolyTuple2b	-	*	refused: Double and Float
-run	2026-12-28 03:41:37 235949f	-
+run	2026-12-28 18:07:49 8bc58898	-
 safeHaskell/safeLanguage/SafeLang04	-	*	the plugin refuses: rules by hand in Main, with which GHC may run another text than the printed one:
 safeHaskell/safeLanguage/SafeLang05	*	-
 safeHaskell/safeLanguage/SafeLang09	*	-	only that it throws is checked, and not what GHC then writes on stderr

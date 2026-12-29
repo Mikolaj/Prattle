@@ -29,9 +29,10 @@ one() { # ROW, on the CPU that CPUS names
   if [ -e "$d/Inline.antt" ]; then m=$("$here/project.sh" name "$d/Inline.antt"); names="$names $OUT/specs/src/$m.antt:$(sed -n 's/^pub \([^ ]*\) :.*/\1/p' "$d/Inline.antt")"; fi
   if ! "$on" python3 "$kit/loop/antt2hs.py" - "$d/R.hs" --suffix R $(cat "$d/opts") $names > "$d/print.log" 2>&1; then
     sed -n '$s/^\(refused: \)*/refused the printer: /p' "$d/print.log" > "$d/result"; return; fi
-  if ! "$on" "$ghc" $flags -package containers -i"$d:$here:$kit/loop/haskell:$kit/checked/properties" -outputdir "$d/o" "$d/Main.hs" -o "$d/run" > "$d/ghc.log" 2>&1; then
+  if ! "$on" "$ghc" $flags -dynamic -package containers -i"$d:$here:$kit/loop/haskell:$kit/checked/properties" -outputdir "$d/o" "$d/Main.hs" -o "$d/run" > "$d/ghc.log" 2>&1; then
     echo "refused GHC: $(grep -m1 -A2 'error' "$d/ghc.log" | tr '\n' ' ')" > "$d/result"; return; fi
   "$on" -t 300 "$d/run" > "$d/result" 2>&1 || echo "refused the comparison ended with $?: $(tail -1 "$d/result")" > "$d/result"
+  rm -f "$d/run"  # nothing runs it again
 }
 rows=${*:-$(cat "$OUT/rows/names")}; n=$(echo "$CPUS" | tr ',' '\n' | wc -l); k=0
 for c in $(echo "$CPUS" | tr ',' ' '); do

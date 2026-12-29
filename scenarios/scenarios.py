@@ -54,9 +54,11 @@ example_ (i, same, ours) = do
   r <- T.timeout 10000000 (E.try (E.evaluate (if same then "same" else let t = take 300 ours in length t `seq` t)))
   putStrLn (show i ++ "\\t" ++ case r of {{ Nothing -> "late"; Just (Left e) -> "throws " ++ concat (take 1 (lines (show (e :: E.SomeException)))); Just (Right t) -> t }})
 ''')
-    code, said = run(ghc, '-XGHC2024', '-package-env', '-', '-O0', '-w', '-v0', f'-i{here}', '-outputdir', out, '-o', f'{out}/main', f'{out}/Main.hs')
+    code, said = run(ghc, '-XGHC2024', '-package-env', '-', '-O0', '-dynamic', '-w', '-v0', f'-i{here}', '-outputdir', out, '-o', f'{out}/main', f'{out}/Main.hs')
     bad = code and ('failed', f'GHC refuses it: {why(said)}')
-    if not code: code, said = run('-t', '60', f'{out}/main')
+    # it has no splice, so GHC would not link it again after a library has moved
+    # (harness.sh)
+    if not code: code, said = run('-t', '60', f'{out}/main'); os.remove(f'{out}/main')
     got = dict(l.split('\t', 1) for l in said.splitlines() if re.match(r'\d+\t', l))
     for i, (a, b) in enumerate(es, 1):
         x = got.get(str(i)); row(f'example{i}', *(bad or ended(code, said) if x is None else ('passed', '') if x == 'same' else ('none', 'no answer within 10 s') if x == 'late' else ('failed', f'{a} is {b} in the wish, and the program returns {x}')))
@@ -89,6 +91,9 @@ def wrong():
         elif ends and ends[0][0] == 'failed': row(n, *ends[0])
         elif ends or late: row(n, 'none', 'the runs are out of time or memory' + f', at {late[0]}' * bool(late))
         else: row(n, 'failed', f'PASSES ALL: {v["says"]}', v.get('passes'))
+    # the executable of the last version: the next run starts with another
+    # version
+    if os.path.exists(f'{out}/{m}Props'): os.remove(f'{out}/{m}Props')
 
 def own():
     s, props = read(f'{here}/{m}.hs'), read(f'{here}/{m}Props.hs'); code = re.sub(r'(?m)--.*$|\bhiding *\([^)]*\)', '', props); ps = named(f'{here}/{m}Props.hs')
@@ -132,7 +137,7 @@ main = own [{", ".join("changed_" + f for f in fs)}] $(properties [{quoted}])
     # tests of a property need smaller ones
     some, there = re.subn(r'(?m)^  less c = \[d \| d <- "abA "', '''  less c = [succ c | c >= '0', c < '9'] ++ [d | d <- "abA "''', read(f'{harness}/harness/Some.hs')); assert there == 1; write(f'{out}/Some.hs', some)
     db = subprocess.run([f'{harness}/db.sh', ghc], capture_output=True, text=True, check=True).stdout.strip()
-    code, said = run(ghc, '-XGHC2024', '-package-env', '-', '-XMultiWayIf', '-package-db', db, '-package', 'QuickCheck', '-package', 'template-haskell', '-O0', '-w', '-v0', '-rtsopts', '-with-rtsopts=-M2500m',
+    code, said = run(ghc, '-XGHC2024', '-package-env', '-', '-XMultiWayIf', '-package-db', db, '-package', 'QuickCheck', '-package', 'template-haskell', '-O0', '-w', '-v0', '-dynamic', '-rtsopts', '-with-rtsopts=-M2500m',
                      f'-i{out}:{harness}/harness:{here}:{kit}/trusted:{harness}', '-outputdir', out, '-o', f'{out}/{m}', f'{out}/Main.hs')
     bad = code and ('failed', f'GHC refuses it: {why(said)}'); slow = float(os.environ.get('SLOW') or 1); budget = float(os.environ.get('BUDGET') or 100)
     if not code: code, said = run('-t', str(10 * budget), f'{out}/{m}', os.environ.get('CASES') or '4000', str(budget * slow))

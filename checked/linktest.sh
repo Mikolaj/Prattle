@@ -17,4 +17,4 @@ run "$kit/trusted" > "$w/said" 2>&1 || { echo "STOP: a test fails without a faul
     if cmp -s "$w/faulty/Link.hs" "$kit/trusted/Link.hs"; then echo "$at: NOT PLANTED $script"; bad=1; continue; fi
     out=$(run "$w/faulty" 2>&1); code=$?
     case $code in 0) echo "$at: NOT NOTICED $script"; bad=1;; 2) echo "$at: DOES NOT COMPILE $script"; echo "$out" | head -3; bad=1;; 1) seen=$((seen + 1));; *) echo "$at: NO ANSWER, the run ended with $code $script"; bad=1;; esac
-  done; echo "$seen of $n faults noticed"; exit $bad; } < "$kit/checked/linkfaults.txt"
+  done; echo "$seen of $n faults noticed"; rm -f "$w/linktest"; exit $bad; } < "$kit/checked/linkfaults.txt"

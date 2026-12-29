@@ -48,10 +48,13 @@ s=$made/properties/faults/shared; rm -rf "$s"; mkdir -p "$s/harness"; cp "$here"
 shared() { for x in "$made"/harness/*/Some.o; do [ ! "$x" -ef "$s/TotalProps.o/Some.o" ] || { dirname "$x"; return; }; done; }
 "$here/test.sh" "$s" TotalProps; r=$(shared); [ "$r" ] && x=$(cat "$r"/* | sha256sum) && "$here/test.sh" "$s" TotalProps "$s/harness" && [ ! "$(shared)" ] && [ "$x" = "$(cat "$r"/* | sha256sum)" ] && "$here/test.sh" "$s" TotalProps && [ "$(shared)" = "$r" ] ||
   { echo "the compiled harness, which all test programs share: NOT SHARED, or another one was written into it"; bad=1; }
+# the next run would link this program again in any case, and also those of
+# others.sh below
+rm -f "$s/TotalProps"
 # others.sh is used here only to compile: it ends its runs after 300 s times
 # SLOW, which is too soon here for a program to start on a slow machine
 late() { # WHAT SLOW MODULE FUNCTION ; the generation of changed functions is cut off, and the line for them has to say so
-  o=$made/properties/faults/others.$3; mkdir -p "$o"; rm -f "$o/$3"; SLOW=0.0002 "$here/others.sh" "$o" "$3" > "$o/said" 2>&1; SLOW=$2 "$kit/on" "$o/$3" "$4" >> "$o/said" 2>&1
+  o=$made/properties/faults/others.$3; mkdir -p "$o"; rm -f "$o/$3"; SLOW=0.0002 "$here/others.sh" "$o" "$3" > "$o/said" 2>&1; SLOW=$2 "$kit/on" "$o/$3" "$4" >> "$o/said" 2>&1; rm -f "$o/$3"
   tail -1 "$o/said" | grep -q "^$3.$4: .* or more in time, " || { echo "changed functions, $1: NOT TOLD; $(tail -1 "$o/said" | cut -c1-300)"; bad=1; }; }
 late "few of them drawn in time" 0.0002 Total total
 # the generation waits after half of its draws until its time is over
@@ -92,7 +95,7 @@ P
 printf 'module PlantedProps where\n\nimport Planted\nimport Say\n\np_closed :: Say\np_closed = is (closed > 2)\n\np_plusAtNone :: Say\np_plusAtNone = is (plus 0 == 1)\n\np_called :: Bool -> Say\np_called b = is (called b < 2 && bare 1 == (3 :: Int))\n' > "$k/checked/properties/PlantedProps.hs"
 printf 'module Untrue where\n\nimport Numeric.Natural (Natural)\n\nsame :: [Natural] -> [Natural]\nsame xs = xs\n' > "$k/checked/programs/Untrue.hs"
 printf 'module UntrueProps where\n\nimport Numeric.Natural (Natural)\nimport Say\nimport Untrue\n\np_same :: [Natural] -> Say\np_same xs = is (same xs == xs && xs /= [1, 0, 2])\n' > "$k/checked/properties/UntrueProps.hs"
-for x in Planted Untrue; do MADE=$made "$k/checked/properties/others.sh" "$k/out" $x > "$k/$x.said" 2>&1; done
+for x in Planted Untrue; do MADE=$made "$k/checked/properties/others.sh" "$k/out" $x > "$k/$x.said" 2>&1; rm -f "$k/out/$x"; done
 of_others() { # WHAT, MODULE, a pattern
   grep -q "^$2\.$3" "$k/$2.said" && echo "changed functions, $1: told" || { echo "changed functions, $1: NOT TOLD"; cut -c1-300 "$k/$2.said" | tail -5; bad=1; }; }
 of_others "a constant, under a property without arguments" Planted 'closed: 6 changed functions, 2 that no property refuses: closed = [34] and not 5; closed = [34] and not 5$'
