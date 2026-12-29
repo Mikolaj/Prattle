@@ -1,6 +1,21 @@
-# How Prattle is tested by itself, here and on GitHub
+# How Prattle is tested, here and on GitHub
 
-One program runs all tests, from lists, and keeps a list of when each last passed and last failed. Only `rattle/` has separate tests, which need Rattle's compiler: `rattle/prove.sh`, `rattle/faults.sh` and `rattle/test.sh`, see [its page](rattle/README.md). One script installs everything that the tests need on a machine that has none of it, and GitHub's workflow calls that script. The commands below need the variables that the README gives under *To use the scripts by hand*; if `ci/run.sh` installed cabal, write `cabal-3.18.2.0` for `cabal`.
+One program runs all tests, from lists, and keeps a list of when each last passed and last failed. One script brings everything that the tests need to a machine that has none of it, and GitHub's workflow calls that script. Only `rattle/` has separate tests, which need Rattle's compiler: `rattle/prove.sh`, `rattle/faults.sh` and `rattle/test.sh`, see [its page](rattle/README.md).
+
+| You want to | Go to |
+|---|---|
+| run tests | [Commands](#commands) |
+| know what belongs to a kind of test, or to a tier | [The kinds of tests](#the-kinds-of-tests), [The tiers](#the-tiers) |
+| know why something did not run | [What has passed is not run again](#what-has-passed-is-not-run-again) |
+| add a test | [How a test passes](#how-a-test-passes); for a Haskell file, [To add a row](#to-add-a-row) |
+| read a table of results, or mark a failure as expected | [The tables of results](#the-tables-of-results), [Red, green and expected](#red-green-and-expected) |
+| work with GitHub's runs | [On GitHub, and on any other machine](#on-github-and-on-any-other-machine) |
+
+[DEVELOPING.md](DEVELOPING.md#what-each-test-is-for) says what each test checks, and [what to run after a change](DEVELOPING.md#what-to-run-after-a-change).
+
+## Commands
+
+The commands need the variables that METHOD.md gives under [*To use the scripts by hand*](checked/METHOD.md#to-use-the-scripts-by-hand). If `ci/run.sh` installed cabal, write `cabal-3.18.2.0` for `cabal`.
 
 ```
 cabal test                                                  # all tests, for hours
@@ -17,28 +32,72 @@ cabal run prattle-tests -- codes                            # the rows of the ma
 cabal run prattle-tests -- matrix                           # the map of the matrix, with its holes; with names of rows: each of their cells
 ```
 
-## One program
+### The environment
 
-**`cabal test` runs everything, with one Haskell program that uses `tasty`, and `tasty-quickcheck` for properties.** Packages that do not come with GHC: `tasty`, `tasty-quickcheck`, and what these two need, QuickCheck among them. The program is `tests/Main.hs`; its pure parts are in `tests/pure/`: `Ledger.hs`, the list of results, `Output.hs`, which parses the output of the scripts, `Matrix.hs`, the rows, the steps and the kinds of refusals, and `Trace.hs` and `Once.hs`, what a command has accessed and whether it has to run again, which `tests/Leave.hs` uses; `tests/Laws.hs` and `tests/TraceLaws.hs` have their properties.
+- **As for `make.sh`:** `GHC_TREE`, `RATTLE_TREE`, `ANTT`, `ANTT_CORE`, `MADE`, `CPUS`, `MEMORY`. [DEVELOPING.md](DEVELOPING.md#before-you-start) says what each of them is and what its default is.
+- **`MAKE=no`:** the program does not run `make.sh` first, but only checks with it whether there is something to make. If so, no test has a verdict except those of `law` and `matrix`, and `make.kit` if only the trees are to be made.
+- **`SLOW`,** by default 1: every time limit is multiplied by it. Use `SLOW=3` on a slow machine.
+- **What is removed:** the variables that the scripts have for manual use, such as `COUNT`, `SEED`, `CHECKING`, `HARNESS` and `KIT`, and the options of tasty, such as `TASTY_PATTERN`, except for `TASTY_NUM_THREADS`. The program reports this.
 
-The program reads these environment variables, like `make.sh`: `GHC_TREE`, `RATTLE_TREE`, `ANTT`, `ANTT_CORE`, `MADE`, `CPUS`, `MEMORY`; [DEVELOPING.md](DEVELOPING.md) describes each of them and its default. The variables that the scripts have for manual use, such as `COUNT`, `SEED`, `CHECKING`, `HARNESS` and `KIT`, are removed, and so are the options of tasty, such as `TASTY_PATTERN`, except `TASTY_NUM_THREADS`; the program reports this. In addition, with `MAKE=no` the program does not run `make.sh` first, but only uses it to check whether something needs to be made; if so, only the tests of `law` and `matrix` have a verdict, and `make.kit` if only the trees need to be made. Every time limit is multiplied by `SLOW`, by default 1: set `SLOW=3` on a slow machine. Without it a command has 30 minutes, a step of the matrix 90 for each row, planted faults 150, a run that gives many verdicts 300, and `make.sh` 180 for the kit and as many for the trees; the scripts have shorter limits inside, such as 20 minutes for a proof.
+### Limits
+
+| What | Minutes |
+|---|---|
+| a command | 30 |
+| a step of the matrix, for each row | 90 |
+| planted faults | 150 |
+| a run that gives many verdicts | 300 |
+| `make.sh`, for the kit, and the same again for the trees | 180 |
+
+The scripts have shorter limits inside, such as 20 minutes for a proof.
+
+- **CPUs and memory:** a command gets one of `CPUS`, a run with many verdicts all of them, and each process the memory limit of `checked/on`.
+- **The program stops at once** if a CPU of `CPUS` does not exist, or if `MEMORY` is below 3145728 or above what the shell allows a process.
+- **If a command is out of time,** or the program is stopped, the command is killed with everything that it started; for this purpose it runs in a separate session.
+- **Two runs cannot use the same `MADE`;** the second one reports this and stops.
+
+## The test program
+
+It is written in Haskell, with `tasty`, and `tasty-quickcheck` for properties. Packages that do not come with GHC: `tasty`, `tasty-quickcheck`, and what these two need, QuickCheck among them.
+
+| File | What is in it |
+|---|---|
+| `tests/Main.hs` | the program |
+| `tests/pure/Ledger.hs` | the list of results |
+| `tests/pure/Output.hs` | a parser for the output of the scripts |
+| `tests/pure/Matrix.hs` | the rows, the steps and the kinds of refusals |
+| `tests/pure/Trace.hs`, `Once.hs` | what a command has used and whether it has to run again; `tests/Leave.hs` uses them |
+| `tests/Laws.hs`, `tests/TraceLaws.hs` | the properties of these pure modules |
+
+### The kinds of tests
 
 | Kind | What | Source of its tests |
 |---|---|---|
 | `make` | `make.sh`: `kit`, everything except the trees, without which only `law` and `matrix` are tested, and `trees` | |
 | `law` | QuickCheck properties of the pure modules in `tests/pure/` and of the linker, `trusted/Link.hs` | `tests/Laws.hs`, `tests/LinkerLaws.hs` |
-| `matrix` | the matrix, described below: `codes`, whether each Haskell file is a row or has a reason why not; `holes`, whether each cell for which something would have to be written by hand has a line with the reason; `contradictions`, whether two steps contradict each other about a function, according to the tables from before the run | `tests/codes.list`, `tests/holes.tsv` |
-| `take`, `run`, `proof`, `ok`, `property`, `wrong`, `allowed`, `changed` | the steps of the matrix; what each step checks is described below, under *What each step asks* | `tests/steps.list`, `tests/codes.list`, and the handwritten files that each step needs |
+| `matrix` | [the matrix](#the-matrix) itself: `codes`, whether each Haskell file is a row or has a reason why not; `holes`, whether each cell that needs something written by hand has a line with the reason; `contradictions`, whether two steps report about one function what cannot both be right, by the tables from before the run | `tests/codes.list`, `tests/holes.tsv` |
+| `take`, `run`, `proof`, `ok`, `property`, `wrong`, `allowed`, `changed` | the steps of the matrix; see [What each step checks](#what-each-step-checks) | `tests/steps.list`, `tests/codes.list`, and what has to be written for each step |
 | `check` | the machine against GHC, the linker, the printer, also against a second one, plain functions against GHC, old proofs, and by git's history whether a spec came before its program | `checked/checks.list` |
 | `loop` | functions that are translated to AnTT and back to Haskell without a proof | `tests/runs.list` |
 | `taken` | programs that the kit refused when they were entered: whether it accepts them now. A refusal is expected; `taken.words` checks that each has the words of its line | `tests/runs.list`, `tests/taken.list` |
 | `nofib` | functions of nofib: whether the kit accepts them; and its programs: whether GHC does | `tests/runs.list` |
-| `examples`, `scenario-property`, `scenario-wrong`, `own` | ten everyday programs, written from a customer's wish: whether each gives the right answers for the examples of the wish and has the properties that the customer wrote without seeing a program, whether each wrong version is refused by the property that has to refuse it, and whether each property can fail at all | `tests/runs.list`, `scenarios/` |
-| `liquid-property`, `liquid-program`, `liquid-planted`, `liquid-statement` | the examples of Liquid Haskell, below | `tests/runs.list`, `liquid/list.tsv`, `liquid/planted.tsv`, `liquid/by-hand/` |
+| `examples`, `scenario-property`, `scenario-wrong`, `own` | ten everyday programs, written from a customer's wish; see [below](#the-ten-everyday-programs) | `tests/runs.list`, `scenarios/` |
+| `liquid-property`, `liquid-program`, `liquid-planted`, `liquid-statement` | [the examples of Liquid Haskell](#the-examples-of-liquid-haskell) | `tests/runs.list`, `liquid/list.tsv`, `liquid/planted.tsv`, `liquid/by-hand/` |
 | `ghc-tests` | programs of GHC's testsuite, run on the machine: whether each writes what GHC's file says; see [its page](ghc-tests/README.md) | `tests/runs.list`, `ghc-tests/list.tsv` |
 | `fault` | planted faults: whether each is detected; `fault.loop` only checks whether the text that each of its faults replaces is still there | `tests/faults.list` |
 
-**There are three tiers,** each with all tests of the one before it. `tests/tiers.list` says which tests are in them; what it does not name is in `full` only. `ci` names every kind except `taken`, `ghc-tests` and those of Liquid Haskell, of which it has a sample, and a line `full WORD` removes something from it: at present, in the steps `take` and `run`, the programs of nofib, most of the examples from the pages of GHC's library, and most of the longer test programs; and some checks of a minute or more. For nofib, the kind `nofib` already covers the first step in `ci`, and the second takes hours.
+### The ten everyday programs
+
+- `examples`: does each program give the right results for the examples of the wish?
+- `scenario-property`: does it have the properties that the customer wrote without seeing a program?
+- `scenario-wrong`: is each wrong version rejected by the property that has to reject it?
+- `own`: can each property fail at all, and what do the properties leave open?
+  1. It replaces the result of a program at inputs that a property visits. A property that rejects none of 20 or more other results fails; if fewer were tried, that is too few to decide.
+  2. It changes the program everywhere by simple rules, such as *each text in small letters*. A change that has all the properties is a failure, unless `scenarios/free.list` says why it is allowed: the customer leaves it free, or only rare inputs show it.
+
+### The tiers
+
+Each tier has all tests of the one before it. `tests/tiers.list` says which tests are in them; a test that it does not name is only in `full`.
 
 | Tier | What for | Its limit |
 |---|---|---|
@@ -46,28 +105,78 @@ The program reads these environment variables, like `make.sh`: `GHC_TREE`, `RATT
 | `ci` | what runs at each push | the limits of GitHub's machines, below |
 | `full` | everything | none |
 
-- **The tests are data.** A new test is a line in a list, and a new program with proofs is a test when it has its line in `checked/proofs.list`.
-- **A command** passes if it ends without an error and in time, its output contains the words from its line in the list, and no line of the output counts something that is wrong or begins with `DIFFERENT`. So a command that prints nothing fails. A line without words is refused, and so is a list that contains a name twice.
-- **A run that gives many verdicts** is a line in `tests/runs.list`, with words that it prints only when it has finished. Each verdict is a test. Without these words there is no verdict at all, whatever was printed before: its tests are then red, and the list keeps what it had. A new run has to print a line `KIND NAME passed|failed WHY` for each test, separated by tabs, where KIND is the name of the run, or that name followed by `-` and more. `none` instead of `failed` means that a limit was reached, and a fifth field `expected: REASON` that the script expects the failure. A run gets the requested tests as arguments, for each the part of its name before the first dot; without arguments it runs all. The runs that `tests/each.list` names are started once for each program.
-- **`own` checks what the properties leave open.** It replaces the answer of a program at inputs that a property visits, and a property that refuses none of 20 or more other answers fails; if fewer were tried, that is not enough to decide. Then it changes the program everywhere by simple rules, such as *each text in small letters*, and a changed program that has all the properties is a failure, unless `scenarios/free.list` gives a reason why this is allowed: the customer leaves it open, or only rare inputs show the change.
-- **CPUs and memory:** a command gets one of `CPUS`, a run with many verdicts all of them, and each process the memory limit of `checked/on`. If a command runs out of time, or the program is stopped, the command is killed together with everything that it started; for this purpose it runs in a separate session. Two runs cannot use the same `MADE`; the second one reports this and stops. The program also stops at once if a CPU of `CPUS` does not exist, or if `MEMORY` is below 3145728 or above what the shell allows a process.
+**What `ci` has:** every kind except `taken`, `ghc-tests` and those of Liquid Haskell, of which it has a sample. A line `full WORD` takes something out of it, at present:
+
+- in the steps `take` and `run`, the programs of nofib, most of the examples from the documentation of GHC's library, and most of the longer test programs. For nofib, the kind `nofib` already checks in `ci` what the first step would, and the second takes hours;
+- some checks and planted faults of a minute or more.
+
+### How a test passes
+
+The tests are data. A new test is a line in a list, and a new program with proofs is a test when it has its line in `checked/proofs.list`.
+
+**A command** passes if all of this holds:
+
+- it ends without an error and in time;
+- its output has the words of its line in the list, so a command that prints nothing fails;
+- no line of the output counts something that is wrong or begins with `DIFFERENT`.
+
+A line without words is refused, and so is a list that has a name twice.
+
+**A run that gives many verdicts** is a line in `tests/runs.list`, with words that it prints only when it is complete. Each verdict is a test.
+
+- Without these words there is no verdict at all, whatever was printed before: its tests are then red, and the list keeps what it had.
+- A new run prints a line `KIND NAME passed|failed WHY` for each test, with tabs between, KIND being the name of the run, or that and `-` and more. `none` instead of `failed` says that a limit was reached, and a fifth field `expected: REASON` that the script expects the failure.
+- A run gets as arguments the tests that are wanted, for each the part before the first dot of its name; without arguments it runs all. The runs that `tests/each.list` names are started once for each program.
 
 ## What has passed is not run again
 
-**A command runs again only if something that it accessed has changed.** It runs under `strace`, and its record in `MADE/passed/of/` has the hash of each file that it opened or queried, the names in each folder that it listed, what it looked for and did not find, its arguments, the variables, how it ended, and all files that it left. So what a command reads need not be written down, and a variable that is new to the program makes everything run. The output of the command stays in `MADE/said/`, and is evaluated again with the current lists and marks. At its end a run reports how many commands were skipped; `MADE/passed/ran` lists those that ran, the seconds, and why, with `NO RECORD` if the next run will run the command again because something else wrote into its files meanwhile.
+**A command runs again only if something that it used has changed.** It runs under `strace`, and its record is in `MADE/passed/of/`. So the inputs of a command need not be listed by hand, and a new environment variable makes everything run, unless it is of a kind that the program leaves out. The record has:
+
+- the hash of each file that it has opened or checked for, the names in each folder that it has listed, and what it has looked for and not found;
+- its arguments, the variables, how it ended, and all files that it has left.
+
+It leaves out:
+
+- the clock, the network, `/proc` and `/dev`;
+- variables of the terminal, the desktop and the network, by the list `heeded` in `Once.hs`;
+- what the test program itself writes, `MADE/said/`, `MADE/passed/` and `MADE/tests.lock`, and `~/.claude/`, where the tool with which this is written has its files;
+- AnTT's cache of the modules that it has checked, each folder `cache` or `cache-shown` in `MADE` and the one in the home folder: AnTT uses an entry for a module only if the hash of its text is the same.
+
+| File | What is in it |
+|---|---|
+| `MADE/said/` | what each command printed; it is evaluated again by the current lists and marks |
+| `MADE/passed/ran` | the commands that ran, the seconds, and why, with `NO RECORD` where the next run will run it again, since one of its verdicts was red or something else wrote into its files meanwhile |
+| `MADE/passed/stays` | what was not deleted, and why |
+
+The end of a run says how many commands were left out. If nothing has changed, `ci` takes a few minutes. After a run for which all trees were made again it takes longer once, since checks add their cases to modules that others use.
 
 - **What always runs:** a test that is red, or that reached a limit or had no verdict where no mark says that this is expected, and `fault.once`, the test of this mechanism, which uses strace itself and so cannot run under it. An expected failure is left out like a pass, also one at a limit. With `again` everything that is named runs. `make.sh` has separate stamps.
 - **Another command of the same run can change what one that was left out had used.** So the records of all that were left out are checked once more when all commands have ended. If a record no longer holds, its test has no verdict and the run is red; the same command runs it again.
-- **What the record leaves out:** the clock, the network, `/proc` and `/dev`; variables of the terminal, the desktop and the network, according to `heeded` in `Once.hs`; and AnTT's caches of the modules that it has checked, that is, each folder `cache` or `cache-shown` in `MADE` and the cache in the home folder. AnTT uses a cache for a module only if the hash of the module's text is the same.
 - **A verdict that depends on time can be different the next time,** since a call counts only if GHC has its value in some milliseconds, and `changed` tries as many versions as it has time for. The pass stands anyway.
 - **The records are for one machine, one `MADE` and one copy of the kit,** and no table has them. If two copies use the same `MADE` alternately, everything runs again each time. Without a working `strace`, as on GitHub, everything runs, and the program reports this.
-- **`tests/goes.list` names the files of a passed command that are deleted:** only files that this command has left and that no other one has accessed, according to the records. `MADE/passed/stays` lists what is kept and why. If a new command looks for something that was deleted, it has no verdict, and the command that had left it runs again whenever it is requested.
+- **`tests/goes.list` names what is deleted of a command that has passed:** only what this command has left and, by the records, no other one has used. If a new command looks for something that was deleted it has no verdict, and the command that had left it runs again whenever it is requested.
 
 ## The matrix
 
-**Each Haskell file is a row, each step a column, and a cell is one name of the file in one step.** So a new file automatically goes through each step of its group, that is, of the rows whose names begin in the same way, such as with `props/`. `tests/steps.list` removes a step only from an entire group and gives the reason: a property is not a program, no specs are written for nofib here, an example from a page of GHC's library has no purpose except its value, and for the ten programs of `scenarios/` no step exists yet, so separate kinds test them. `tests/codes.list` lists the rows, and the reason for each file that is not a row, and `tests/steps.list` the steps, each with its command. A command gets a row, and prints a line `STEP ROW.NAME passed|failed|none WHY` for each cell and at the end the number of these lines. A cell that it does not report is red, and so is a name that is not a cell. Only a field of a record, for which GHC generates a function that is not in the source, is silently left out. Where values are compared, a pass reports their number. A step sets the least number with which a cell passes; a smaller number is enough if the word `all` says that there are no more values. Where GHC and the machine both throw, no value is compared, so a function without a value at any call fails; this is a separate kind in `tests/refusals.list`, and its mark says so. If one of the two later gives a value there, the cell is red.
+**Each Haskell file is a row, each step a column, and a cell is one name of the file in one step.** So a new file automatically goes through each step of its group, that is, of the rows whose names begin alike, as with `props/`.
 
-**What each step asks:**
+| List | What is in it |
+|---|---|
+| `tests/codes.list` | the rows, and for each file that is not a row the reason |
+| `tests/steps.list` | the steps, each with its command; and what is excluded for a group |
+| `tests/holes.tsv` | the number of the holes, a mark of their names, which is a short hash, and the reason |
+| `tests/refusals.list` | the kinds of refusals that are expected |
+| `tests/outside.tsv` | for the step `ok`, the number of the calls that are outside for a reason |
+| `tests/plants.tsv` | a planted fault for a step |
+
+A step is excluded only for a whole group, with the reason:
+
+- a property is not a program;
+- no specs are written for nofib here;
+- an example from the documentation of GHC's library has no purpose except its value;
+- for the ten programs of `scenarios/` no step is made yet, so separate kinds test them.
+
+### What each step checks
 
 | Step | What it checks for a cell | What has to be written for it |
 |---|---|---|
@@ -82,18 +191,45 @@ The program reads these environment variables, like `make.sh`: `GHC_TREE`, `RATT
 
 `loop`, `back` and `wrong-inputs` are in the list of the steps and not made yet. The kind `loop` checks what the first of them will.
 
-**To add a row:** put the file into a folder that `tests/codes.list` contains, such as `checked/programs/`, and raise the number in its line, or write a line for it. `cabal run prattle-tests -- codes` reports what is wrong with the list. Then `take.ROW run.ROW ok proof property wrong allowed changed`, each with the name of the row, run the steps over it, and `expect GHC take.ROW` marks the refusals of a known kind once you have read them. `matrix.holes` is red until `tests/holes.tsv` has the reason for each kind of hole, and its new number and mark, which the test prints.
+### The verdict of a cell
 
-- **What a person has to write is a hole until it has been written,** as a theorem, a property or a wrong version. `tests/holes.tsv` has the number of the holes, a mark of their names, which is a short hash, and the reason; the test `matrix.holes` is red if the holes are different.
-- **A row says where its spec comes from:** `program`, if nothing has been written beyond the program; `customer`, if the author of the spec had not seen the code; `hardening`, if the author could see it. The steps do not depend on this.
-- **An expected refusal is of a known kind,** listed in `tests/refusals.list`. A cell is red if its refusal changes to one of another kind, or if its refusal is of no kind, until the cell is named in `expect`. If a failure reports several things, each of them needs a kind, and a value different from GHC's is red whatever else is reported. The tables have the kinds in braces, before the text that was reported.
-- **`run` needs what `take` leaves, and `ok` the calls of `run`,** so if you request one of them, the steps before it run as well. The names in a program of nofib are known only from the table of `take`: with a GHC without tables, run `first take` first, and `first run` after it. After any other first run of a step its failures are red until `expect GHC STEP` marks those of a known kind. If a step crashes, the one after it has no verdict, and reports why. The check `reached` waits for all rows of `run` that are requested with it.
-- **A drawn call has a limit of milliseconds.** If GHC takes longer, the call does not count, so on a busy machine a function can have fewer calls. The verdict reports how many calls finish in time with only one of `-O0` and `-O1`; `SLOW` makes the limit longer, and calls drawn with a shorter limit are then drawn again.
+- **What a command prints.** It gets a row, prints a line `STEP ROW.NAME passed|failed|none WHY` for each cell and at its end how many there were. A cell about which it prints nothing is red, as is a name that is not a cell. Only a field of a record, for which GHC generates a function, is silently left out.
+- **How many values were compared.** Where values are compared a pass has their number, and the step has the least number with which a cell passes, or the word `all` where there are no more.
+- **Where GHC and the machine both throw** no value is compared, so a function without a value at any call fails. That is a separate kind in `tests/refusals.list`, and its mark says so. If one of the two gives a value there one day, it is red.
+- **A generated call has a limit of milliseconds.** A call that takes GHC longer does not count, so on a busy machine a function can have fewer. The verdict says how many calls finish in time with only one of `-O0` and `-O1`. `SLOW` makes the limit longer, and calls that were generated under a shorter one are then generated again.
+- **A refusal that is expected belongs to a kind** in `tests/refusals.list`.
+  - A cell whose refusal changes to another kind is red, and so is a refusal of no kind, until you name the cell in `expect`.
+  - Where a failure reports several things, each of them needs a kind, and a value different from GHC's is red whatever else is reported.
+  - The tables have the kinds in braces, before the message.
+
+### Holes and specs
+
+- **What needs a person is a hole until it has been written,** such as a theorem, a property or a wrong version. The test `matrix.holes` is red where there are others than in `tests/holes.tsv`.
+- **A row says where its spec comes from.** The steps do not depend on it.
+  - `program`: nothing has been written beyond the program.
+  - `customer`: the author of the spec had not seen the code.
+  - `hardening`: the author could see the code.
+
+### To add a row
+
+1. Put the file into a folder that `tests/codes.list` has, such as `checked/programs/`, and raise the number in its line, or write a line for it. `cabal run prattle-tests -- codes` says what is wrong with the list.
+2. Run the steps over it: `take.ROW run.ROW ok proof property wrong allowed changed`, each with the name of the row.
+3. Read the refusals, and mark those of a known kind by `expect GHC take.ROW`.
+4. `matrix.holes` is red until `tests/holes.tsv` has the new number and mark of each kind of hole, which the test prints, and the reason.
+
+### The order of the steps
+
+- **`run` needs what `take` leaves, and `ok` the calls of `run`,** so if you name one of them the steps before it run as well. If the step before crashes, the one after it has no verdict, and says why. The check `reached` waits for all rows of `run` that are named with it.
+- **Over a GHC without tables** `first take` comes first, and `first run` after it, since the names of a program of nofib are known only from the table of `take`. After any other first run of a step its failures are red until `expect GHC STEP` marks those of a known kind.
 - **A new step comes with a planted fault** in `tests/plants.tsv` that it detects and no other step does; of the older ones `ok`, `wrong` and `allowed` have one.
 
 ## The examples of Liquid Haskell
 
-**[Liquid Haskell](https://github.com/ucsd-progsys/liquidhaskell) proves claims written into the types of a Haskell program. `liquid/` takes such programs from public repositories and, when the tests run, converts each by rules into a plain module and a property in our form.** `liquid/list.tsv` lists the examples: each function or theorem with a handwritten signature, and, as wrong examples, what Liquid Haskell has to refuse. The original texts are in `liquid/originals/`; for two repositories without a license only the hashes are there. `liquid/make.sh fetch`, which `ci/run.sh full` calls, downloads these two into the folder that `CLONES` names, by default `clones` in `MADE`; without them their examples are red, with this reason.
+[Liquid Haskell](https://github.com/ucsd-progsys/liquidhaskell) proves claims that are written into the types of a Haskell program. `liquid/` takes such programs from public repositories and turns each into a plain module and a property in Prattle's form, by rule, when the tests are run.
+
+- **`liquid/list.tsv`** names the examples: each function or theorem with a handwritten signature, and, as wrong ones, what Liquid Haskell has to reject.
+- **`liquid/originals/`** has the original texts, but for two repositories without a license only the hashes. `liquid/make.sh fetch`, which `ci/run.sh full` calls, fetches these two into the folder that `CLONES` names, by default `clones` in `MADE`. Without them their examples are red, with this reason.
+- **`liquid/packages/`** names packages that some examples import and that do not come with GHC. `fetch` builds them with cabal. `ansi-wl-pprint` is not among them: the two modules that import it, `Parse` and `Repl` of stitch-lh, need an older `mtl` too, and GHC rejects them with it as well.
 
 | Kind | What it checks for an example |
 |---|---|
@@ -102,42 +238,177 @@ The program reads these environment variables, like `make.sh`: `GHC_TREE`, `RATT
 | `liquid-statement` | The same as the first for the few properties that had to be written by hand |
 | `liquid-planted` | Is a known fault of the converter still repaired, by an example that shows it, and is a wrong version of a right program refuted? |
 
-- **A name** is `liquid-property.REPOSITORY/FILE:NAME`. An argument on the command line extends to the first dot, or ends with a slash: `liquid-property.liquidhaskell/tests/pos/BST000`, or `liquid-property.liquidhaskell/tests/ple/pos/`.
-- **Many fail, and are marked with what the converter reported:** `not converted: ..` names the form for which there is no rule, `idle` means that the tests seldom met the premise, or that an argument had no fields in nearly all of them, `false for GHC's own numbers` that a sum wraps around, and `beyond the signature` that the program stops on purpose or does not terminate where the signature does not say so. A failure `different` is never marked: there the machine has a different value from GHC, or the script that compares them has stopped.
-- **`ours: ..` after a pass** is what the property claims beyond the signature, and `it relies on ..` is what Liquid Haskell assumes there without proof.
-- **A pass can have a condition,** which the table keeps. `with numbers up to 6 only` and `at small values only`: with larger ones the tests took too long, or seldom met the premise, so a fault that only larger ones show is not noticed. This applies to 319 of the 1,945 right examples that pass. `no function of the program is in what was run`: the machine ran the property, but nothing of the program. This applies to 26 of the 1,784 programs that pass.
-- **That a property says what the signature says** is not shown by any test. On 2026-12-25 language models that had not seen the converter compared 540 of the properties, drawn by a script, with their signatures. They found four faults, three of which were not visible from any remark beside the property. Their causes have been repaired.
-- **In the tier `ci`** are all statements, the planted cases, and one module of each folder of examples, separately for right and wrong ones. It is the module with the smallest hash of its address among those that have at most ten examples, need nothing that `fetch` downloads, and are not in the short list of slow ones in `liquid/sample.py`. `python3 liquid/sample.py write` puts these lines into `tests/tiers.list`. Two planted cases need what `fetch` downloads, and are in `full` only.
-- **Some examples import packages that do not come with GHC.** `liquid/packages/` names them, and `fetch` builds them with cabal. `ansi-wl-pprint` is not among them: the two modules that import it, `Parse` and `Repl` of stitch-lh, also need an older `mtl`, so GHC refuses them even with `ansi-wl-pprint`.
-- **All of them took six hours of CPU time** on 2026-12-27, in nine parts, several of which ran at the same time, with 3,200 MiB for each process; the Liquid Haskell part of the tier `ci` took 14 to 20 minutes.
+**A name** is `liquid-property.REPOSITORY/FILE:NAME`. An argument on the command line goes up to the first dot, or ends in a slash: `liquid-property.liquidhaskell/tests/pos/BST000`, or `liquid-property.liquidhaskell/tests/ple/pos/`.
 
-## The list of results
+**Many fail, and are marked with the message of the converter:**
 
-`tests/GHC/KIND.tsv` has a line for each test: its last pass and its last failure, each with time and version; why it is expected to fail, if it is, or under which condition it passes, if there is one; and what was reported about the last failure, if that is different. The program writes it at the end of a run. The version is the last commit of this repository that changed the kit, not counting the tables, with a `+` if there were further changes; times are in UTC. In the tables that are committed here the version is a commit of the repository in which we work, from which this one is copied, so it cannot be looked up here. In the reported texts, words such as `MADE` and `GHC_TREE` replace the folders. GHC is the version in `GHC_TREE`, since two versions differ in what passes. For a GHC without a table the first run writes one. The repository has tables for 9.14.2 and for 9.12.5. Those for 9.12.5 do not have nofib in the step `take` yet, and of the examples of Liquid Haskell only those of the tier `ci`. Neither version has a result for nofib in the step `run` yet. What a step of the matrix refuses in a first run is red, unless the run was started with `first`. Failures in a first run of `loop`, `nofib`, `liquid-property` and `liquid-program` are expected, since nothing can be lost there yet, except for a function that is `different`, and the run reports how many failures it has accepted in this way: `tests/tiers.list` names these kinds, and `taken`, whose refusals are its normal result. After a run of only some of the tests, this applies only to the programs that the table does not contain, until all tests have run. For the other kinds, only those failures are expected whose reason has been written down before, as the next paragraphs explain.
+| Message | Meaning |
+|---|---|
+| `not converted: ..` | names the form for which there is no rule |
+| `idle` | the tests seldom satisfied the premise, or an argument had no fields in nearly all of them |
+| `false for GHC's own numbers` | a sum wraps around |
+| `beyond the signature` | the program stops on purpose or does not terminate where the signature says nothing about it |
 
-**The words in the tables.** In `nofib.tsv` the reasons for a function are written as STEP|GROUP|DETAIL, separated by `; `, first its own and then those of the functions that it calls. The step is the one that would refuse it: `plugin`, which prints the Core; `linker`, which looks for each name; `type`, for the type of an argument or of a result; `library`, for a loop of GHC's library that has no hand file, or that is used at a type that has no code; `ring`, for functions or local loops that call each other or are passed on in a way that is not supported yet; `end`, for a function that does not terminate. `PROGRAM.printed` says whether GHC compiles the program and the plugin prints it. In `loop.tsv` a function is `weaker` or `different`, or `refused:` with the step: `start`, where the program is printed and linked; `plan`, the list of what the function needs; `clause`, where the machine runs and AnTT checks the clause; `printer`, from AnTT back to Haskell; `GHC`, which compiles what was printed. In both tables the line `run` says whether the run finished. From the output the table has the first line that says what is wrong, or else the last one, up to 100 characters.
+A failure `different` is never marked: there the machine has a different value from GHC, or the script that compares them has stopped.
+
+**A pass can have a remark:**
+
+- `ours: ..`: what the property claims beyond the signature.
+- `it relies on ..`: what Liquid Haskell takes on trust there.
+- A condition, which the table keeps:
+  - `with numbers up to 6 only` and `at small values only`: with larger ones the tests were too slow, or seldom satisfied the premise, so a fault that only larger ones show is not detected. That is so for 319 of the 1,945 right examples that pass.
+  - `no function of the program is in what was run`: the machine ran the property, but nothing of the program itself. That is so for 26 of the 1,784 programs that pass.
+
+**No test shows that a property says what the signature says.** On 2026-12-25 language models that had not seen the converter compared 540 of the properties, which a script had sampled, with their signatures. They found four faults, three of which no remark beside the property showed. The causes have been fixed.
+
+**In the tier `ci`** are all statements, the planted cases, and one module of each folder of examples, with right and wrong ones taken separately.
+
+- It is the one with the smallest hash of its address among those that have at most ten examples, need nothing that `fetch` gets, and are not in the short list of slow ones in `liquid/sample.py`.
+- `python3 liquid/sample.py write` puts these lines into `tests/tiers.list`.
+- Two planted cases need what `fetch` gets, and are in `full` only.
+
+**Time:** all examples took six hours of one CPU on 2026-12-27, in nine parts of which several ran at once, with 3,200 MiB for a process; the liquid part of the tier `ci` took 14 to 20 minutes.
+
+## The tables of results
+
+`tests/GHC/KIND.tsv` has a line for each test. GHC is the version in `GHC_TREE`, since two versions differ in what passes. The program writes the table at the end of a run. A line has:
+
+1. the last pass and the last failure, each with time, in UTC, and version;
+2. why the test is expected to fail, if it is, or under which condition it passes, if there is one;
+3. the message of the last failure, if that is something else. Words such as `MADE` and `GHC_TREE` replace the names of folders.
+
+**The version** is the last commit of this repository that changed the kit, the tables not counted, with a `+` if there were changes on top of it. In the tables that are committed here it is a commit of the repository in which Prattle is developed, from which this one is copied, so it cannot be looked up here.
 
 **A `*` stands for the last run of all tests of the table,** whose time and version are in the first line. So a run with the same results as the one before it changes one line of the file and not five thousand, and the date of the last pass is still there. If a later run of all tests left some out, the first line has its time too, and a `*` says that it found nothing else. A run of some of the tests writes its time in their lines.
 
-**A run is red, that is, it ends with an error, if a test fails that is not expected to, or if a test has no verdict,** because its run did not finish or `make.sh` stopped before the trees. This is decided by the results of the run, not by the table: another run may have put a later pass there. This rule applies to a new test as well as to one that passed before, which is then called *lost*. The test stays red until it passes or its failure is marked as expected: a run that only compared with the previous one would be green the second time.
+**What the repository has:** tables for 9.14.2, and for 9.12.5. For 9.12.5 some are missing: nofib in the step `take`, the kinds `taken` and `ghc-tests`, and those examples of Liquid Haskell that are not in the tier `ci`. For nofib in the step `run` there is no result yet in either.
 
-- **A known failure** has a line in `tests/expected.tsv`, written by hand: the test, the version of GHC or `*`, the reason, and words that the failure has to contain. With other words, or if the scripts of the loop crashed, the test is red. A line without words is refused for a step of the matrix; there each part of the failure text has to contain the words, or one of them if there are several, separated by `; `. Only such a line, and no mark, excuses that *GHC need not give the value of the machine*. The line also applies where there is no table yet. When the line is removed, the test is red again, unless the table has a separate mark for it. The table does not repeat the reason. A script that has such reasons in its data prints them with its verdicts. A line without words, or a mark, excuses every failure of its test except `different`, whatever the reason: read what was reported about it.
-- **A function of `loop` that is `different`,** for which GHC and AnTT have different values, or AnTT has a value where GHC throws, is red whatever mark it has, and is never marked: the kind exists to find such functions.
-- **`expect` can mark thousands of failures,** in the tables: for each it uses what was reported as the reason. A test that has passed before has to be named in full; the name of its kind does not mark it, since a loss would otherwise be overlooked among the others.
+**Two writers.** A table is changed by one program at a time, and the new text replaces the old one in one step, so a run that is killed leaves the old table. If two branches have both changed a table, take one of them and `record` the other one: for each test the later pass and the later failure stay.
+
+### The words in the tables
+
+**In `nofib.tsv`** a function has its reasons as STEP|GROUP|DETAIL, with `; ` between them, first the direct ones and then those of the functions that it calls. `PROGRAM.printed` says whether GHC compiles the program and the plugin prints it. The step is the one that would refuse it:
+
+| Step | What it is |
+|---|---|
+| `plugin` | prints the Core |
+| `linker` | looks for each name |
+| `type` | for the type of an argument or of a result |
+| `library` | for a loop of GHC's library that has no hand file, or that is used at a type that has no code |
+| `ring` | for functions or local loops that call each other or are passed on in a way that is not supported yet |
+| `end` | for a function that does not terminate |
+
+**In `loop.tsv`** a function is `weaker` or `different`, or `refused:` with the step:
+
+| Step | What it is |
+|---|---|
+| `start` | the program is printed and linked |
+| `plan` | the list of what the function needs |
+| `clause` | the machine runs and AnTT checks the clause |
+| `printer` | from AnTT back to Haskell |
+| `GHC` | compiles what was printed |
+
+In both the line `run` says whether the run was complete. Of the output the table has the first line that says what is wrong, or else the last one, up to 100 characters.
+
+## Red, green and expected
+
+**A run is red, that is, it ends with an error, if a test fails that is not expected to, or if a test has no verdict,** because its run was not complete or `make.sh` stopped before the trees.
+
+- The results of the run decide, and not the table: another run may have put a later pass there.
+- This applies to a new test as to one that passed before, which is then called *lost*. It stays red until the test passes or its failure is declared expected: a run that only compared with the one before it would be green the second time.
 - **An expected failure is green,** and is shown as one. If such a test passes, that is green too, and the run names it at its end; its mark in the table is removed, and you have to delete its line in `tests/expected.tsv` by hand.
-- **A proof under a condition,** that is, a theorem with a premise that nothing in its tree proves, passes, but is shown as *OK, under a condition*. The table has the first condition that was reported, up to 100 characters; `checked/prove.sh TREE` prints all of them. If this first condition is new for a test that has passed before, or differs from the one in the table, the run names the test and counts it, but is not red because of it. The script of a test reports a condition in a line with `CONDITIONAL: ` and its text. For a proof the condition comes from the word `conditional` in `checked/proofs.list`, or from `NO CASE` in `checked/cases.list`: then no arguments have been found for which all premises of the theorem hold at once. Another condition is `NO SPEC`, which `prove.sh` prints for a function whose plain function is generated from the Core: its theorem is proved and holds, but it says only what the Core does, right or wrong. There can also be a condition on GHC, where something that the function reaches has a value on the machine that GHC need not give: *if GHC never finds two pointers equal*, for example for a function that calls `insert` of `Data.Map`, or *if no number below 0 or above 0x10FFFF is made a character*, for one that calls `chr#`, `unsafeChr` or `unpackCStringUtf8#` itself. A handwritten type that is not the type of the function is a condition too: the theorem may then cover fewer arguments. With `tested NAME` in `checked/proofs.list` the program has a second version of the function `NAME`, and that it does the same as the first one is only tested, by `checked/tested.sh`. For an example of Liquid Haskell the conditions are in the section above. For a property it can be a condition on the arguments, `only where ..`, or, if it is about any instance of `Ord`, that the instance obeys the laws of the class.
-- **A test that has been removed from its list,** or whose run has been removed from `tests/runs.list` or does not report it, has no verdict, so the run is red. If you removed the test on purpose, remove its lines from the tables too, and add a line for it to `tests/left-out.tsv`.
 
-**`tests/left-out.tsv` has the tests that were tried and are not in the suite,** each with where it was and the reason. A test is left out only for a good reason, such as that another test covers it, which is then named.
+### To say that a failure is expected
 
-A table is changed by one program at a time, and the new text replaces the old one in one step, so if a run is killed, the old table remains. If two branches have both changed a table, take one version and `record` the other one: for each test the later pass and the later failure are kept.
+There are two ways. Read the message of a failure before you use one.
+
+**A line in `tests/expected.tsv`,** written by hand: the test, the version of GHC or `*`, why, and words that the failure has to have.
+
+- With other words, or if the scripts of the loop crashed, it is red.
+- A line without words is refused for a step of the matrix; there each part of the failure's message has to contain the words, or one of them if several are separated by `; `.
+- Only such a line, and no mark, excuses that *GHC need not give the value of the machine*.
+- It counts also where there is no table yet. When the line is removed, the test is red again, unless the table has a separate mark for it. The table does not repeat the reason.
+- A script that has such reasons in its data prints them with its verdicts.
+
+**A mark in the table, by `expect`,** for failures by the thousand: the message of each is used as the reason. A test that passed once has to be named in full; the name of its kind does not mark it, since a loss could otherwise go unnoticed among the others.
+
+**What neither excuses:** a line without words, or a mark, excuses every failure of its test except `different`, whatever the reason. A function of `loop` that is `different`, for which GHC and AnTT have two values, or AnTT one where GHC throws, is red whatever mark it has, and nothing marks it: this kind exists to find these.
+
+### The first run over a GHC
+
+For a GHC without a table the first run writes one.
+
+- **What a step of the matrix refuses** in a first run is red, unless the run was started with `first`.
+- **What fails in `loop`, `nofib`, `liquid-property` and `liquid-program`** is expected, since nothing can be lost there yet, except for a function that is `different`, and the run says how many failures it has accepted in this way. `tests/tiers.list` names these kinds, and `taken`, whose refusals are its results. After a run of some of the tests this applies only to the programs for which the table has nothing, until a run of all.
+- **Of the other kinds** only those failures are expected whose reason was written down before.
+
+### A proof under a condition
+
+A theorem with a premise that nothing in its tree proves passes, but is shown as *OK, under a condition*. The script of a test reports a condition by a line with `CONDITIONAL: ` and its words.
+
+The table has the first condition that was reported, up to 100 characters; `checked/prove.sh TREE` prints all of them. If that first one is new, for a test that has passed before, or is different from the one in the table, the run names the test and counts it, but this does not make the run red.
+
+| Where it comes from | What it means |
+|---|---|
+| the word `conditional` in `checked/proofs.list` | the theorem holds only if claims about other functions do |
+| `NO CASE` in `checked/cases.list` | no arguments have been found at which the premises of the theorem hold at once |
+| `NO SPEC`, which `prove.sh` prints | the plain function is made from the Core: the theorem is proved and holds, but it says only what the Core does, right or wrong |
+| *if GHC never finds two pointers equal* | a condition on GHC, as for a function that calls `insert` of `Data.Map`: something that the function reaches has a value on the machine that GHC need not give |
+| *if no number below 0 or above 0x10FFFF is made a character* | the same, for a function that calls `chr#`, `unsafeChr` or `unpackCStringUtf8#` directly |
+| a handwritten type that is not the one of the function | the theorem may be about fewer arguments |
+| `tested NAME` in `checked/proofs.list` | the program has a second version of the function `NAME`, and that it does what the first one did is only tested, by `checked/tested.sh` |
+| `only where ..`, for a property | a condition on the arguments |
+| for a property about any instance of `Ord` | the instance has to satisfy the laws of the class |
+
+For an example of Liquid Haskell the conditions are in [its section](#the-examples-of-liquid-haskell).
+
+### A test that was removed
+
+A test has no verdict, so the run is red, if it is no longer in its list, or if its run is no longer in `tests/runs.list` or prints nothing about it. If it was removed on purpose, remove its lines in the tables too, and add a line for it in `tests/left-out.tsv`.
+
+This file has the tests that were tried and are not in the suite, each with where it was and the reason. A test is left out only for a good reason, for example that another one covers it, which is then named.
 
 ## On GitHub, and on any other machine
 
-**`ci/run.sh TIER` does all of it.** It fetches what the tests need from outside, at the versions that it names: the sources of GHC, nofib, Rattle at the commit in `revisions`, and the Rust that Rattle names, with which it builds AnTT and its second kernel, `antt-core`. That build needs more than 4 GiB of memory for a process, and AnTT's README requires 9 GiB; on GitHub's machine, with 4 CPUs and 16 GB, it took 12 to 17 minutes. Only for the tier `full`, the script also fetches what some examples of Liquid Haskell need, with `liquid/make.sh fetch`, and GHC's tests, about 190 MB, with `ghc-tests/make.sh fetch`. If both `HC` and `CABAL` are given, they name the GHC, which has to be 9.14.2 or 9.12.5, and cabal. If only one of the two is given, the script stops. Without both it installs cabal and the GHC that `GHC` names, 9.14.2 or 9.12.5, by default 9.14.2. Then it runs the program. Nearly everything goes into `ci/work`, which can be deleted; the tables go into `tests/`, and four programs of nofib into `checked/programs/`.
+**`ci/run.sh TIER` does all of it:**
 
-- **On GitHub** the tier `ci` runs with both releases at each push, and once a week using nothing from earlier runs except the compiled packages from Hackage. Each tier can also be started by hand on its page.
-- **The workflow is made by `haskell-ci`,** from the cabal file, `cabal.haskell-ci` and `.github/haskell-ci.patch`; `haskell-ci regenerate` generates it again, and it is never edited by hand. The patch adds the job for GHC 9.12.5, which `haskell-ci` does not support yet, when the workflow runs, the caches, and the results as files to download. `haskell-ci` tests the package as it would be published, which has only the test program and not the kit; so the patch calls `ci/run.sh` in the repository instead.
-- **What is kept from one run to the next:** Rattle and AnTT, until a version changes, and GHC's sources and what `make.sh` made, of which it rebuilds what has changed. This includes AnTT's cache from the loop's runs; the kind `proof` does not use AnTT's cache. All this is kept even if a test fails. The test programs of the properties, of the scenarios, of the loop, of the contracts and of `compare.sh` share GHC's libraries. A program is deleted when it has finished, unless the next run would use it again, like that of `property`.
-- **The results of a run on GitHub** are under `results` on its page: the tables, and the output of the tests, as far as the run got. The tables are written at the end of a run. If it was stopped before, they are those of the repository, as those of the other version of GHC always are; the times in them show this. `record` enters the tables here. Do not enter those of a pull request: their version is a commit that GitHub made for that run.
-- **The limits,** as GitHub's documentation gave them on 2026-12-24, for a public repository: [4 processors, 16 GB of memory and 14 GB of disk](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); [6 hours for a job and 10 GB for the caches of a repository](https://docs.github.com/en/actions/reference/limits); [a cache is deleted 7 days after its last use](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching). A process of AnTT may need 4 GiB. After the tests of the tier `ci` the folder that `MADE` names has about 4 GB on our machine, adding up its parts; the sources and the compilers come on top of that, but not the build of AnTT, whose folder is removed before `make.sh` runs. On two CPUs of our machine `make.sh` takes about an hour and a half when it makes all trees, and the tests of the tier `ci` after it about five hours, adding up the times of its parts; about three hours of CPU time of that are the steps of the matrix, where GHC's answers have to be drawn again. GitHub's entire job took 3 hours and 55 minutes with GHC 9.14.2 on 2026-12-27, and 3 hours and 36 minutes with 9.12.5, both for the version without the examples of Liquid Haskell, the water bill, the proofs of eight of these examples and the checks of the second printer, of the library's types and of the decoder. By our measurements all these add about 70 minutes of CPU time to the tier `ci`. The workflow stops `ci/run.sh` after 305 minutes.
+1. It fetches what the tests need from outside, at the versions that it names: the sources of GHC, nofib, Rattle at the commit in `revisions`, and the Rust that Rattle names. Only for the tier `full` it also fetches what some examples of Liquid Haskell need, by `liquid/make.sh fetch`, and GHC's tests, about 190 MB, by `ghc-tests/make.sh fetch`.
+2. It determines the compiler:
+   - If both `HC` and `CABAL` are given, they name the GHC, which has to be 9.14.2 or 9.12.5, and cabal.
+   - If only one of the two is given, the script stops.
+   - Without both it installs cabal and the GHC that `GHC` names, 9.14.2 or 9.12.5, by default 9.14.2.
+3. It builds AnTT and its second kernel, `antt-core`. That needs more than 4 GiB of memory for a process, and AnTT's README says 9 GiB; on GitHub's machine, with 4 CPUs and 16 GB, it took 12 to 17 minutes.
+4. It runs the test program.
+
+Nearly everything goes into `ci/work`, which can be deleted; the tables go into `tests/`, and four programs of nofib into `checked/programs/`.
+
+### GitHub's runs
+
+- **When:** the tier `ci` runs over both releases at each push, and once a week with nothing from earlier runs except the compiled packages of Hackage. Each tier can also be started manually on its page.
+- **The workflow is generated by `haskell-ci`** and must not be edited: see [DEVELOPING.md](DEVELOPING.md#the-workflow-on-github). `haskell-ci` tests the package as it would be published, which has only the test program and not the kit; so its patch calls `ci/run.sh` in the repository instead.
+- **What is kept from one run to the next,** also if a test fails:
+  - Rattle and AnTT, until a version changes;
+  - GHC's sources and what `make.sh` made, of which it makes again what has changed. This includes AnTT's cache of the loop's runs; the kind `proof` uses no cache of AnTT.
+- **The test programs** of the properties, of the scenarios, of the loop, of the contracts and of `compare.sh` share GHC's libraries. A program is deleted when it has finished. That of `property` stays for the next run, and is deleted only by `tests/goes.list`, where strace works.
+- **The results of a run** are under `results` on its page: the tables, and what the tests printed, as far as the run got.
+  - The tables are written at the end of a run. If it was stopped before, they are those of the repository, and those of the other version of GHC always are; the times in them show it.
+  - `record` enters the tables here. Do not enter those of a pull request: their version is a commit that GitHub made for that run.
+
+### Limits and times on GitHub
+
+GitHub's documentation gives these limits on 2026-12-24, for a public repository:
+
+- [4 processors, 16 GB of memory and 14 GB of disk](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). A process of AnTT may need 4 GiB.
+- [6 hours for a job and 10 GB for the caches of a repository](https://docs.github.com/en/actions/reference/limits). The workflow stops `ci/run.sh` after 305 minutes.
+- [A cache is deleted 7 days after its last use](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching).
+
+**Disk:** after the tests of the tier `ci` the folder that `MADE` names has about 4 GB on the machine on which Prattle is developed, by adding up its parts. The sources and the compilers come on top of that, but not the build of AnTT, whose folder is removed before `make.sh` runs.
+
+**Time:**
+
+| What | Where | How long |
+|---|---|---|
+| `make.sh`, when it makes all trees | two CPUs of the same machine | about an hour and a half |
+| the tests of the tier `ci` after it, on 2026-12-29 | four CPUs of the same machine | 2 hours and 13 minutes; the times of all commands add up to 6 hours and 14 minutes |
+| the whole job over GHC 9.14.2, on 2026-12-28, after a push that changed nearly everything, and after a small repair | GitHub | 2 hours and 55 minutes, 1 hour and 57 minutes |
+| the same over 9.12.5 | GitHub | 4 hours and 16 minutes, 2 hours and 56 minutes |

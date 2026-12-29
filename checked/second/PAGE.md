@@ -1,6 +1,13 @@
 # How the text of a printed module looks
 
-This is the page that the author of the second printer was given, as it was then. Since then `containers` is printed too, and a string literal is an address: a function from a distance to the bytes from there on (C11 and C12). [DECISIONS.md](DECISIONS.md) has these and the other conventions that came after this page.
+**This page is a record:** the author of the second printer was given it as it stands below. Two things are otherwise now:
+
+- `containers` is printed too (C12).
+- A string literal is an address: a function from a distance to the bytes from there on (C11).
+
+[DECISIONS.md](DECISIONS.md) has these and the other conventions that came after this page.
+
+## For whom this page is
 
 For somebody who writes a printer of GHC's Core and has not seen ours. This page says how a thing is spelled, wherever several spellings would be right. It does not say when a form applies, nor which of GHC's things need care: that is what the second printer is for.
 
