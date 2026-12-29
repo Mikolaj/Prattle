@@ -14,6 +14,7 @@ typed	Refused	typed	the constructor Number of Refused:Typed is existential or of
 fixed	Refused	fixed	no code for the type "Fix Maybe"
 left	Refused	left	the loop count gets no entry: the type variable b is not one of the function
 inits	Refused	inits	the clause has unfinished
+startsOfBoth	Refused	startsOfBoth	List`scanl' has a loop and no file
 folded	Refused	folded	x1 ≡ unfinished
 kept	Refused	kept	x1 λ y. unfinished
 overMonad	Refused	several	Monad m => m Natural -> m [Natural]"

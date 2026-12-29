@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: checked/put.sh DIR HANDS
+# usage: checked/put.sh DIR HANDS [NAME]
 #
 # Makes the Eq files of DIR, a project of start.sh, again from the folder HANDS,
 # callees first. For each file NAME.antt there with the first line `-- by
@@ -25,7 +25,12 @@
 # from: HANDS, the program, its .kinds, what madeof.sh names, the variables
 # WRITES and PLAIN, or a module that is already made. In that case all files are
 # made again.
-[ $# = 2 ] || { sed -n 2,27p "$0"; exit 2; }
+#
+# With NAME, a function as in DIR/order, with or without its module, it begins
+# there: what the last call made for the functions before it stays, also if that
+# call stopped, and NAME and the functions after it are made again. The script
+# stops if anything has changed that those before it are made from.
+[ $# = 2 ] || [ $# = 3 ] || { sed -n 2,32p "$0"; exit 2; }
 kit=$(cd "$(dirname "$0")" && pwd); dir=$(cd "$1" && pwd); hands=$(cd "$2" && pwd) || { echo "STOP: there is no folder $2"; exit 1; }; made=$(cd "${MADE:-$kit/../made}" && pwd); src=$dir/antt/src
 # an empty folder is allowed: then the tool writes what it can
 [ -e "$(set -- "$hands"/*.antt; echo "$1")" ] && files=1 || files=
@@ -39,11 +44,26 @@ x=$("$kit/from.sh" since "$dir"); [ -z "$x" ] || { echo "STOP: $x; run start.sh 
 # before a hand file is read: if one changes after this, it differs from the
 # list
 began=$(date +%s); "$kit/from.sh" "$dir" "$hands" > "$dir/from.hands.now"
-sum=$({ cat "$dir/from.hands.now" "$src/Program.antt" "$dir/kinds"; echo "$WRITES $PLAIN"; cd "$kit/.." && sha256sum $(MADE=$made checked/madeof.sh); } 2> /dev/null | sha256sum)
+rest=$({ cat "$src/Program.antt" "$dir/kinds"; echo "$WRITES $PLAIN"; cd "$kit/.." && sha256sum $(MADE=$made checked/madeof.sh); } 2> /dev/null | sha256sum); sum=$({ cat "$dir/from.hands.now"; echo "$rest"; } | sha256sum)
 sums='"$kit/from.sh" "$dir" modules > "$dir/modules.sums"'
 if [ "$UNTIL" ] && [ "$(head -1 "$dir/going" 2> /dev/null)" = "$sum" ] && [ ! "$("$kit/from.sh" compare "$dir/modules.sums" "$dir" modules)" ]; then
-  trap "$sums" EXIT; rm "$dir/from.hands.now"; echo "goes on: $(($(wc -l < "$dir/going") - 1)) of $(wc -l < "$dir/order") are done"; else
-rm -f "$dir/going"; "$kit/from.sh" keep "$dir" || exit 1
+  trap "$sums" EXIT; rm "$dir/from.hands.now"; echo "goes on: $(($(wc -l < "$dir/going") - 1)) of $(wc -l < "$dir/order") are done"
+elif [ "$3" ]; then
+  not() { echo "STOP: $1; a call without a NAME makes everything again"; exit 1; }
+  if [ -f "$dir/going" ]; then done=$dir/going was=$dir/from.hands.new; else done=$dir/gone was=$dir/from.hands; fi
+  [ -f "$done" ] && [ "$(cat "$dir/rest" 2> /dev/null)" = "$rest" ] || not "no call without a NAME was made here with the current program and kit"
+  python3 "$kit/skeleton.py" "$dir" order ${files:+"$hands"/*.antt} > "$dir/order.now" || { cat "$dir/order.now"; exit 1; }
+  at=$(NAME=$3 awk '{m = $2; sub(/^[^`]*`/, "", m)} $2 == ENVIRON["NAME"] || m == ENVIRON["NAME"] {print NR " " $2}' "$dir/order.now"); [ "$(echo "$at" | grep -c .)" = 1 ] || not "$3 is not one of the functions of $dir/order.now, each the second word of its line"
+  n=$((${at%% *} - 1)) name=${at#* }; early=$(name=$name awk '$1 == "-" && $2 == ENVIRON["name"] {exit} {print}' "$dir/modules")
+  [ "$(head -n $n "$dir/order.now")" = "$(head -n $n "$dir/order")" ] && [ "$(head -n $n "$dir/order" | cut -d' ' -f1,2)" = "$(tail -n +2 "$done" | head -n $n)" ] || not "the last call did not reach $name, or the functions before it have changed"
+  x=$("$kit/from.sh" compare "$was" "$dir" "$hands" | tr ' ' '\n' | grep -vxF "$(tail -n +$((n + 1)) "$dir/order.now" | cut -d' ' -f1 | sed -n 's@.*/\([^/]*/[^/]*\)$@\1@p')" | paste -sd' ' -); [ ! "$x" ] || not "these texts have changed, and they are not only for $name and the functions after it: $x"
+  x=$("$kit/from.sh" compare "$dir/modules.sums" "$dir" modules | tr ' ' '\n' | grep -xF "$early" | paste -sd' ' -); [ ! "$x" ] || not "these files in $src were changed after they were made: $x"
+  trap "$sums" EXIT; "$kit/from.sh" keep "$dir" || exit 1
+  (cd "$src" && grep '^[^/.-][^/]*\.antt$' "$dir/modules" | grep -vxF "$early" | tr '\n' '\0' | xargs -0r rm -f); echo "$early" > "$dir/modules"
+  touch "$dir/partial"; x=$(head -n $n "$dir/order" | cut -d' ' -f2 | grep -xFf "$dir/partial"); rm "$dir/partial"; [ ! "$x" ] || echo "$x" > "$dir/partial"
+  mv "$dir/order.now" "$dir/order"; { echo "$sum"; head -n $n "$dir/order" | cut -d' ' -f1,2; } > "$dir/going"; rm -f "$dir/from.hands" "$dir/gone"; mv "$dir/from.hands.now" "$dir/from.hands.new"
+  (cd "$kit" && python3 -c 'import sys, codes; codes.library_file(sys.argv[1])' "$dir"); echo "begins with $name and keeps what was made for the $n functions before it"; else
+rm -f "$dir/going" "$dir/gone"; "$kit/from.sh" keep "$dir" || exit 1
 rm -f "$dir/partial" "$dir/from.hands"; [ "$hands" = "$dir/written" ] || rm -rf "$dir/written"; [ ! -f "$dir/modules" ] || (cd "$src" && grep '^[^/.-][^/]*\.antt$' "$dir/modules" | tr '\n' '\0' | xargs -0r rm -f)
 mv "$dir/from.hands.now" "$dir/from.hands.new"
 # also if it stops, since then the last file is often edited by hand
@@ -51,7 +71,7 @@ trap "$sums" EXIT
 [ ! $files ] || for f in "$hands"/*.antt; do head -1 "$f" | grep -q '^-- by \(hand\|tool\): ' || { cp "$f" "$src/"; basename "$f"; }; done > "$dir/modules"
 (cd "$kit" && python3 -c 'import sys, codes; codes.library_file(sys.argv[1])' "$dir")
 python3 "$kit/skeleton.py" "$dir" order ${files:+"$hands"/*.antt} > "$dir/order" || { cat "$dir/order"; exit 1; }
-echo "$sum" > "$dir/going"; fi
+echo "$sum" > "$dir/going"; echo "$rest" > "$dir/rest"; fi
 # checks the output of skeleton.py before it is passed to a command: the name of
 # a module, and words
 plain() {
@@ -62,13 +82,15 @@ plain() {
 limit() { echo "STOP: $1: AnTT gave no answer about $m, which is not a refusal: it reached a limit of memory, which MEMORY raises, or of time, which SLOW raises; if it is the limit of AnTT's steps, neither helps, and a shorter handwritten file is needed:"; tail -4 "$dir/out/$m.put" | cut -c1-600; exit 1; }
 # FILE with the output of clause.py
 unfinished() { grep '`unfinished` is in the clause: \|: why `unfinished`: ' "$1" | sed 's/^/note: /'; }
+from_here() { echo "  after a change of this file, put.sh DIR HANDS '$name' begins with it and keeps what was made for the functions before it"; }
 # `$how` is used without quotes below, and `-in=Num`$c*` must not be expanded as
 # a pattern for file names
 set -f
 while read -r f name how; do
   [ -z "$last" ] || echo "$last" >> "$dir/going"; last=; tail -n +2 "$dir/going" | grep -qxF -- "$f $name" && continue; last="$f $name"
   [ -z "$UNTIL" ] || [ $(($(date +%s) - began)) -lt "$UNTIL" ] || { echo "STOP: $UNTIL seconds have passed before $name: the same call continues there"; exit 75; }
-  m=$(python3 "$kit/skeleton.py" "$dir" module "$name"); plain "$m" $how; rm -f "$src/$m.antt"
+  # not a module: the modules that are made for it follow this line
+  m=$(python3 "$kit/skeleton.py" "$dir" module "$name"); plain "$m" $how; rm -f "$src/$m.antt"; echo "- $name" >> "$dir/modules"
   # there is no hand file: the tool makes one from the Core
   if [ "$f" = + ]; then
     said=$(python3 "$kit/writes.py" "$dir" "$name" $how 2>&1); code=$?; [ $code = 0 ] || [ $code = 1 ] || { echo "STOP: $name: writes.py ended with $code, which says nothing about the function:"; { echo "$said" | grep 'itself fails' || echo "$said" | tail -5; } | cut -c1-600; exit 1; }
@@ -94,7 +116,7 @@ while read -r f name how; do
   file=$(echo "$out" | tail -1); m=$(basename "$file" .antt); echo "$m.antt" >> "$dir/modules"; echo "$out" > "$dir/out/$m.put"
   grep -q '^-- ---- a function that is passed on' "$file" && python3 "$kit/clause.py" "$dir" "$m" >> "$dir/out/$m.put" 2>&1
   mv "$file" "$dir/out/$m.print"
-  "$kit/on" "$made/tools/hand" put "$f" "$dir/out/$m.print" "$file" || { grep '^abbrev pub .*_text :' "$dir/out/$m.print" | sed 's/^abbrev pub \(.*\)_text .*/  there is: \1/'; exit 1; }
+  "$kit/on" "$made/tools/hand" put "$f" "$dir/out/$m.print" "$file" || { grep '^abbrev pub .*_text :' "$dir/out/$m.print" | sed 's/^abbrev pub \(.*\)_text .*/  there is: \1/'; from_here; exit 1; }
   python3 "$kit/clause.py" "$dir" "$m" again > "$dir/out/$m.last" 2>&1; code=$?
   # for take.sh, if nothing is written by hand yet; an existing file is from
   # another print, such as one of writes.py
@@ -102,6 +124,6 @@ while read -r f name how; do
   cat "$dir/out/$m.last" >> "$dir/out/$m.put"
   grep '^note: ' "$dir/out/$m.put" | awk '!said[$0]++'; unfinished "$dir/out/$m.last"; tail -1 "$dir/out/$m.put"
   case $code in 3 | 124) limit "$f";; esac
-  [ $code = 0 ] || { [ ! -e "$(set +f; set -- "$dir"/written/*.antt; echo "$1")" ] || echo "note: some callees have a file that the tool wrote; without these, with WRITES=no, the clause may be different"; echo "STOP: $f: AnTT refuses $m:"; grep ': [A-Z][A-Za-z]*:' "$dir/out/$m.put" | cut -c1-600 | head -5 | grep . || { echo "  AnTT gave no message with a location; the end of out/$m.put:"; tail -5 "$dir/out/$m.put" | cut -c1-600; }; exit 1; }
+  [ $code = 0 ] || { [ ! -e "$(set +f; set -- "$dir"/written/*.antt; echo "$1")" ] || echo "note: some callees have a file that the tool wrote; without these, with WRITES=no, the clause may be different"; echo "STOP: $f: AnTT refuses $m:"; grep ': [A-Z][A-Za-z]*:' "$dir/out/$m.put" | cut -c1-600 | head -5 | grep . || { echo "  AnTT gave no message with a location; the end of out/$m.put:"; tail -5 "$dir/out/$m.put" | cut -c1-600; }; from_here; exit 1; }
 done < "$dir/order"
-rm -f "$dir/going"; mv "$dir/from.hands.new" "$dir/from.hands"
+mv "$dir/going" "$dir/gone"; mv "$dir/from.hands.new" "$dir/from.hands"

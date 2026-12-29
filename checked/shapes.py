@@ -78,16 +78,12 @@ for i, it in enumerate(own):
 o += ['  abbrev pub own_shape : (i : ℕ) → Option (Shape OwnAs (OwnAs i))'] + [f'  own_shape {num(i)} = some {T.label(it)}_shape' for i, it in enumerate(own)]
 o += [f'  own_shape {num(n, "_")} = none', '', '  -- ---- the relation of each type, from its shape, over the relations of the types before it', '',
       '  mod _ {Name : Type 0} (program : Name → Expr Name) (names : Names Name) (VarRs : (i : ℕ) → Rel program (Vars i)) where']
-def closed(it):
-    """whether a type contains no type variable: its relation then has to
-    compute to the same, whatever the type variables stand for
-    """
-    return it not in recs and not T.is_class(it[1]) and "('var', " not in str(it[2])
 def by_fields(i, it):
-    """the relation of a dictionary, or of a closed type, field by field. It
-    computes to the same whatever the type variables stand for, so what is
-    proved for every type can be used at given types. Also the proof that
-    this is what its shape says
+    """The relation of a type that does not contain itself, or of a dictionary,
+    given for each field. By computing it is the same whatever the type
+    variables stand for, so what is proved of `Either Bool a`, or of a type
+    beside a type variable, can be used for the one at given types. Also the
+    proof that this is what its shape says.
     """
     l, cons = T.label(it), T.constructors(it); at = f'program names OwnAs own_shape below{i}'; class_ = T.is_class(it[1])
     env = lambda k: '∅' + ''.join(f' ▹ t{j}' for j in range(k))
@@ -120,16 +116,14 @@ for i in range(n + 1):
     o += [f'    abbrev {"pub " if i == n else ""}{r} : (i : ℕ) → Rel program (OwnAs i)'] + [f'    {r} {num(j)} = {T.label(own[j])}_rel' for j in range(i)]
     o += [f'    {r} {num(n, "i")} = VarRs i'] + ([f'    {r} _ = record {{ is = λ x c. ⊥; back = λ n x c it. it }}'] if i < n else []) + ['']
     if i < n and own[i] in recs: o += recs[own[i]].relation()
-    elif i < n and (T.is_class(own[i][1]) or closed(own[i])): o += by_fields(i, own[i])
-    elif i < n: o += [f'    abbrev {T.label(own[i])}_rel : Rel program (OwnAs {i})', f"    {T.label(own[i])}_rel = data' program (ShapeV program names OwnAs own_shape {r} {T.label(own[i])}_shape)", '']
+    elif i < n: o += by_fields(i, own[i])
 for x in groups: o += x.lemmas()
 o += ['    pub own_laws : (i : ℕ) (s : Shape OwnAs (OwnAs i)) → own_shape i ≡ some s → Law program names OwnAs own_shape OwnRs i s']
 for i, it in enumerate(own):
     l, m = T.label(it), len(T.constructors(it)); s = f'{l}_shape'
     if it in recs: o += recs[it].law(i, it); continue
-    ways = f'(λ x c it. improve ({l}_out x) it) (λ x c it. improve ({l}_into x) it)' if T.is_class(it[1]) or closed(it) else '(λ x c it. it) (λ x c it. it)'
     o += [f'    own_laws {num(i)} s is = subst (Law program names OwnAs own_shape OwnRs {i}) (unsome {{X = Shape OwnAs (OwnAs {i})}} {{x = {s}}} {{y = s}} is)',
-          f'        (shape-law program names OwnAs own_shape OwnRs below{i} {i} {s} undo up down {ways} refl)', '      where',
+          f'        (shape-law program names OwnAs own_shape OwnRs below{i} {i} {s} undo up down (λ x c it. improve ({l}_out x) it) (λ x c it. improve ({l}_into x) it) refl)', '      where',
           f'        undo : (k : ℕ) (xs : Fields OwnAs ({l}_fields k)) (x : OwnAs {i}) → {l}_make k xs ≡ some x',
           f'            → (X : Type 0) (go : (k : ℕ) → Fields OwnAs ({l}_fields k) → X) → {s}.cases x go ≡ go k xs']
     o += [f'        undo {num(k)} xs x made X go = subst (λ y. {s}.cases y go ≡ go {k} xs) (unsome made) refl' for k in range(m)] + [f'        undo {num(m, "_")} xs x made X go = absurd cc']

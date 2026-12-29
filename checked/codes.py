@@ -54,6 +54,29 @@ def unfinished(clause):
     """
     return re.search(r'\bunfinished\b', re.sub(r'cond (?:\{[^{}]*\} )?\(ltb (.+?) \d+\) \(gives (?:\1|\(\1\))\) unfinished', 'in_range', ' '.join(clause.split())))
 
+def waits(clause):
+    """Whether each such place is behind a test on an outcome that the run does
+    not know yet, `some_value (..)` or `elim (..) [ gives x ↦ true | throws
+    ↦ true | unfinished ↦ false ]`, by which the run chooses between the
+    entries of a callee at two types, and one branch of the test is without
+    such a place: then it may disappear once the value of the call is known.
+    """
+    s, test = ' '.join(clause.split()), re.compile(r'\bsome_value\b|unfinished ↦ false \]')
+    def after(i):
+        """the place after the argument that begins at i"""
+        depth = 0
+        for j in range(i, len(s) + 1):
+            if j == len(s) or depth == 0 and j > i and s[j] in ' )]': return j
+            depth += (s[j] in '([{') - (s[j] in ')]}')
+    # from the innermost outwards
+    for at in [m.end() for m in re.finditer(r'(?<![\w-])cond (?:\{[^{}]*\} )?', s)][::-1]:
+        ends = [after(at)]; ends += [after(ends[0] + 1)]; ends += [after(ends[1] + 1)]
+        if not test.search(s[at:ends[0]]): continue
+        ways = [w for w in (s[ends[1] + 1:ends[2]], s[ends[0] + 1:ends[1]]) if not unfinished(w)]
+        # otherwise it may be in the test of an enclosing one
+        if ways: s = s[:s.rfind('cond', 0, at)] + ways[0] + s[ends[2]:]
+    return bool(test.search(clause)) and not unfinished(s)
+
 def instance_of(core, calls, n):
     """For a method that GHC named `$c==_20`: the instance, and the method
     without the number; otherwise None.
@@ -354,6 +377,12 @@ class Types:
         classes = {x[1] for x in self.own}
         for n, at in sorted(seen, key=str):
             if re.match(r'\$[fd]', n.split('`', 1)[1]) and (t := head_of(self.sigs[n])[1])[0] == 'c' and t[1] in classes and self.is_class(t[1]): use(n, at)
+        # A data type of GHC's library that only a library function passes to a
+        # loop, as `inits` passes its `SnocBuilder` to `map` and `scanl'`: the
+        # entry of the loop is at that type. This excludes a function with a
+        # class constraint, see `filed`.
+        for n, at in sorted(seen, key=str):
+            if n in self.linked['library'] and (n in files or self.loops.get(n) or loops(n)) and not self.constrained(n): use(n, at)
 
     def generalised(self, at):
         """Reads a local loop whose type GHC generalised, but that is used at

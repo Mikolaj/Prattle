@@ -411,8 +411,9 @@ def analysed(p):
             calls[s] = sorted(set(re.findall(r'\(top ([^\s()]+)\)', core[s])))
             if t is not None and stateful(t) or n.startswith('$') or text.startswith('refused '): io.add(s)
     by_name = lambda bs: {n for b in bs if b.split('.')[0] in core or '`' not in b for n in codes.named(core, calls, b)}
-    # with the kit's names: `==` on lists is `$c==_20` here
-    hand = by_name(BY_HAND)
+    # in the names that the kit uses: `==` on lists is `$c==_20` here; `known`:
+    # a file for one type only, which does not count here
+    hand = by_name(b for b, how in BY_HAND.items() if 'known' not in how)
     # what stops, by its name in AnTT
     named = {}
     for l in open(f'{d}/link.out'):

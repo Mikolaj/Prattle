@@ -214,7 +214,7 @@ correctcompilers definition EqExec.exec be2b9a082e988052
 correctcompilers definition EqGeneralizedCorrectnessPLeft.generalizedCorrectnessP'_left 974b1a04703eb011
 correctcompilers definition EqGeneralizedCorrectnessPRight.generalizedCorrectnessP'_right 206ac2e72813f754
 correctcompilers definition Mono afa33638138781a6
-correctcompilers definition Own 83b93ccb72c7df3d
+correctcompilers definition Own fdafe88ed6dd2b60
 correctcompilers definition Prim 9b999863b2141621
 correctcompilers definition RattleIntegers e3cddb1ac001333b
 correctcompilers definition native f41d90b299dcfda5
@@ -244,7 +244,7 @@ correctcompilersprops definition EqGeneralizedCorrectnessPRight.generalizedCorre
 correctcompilersprops definition EqIs.is_ 8034835344450ba8
 correctcompilersprops definition EqPGeneralizedCorrectnessP.p_generalizedCorrectnessP' 454bc3f77732bfc5
 correctcompilersprops definition Mono afa33638138781a6
-correctcompilersprops definition Own 1a8a636cdf2c48bd
+correctcompilersprops definition Own 2a76e7b88b375947
 correctcompilersprops definition Prim 9b999863b2141621
 correctcompilersprops definition RattleIntegers e3cddb1ac001333b
 correctcompilersprops definition native f41d90b299dcfda5
@@ -263,9 +263,10 @@ cribbage definition EqAscending.ascending_turn 2df687116ff01970
 cribbage definition EqAscending.ascending_upto 6e177386a3cac609
 cribbage definition EqBreak.break 18856aacbdf41422
 cribbage definition EqBreakdown.breakdown 8c9c927c6ae19e12
-cribbage definition EqCribScore.cribScore ea8f6c982f571bc7
+cribbage definition EqCribScore.cribScore 8e657167d9b9537f
 cribbage definition EqCribScore.cribScore_ds1 1140c25f5f88e39e
 cribbage definition EqCribScore.cribScore_ds2 45029c7eae8f16eb
+cribbage definition EqCribScore.map 1c445e033667f9ae
 cribbage definition EqDigit.digit 022939a70ba74537
 cribbage definition EqDigits.digits 4c9e51f298c080a1
 cribbage definition EqDigits.digits_turn 50c77d49b4bb75f5
@@ -396,7 +397,7 @@ eval definition EqEval.apply 2b747542e62ada8a
 eval definition EqEval.eval f904b15932eb91b5
 eval definition EqEval.two_of c1eb5195db44ba0f
 eval definition Mono afa33638138781a6
-eval definition Own 38f0b655754cb123
+eval definition Own c963f0a468e79dee
 eval definition Prim 9b999863b2141621
 eval definition RattleIntegers e3cddb1ac001333b
 eval definition native f41d90b299dcfda5
@@ -474,7 +475,7 @@ foldruniversal definition Both.rel 972ee16d7c90585b
 foldruniversal definition EqFoldrOf.foldr 3a21156f2dd084cb
 foldruniversal definition EqFoldrUniversalLeft.foldrUniversal_left 273a35e47cb8f83a
 foldruniversal definition EqFoldrUniversalRight.foldrUniversal_right cf2e2edef94454a6
-foldruniversal definition Own ace52f39a3e819dd
+foldruniversal definition Own 04ad215ae73f8613
 foldruniversal definition Prim 9b999863b2141621
 foldruniversal definition RattleIntegers e3cddb1ac001333b
 foldruniversal definition native f41d90b299dcfda5
@@ -555,7 +556,7 @@ fusestep definition Both.rel 972ee16d7c90585b
 fusestep definition EqFoldrOf.foldr 3a21156f2dd084cb
 fusestep definition EqFuseStepLeft.fuse_step_left d738cf0b60a3e152
 fusestep definition EqFuseStepRight.fuse_step_right 36e90b6d0d14e939
-fusestep definition Own ace52f39a3e819dd
+fusestep definition Own 04ad215ae73f8613
 fusestep definition Prim 9b999863b2141621
 fusestep definition RattleIntegers e3cddb1ac001333b
 fusestep definition native f41d90b299dcfda5
@@ -569,7 +570,7 @@ group definition EqPick.pick d99487e145a7b2ab
 group definition EqPushes.pushes 5b62293b43856b5d
 group definition EqUnroll.unroll 030018c4a8bce88d
 group definition Mono afa33638138781a6
-group definition Own 10532f96b301c8af
+group definition Own 098229e5f4f32bff
 group definition Prim 9b999863b2141621
 group definition RattleIntegers e3cddb1ac001333b
 group definition native f41d90b299dcfda5
@@ -581,7 +582,7 @@ groupof theorem SaidNumbers.numbers-said dbc5db042d029168
 groupof definition EqAfter.after 3c60da41477f3acc
 groupof definition EqFlatten.flatten 985a25b1a27c398b
 groupof definition EqNumbers.numbers 5b13bf3a2e0e262e
-groupof definition Own 8d2cf6503b085579
+groupof definition Own 4f6db1fa7712f215
 groupof definition Prim 9b999863b2141621
 groupof definition RattleIntegers e3cddb1ac001333b
 groupof definition native f41d90b299dcfda5
@@ -618,7 +619,7 @@ groupofprops definition EqPFlattenKeeps.Given 0c3e53b84b62ff24
 groupofprops definition EqPFlattenKeeps.p_flattenKeeps 018e097c5575cd48
 groupofprops definition EqPNumbersCount.p_numbersCount b46a3501a11cefb8
 groupofprops definition EqTrues.trues 6a43fecf87745a38
-groupofprops definition Own 4c5b0c55c7adc2d1
+groupofprops definition Own 30d8c5eb46afaad8
 groupofprops definition Prim 9b999863b2141621
 groupofprops definition RattleIntegers e3cddb1ac001333b
 groupofprops definition Stated.rel 3764ac5cdc4dbbb7
@@ -672,7 +673,7 @@ groupprops definition EqRan.ran_block 4dad2c311cf0284c
 groupprops definition EqTakesFirst.takesFirst fb6296942e71f752
 groupprops definition EqUnroll.unroll 030018c4a8bce88d
 groupprops definition Mono afa33638138781a6
-groupprops definition Own 1c6a8fae8ea0134b
+groupprops definition Own 2ed534559ba2249c
 groupprops definition Prim 9b999863b2141621
 groupprops definition RattleIntegers e3cddb1ac001333b
 groupprops definition native f41d90b299dcfda5
@@ -969,7 +970,7 @@ listisort_perm theorem SaidInsertSort.insertSort-said 426fc08f0edf072f
 listisort_perm definition EqInsert.insert af0bd17db85ae541
 listisort_perm definition EqInsert.placed 1e6ef0116ca72dd3
 listisort_perm definition EqInsertSort.insertSort 0e813ddbce84c8cd
-listisort_perm definition Own 0e62362c42db9017
+listisort_perm definition Own 642fcfae34719d4c
 listisort_perm definition Permuted.InsRule bd70641995079db8
 listisort_perm definition Permuted.OrdOf f40a6d5d1ce11229
 listisort_perm definition Permuted.PermRule 693f32c0e68a6d58
@@ -1282,7 +1283,7 @@ machine definition EqTruth.truth 613993893c83a42d
 machine definition EqWordOf.word_of_ 4fcd1758c22f48c8
 machine definition EqWrapInt.wrap_int_ 72b74de6e7d3ef4e
 machine definition Mono afa33638138781a6
-machine definition Own 5c5750a76f91e45d
+machine definition Own 0bcdae45658a2a3d
 machine definition Prim 9b999863b2141621
 machine definition RattleIntegers e3cddb1ac001333b
 machine definition native f41d90b299dcfda5
@@ -1298,7 +1299,7 @@ marked definition EqAbove.above aad28d1db5bb5f80
 marked definition EqOnly.only 4ae7a4b711dee930
 marked definition EqReplaced.replaced abc5e2954dc095ff
 marked definition Mono afa33638138781a6
-marked definition Own 235cbfdc374dc430
+marked definition Own 516dc3007f810e2e
 marked definition Prim 9b999863b2141621
 marked definition RattleIntegers e3cddb1ac001333b
 marked definition native f41d90b299dcfda5
@@ -1349,7 +1350,7 @@ monadlist definition EqGtGtEq.Given dc8a9d65e08c611d
 monadlist definition EqGtGtEq.gt_gt_eq faf1c5023246ad05
 monadlist definition EqGtGtEq.plus_plus a6234c613d922830
 monadlist definition EqPlusPlus.plus_plus d6a676dfbc27297a
-monadlist definition Own 9426e32e0d1d1e48
+monadlist definition Own fd1fe66cea9fe70b
 monadlist definition Prim 9b999863b2141621
 monadlist definition RattleIntegers e3cddb1ac001333b
 monadlist definition native f41d90b299dcfda5
@@ -1372,7 +1373,7 @@ namesakes definition EqKnown.known_ 94ebbe3c1558cdad
 namesakes definition EqMine.mine 16c7c1da9adfdb5a
 namesakes definition EqOurs.ours 5c58ee99424221f9
 namesakes definition EqTheirs.theirs 81188979695f065e
-namesakes definition Own ad2eccbefbaf3ca3
+namesakes definition Own 2c1e77647166a167
 namesakes definition Prim 9b999863b2141621
 namesakes definition RattleIntegers e3cddb1ac001333b
 namesakes definition native f41d90b299dcfda5
@@ -1412,7 +1413,7 @@ namesakesprops definition EqPJoinedAlike.p_joinedAlike 6254c29b772b23f3
 namesakesprops definition EqPlusPlus.plus_plus 3863a6bb62fd6ab5
 namesakesprops definition EqTheirs.theirs 9a0d9faa1eb6b9df
 namesakesprops definition Mono afa33638138781a6
-namesakesprops definition Own ad24fb2832302ad4
+namesakesprops definition Own 2ca81ffc492ff2c4
 namesakesprops definition Prim 9b999863b2141621
 namesakesprops definition RattleIntegers e3cddb1ac001333b
 namesakesprops definition native f41d90b299dcfda5
@@ -1696,7 +1697,7 @@ payslipprogram definition EqReadTime.readTime c102c9f6650733c3
 payslipprogram definition EqReadTime.whole_of 135091d2f6f9b903
 payslipprogram definition EqTwoDigits.twoDigits a5e54bfb8138008e
 payslipprogram definition Mono afa33638138781a6
-payslipprogram definition Own f1de9d2d5c563a83
+payslipprogram definition Own 145283c9f2f3682f
 payslipprogram definition PayslipFinal.AreBytes 1b224b1b56fada81
 payslipprogram definition Prim 9b999863b2141621
 payslipprogram definition RattleIntegers e3cddb1ac001333b
@@ -1869,7 +1870,7 @@ rbtree_height definition EqLbalS.lbalS_ok 84cdd32685001362
 rbtree_height definition EqLbalS.lbalS_type f54b3e1750c733e9
 rbtree_height definition EqRbal.rbal 78f12b0f48e1a5c7
 rbtree_height definition EqRbal.under 8502dc11916ce1ef
-rbtree_height definition Own 2c3d640abbf21ab7
+rbtree_height definition Own 148b8fce9605d359
 rbtree_height definition Prim 9b999863b2141621
 rbtree_height definition RattleIntegers e3cddb1ac001333b
 rbtree_height definition native f41d90b299dcfda5
@@ -1887,7 +1888,7 @@ rbtree_heightprops definition EqLbalS.lbalS 4a6d3f0423ee81f9
 rbtree_heightprops definition EqPAppend.p_append 025d24606985588b
 rbtree_heightprops definition EqRbal.rbal 78f12b0f48e1a5c7
 rbtree_heightprops definition EqRbal.under 8502dc11916ce1ef
-rbtree_heightprops definition Own f8cb2db94ea9b4ad
+rbtree_heightprops definition Own 9daa9dc8e15de6d4
 rbtree_heightprops definition Prim 9b999863b2141621
 rbtree_heightprops definition RattleIntegers e3cddb1ac001333b
 rbtree_heightprops definition Stated.rel 3764ac5cdc4dbbb7
@@ -2062,7 +2063,7 @@ strict definition EqShare.Args 62afedfce63e8f68
 strict definition EqShare.share b8b19637d1a41517
 strict definition EqShare.share_ok 042921c7b9b7175f
 strict definition EqShare.share_type 89cd60f4cce1d35f
-strict definition Own 8d2cf6503b085579
+strict definition Own 4f6db1fa7712f215
 strict definition Prim 9b999863b2141621
 strict definition RattleIntegers e3cddb1ac001333b
 strict definition native f41d90b299dcfda5
@@ -2116,7 +2117,7 @@ strictprops definition EqPShareKeeps.p_shareKeeps 8b6670210ac6f9e7
 strictprops definition EqPShareQuotient.p_shareQuotient 821900c912fff317
 strictprops definition EqShare.share b8b19637d1a41517
 strictprops definition EqTrues.trues 6a43fecf87745a38
-strictprops definition Own 23c30e64e9bf5e06
+strictprops definition Own 6a00d403aed64a70
 strictprops definition Prim 9b999863b2141621
 strictprops definition RattleIntegers e3cddb1ac001333b
 strictprops definition Stated.rel 3764ac5cdc4dbbb7
@@ -2262,7 +2263,7 @@ tree theorem SaidSize.size_-said 54467a06b1b51c50
 tree definition EqInsert.insert ed85275f699e46e5
 tree definition EqSize.size_ 8c494db0ac07eff9
 tree definition Mono afa33638138781a6
-tree definition Own 64e43166aa243fc5
+tree definition Own 82c6a008188abac6
 tree definition Prim 9b999863b2141621
 tree definition RattleIntegers e3cddb1ac001333b
 tree definition native f41d90b299dcfda5
@@ -2289,7 +2290,7 @@ treeprops definition EqPStaysOrdered.p_staysOrdered cbbc1c20f5409ddc
 treeprops definition EqRising.rising bc98806b8c8488cb
 treeprops definition EqSize.size_ 8c494db0ac07eff9
 treeprops definition Mono afa33638138781a6
-treeprops definition Own 5ce0a0ef8c179b90
+treeprops definition Own d892464db48df602
 treeprops definition Prim 9b999863b2141621
 treeprops definition RattleIntegers e3cddb1ac001333b
 treeprops definition native f41d90b299dcfda5
@@ -2427,7 +2428,7 @@ walked theorem SaidTotal.total-said 8f518fa720bfddca
 walked definition EqTotal.added cd9eee6e1a9eff8e
 walked definition EqTotal.total 7349782292586963
 walked definition Mono afa33638138781a6
-walked definition Own 454a1524e4d0bbbd
+walked definition Own a7e378ffd1c6b69c
 walked definition Prim 9b999863b2141621
 walked definition RattleIntegers e3cddb1ac001333b
 walked definition native f41d90b299dcfda5
@@ -2499,7 +2500,7 @@ waterbillprogram definition EqLines.in_front 99bd6c766f809c4d
 waterbillprogram definition EqLines.lines 8b42f9c811090607
 waterbillprogram definition EqPrototype.prototype 6381bb0807578cca
 waterbillprogram definition Mono afa33638138781a6
-waterbillprogram definition Own e0a21381eb0809b6
+waterbillprogram definition Own 9e19eacb334fce92
 waterbillprogram definition Prim 9b999863b2141621
 waterbillprogram definition RattleIntegers e3cddb1ac001333b
 waterbillprogram definition Shared.Meter f3fd00d6577801f7

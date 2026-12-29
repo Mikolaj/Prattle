@@ -1,41 +1,52 @@
 #!/bin/bash
-# usage: rattle/prove.sh [PROGRAM..]
-#        rattle/prove.sh PROGRAM accept
-#        rattle/prove.sh PROGRAM trial CRATE
-#
-# Checks whether Rattle's compiler still gives its verdict on each PROGRAM of
-# programs.list, by default on all: that each run of the executable that exits,
-# or each call of the function that returns, does what GHC's Core of the Haskell
-# prototype computes.
+# usage: rattle/prove.sh [PROGRAM..] ; checks whether Rattle's compiler still
+# gives its verdict on each PROGRAM of programs.list, by default on all. The
+# verdict is that each run of the executable that exits, or each call of the
+# function that returns, does what GHC's Core of the Haskell prototype evaluates
+# to.
 #
 # The last line for each program is its verdict, or `NO VERDICT, at STEP: ..`
-# with the place. The exit status is 1 if one has none. Everything is made again
-# each time, in WORK, by default MADE/rattle-work, which is emptied first: what
-# an earlier run left does not count. The steps are:
+# with the place. The exit status is 1 if a program has no verdict.
 #
-# - made: the printer, the linker and the cuts that the kit's trees are made
-# with are the current ones: `make.sh same`.
-# - tree: the kit's tree is made from the current Haskell, handwritten files and
-# trusted files. The verdict is about the copy that is compared.
-# - library: Rattle's library is proved, by this compiler, from its current
-# text; compiler.sh proves it.
-# - logic: the compiler's AnTT accepts the tree, with all its proofs and no
-# assumption.
-# - interface, contracts, theorem, typing CRATE; theorem program; verdict
-# PROGRAM: the steps of the compiler.
-# - run: the executable, run once on the input of examples.list, gives the
-# output and the status in that list. No theorem says that the memory is enough.
-# - promise: no text in make.sh, trusted/, checked/ or rattle/, or of Rattle's
-# library, was written during this run, so all steps have read the same
-# texts. Also, the texts that define what the verdict means are those that a
-# person has accepted in promises.record, by texts.py: a weaker promise can
-# still be proved, and so can one whose words mean less.
+# Everything is made again each time, in WORK, by default MADE/rattle-work,
+# which is emptied first: nothing that an earlier run left counts. The steps
+# are:
 #
-# `accept` names each text that differs from promises.record, or is not there,
-# and records there that you have read them all.
+#   made     the printer, the linker and the cuts, with which the kit's trees
+#            are made, are the current ones: `make.sh same`
+#   tree     the kit's tree is made from the current Haskell, handwritten
+#            texts and trusted files; the verdict is about the copy that is
+#            compared
+#   library  Rattle's library is proved, by this compiler, from its current
+#            text; compiler.sh proves it
+#   logic    the compiler's AnTT accepts the tree, with all its proofs and no
+#            assumption
+#   interface, contracts, theorem, typing CRATE ; theorem program ;
+#   verdict PROGRAM
+#            the steps of the compiler
+#   run      the executable, run once on the input of examples.list, gives the
+#            output and the status in that list: no theorem says that the
+#            memory is enough
+#   promise  first, no text in make.sh, trusted/, checked/ or rattle/, or of
+#            Rattle's library, was written during the run, so all steps have
+#            read the same texts. Second, the texts that say what all this
+#            means are those that were accepted in promises.record, by
+#            texts.py. A promise that was made weaker can still be proved, and
+#            so can one whose words mean less than before
 #
-# `trial` is for writing a proof: it prints the goals of the CRATE as it is now,
-# with what the last run left for the crates below it. It gives no verdict.
+# usage: rattle/prove.sh PROGRAM accept ; names each text that differs from the
+# one in promises.record, or is not there, and records there that you have read
+# them all.
+#
+# usage: rattle/prove.sh PROGRAM trial CRATE ; is for writing a proof. It prints
+# the goals of the CRATE in its current state, over what the last run left of
+# the kit's tree. The contracts of our crates below it are made again from their
+# texts, whether these are proved or not. It gives no verdict.
+#
+# usage: rattle/prove.sh PROGRAM plain ; builds PROGRAM from the current
+# state of its crates, in a few seconds and WITHOUT ANY PROOF, into
+# WORK/PROGRAM.plain/PROGRAM, and runs it on the input of examples.list. It
+# needs no tree. Nothing is proved about the result.
 . "$(dirname "$0")/compiler.sh"; work=${WORK:-$MADE/rattle-work}; bad=0
 row() { grep -v '^#' "$here/programs.list" | awk -v p="$1" 'p == "" {print $NF} p == $NF'; }
 no() { echo "$p: NO VERDICT, at $at: $*"; exit 1; }
@@ -89,7 +100,8 @@ tree() {
 
 program() { # the verdict of $p, in a separate shell
   lists; at=begin W=$work/$p; mkdir -p "$work"; exec 8> "$W.lock"; flock -n 8 || no "another run is using $W: set another WORK for this one"
-  [ $# = 0 ] || { [ -f "$W/logic.hashes" ] || no "$W is empty: first run it without trial"; copy_crates; echo "a trial of $2, and no verdict:"; step trial "$2"; exit; }
+  [ $# = 0 ] || { [ -f "$W/logic.hashes" ] || no "$W is empty: first run it without trial"; copy_crates; at="trial of $2"; [[ " $ours program " = *" $2 "* ]] || no "its row of programs.list has no crate $2"
+    for c in $ours; do [ "$c" != "$2" ] || break; for s in interface contracts; do by step $s "$c"; done; done; echo "a trial of $2, and no verdict:"; step trial "$2"; exit; }
   rm -rf "${W:?}"; mkdir -p "$W"; touch "$W/begun"
   echo "== $p: made"; made
   at=tree; echo "== $p: tree"; tree
@@ -108,6 +120,16 @@ program() { # the verdict of $p, in a separate shell
   if [ -z "$function" ]; then echo "$p: VERDICT: each run of $W/$p.proved that exits, and whose reads and writes succeed, does what $core evaluates to$caveat; texts $read"
   else echo "$p: VERDICT: each call of the function in rattle/crates/$p/main.rt that returns gives what $core evaluates to$caveat; texts $read; $W/$p.proved is one use of it"; fi; }
 
+plain() { # nothing that this prints may be mistaken for a verdict
+  lists; at=plain W=$work/$p.plain; rm -rf "${W:?}"; mkdir -p "$W"; copy_crates; local x d list=; [ -x "$bin" ] || no "there is no compiler at $bin"
+  for c in $base cli $ours; do list="$list $c=$(ls "$(folder "$c")"/src/{lib,main}.rt 2> /dev/null)$(for d in $(direct "$c"); do printf ',%s' "$d"; done)"; done
+  rattle build --crate-name program --unproved --library-crates "$(tr ' ' , <<< "$base")" --output "$W/$p" $list "program=$W/crates/program/src/main.rt$(for d in $(direct program); do printf ',%s' "$d"; done)" > "$W/log" 2>&1 || no "the compiler refuses it, even without proofs: $(grep -m1 '^error' "$W/log" | cut -c1-300); see $W/log"
+  read -r _ status input output <<< "$(grep "^$p " "$here/examples.list")"; [ "$output" ] || { echo "$p: built WITHOUT ANY PROOF, and not run, since examples.list has no line for it: $W/$p"; exit; }
+  printf "${input#-}" | "$kit/checked/on" -t 20 "$W/$p" > "$W/example" 2> "$W/log"; x=$?
+  [ $x = "$status" ] && printf "${output#-}" | cmp -s - "$W/example" && x="as examples.list has it" || { bad=1; x="with the status $x and the output in $W/example, NOT as examples.list has it"; }
+  echo "$p: built WITHOUT ANY PROOF: $W/$p; on the input of examples.list it ends $x"; exit $bad; }
+
+if [ "$2" = plain ]; then p=$1; (plain); exit; fi
 if [ "$2" = accept ]; then p=$1; lists; made; t=$MADE/trees/$tree; at=accept; [ -f "$LIB/cli.typing.from" ] || no "Rattle's library is not proved yet: rattle/compiler.sh library"; [ -z "$("$kit/checked/from.sh" compare "$t/from.program" "$t" "$kit/checked/programs/$module.hs" 2> /dev/null)" ] || no "the tree is not made from the current Haskell: run ./make.sh trees"; texts "$t" "$t/build/linked.json" accept; echo "$p: accepted, texts $read: ${odd:-nothing is new}" | sed 's/; /\n   /g'; exit; fi
 if [ "$2" = trial ]; then p=$1; (program trial "$3"); exit; fi
 for p in ${*:-$(row)}; do (program) || bad=1; done; exit $bad

@@ -175,6 +175,7 @@ reached | ^0 not reached, | python3 checked/reached.py
 hands | ^2 hand files, 0 put wrongly$ | checked/handtest.sh
 written | ^written: done$ | checked/tests/written.sh texts
 chosen | ^written: done$ | checked/tests/written.sh order
+provers | ^written: done$ | checked/tests/written.sh provers
 specFirst | ^[1-9][0-9]* examples, 0 not in the order\|^CONDITIONAL: .* | checked/order.sh
 byHand | ^by hand: [1-9][0-9]* lists, 0 with | checked/tests/byhand.sh
 play | ^play: done$ | checked/play/test.sh

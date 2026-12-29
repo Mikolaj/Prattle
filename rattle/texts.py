@@ -1,34 +1,43 @@
 #!/usr/bin/env python3
-"""Determines which texts define what the verdict on a program means, and
-whether they are those that a person has accepted. promises.record has a line
-for each, `PROGRAM HASH TEXT`. prove.sh runs this script.
+"""Finds the texts that say what the verdict on a program means, and checks
+whether they are the ones that were accepted. promises.record has a line for
+each, `PROGRAM HASH TEXT`. prove.sh runs this script.
 
 usage: texts.py PROGRAM TREE ABOUT REVISION [accept]
 
-TREE is the kit's tree, ABOUT says in words, without a hash, what the
-verdict is about, and REVISION is a hash of Rattle. The script prints eight
-characters that stand for all these texts and the Haskell, and then what
-differs from what was accepted.
+TREE is the kit's tree. ABOUT says in words, without a hash, what the verdict
+is about. REVISION is a hash of Rattle.
 
-It begins with main.rt, which counts completely, and follows the
-imports. `Rattle.program` is shell/. Another crate of ours is all of its
-specs/ and lemmas/. A module `Deep.M` is one of the tree. Of Rattle, a file
-that a text of ours names has a line, and the rest is in REVISION.
+It prints eight characters that stand for all these texts and the
+Haskell. Then it prints what is not as it was accepted, and for a new text
+the other programs for which it is on record.
 
-If a Rattle text names a crate of ours in any way but a call `CRATE::f(`, it
-may give something the crate's type, and what a clause says about a type is
-what its model and its invariant say: so all of the crate's src/ counts, and
-what is named there. A Rattle text that includes another file by its path has
-no verdict.
+It begins with all of main.rt, and follows what is imported there:
 
-Of a module of the tree only the statement counts: what is above a line `--
----- the proof`, if there is such a line and no word for a statement is below
-it. An import is followed if a name that it brings occurs there. An argument
-that an import gives to a module counts if the statement of that module has
-the parameter. If the script is not sure, it follows the import.
+- `Rattle.program` is shell/;
 
-Then come the texts that define how the Core is written down from which the
-module `Program` is made.
+- for another crate of ours all its specs/ and lemmas/ count;
+
+- a module `Deep.M` is one of the tree;
+
+- of Rattle's files, each one that a text of ours names has a line, and the
+rest is in REVISION.
+
+A Rattle text may name a crate of ours otherwise than in a call `CRATE::f(`,
+and that crate may then give it a type. What a clause says about a type
+depends on the model and the invariant of the type. So all of the crate's
+src/ counts then, and what is named there. A Rattle text that includes
+another file by its path has no verdict.
+
+For a module of the tree only the statement counts. This is the part above a
+line `-- ---- the proof`, if there is such a line and no word for a statement
+comes after it. An import is followed if a name that it brings occurs in
+the statement. An argument that an import passes to a module counts if the
+statement of that module has the parameter. Where the script is not sure, it
+follows.
+
+Last come the texts that write down the Core, from which the module `Program`
+is made.
 """
 import glob, hashlib, os, re, sys
 program, made, about, revision, *accept = sys.argv[1:]; tree = f'{made}/antt/src'; here = os.path.dirname(os.path.abspath(__file__)); kit = os.path.dirname(here); rattle = os.environ['R']
@@ -90,10 +99,12 @@ for f in sorted(os.listdir(f'{kit}/trusted')): add(f'{kit}/trusted/{f}', f'trust
 for f in ['core.sh', 'PrintFields.hs'] + [f'versions/{n}.hs' for m in re.findall(r'not proved: that ([\w ]+) does', about) for n in m.split()]: add(f'{kit}/checked/{f}', f'checked/{f}')
 found["Rattle's compiler, its logic, its library with all proofs, and the options with which it was proved"] = revision; found[about] = '-'
 record = f'{here}/promises.record'; lines = open(record).read().splitlines(); now = [f'{program} {h} {n}' for n, h in found.items()]
-was = {}
+was, others = {}, {}
 for l in lines:
     p, h, n = (l.split(' ', 2) + ['', ''])[:3]
     if p == program: was.setdefault(n, []).append(h)
-odd += [f'two lines for {n}' for n in was if len(was[n]) > 1] + [f'{n} is another text' for n in found if len(was.get(n, [])) == 1 and was[n] != [found[n]]] + [f'new: {n}' for n in found if n not in was] + [f'no more: {n}' for n in was if n not in found]
+    elif h not in ('-', ''): others.setdefault(h, {})[p] = 1
+def also(n): return f' (the same text is on record for {", ".join(others[found[n]])})' if found[n] in others else ''
+odd += [f'two lines for {n}' for n in was if len(was[n]) > 1] + [f'{n} has changed{also(n)}' for n in found if len(was.get(n, [])) == 1 and was[n] != [found[n]]] + [f'new: {n}{also(n)}' for n in found if n not in was] + [f'no more: {n}' for n in was if n not in found]
 print(hashlib.sha256('\n'.join(sorted(now) + [l for l in open(f'{made}/from.program') if not re.search(' (plugin|core.sh)$', l)]).encode()).hexdigest()[:8], '; '.join(odd))
 if accept: open(record, 'w').write('\n'.join([l for l in lines if l.split(' ')[0] != program] + now) + '\n')

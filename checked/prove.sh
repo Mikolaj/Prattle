@@ -151,7 +151,9 @@ EOF
     (cd "$t/antt" && antt 120 type --no-cache "src/${by_hand%%.*}.antt" "${by_hand#*.}" 2> /dev/null) > "$t/out/said.txt"; said=$(tr -s ' \n' ' ' < "$t/out/said.txt")
     [ "${said% }" ] || { echo "  $d: AnTT prints no statement for $by_hand"; ok=0; accept=; }
     if [ $accept ]; then { grep -v "^$d " "$kit/statements.record"; echo "$d $by_hand $said"; } > "$t/out/record"; cp "$t/out/record" "$kit/statements.record"; fi
-    grep -qxF -- "$d $by_hand $said" "$kit/statements.record" && echo "  $by_hand: as statements.record has it: $said" || { echo "  $d: $by_hand does not say the same as in statements.record: $said"; ok=0; }
+    grep -qxF -- "$d $by_hand $said" "$kit/statements.record" && echo "  $by_hand: as statements.record has it: $said" || {
+      if cut -d' ' -f1,2 "$kit/statements.record" | grep -qxF -- "$d $by_hand"; then echo "  $d: $by_hand does not say the same as in statements.record: $said"
+      else echo "  $d: $by_hand has no line in statements.record yet: read what it says, and run checked/prove.sh accept $d: $said"; fi; ok=0; }
     [ "$conditional" ] || {
       (cd "$t/antt" && antt 120 type --no-cache "src/${case_%%.*}.antt" "${case_#*.}" 2> /dev/null) > "$t/out/case.txt"
       x=$(judge cases.py "$src" "$by_hand" "$case_" "$t/out/case.txt") && ended cases.py "$x" "  $by_hand: $case_ has all its premises met: *" || ok=0; echo "$x"; }

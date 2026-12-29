@@ -8,7 +8,7 @@
 hardening | - | 41 | checked/programs/*.hs
 program | - | 18 | checked/programs/*Sides.hs checked/programs/Alpha.hs checked/programs/Board.hs checked/programs/Compared.hs checked/programs/Cribbage.hs checked/programs/DriverDay.hs checked/programs/Found.hs checked/programs/Lazy.hs checked/programs/Marked.hs checked/programs/Payslip.hs checked/programs/Plan.hs checked/programs/Receipt.hs checked/programs/WaterBillProgram.hs
 customer | - | 7 | checked/programs/Gcd.hs checked/programs/Puzzle.hs checked/programs/Move.hs checked/programs/Loan.hs checked/programs/LoanProgram.hs checked/programs/PayslipProgram.hs checked/programs/WaterBill.hs
-program | tests/ | 42 | checked/tests/*.hs checked/tests/*/*.hs $MADE/tests/Prims.hs
+program | tests/ | 43 | checked/tests/*.hs checked/tests/*/*.hs $MADE/tests/Prims.hs
 program | loop/ | 38 | loop/programs/*.hs loop/programs/*/*.hs
 hardening | props/ | 41 | checked/properties/*Props.hs
 customer | props/ | 7 | checked/properties/BezoutProps.hs checked/properties/TripsProps.hs checked/properties/RookProps.hs checked/properties/LoanProps.hs checked/properties/LoanProgramProps.hs checked/properties/PayslipProgramProps.hs checked/properties/WaterBillProps.hs
